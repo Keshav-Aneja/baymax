@@ -29,6 +29,18 @@ const environment = z
       .max(100_000_000_000)
       .optional(),
     PORT: z.coerce.number().int().min(1).max(65535).default(3001),
+    BAYMAX_RESEARCH_INTERVAL_MINUTES: z.coerce
+      .number()
+      .int()
+      .min(0)
+      .max(1440)
+      .default(0),
+    BAYMAX_RESEARCH_MAINTENANCE_INTERVAL_MINUTES: z.coerce
+      .number()
+      .int()
+      .min(0)
+      .max(1440)
+      .default(0),
     BAYMAX_DISCOVERY_INTERVAL_MINUTES: z.coerce
       .number()
       .int()

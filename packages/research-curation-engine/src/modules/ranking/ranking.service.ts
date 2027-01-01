@@ -20,31 +20,33 @@ const makeRanking = Effect.gen(function* () {
   const inputs = yield* ResearchInputs;
   const repository = yield* ResearchStore;
   return {
-    rank: (userId: string, request: RankRequest) =>
+    rank: (userId: string, request: RankRequest, sessionKey?: string) =>
       Effect.gen(function* () {
         const input = yield* inputs.read(userId);
         const at = yield* now;
         const batchId =
           "rank-" +
-          id([
-            userId,
-            input.context.profile.version,
-            input.context.effective,
-            request,
-            rankingPolicyVersion,
-            at.slice(0, 10),
-            input.opportunities
-              .map((opportunity) => ({
-                id: opportunity.id,
-                updatedAt: opportunity.updatedAt,
-                status: opportunity.status,
-                candidates: opportunity.candidates,
-              }))
-              .sort((a, b) => a.id.localeCompare(b.id)),
-            [...input.eligibleIds].sort(),
-            input.prerequisites,
-            input.evaluations,
-          ]);
+          (sessionKey
+            ? id([userId, "orchestration", sessionKey])
+            : id([
+                userId,
+                input.context.profile.version,
+                input.context.effective,
+                request,
+                rankingPolicyVersion,
+                at.slice(0, 10),
+                input.opportunities
+                  .map((opportunity) => ({
+                    id: opportunity.id,
+                    updatedAt: opportunity.updatedAt,
+                    status: opportunity.status,
+                    candidates: opportunity.candidates,
+                  }))
+                  .sort((a, b) => a.id.localeCompare(b.id)),
+                [...input.eligibleIds].sort(),
+                input.prerequisites,
+                input.evaluations,
+              ]));
         return yield* attempt("research.rank", () =>
           repository.transaction(async (store) => {
             const previous = await store.findBatch(userId, batchId);

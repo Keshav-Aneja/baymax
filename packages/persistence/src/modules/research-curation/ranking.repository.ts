@@ -1,3 +1,8 @@
+import * as cycleStorage from "./orchestration.repository.ts";
+import type {
+  ResearchCycle,
+  RecordedResearchFeedback,
+} from "@baymax/contracts/research-curation";
 import * as memoryStorage from "./memory.repository.ts";
 import type {
   ResearchMemoryEntry,
@@ -266,5 +271,42 @@ export class PostgresResearchRepository implements ResearchRepository {
   }
   packageFreshness(userId: string, packageId: string) {
     return memoryStorage.packageFreshness(this.db, userId, packageId);
+  }
+  cycle(userId: string, id: string) {
+    return cycleStorage.cycle(this.db, userId, id);
+  }
+  cycles(userId: string) {
+    return cycleStorage.cycles(this.db, userId);
+  }
+  saveCycle(value: ResearchCycle) {
+    return cycleStorage.saveCycle(this.db, value);
+  }
+  claimCycleLease(
+    userId: string,
+    cycleId: string,
+    leaseId: string,
+    at: string,
+    expiresAt: string,
+  ) {
+    return cycleStorage.claimCycleLease(
+      this.db,
+      userId,
+      cycleId,
+      leaseId,
+      at,
+      expiresAt,
+    );
+  }
+  ownsCycleLease(userId: string, cycleId: string, leaseId: string, at: string) {
+    return cycleStorage.ownsCycleLease(this.db, userId, cycleId, leaseId, at);
+  }
+  releaseCycleLease(userId: string, cycleId: string, leaseId: string) {
+    return cycleStorage.releaseCycleLease(this.db, userId, cycleId, leaseId);
+  }
+  feedback(userId: string) {
+    return cycleStorage.feedback(this.db, userId);
+  }
+  saveFeedback(value: RecordedResearchFeedback) {
+    return cycleStorage.saveFeedback(this.db, value);
   }
 }

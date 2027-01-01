@@ -1,3 +1,4 @@
+import { critiquePackage } from "../../../packages/research-curation-engine/src/modules/orchestration/critic.policy.ts";
 import { memoryEntries } from "../../../packages/research-curation-engine/src/modules/memory/memory.policy.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -285,4 +286,38 @@ test("public research memory contains neutral evidence only; private records rem
     ),
   );
   assert.notEqual(entries[0]?.id, privateEntries[0]?.id);
+});
+
+test("critic rejects fabricated claim provenance and over-budget packages", () => {
+  const value = KnowledgePackage.parse(
+    curateKnowledge(
+      "pkg",
+      [candidate],
+      input,
+      { runIds: [run.id], maxMinutes: 30, mode: "mastery" },
+      at,
+    ),
+  );
+  assert.deepEqual(critiquePackage(value, [bundle], at), []);
+  const overBudget = { ...value, maxMinutes: 1 };
+  assert.ok(
+    critiquePackage(overBudget, [bundle], at).includes(
+      "Learning time exceeds budget",
+    ),
+  );
+  const fabricated = {
+    ...value,
+    sequence: value.sequence.map((item) => ({
+      ...item,
+      claims: item.claims.map((claim) => ({
+        ...claim,
+        statement: "Fabricated statement unsupported by source.",
+      })),
+    })),
+  };
+  assert.ok(
+    critiquePackage(fabricated, [bundle], at).includes(
+      "Claim is unsupported or disputed",
+    ),
+  );
 });

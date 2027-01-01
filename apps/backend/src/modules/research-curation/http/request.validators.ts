@@ -8,6 +8,8 @@ import {
   RankRequest,
   CurationRequest,
   MemorySearchRequest,
+  ResearchCycleRequest,
+  ResearchFeedback,
 } from "@baymax/contracts/research-curation";
 export const validateRankRequest = (input: unknown) => RankRequest.parse(input);
 const runParams = z.object({ id: Id });
@@ -30,3 +32,8 @@ export const validateCuration = (input: unknown) =>
 
 export const validateMemorySearch = (input: unknown) =>
   MemorySearchRequest.parse(input);
+
+export const validateResearchCycle = (input: unknown) =>
+  ResearchCycleRequest.parse(input);
+export const validateResearchFeedback = (input: unknown) =>
+  ResearchFeedback.parse(input);

@@ -8,6 +8,9 @@ import type {
   KnowledgePackage,
   MemoryReport,
   PackageFreshness,
+  ResearchCycle,
+  ResearchHandoff,
+  ResearchEvaluation,
   RankingBatch,
   ResearchRun,
 } from "@baymax/contracts/research-curation";
@@ -20,10 +23,15 @@ import {
   validateKnowledgePackage,
   validateMemoryReport,
   validatePackageFreshness,
+  validateResearchCycle,
+  validateResearchCycles,
+  validateResearchHandoff,
+  validateResearchEvaluation,
   validateRankingBatches,
   validateResearchRuns,
 } from "./services/ranking.validators";
 
+import ResearchWorkflowView from "./ResearchWorkflowView";
 import ResearchMemoryView from "./ResearchMemoryView";
 import KnowledgePackageView from "./KnowledgePackageView";
 import GapResolutionView from "./GapResolutionView";
@@ -37,6 +45,9 @@ export default function ResearchRankingPanel({
 }) {
   const [mode, setMode] = useState<LearningMode>("mastery");
   const [batch, setBatch] = useState<RankingBatch>();
+  const [cycle, setCycle] = useState<ResearchCycle | null>(null);
+  const [handoff, setHandoff] = useState<ResearchHandoff | null>(null);
+  const [evaluation, setEvaluation] = useState<ResearchEvaluation | null>(null);
   const [memory, setMemory] = useState<MemoryReport | null>(null);
   const [freshness, setFreshness] = useState<PackageFreshness | null>(null);
   const [memoryQuery, setMemoryQuery] = useState("");
@@ -65,12 +76,17 @@ export default function ResearchRankingPanel({
     }
   }
   async function refresh() {
-    const [batches, records] = await Promise.all([
+    const [batches, records, history] = await Promise.all([
       request("/research/rankings"),
       request("/research/runs"),
+      request("/research/cycles"),
     ]);
     setBatch(validateRankingBatches(batches)[0]);
     setRuns(validateResearchRuns(records));
+    const cycles = validateResearchCycles(history).filter(
+      (item) => item.request.mode === "personalized",
+    );
+    setCycle(cycles.find((item) => item.retryable) ?? cycles[0] ?? null);
   }
   function rank() {
     void run(async () => {
@@ -171,6 +187,54 @@ export default function ResearchRankingPanel({
         }
       >
         Search research memory
+      </button>
+      <button
+        disabled={busy}
+        onClick={() =>
+          void run(async () => {
+            const existing = cycle?.retryable ? cycle.request : undefined;
+            setCycle(
+              validateResearchCycle(
+                await request(
+                  "/research/cycles",
+                  existing ?? {
+                    id: crypto.randomUUID(),
+                    mode: "personalized",
+                    ranking: {
+                      mode,
+                      maxRuns: 3,
+                      budget: {
+                        maxDocuments: 12,
+                        maxIterations: 6,
+                        maxTokens: 0,
+                        maxCostMicros: 0,
+                      },
+                    },
+                    maxMinutes: 30,
+                  },
+                ),
+              ),
+            );
+            await refresh();
+          })
+        }
+      >
+        {cycle?.retryable
+          ? "Resume research cycle"
+          : "Run complete research cycle"}
+      </button>
+      <button
+        className="quiet"
+        disabled={busy}
+        onClick={() =>
+          void run(async () =>
+            setEvaluation(
+              validateResearchEvaluation(await request("/research/evaluation")),
+            ),
+          )
+        }
+      >
+        Review research metrics
       </button>
       <h3>Research runs</h3>
       {runs.some((record) => record.status === "curating") && (
@@ -390,6 +454,26 @@ export default function ResearchRankingPanel({
                 className="quiet"
                 disabled={busy}
                 onClick={() =>
+                  void run(async () =>
+                    setHandoff(
+                      validateResearchHandoff(
+                        await request(
+                          "/research/runs/" + record.id + "/handoff",
+                          {},
+                        ),
+                      ),
+                    ),
+                  )
+                }
+              >
+                Validate Layer 4 handoff
+              </button>
+            )}
+            {record.status === "completed" && (
+              <button
+                className="quiet"
+                disabled={busy}
+                onClick={() =>
                   void run(async () => {
                     setFreshness(
                       validatePackageFreshness(
@@ -435,6 +519,48 @@ export default function ResearchRankingPanel({
       </ul>
       {investigation && <InvestigationView investigation={investigation} />}
       {evidence && <EvidenceView bundle={evidence} />}
+      {handoff?.ready && (
+        <div>
+          <button
+            disabled={busy}
+            onClick={() =>
+              void run(async () => {
+                await request("/research/feedback", {
+                  id: crypto.randomUUID(),
+                  runId: handoff.runId,
+                  kind: "useful",
+                });
+                setStatus("Research feedback recorded");
+              })
+            }
+          >
+            Useful package
+          </button>
+          <button
+            disabled={busy}
+            className="quiet"
+            onClick={() =>
+              void run(async () => {
+                await request("/research/feedback", {
+                  id: crypto.randomUUID(),
+                  runId: handoff.runId,
+                  kind: "too_long",
+                });
+                setStatus("Research feedback recorded; shorter future cycles");
+              })
+            }
+          >
+            Too long
+          </button>
+        </div>
+      )}
+      {(cycle || handoff || evaluation) && (
+        <ResearchWorkflowView
+          cycle={cycle}
+          handoff={handoff}
+          evaluation={evaluation}
+        />
+      )}
       {(memory || freshness) && (
         <ResearchMemoryView report={memory} freshness={freshness} />
       )}

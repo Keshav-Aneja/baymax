@@ -9,6 +9,8 @@ import {
   GapResolution,
   Curator,
   ResearchMemory,
+  ResearchOrchestration,
+  ResearchHandoffGate,
 } from "@baymax/research-curation-engine/services";
 import {
   validateRankRequest,
@@ -19,6 +21,8 @@ import {
   validateGapResolution,
   validateCuration,
   validateMemorySearch,
+  validateResearchCycle,
+  validateResearchFeedback,
 } from "../http/request.validators.ts";
 import { runResearch } from "../http/errors.ts";
 import type { AppRuntime } from "../../../bootstrap/runtime.ts";
@@ -176,6 +180,54 @@ export function registerResearchRanking(
       runtime,
       Effect.flatMap(ResearchMemory, (service) =>
         service.checkPackage(userId, id),
+      ),
+    );
+  });
+  app.post(base + "/cycles", (req) => {
+    auth.owner(req);
+    const input = validateResearchCycle(req.body);
+    return runResearch(
+      runtime,
+      Effect.flatMap(ResearchOrchestration, (service) =>
+        service.run(userId, input),
+      ),
+    );
+  });
+  app.get(base + "/cycles", (req) => {
+    auth.actor(req);
+    return runResearch(
+      runtime,
+      Effect.flatMap(ResearchOrchestration, (service) =>
+        service.cycles(userId),
+      ),
+    );
+  });
+  app.post(base + "/runs/:id/handoff", (req) => {
+    auth.owner(req);
+    const { id } = validateRunParams(req.params);
+    return runResearch(
+      runtime,
+      Effect.flatMap(ResearchHandoffGate, (service) =>
+        service.validate(userId, id),
+      ),
+    );
+  });
+  app.post(base + "/feedback", (req) => {
+    auth.owner(req);
+    const input = validateResearchFeedback(req.body);
+    return runResearch(
+      runtime,
+      Effect.flatMap(ResearchOrchestration, (service) =>
+        service.feedback(userId, input),
+      ),
+    );
+  });
+  app.get(base + "/evaluation", (req) => {
+    auth.actor(req);
+    return runResearch(
+      runtime,
+      Effect.flatMap(ResearchOrchestration, (service) =>
+        service.evaluation(userId),
       ),
     );
   });

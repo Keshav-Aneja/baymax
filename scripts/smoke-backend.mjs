@@ -17,6 +17,7 @@ async function start() {
       BAYMAX_CONSOLIDATION_INTERVAL_MINUTES: "60",
       BAYMAX_DISCOVERY_INTERVAL_MINUTES: "60",
       BAYMAX_PLANNING_INTERVAL_MINUTES: "60",
+      BAYMAX_RESEARCH_MAINTENANCE_INTERVAL_MINUTES: "60",
     },
     stdio: "inherit",
   });
@@ -33,10 +34,20 @@ async function start() {
           "http://127.0.0.1:" + port + "/api/v1/knowledge/orchestration/runs",
           { headers: { authorization: "Bearer " + token } },
         );
-        if (discoveryResponse.ok) {
+        const researchResponse = await fetch(
+          "http://127.0.0.1:" + port + "/api/v1/research/cycles",
+          { headers: { authorization: "Bearer " + token } },
+        );
+        if (discoveryResponse.ok && researchResponse.ok) {
+          const researchCycles = await researchResponse.json();
           const runs = await discoveryResponse.json();
           if (
             context.profile.consolidation &&
+            researchCycles.some(
+              (cycle) =>
+                cycle.request.mode === "continuous" &&
+                cycle.status === "completed",
+            ) &&
             ["continuous", "personalized"].every((mode) =>
               runs.some(
                 (run) => run.mode === mode && run.status === "succeeded",

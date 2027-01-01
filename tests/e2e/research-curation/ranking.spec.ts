@@ -171,6 +171,23 @@ test("rank, investigate and curate a research run using the built browser UI", a
     panel.getByText("Package freshness: current", { exact: true }),
   ).toBeVisible();
 
+  await panel
+    .locator("li")
+    .filter({ hasText: label })
+    .filter({ hasText: "completed" })
+    .first()
+    .getByRole("button", { name: "Validate Layer 4 handoff" })
+    .click();
+  await expect(
+    panel.getByText("Qualified package ready for Layer 4", { exact: true }),
+  ).toBeVisible();
+  await panel
+    .getByRole("button", { name: "Run complete research cycle", exact: true })
+    .click();
+  await expect(panel.getByText(/^Cycle (completed|partial) ·/)).toBeVisible();
+  await panel.getByRole("button", { name: "Review research metrics" }).click();
+  await expect(panel.getByText(/exact attribution coverage/)).toBeVisible();
+
   expect(
     (
       await request.post("/api/v1/events", {

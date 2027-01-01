@@ -1,3 +1,4 @@
+import { orchestrationSchema } from "../modules/research-curation/orchestration.migration.ts";
 import { memorySchema } from "../modules/research-curation/memory.migration.ts";
 import { curationSchema } from "../modules/research-curation/curation.migration.ts";
 import { gapSchema } from "../modules/research-curation/gaps.migration.ts";
@@ -24,6 +25,7 @@ const migrations = [
   { version: 8, sql: gapSchema },
   { version: 9, sql: curationSchema },
   { version: 10, sql: memorySchema },
+  { version: 11, sql: orchestrationSchema },
 ] as const;
 
 export async function migratePostgres(

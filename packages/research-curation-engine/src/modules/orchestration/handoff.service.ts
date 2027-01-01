@@ -1,0 +1,75 @@
+import { Context, Effect, Layer } from "effect";
+import type { ResearchHandoff } from "@baymax/contracts/research-curation";
+import { ResearchStore } from "../../ports/repository.ts";
+import { ResearchMemory } from "../memory/memory.service.ts";
+import { attempt, now } from "../../shared/operation.ts";
+import { missing } from "../research/investigation-state.service.ts";
+import { critiquePackage } from "./critic.policy.ts";
+const makeHandoff = Effect.gen(function* () {
+  const store = yield* ResearchStore,
+    memory = yield* ResearchMemory;
+  return {
+    validate: (userId: string, runId: string) =>
+      Effect.gen(function* () {
+        const value = yield* attempt("handoff.load", () =>
+          store.knowledgePackage(userId, runId),
+        );
+        if (!value) return yield* Effect.fail(missing());
+        const at = yield* now;
+        const freshness = yield* memory.checkPackage(userId, runId);
+        const data = yield* attempt("handoff.artifacts", async () => {
+          const runs = await Promise.all(
+            value.researchRunIds.map((id) => store.findRun(userId, id)),
+          );
+          const bundles = [];
+          for (const id of value.researchRunIds) {
+            const initial = await store.evidenceBundle(userId, id),
+              gaps = await store.gapReport(userId, id);
+            if (initial) bundles.push(initial);
+            for (const gap of gaps?.gaps ?? [])
+              if (gap.followup)
+                bundles.push(
+                  gap.status === "resolved"
+                    ? gap.followup
+                    : { ...gap.followup, atoms: [] },
+                );
+          }
+          return { runs, bundles };
+        });
+        const reasons = [
+          ...freshness.reasons,
+          ...critiquePackage(value, data.bundles, at),
+        ];
+        if (
+          value.userId !== userId ||
+          data.runs.some((run) => !run) ||
+          value.sequence.some(
+            (item) =>
+              !data.runs.some(
+                (run) => run?.id === item.runId && run.status === "completed",
+              ),
+          )
+        )
+          reasons.push("Run ownership or completion invalid");
+        if (!value.sequence.some((item) => item.runId === runId))
+          reasons.push("Requested run did not contribute selected knowledge");
+        const ready = freshness.status === "current" && reasons.length === 0;
+        const result: ResearchHandoff = {
+          contractVersion: 1,
+          runId,
+          ready,
+          quality: ready ? "qualified" : "blocked",
+          ...(ready ? { package: value } : {}),
+          freshness,
+          reasons,
+          checkedAt: at,
+        };
+        return result;
+      }),
+  };
+});
+export class ResearchHandoffGate extends Context.Tag(
+  "@baymax/ResearchHandoffGate",
+)<ResearchHandoffGate, Effect.Effect.Success<typeof makeHandoff>>() {
+  static readonly layer = Layer.effect(this, makeHandoff);
+}

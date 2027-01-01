@@ -15,7 +15,7 @@ API:
 - GET /api/v1/research/runs
 - POST /api/v1/research/runs/:id/cancel (owner only)
 
-Remaining phases: deep research infrastructure; claims/atoms/evidence; cross-source synthesis; adaptive gap resolution; personalized curation; cumulative memory; operational orchestration and evaluation.
+Subsequent phases below extend this foundation through the Layer 4 handoff.
 
 ## Phase 2 — Deep research infrastructure
 
@@ -54,3 +54,17 @@ Qualified curation saves reusable source-described assertions and immutable evid
 
 - POST /api/v1/research/memory/search (owner only)
 - POST /api/v1/research/runs/:id/freshness (owner only)
+
+## Phase 8 — Orchestration, quality gates and Layer 4 handoff
+
+Personalized research cycles accept a durable idempotency ID, an explicit ranking/learning-time budget and optional already allocated run IDs. At most two runs advance in parallel through ranking, investigation, extraction/evidence, synthesis, gaps and curation. A renewable PostgreSQL lease prevents simultaneous cycles for the same learner; persisted stage checkpoints support resuming interrupted work without repeat paid model calls. Stage failures remain visible; a cycle can complete partially. Continuous maintenance rechecks memory and recent packages without calling providers. Scheduling is disabled by default; use BAYMAX_RESEARCH_INTERVAL_MINUTES or BAYMAX_RESEARCH_MAINTENANCE_INTERVAL_MINUTES to enable the corresponding loop.
+
+The Layer 4 handoff contains the immutable KnowledgePackage only if its final critic validates atom identity, exact source passage references, conflict checks, source freshness, learner scope, and budget. The package is always evidence-qualified rather than an independent scientific verdict. Operational evaluation reports cycle completion, attribution coverage, reuse, selected atoms and conservative resource reservations, plus explicit feedback. It does not assert ranking precision or improved learning from real users without labeled measurements. The synthetic test fixtures verify ranking decisions, provenance, budget, scope and critic rejection. No final article generation or publication occurs here.
+
+- POST /api/v1/research/cycles (owner only)
+- GET /api/v1/research/cycles
+- POST /api/v1/research/runs/:id/handoff (owner only; validates current package)
+- POST /api/v1/research/feedback (owner only)
+- GET /api/v1/research/evaluation
+
+All eight implementation phases are covered by the repository's test/CI workflow. See the ADR index for decisions and constraints.

@@ -6,6 +6,9 @@ import {
   KnowledgePackage,
   MemoryReport,
   PackageFreshness,
+  ResearchCycle,
+  ResearchHandoff,
+  ResearchEvaluation,
   RankingBatch,
   RankingResult,
   ResearchRun,
@@ -35,3 +38,13 @@ export const validateKnowledgePackage = (data: unknown) =>
 export const validateMemoryReport = (data: unknown) => MemoryReport.parse(data);
 export const validatePackageFreshness = (data: unknown) =>
   PackageFreshness.parse(data);
+
+export const validateResearchCycle = (data: unknown) =>
+  ResearchCycle.parse(data);
+export const validateResearchHandoff = (data: unknown) =>
+  ResearchHandoff.parse(data);
+export const validateResearchEvaluation = (data: unknown) =>
+  ResearchEvaluation.parse(data);
+
+export const validateResearchCycles = (data: unknown) =>
+  ResearchCycle.array().parse(data);

@@ -19,6 +19,8 @@ import {
   GapResolution,
   Curator,
   ResearchMemory,
+  ResearchHandoffGate,
+  ResearchOrchestration,
 } from "@baymax/research-curation-engine/services";
 import { synthesisAdvisorLayer } from "../modules/research-curation/adapters/synthesis-advisor.service.ts";
 import { noSynthesisAdvisor } from "@baymax/research-curation-engine/synthesis-advisor";
@@ -78,7 +80,7 @@ export function createRuntime(
     Layer.provide(learner),
     Layer.provide(connectorsLayer.pipe(Layer.provide(publicNetwork))),
   );
-  const research = Layer.mergeAll(
+  const researchStages = Layer.mergeAll(
     CandidateRanking.layer,
     ResearchRuns.layer,
     InvestigationEngine.layer,
@@ -87,6 +89,14 @@ export function createRuntime(
     GapResolution.layer,
     Curator.layer,
     ResearchMemory.layer,
+  );
+  const handoff = ResearchHandoffGate.layer.pipe(Layer.provide(researchStages));
+  const research = Layer.mergeAll(
+    researchStages,
+    handoff,
+    ResearchOrchestration.layer.pipe(
+      Layer.provide(Layer.merge(researchStages, handoff)),
+    ),
   ).pipe(
     Layer.provide(repositories),
     Layer.provide(researchInputLayer),

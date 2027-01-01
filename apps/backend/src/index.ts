@@ -1,3 +1,4 @@
+import { researchSchedule } from "@baymax/research-curation-engine/scheduler";
 import { discoverySchedule } from "@baymax/knowledge-opportunity-engine/scheduler";
 import { Effect, Fiber } from "effect";
 import { consolidationSchedule } from "@baymax/user-preference-engine/scheduler";
@@ -43,6 +44,16 @@ const planning = runtime.runFork(
     useModel: false,
   }),
 );
+const researchMaintenance = runtime.runFork(
+  researchSchedule(
+    config.userId,
+    config.researchMaintenanceInterval,
+    "continuous",
+  ),
+);
+const research = runtime.runFork(
+  researchSchedule(config.userId, config.researchInterval, "personalized"),
+);
 let stopping = false;
 for (const signal of ["SIGINT", "SIGTERM"]) {
   process.once(signal, () => {
@@ -55,6 +66,8 @@ for (const signal of ["SIGINT", "SIGTERM"]) {
             Fiber.interrupt(schedule),
             Fiber.interrupt(monitoring),
             Fiber.interrupt(planning),
+            Fiber.interrupt(research),
+            Fiber.interrupt(researchMaintenance),
           ],
           { concurrency: "unbounded" },
         ),

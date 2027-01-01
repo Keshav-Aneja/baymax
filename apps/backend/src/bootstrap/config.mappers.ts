@@ -13,6 +13,9 @@ export function toRuntimeConfig(
     databaseUrl: env.BAYMAX_DATABASE_URL,
     port: env.PORT,
     interval: env.BAYMAX_CONSOLIDATION_INTERVAL_MINUTES,
+    researchInterval: env.BAYMAX_RESEARCH_INTERVAL_MINUTES,
+    researchMaintenanceInterval:
+      env.BAYMAX_RESEARCH_MAINTENANCE_INTERVAL_MINUTES,
     discoveryInterval: env.BAYMAX_DISCOVERY_INTERVAL_MINUTES,
     planningInterval: env.BAYMAX_PLANNING_INTERVAL_MINUTES,
     model:

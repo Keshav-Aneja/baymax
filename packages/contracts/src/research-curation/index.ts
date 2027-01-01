@@ -6,3 +6,4 @@ export * from "./synthesis";
 export * from "./gaps";
 export * from "./curation";
 export * from "./memory";
+export * from "./orchestration";
