@@ -34,8 +34,13 @@ const makeRanking = Effect.gen(function* () {
             rankingPolicyVersion,
             at.slice(0, 10),
             input.opportunities
-              .map((o) => [o.id, o.updatedAt, o.status, o.candidates])
-              .sort((a, b) => String(a[0]).localeCompare(String(b[0]))),
+              .map((opportunity) => ({
+                id: opportunity.id,
+                updatedAt: opportunity.updatedAt,
+                status: opportunity.status,
+                candidates: opportunity.candidates,
+              }))
+              .sort((a, b) => a.id.localeCompare(b.id)),
             [...input.eligibleIds].sort(),
             input.prerequisites,
             input.evaluations,
