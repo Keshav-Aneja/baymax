@@ -1,7 +1,9 @@
+import { learnerReaderLayer } from "../modules/knowledge-opportunities/adapters/learner-context.service.ts";
 import {
   Sources,
   Discovery,
   SourceIntelligence,
+  LearningPlanner,
 } from "@baymax/knowledge-opportunity-engine/services";
 import { knowledgeSqliteLayer } from "@baymax/persistence/knowledge-opportunities";
 import { PublicHttpClient, publicHttpLayer } from "@baymax/clients/http";
@@ -37,16 +39,18 @@ export function createRuntime(
             ),
           ),
         );
+  const learner = layer.pipe(Layer.provide(sqliteLayer(path)));
   const knowledge = Layer.mergeAll(
     Sources.layer,
     Discovery.layer,
     SourceIntelligence.layer,
+    LearningPlanner.layer,
   ).pipe(
     Layer.provide(knowledgeSqliteLayer(path)),
+    Layer.provide(learnerReaderLayer),
+    Layer.provide(learner),
     Layer.provide(connectorsLayer.pipe(Layer.provide(publicNetwork))),
   );
-  return ManagedRuntime.make(
-    Layer.merge(layer.pipe(Layer.provide(sqliteLayer(path))), knowledge),
-  );
+  return ManagedRuntime.make(Layer.merge(learner, knowledge));
 }
 export type AppRuntime = ReturnType<typeof createRuntime>;

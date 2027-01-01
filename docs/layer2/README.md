@@ -9,3 +9,7 @@ Phase 2: SQLite FTS5 indexed retrieval, bounded lexical-similarity fallback, sou
 ### Phase 3 — Source intelligence
 
 Source candidates are automatically inferred from citations in visible corpus documents, not fabricated recommendations. Candidate evidence carries document and version identifiers; rejected candidates stay rejected on rediscovery. An owner can associate a registered RSS endpoint from that origin with a candidate and trial, activate, pause or reject it. Monitoring status is scoped to the subscribing user. Evaluations are persisted by topic, with sampled relevance, citation and document-type observations and ingestion history; these are not credibility claims, and unverified dimensions are explicitly labeled. No unsolicited external fetch or model call is performed by candidate discovery.
+
+### Phase 4 — Learning planner
+
+The planner reads a versioned Layer 1 context through an engine-owned Effect port and backend adapter. It turns active focus, explicit goals, assessed knowledge gaps and preferences into ordered learning intents with research questions, difficulty, evidence, known/target concepts and bounded minutes. The owner can confirm prerequisite relations between visible canonical concepts; cyclic and excluded relations are rejected. Plans are immutable and idempotent by their effective content (including profile version), and do not modify the learner profile. An absent prerequisite relation is not inferred from topic hierarchy. Existing context's time budget and exclusions always win over a request.

@@ -1,3 +1,4 @@
 export { Sources } from "../modules/sources/sources.service.ts";
 export { Discovery } from "../modules/discovery/discovery.service.ts";
 export { SourceIntelligence } from "../modules/source-intelligence/source-intelligence.service.ts";
+export { LearningPlanner } from "../modules/learning-planner/learning.service.ts";

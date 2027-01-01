@@ -1,3 +1,4 @@
 export * from "./sources";
 export * from "./discovery";
 export * from "./source-intelligence";
+export * from "./learning";
