@@ -1,3 +1,4 @@
+import { ProfileConsolidator } from './consolidation.ts';
 import { CuriosityModeler, effectiveExploration } from './exploration.ts';
 import { ActiveFocusAnalyzer, activeContext, inferenceFresh } from './temporal.ts';
 import { KnowledgeEvaluator, knowledgeGaps, grade } from './knowledge.ts';
@@ -159,7 +160,7 @@ export class IntelligenceStore implements ContextBuilder {
   }
   record(userId:string,actor:Actor,event:IntelligenceEvent):EventResult {
     // Policy is enforced here as well as at the transport boundary.
-    if((event.type==='preference.inferred')!==(actor==='agent'))throw new DomainError(403,'Actor cannot submit this event type');
+    if((event.type==='preference.inferred')!==(actor==='agent')||(actor==='system'&&event.type!=='profile.consolidate')||(event.type==='profile.consolidate'&&((actor==='system')!==(event.mode==='scheduled'))))throw new DomainError(403,'Actor cannot submit this event type');
     const fingerprint=createHash('sha256').update(canonical({actor,event})).digest('hex');
     return this.transaction(()=>{
       const existing=this.db.prepare('SELECT fingerprint,outcome,profile_version FROM evidence WHERE user_id=? AND id=?').get(userId,event.id);
@@ -219,7 +220,7 @@ export class IntelligenceStore implements ContextBuilder {
           profile.behaviourCorrections.push({dimension:event.dimension,key:event.key,ignored:event.ignored,evidenceIds:[event.id],updatedAt:now()});
           if(event.ignored&&event.dimension==='topic')profile.preferences=profile.preferences.filter(p=>p.topicId!==event.key||p.origin==='explicit');
         }
-        const interactions=this.db.prepare("SELECT event FROM evidence WHERE user_id=? AND json_extract(event,'$.type')='interaction.observed' ORDER BY rowid").all(userId).map(r=>parse<Extract<IntelligenceEvent,{type:'interaction.observed'}>>(r.event));
+        const interactions=this.db.prepare("SELECT event FROM evidence WHERE user_id=? AND json_extract(event,'$.type')='interaction.observed' AND recorded_at>=? ORDER BY rowid").all(userId,new Date(Date.now()-30*86400000).toISOString()).map(r=>parse<Extract<IntelligenceEvent,{type:'interaction.observed'}>>(r.event));
         if(event.type==='interaction.observed')interactions.push(event);
         applyBehaviour(profile,interactions,now());
         if(event.type==='interaction.observed'){
@@ -251,6 +252,13 @@ export class IntelligenceStore implements ContextBuilder {
         }
         nextVersion=profile.version+1;profile.version=nextVersion;profile.updatedAt=now();this.saveSnapshot(userId,profile,event);outcome='applied';
       }
+      if(event.type==='profile.consolidate'){
+        const at=now();
+        const previous=profile.consolidation?this.profile(userId,profile.consolidation.basedOnVersion+1):undefined;
+        const recent=this.db.prepare("SELECT event FROM evidence WHERE user_id=? AND json_extract(event,'$.type')='interaction.observed' AND recorded_at>=? ORDER BY rowid").all(userId,new Date(Date.parse(at)-30*86400000).toISOString()).map(r=>parse<Extract<IntelligenceEvent,{type:'interaction.observed'}>>(r.event));
+        profile.consolidation=new ProfileConsolidator().consolidate(profile,previous,this.topics(),recent,ids=>ids.flatMap(id=>{const e=this.findEvidence(userId,id);return e?[e.recordedAt]:[];}),at,event.id);
+        nextVersion=profile.version+1;profile.version=nextVersion;profile.updatedAt=at;this.saveSnapshot(userId,profile,event);outcome='applied';
+      }
       this.db.prepare('INSERT INTO evidence(user_id,id,actor,fingerprint,event,recorded_at,outcome,profile_version) VALUES(?,?,?,?,?,?,?,?)').run(userId,event.id,actor,fingerprint,JSON.stringify(event),now(),outcome,nextVersion);
       return {eventId:event.id,outcome,profileVersion:nextVersion,duplicate:false};
     });
@@ -274,7 +282,7 @@ export class IntelligenceStore implements ContextBuilder {
     const activeConcepts=[...active.filter(p=>p.value==='interested').map(p=>p.topicId),...profile.goals.filter(g=>g.status==='active').map(g=>g.topicId)].filter(id=>registry.get(id)?.kind==='concept'&&!blocked(id));
     const anchorIds=new Set([...active.filter(p=>p.value==='interested'&&!blocked(p.topicId)).map(p=>p.topicId),...temporal.focusPriorities]);
     const effective={exploration:effectiveExploration(profile,anchorIds,blocked),explorationBudget:profile.explorationBudget,knowledge:profile.knowledge.filter(k=>!blocked(k.conceptId)),knowledgeGaps:knowledgeGaps(profile,activeConcepts,version===undefined?now():profile.updatedAt).filter(g=>!blocked(g.conceptId)),interests:active.filter(p=>p.value==='interested'&&!blocked(p.topicId)),exclusions,goals:profile.goals.filter(g=>g.status==='active'&&!blocked(g.topicId)),sources:profile.sourcePreferences.filter(p=>p.value!=='neutral'),content:{...profile.contentPreferences,...(temporal.depthOverride?{depth:temporal.depthOverride}:{})},behaviour:effectiveBehaviour(profile,blocked).filter(s=>fresh(s.evidenceIds)),context:temporal.context,focusPriorities:temporal.focusPriorities,learningBudgetMinutes:temporal.learningBudgetMinutes};
-    const evidenceIds=[...new Set([...profile.preferences,...profile.goals,...profile.sourcePreferences,...Object.values(profile.contentPreferences),...profile.behaviour,...profile.behaviourCorrections,...profile.knowledge,...profile.context,...profile.exploration,...profile.explorationLinks,...profile.explorationCandidates,profile.explorationBudget].flatMap(p=>p.evidenceIds))];
+    const evidenceIds=[...new Set([...profile.preferences,...profile.goals,...profile.sourcePreferences,...Object.values(profile.contentPreferences),...profile.behaviour,...profile.behaviourCorrections,...profile.knowledge,...profile.context,...profile.exploration,...profile.explorationLinks,...profile.explorationCandidates,profile.explorationBudget,...(profile.consolidation?[profile.consolidation]:[])].flatMap(p=>p.evidenceIds))];
     return {contractVersion,profile,topics:[...selected.values()].sort((a,b)=>a.id.localeCompare(b.id)),evidenceIds,effective};
   }
 }

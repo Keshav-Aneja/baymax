@@ -1,6 +1,6 @@
 # Baymax
 
-A personal, knowledge-first daily learning platform. Baymax will eventually curate research and articles, adapt to the learner's interests and knowledge, support exploration, and plan learning. Implemented: **Phase 1: User Intelligence foundation and contracts** and **Phase 2: Explicit Preference Intelligence**. Capturing reviewed learning preferences comes before automatic behaviour inference.
+A personal, knowledge-first daily learning platform. Baymax will eventually curate research and articles, adapt to the learner's interests and knowledge, support exploration, and plan learning. Implemented all seven User Intelligence Engine phases: foundation, explicit preferences, behavioural intelligence, knowledge, temporal context, exploration and consolidation. The local implementation uses deterministic evidence-backed policies, with an optional configurable model for preference interpretation.
 
 ## Run locally
 
@@ -30,3 +30,15 @@ npm run test:e2e # desktop and mobile browser journeys
 This is a local development foundation, not an internet-facing authenticated multi-tenant service. Do not expose the API or Vite server publicly. There are no real personal datasets or AI keys in the repository.
 
 [Phase 2 architecture, model configuration, and API](docs/phase-2.md). The default natural-language interpreter runs locally with a bounded English grammar; an optional configurable model is available through the review screen. No live AI provider has been configured.
+
+## User Intelligence roadmap
+
+- [Phase 1](docs/phase-1.md)
+- [Phase 2](docs/phase-2.md)
+- [Phase 3](docs/phase-3.md)
+- [Phase 4](docs/phase-4.md)
+- [Phase 5](docs/phase-5.md)
+- [Phase 6](docs/phase-6.md)
+- [Phase 7](docs/phase-7.md)
+
+The full seven-phase engine is local-first. External discovery/research feeds, production authentication, calibrated inference, real LLM/provider evaluation, and cloud deployment remain separate work. The API schedules consolidation while running; set BAYMAX_CONSOLIDATION_INTERVAL_MINUTES=0 to disable.

@@ -2,6 +2,7 @@ import Fastify, {type FastifyRequest} from 'fastify';
 import { timingSafeEqual } from 'node:crypto';
 import { z, ZodError } from 'zod';
 import { EventInput, TopicInput, Id, AssessmentQuestion, IsoTime, contractVersion, type Actor } from '@baymax/contracts';
+import { compactContext } from './consolidation.ts';
 import { RuleInterpreter, TopicResolver, type PreferenceInterpreter } from './preferences.ts';
 import { DomainError, IntelligenceStore } from './store.ts';
 
@@ -58,6 +59,7 @@ export function createServer(store:IntelligenceStore,config:ServerConfig){
   app.get('/api/v1/evidence',(req)=>{actor(req);const {limit}=z.object({limit:z.coerce.number().int().min(1).max(500).default(100)}).parse(req.query);return store.evidence(config.userId,limit);});
   app.get('/api/v1/evidence/:id',(req)=>{actor(req);const {id}=z.object({id:Id}).parse(req.params);const found=store.findEvidence(config.userId,id);if(!found)throw new DomainError(404,'Evidence not found');return found;});
   app.get('/api/v1/profile/versions',(req)=>{actor(req);return store.versions(config.userId);});
+  app.get('/api/v1/context/compact',(req)=>{actor(req);const {version,limit}=z.object({version:z.coerce.number().int().nonnegative().optional(),limit:z.coerce.number().int().min(1).max(50).default(10)}).parse(req.query);return compactContext(store.build(config.userId,version),limit);});
   app.get('/api/v1/context',(req)=>{actor(req);const {version}=z.object({version:z.coerce.number().int().nonnegative().optional()}).parse(req.query);return store.build(config.userId,version);});
   return app;
 }

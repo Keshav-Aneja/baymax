@@ -95,5 +95,5 @@ test('Phase 1 on-disk snapshots load with Phase 2 defaults and remain version-ad
  const dir=mkdtempSync(join(tmpdir(),'baymax-legacy-'));const path=join(dir,'db.sqlite');
  let store=new IntelligenceStore(path);store.profile('u');store.close();
  const db=new DatabaseSync(path);db.prepare('UPDATE profile_versions SET snapshot=? WHERE user_id=? AND version=0').run(JSON.stringify({userId:'u',version:0,updatedAt:time,preferences:[],goals:[],knowledge:[],behaviour:[],context:[],exploration:[]}),'u');db.close();
- store=new IntelligenceStore(path);try{const context=store.build('u',0);assert.equal(context.contractVersion,6);assert.deepEqual(context.profile.contentPreferences,{});assert.deepEqual(context.profile.sourcePreferences,[]);}finally{store.close();rmSync(dir,{recursive:true,force:true});}
+ store=new IntelligenceStore(path);try{const context=store.build('u',0);assert.equal(context.contractVersion,7);assert.deepEqual(context.profile.contentPreferences,{});assert.deepEqual(context.profile.sourcePreferences,[]);}finally{store.close();rmSync(dir,{recursive:true,force:true});}
 });

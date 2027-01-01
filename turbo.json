@@ -32,7 +32,8 @@
         "PORT",
         "BAYMAX_MODEL_URL",
         "BAYMAX_MODEL_NAME",
-        "BAYMAX_MODEL_KEY"
+        "BAYMAX_MODEL_KEY",
+        "BAYMAX_CONSOLIDATION_INTERVAL_MINUTES"
       ]
     },
     "@baymax/backend#build": {
