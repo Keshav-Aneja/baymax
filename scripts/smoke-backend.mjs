@@ -1,0 +1,61 @@
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { once } from "node:events";
+import { setTimeout as delay } from "node:timers/promises";
+const dir = await mkdtemp(join(tmpdir(), "baymax-smoke-"));
+const token = "synthetic-smoke-token-000000000000";
+const port = String(19001);
+let child;
+async function start() {
+  child = spawn(process.execPath, ["apps/backend/dist/index.js"], {
+    env: {
+      ...process.env,
+      PORT: port,
+      BAYMAX_USER_TOKEN: token,
+      BAYMAX_DB_PATH: join(dir, "db.sqlite"),
+      BAYMAX_CONSOLIDATION_INTERVAL_MINUTES: "60",
+    },
+    stdio: "inherit",
+  });
+  for (let attempt = 0; attempt < 100; attempt++) {
+    if (child.exitCode !== null) throw Error("Backend exited during startup");
+    try {
+      const response = await fetch(
+        "http://127.0.0.1:" + port + "/api/v1/context",
+        { headers: { authorization: "Bearer " + token } },
+      );
+      if (response.ok) {
+        const context = await response.json();
+        if (context.profile.consolidation) return context.profile.version;
+      }
+    } catch (error) {
+      if (!(error instanceof TypeError)) throw error;
+    }
+    await delay(100);
+  }
+  throw Error("Timed out waiting for scheduled consolidation");
+}
+async function stop() {
+  if (!child || child.exitCode !== null) return;
+  const exit = once(child, "exit");
+  child.kill("SIGTERM");
+  const [code, signal] = await exit;
+  assert.equal(signal, null);
+  assert.equal(code, 0);
+}
+try {
+  const first = await start();
+  assert.equal(first, 1);
+  await stop();
+  assert.equal(await start(), first);
+  await stop();
+  console.log(
+    "Compiled backend startup, scheduler, shutdown, and restart passed",
+  );
+} finally {
+  if (child?.exitCode === null) child.kill("SIGKILL");
+  await rm(dir, { recursive: true, force: true });
+}

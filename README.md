@@ -42,3 +42,7 @@ This is a local development foundation, not an internet-facing authenticated mul
 - [Phase 7](docs/phase-7.md)
 
 The full seven-phase engine is local-first. External discovery/research feeds, production authentication, calibrated inference, real LLM/provider evaluation, and cloud deployment remain separate work. The API schedules consolidation while running; set BAYMAX_CONSOLIDATION_INTERVAL_MINUTES=0 to disable.
+
+## Backend architecture
+
+See [the Effect migration architecture](docs/backend-architecture.md) and [engineering rules](AGENTS.md). Run `npm run check`, `npm run smoke`, and `npm run test:e2e` before merging.

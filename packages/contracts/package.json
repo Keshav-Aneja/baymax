@@ -1,1 +1,28 @@
-{"name":"@baymax/contracts","version":"0.1.0","private":true,"type":"module","exports":{".":"./src/index.ts"},"scripts":{"build":"tsc --noEmit","typecheck":"tsc --noEmit"},"dependencies":{"zod":"^3.25.0"}}
+{
+  "name": "@baymax/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./identity": "./src/identity.ts",
+    "./topics": "./src/topics.ts",
+    "./events": "./src/events.ts",
+    "./profile": "./src/profile.ts",
+    "./evidence": "./src/evidence.ts",
+    "./context": "./src/context.ts",
+    "./preferences": "./src/preferences.ts",
+    "./behaviour": "./src/behaviour.ts",
+    "./knowledge": "./src/knowledge.ts",
+    "./temporal": "./src/temporal.ts",
+    "./exploration": "./src/exploration.ts",
+    "./consolidation": "./src/consolidation.ts"
+  },
+  "scripts": {
+    "build": "tsc --noEmit",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "^3.25.0"
+  }
+}

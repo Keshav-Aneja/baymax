@@ -15,14 +15,23 @@
     "build": "turbo build",
     "typecheck": "turbo typecheck",
     "test": "turbo test",
-    "check": "turbo typecheck test build",
-    "test:e2e": "playwright test"
+    "check": "npm run format:check && npm run lint && npm run lint:boundaries && turbo typecheck test build",
+    "test:e2e": "npm run build && playwright test",
+    "format": "prettier --write \"apps/backend/**/*.{ts,json}\" \"packages/{contracts,user-intelligence,persistence}/**/*.{ts,json}\" eslint.config.mjs scripts/check-boundaries.mjs",
+    "format:check": "prettier --check \"apps/backend/**/*.{ts,json}\" \"packages/{contracts,user-intelligence,persistence}/**/*.{ts,json}\" eslint.config.mjs scripts/check-boundaries.mjs",
+    "lint": "eslint apps/backend/src packages/*/src",
+    "lint:boundaries": "node scripts/check-boundaries.mjs",
+    "smoke": "node scripts/smoke-backend.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.57.0",
     "@types/node": "^24.0.0",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
     "tsx": "^4.19.4",
     "turbo": "^2.5.0",
-    "typescript": "^5.8.3"
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.79.0"
   }
 }

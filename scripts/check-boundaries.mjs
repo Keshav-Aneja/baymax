@@ -1,0 +1,177 @@
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync, existsSync } from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
+import ts from "typescript";
+
+const root = process.cwd();
+const workspaces = [
+  "apps/backend",
+  "apps/frontend",
+  "packages/contracts",
+  "packages/persistence",
+  "packages/user-intelligence",
+];
+const manifests = new Map(
+  workspaces.map((path) => [
+    path,
+    JSON.parse(readFileSync(join(path, "package.json"), "utf8")),
+  ]),
+);
+const byName = new Map(
+  [...manifests].map(([path, manifest]) => [manifest.name, path]),
+);
+function files(directory) {
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(directory, entry.name);
+    return entry.isDirectory()
+      ? files(path)
+      : /\.tsx?$/.test(path)
+        ? [path]
+        : [];
+  });
+}
+function owner(path) {
+  return workspaces.find((workspace) => path.startsWith(workspace + "/"));
+}
+function violation(from, specifier, to) {
+  const source = owner(from),
+    target = to && owner(to);
+  if (
+    specifier === "node:sqlite" &&
+    source !== "packages/persistence" &&
+    !from.endsWith(".test.ts")
+  )
+    return "SQLite is infrastructure-only";
+  if (specifier === "fastify" && source !== "apps/backend")
+    return "Fastify is transport-only";
+  if (source === "packages/contracts" && target && target !== source)
+    return "Contracts must not depend on implementation";
+  if (
+    source === "packages/user-intelligence" &&
+    target &&
+    target !== source &&
+    target !== "packages/contracts"
+  )
+    return "Core must not depend on adapters";
+  if (source === "packages/persistence" && target && target.startsWith("apps/"))
+    return "Persistence must not depend on an app";
+  if (
+    source === "apps/frontend" &&
+    target &&
+    target !== source &&
+    target !== "packages/contracts"
+  )
+    return "Frontend can only consume contracts";
+  if (
+    from.startsWith("apps/backend/src/http/") &&
+    target === "packages/persistence"
+  )
+    return "HTTP routes must call application services";
+  if (
+    from.startsWith("packages/user-intelligence/src/domain/") &&
+    to?.includes("/application/")
+  )
+    return "Domain may not depend on application";
+  if (specifier.startsWith(".") && target && source !== target)
+    return "Cross-package relative import";
+  return undefined;
+}
+assert.equal(
+  violation(
+    "packages/user-intelligence/src/application/service.ts",
+    "@baymax/persistence",
+    "packages/persistence/src/sqlite.ts",
+  ),
+  "Core must not depend on adapters",
+);
+assert.equal(
+  violation("apps/backend/src/http/routes/topics.ts", "node:sqlite"),
+  "SQLite is infrastructure-only",
+);
+const graph = new Map();
+const failures = [];
+for (const workspace of workspaces) {
+  const manifest = manifests.get(workspace);
+  for (const path of files(join(workspace, "src"))) {
+    const source = ts.createSourceFile(
+      path,
+      readFileSync(path, "utf8"),
+      ts.ScriptTarget.Latest,
+      true,
+    );
+    const edges = [];
+    const check = (specifier, typeOnly) => {
+      let target;
+      if (specifier.startsWith(".")) {
+        const candidate = relative(root, resolve(dirname(path), specifier));
+        target = [
+          candidate,
+          candidate + ".ts",
+          candidate + ".tsx",
+          join(candidate, "index.ts"),
+        ].find(existsSync);
+      } else if (specifier.startsWith("@baymax/")) {
+        const packageName = specifier.split("/").slice(0, 2).join("/");
+        const targetWorkspace = byName.get(packageName);
+        if (!targetWorkspace || !manifest.dependencies?.[packageName])
+          failures.push(
+            path + ": undeclared workspace dependency " + packageName,
+          );
+        if (targetWorkspace) {
+          const exports = manifests.get(targetWorkspace).exports;
+          const key =
+            specifier === packageName
+              ? "."
+              : "." + specifier.slice(packageName.length);
+          let entry = exports?.[key];
+          if (!entry)
+            for (const [pattern, value] of Object.entries(exports ?? {}))
+              if (pattern.endsWith("*") && key.startsWith(pattern.slice(0, -1)))
+                entry = value.replace("*", key.slice(pattern.length - 1));
+          if (typeof entry !== "string")
+            failures.push(path + ": private or missing export " + specifier);
+          else target = join(targetWorkspace, entry);
+        }
+      }
+      const issue = violation(path, specifier, target);
+      if (issue) failures.push(path + ": " + issue + " (" + specifier + ")");
+      if (!typeOnly && target && /\.tsx?$/.test(target)) edges.push(target);
+    };
+    for (const statement of source.statements) {
+      if (
+        (ts.isImportDeclaration(statement) ||
+          ts.isExportDeclaration(statement)) &&
+        statement.moduleSpecifier &&
+        ts.isStringLiteral(statement.moduleSpecifier)
+      ) {
+        // Type-only imports are checked for direction, but not runtime cycles.
+        check(
+          statement.moduleSpecifier.text,
+          statement.importClause?.isTypeOnly || statement.isTypeOnly,
+        );
+      }
+    }
+    graph.set(path, edges);
+  }
+}
+const active = new Set(),
+  visited = new Set();
+function visit(path) {
+  if (active.has(path)) {
+    failures.push("Runtime dependency cycle at " + path);
+    return;
+  }
+  if (visited.has(path)) return;
+  active.add(path);
+  for (const next of graph.get(path) ?? []) visit(next);
+  active.delete(path);
+  visited.add(path);
+}
+for (const path of graph.keys()) visit(path);
+if (failures.length) {
+  console.error(failures.join("\n"));
+  process.exitCode = 1;
+} else
+  console.log(
+    "Architecture boundaries passed (" + graph.size + " source modules)",
+  );

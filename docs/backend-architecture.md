@@ -1,0 +1,24 @@
+# Backend architecture: Effect migration
+
+Baymax keeps its Fastify HTTP contract (v7), SQLite storage and React frontend. Effect v3 is used for application workflows and resource ownership, not as a new wrapper around the former all-in-one store.
+
+## Layers
+
+- **Presentation** (`apps/backend/src/http`): feature routes, request parsing, token authority, HTTP error mapping. No raw SQL. Bootstrap parses environment variables and creates the runtime; provider HTTP adapter stays out of the domain.
+- **Application and domain** (`packages/user-intelligence`): five Effect services (`Topics`, `Profiles`, `Events`, `Assessments`, `Preferences`) composed with layers. Event dispatch is exhaustive. Feature-specific handlers apply rules; analytical policies are deterministic TypeScript. Effect's clock supplies one timestamp per operation. The scheduler is an interruptible Effect fiber. `DomainError` and `PersistenceError` have typed failure channels; transport decides status codes.
+- **Infrastructure** (`packages/persistence`): SQLite schema, row codecs, repository implementation and scoped connection. Runtime initialization opens one connection; disposal closes it. Synchronous transactions commit all event consequences together or roll back. No asynchronous suspension within a SQLite transaction.
+- **Contracts** (`packages/contracts`): Zod schema-first, frontend-safe domain/API shapes. Keep existing JSON and HTTP semantics; no duplicate schema systems.
+
+Request flow: route parses input → runtime runs feature Effect → use case executes pure policy and repository methods → typed result/error → route response. The repository port is owned by the core. Its synchronous unit-of-work is a deliberate constraint of Node SQLite, not an unbounded asynchronous lock.
+
+## Engineering sources
+
+The implementation applies the approved backend standards, ECC [TypeScript Patterns](https://github.com/affaan-m/ECC/tree/7764fe5576f6f9bafc03b2d89421a3c3fa4cf9a3/skills/typescript-patterns), and pstack [TypeScript Best Practices](https://github.com/backnotprop/pstack/tree/b5c32a3cc6cf2cefbaf1e5c35b933d614635ad5f/skills/typescript-best-practices), including type-system and boundary discipline. The sources are pinned reference material, not executable hooks.
+
+## Verification
+
+`npm run check` checks formatting, typed production backend/contracts lint, package boundaries and runtime import cycles, strict typechecking, tests and builds. `npm run smoke` boots the bundled backend, validates the daily job, clean shutdown and same-day restart. `npm run test:e2e` runs Chromium desktop and phone viewport journeys against built frontend and backend. TestClock checks deterministic time without sleeps; a real corrupt database test checks that persistence failures remain server errors.
+
+The public API and original schema remain compatible; a new additive evidence index limits historical interaction reads to the relevant window. Assessment learning still reads a user's assessment history to preserve recall semantics. Incremental projections, database versioning beyond the current additive migration, production auth, and physically measured throughput are follow-up engineering projects, not claims of this migration. Existing frontend typography and layout are unchanged.
+
+Production backend code is linted with strict TypeScript rules; historical integration tests are typechecked and run but are not covered by typed production lint. No model provider is contacted during test runs.

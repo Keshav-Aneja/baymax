@@ -1,0 +1,19 @@
+{
+  "name": "@baymax/persistence",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/sqlite.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@baymax/contracts": "*",
+    "@baymax/user-intelligence": "*",
+    "effect": "^3.22.6",
+    "zod": "^3.25.0"
+  }
+}

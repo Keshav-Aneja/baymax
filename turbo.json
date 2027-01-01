@@ -36,12 +36,6 @@
         "BAYMAX_CONSOLIDATION_INTERVAL_MINUTES"
       ]
     },
-    "@baymax/backend#build": {
-      "dependsOn": [
-        "^build"
-      ],
-      "outputs": []
-    },
     "@baymax/contracts#build": {
       "outputs": []
     }
