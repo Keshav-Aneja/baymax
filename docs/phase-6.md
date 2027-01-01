@@ -1,0 +1,9 @@
+# Phase 6 — Curiosity and exploration
+
+CuriosityModeler discovers adjacent topics from active interests and time-limited focus through parent/child/sibling relationships, normalized shared terms in labels/aliases, and explicitly recorded cross-domain relationships. Each candidate contains a source topic, relationship/reason, score and supporting evidence IDs. Graph and lexical matching are deterministic baselines; this implementation does not claim embedding-based semantic discovery or access to live content sources.
+
+Candidate sets are generated as part of each profile snapshot so historical versions remain reproducible when the registry grows. Refresh suggestions after registering a topic. Diversity prioritizes one candidate per root domain before filling remaining slots. Exclusions, paused/removed/neutral explicit topics and negative exploration feedback suppress candidates. Effective context caps candidates at floor(editionSize × budgetPercent / 100); users can choose zero exploration. Interest hypotheses never become permanent preferences automatically. Positive feedback raises a candidate's ranking; negative/skip suppress it until reset. Feedback remains traceable and user-controlled.
+
+User event types: exploration.budget (0–40 percent, edition size 1–50), exploration.linked (two existing canonical topics and a reason), exploration.feedback (discovered topic and interesting/not-interesting/skip/reset), exploration.refresh. The UI supports each. Context v6 includes bounded suggestions and budget configuration. A future discovery/ranking engine should consume these suggestions and enforce the budget rather than treating them as established interests.
+
+Tests cover cross-domain reasoning, diversification/budget, exclusion, feedback/reset, historical candidate preservation and actual browser feedback.

@@ -1,3 +1,4 @@
+import { CuriosityModeler, effectiveExploration } from './exploration.ts';
 import { ActiveFocusAnalyzer, activeContext, inferenceFresh } from './temporal.ts';
 import { KnowledgeEvaluator, knowledgeGaps, grade } from './knowledge.ts';
 import { applyBehaviour, effectiveBehaviour } from './behaviour.ts';
@@ -45,8 +46,13 @@ export class IntelligenceStore implements ContextBuilder {
     try {const result=fn();this.db.exec('COMMIT');return result;}
     catch(error){this.db.exec('ROLLBACK');throw error;}
   }
+  private saveSnapshot(userId:string,profile:LearnerProfile,event:IntelligenceEvent){
+    const fresh=(ids:string[])=>ids.includes(event.id)||inferenceFresh(ids.flatMap(id=>{const e=this.findEvidence(userId,id);return e?[e.recordedAt]:[];}),profile.updatedAt);
+    profile.explorationCandidates=new CuriosityModeler().discover(profile,this.topics(),profile.updatedAt,fresh);
+    this.db.prepare('INSERT INTO profile_versions(user_id,version,snapshot,event_id) VALUES(?,?,?,?)').run(userId,profile.version,JSON.stringify(profile),event.id);
+  }
   private ensureUser(userId:string) {
-    const initial:LearnerProfile={userId,version:0,updatedAt:now(),preferences:[],goals:[],sourcePreferences:[],contentPreferences:{},knowledge:[],behaviour:[],behaviourCorrections:[],context:[],exploration:[]};
+    const initial:LearnerProfile={userId,version:0,updatedAt:now(),preferences:[],goals:[],sourcePreferences:[],contentPreferences:{},knowledge:[],behaviour:[],behaviourCorrections:[],context:[],exploration:[],explorationLinks:[],explorationBudget:{percent:10,editionSize:10,evidenceIds:[]},explorationCandidates:[]};
     this.db.prepare('INSERT OR IGNORE INTO profile_versions(user_id,version,snapshot) VALUES(?,?,?)').run(userId,0,JSON.stringify(initial));
   }
   profile(userId:string,version?:number):LearnerProfile {
@@ -179,14 +185,14 @@ export class IntelligenceStore implements ContextBuilder {
           profile.preferences.sort((a,b)=>a.topicId.localeCompare(b.topicId));
           nextVersion=profile.version+1;
           profile.version=nextVersion;profile.updatedAt=now();
-          this.db.prepare('INSERT INTO profile_versions(user_id,version,snapshot,event_id) VALUES(?,?,?,?)').run(userId,nextVersion,JSON.stringify(profile),event.id);
+          this.saveSnapshot(userId,profile,event);
           outcome='applied';
         }
       }
       if(event.type==='preferences.reviewed'){
         this.applyReview(profile,event);
         nextVersion=profile.version+1;profile.version=nextVersion;profile.updatedAt=now();
-        this.db.prepare('INSERT INTO profile_versions(user_id,version,snapshot,event_id) VALUES(?,?,?,?)').run(userId,nextVersion,JSON.stringify(profile),event.id);
+        this.saveSnapshot(userId,profile,event);
         outcome='applied';
       }
       if(event.type==='context.set'||event.type==='context.cleared'){
@@ -204,7 +210,7 @@ export class IntelligenceStore implements ContextBuilder {
           profile.context=profile.context.filter(c=>c.key!==event.key);profile.context.push({...existing,status:'cleared',updatedAt:now(),evidenceIds:[...existing.evidenceIds,event.id]});
         }
         nextVersion=profile.version+1;profile.version=nextVersion;profile.updatedAt=now();
-        this.db.prepare('INSERT INTO profile_versions(user_id,version,snapshot,event_id) VALUES(?,?,?,?)').run(userId,nextVersion,JSON.stringify(profile),event.id);outcome='applied';
+        this.saveSnapshot(userId,profile,event);outcome='applied';
       }
       if(event.type==='interaction.observed'||event.type==='behaviour.corrected'){
         if(event.type==='behaviour.corrected'){
@@ -221,7 +227,7 @@ export class IntelligenceStore implements ContextBuilder {
           observations.push({event,recordedAt:now()});new ActiveFocusAnalyzer().analyze(profile,observations,now());
         }
         nextVersion=profile.version+1;profile.version=nextVersion;profile.updatedAt=now();
-        this.db.prepare('INSERT INTO profile_versions(user_id,version,snapshot,event_id) VALUES(?,?,?,?)').run(userId,nextVersion,JSON.stringify(profile),event.id);
+        this.saveSnapshot(userId,profile,event);
         outcome='applied';
       }
       if(event.type==='assessment.answered'){
@@ -230,7 +236,20 @@ export class IntelligenceStore implements ContextBuilder {
         records.push({event,question:this.question(userId,event.questionId),recordedAt:now()});
         profile.knowledge=new KnowledgeEvaluator().evaluate(records);
         nextVersion=profile.version+1;profile.version=nextVersion;profile.updatedAt=now();
-        this.db.prepare('INSERT INTO profile_versions(user_id,version,snapshot,event_id) VALUES(?,?,?,?)').run(userId,nextVersion,JSON.stringify(profile),event.id);outcome='applied';
+        this.saveSnapshot(userId,profile,event);outcome='applied';
+      }
+      if(event.type==='exploration.budget'||event.type==='exploration.linked'||event.type==='exploration.feedback'||event.type==='exploration.refresh'){
+        if(event.type==='exploration.budget')profile.explorationBudget={percent:event.percent,editionSize:event.editionSize,evidenceIds:[event.id]};
+        else if(event.type==='exploration.linked'){
+          if(event.fromTopicId===event.toTopicId||![event.fromTopicId,event.toTopicId].every(id=>this.db.prepare('SELECT id FROM topics WHERE id=?').get(id)))throw new DomainError(400,'Link must connect two distinct existing canonical topics');
+          profile.explorationLinks=profile.explorationLinks.filter(l=>!((l.fromTopicId===event.fromTopicId&&l.toTopicId===event.toTopicId)||(l.toTopicId===event.fromTopicId&&l.fromTopicId===event.toTopicId)));
+          profile.explorationLinks.push({fromTopicId:event.fromTopicId,toTopicId:event.toTopicId,reason:event.reason,evidenceIds:[event.id]});
+        }else if(event.type==='exploration.feedback'){
+          const previous=profile.exploration.find(e=>e.topicId===event.topicId);
+          if(!previous&&!profile.explorationCandidates.some(c=>c.topicId===event.topicId))throw new DomainError(400,'Feedback requires a discovered topic');
+          profile.exploration=profile.exploration.filter(e=>e.topicId!==event.topicId);profile.exploration.push({topicId:event.topicId,rating:event.rating,feedbackCount:(previous?.feedbackCount??0)+1,evidenceIds:[...(previous?.evidenceIds??[]),event.id],updatedAt:now()});
+        }
+        nextVersion=profile.version+1;profile.version=nextVersion;profile.updatedAt=now();this.saveSnapshot(userId,profile,event);outcome='applied';
       }
       this.db.prepare('INSERT INTO evidence(user_id,id,actor,fingerprint,event,recorded_at,outcome,profile_version) VALUES(?,?,?,?,?,?,?,?)').run(userId,event.id,actor,fingerprint,JSON.stringify(event),now(),outcome,nextVersion);
       return {eventId:event.id,outcome,profileVersion:nextVersion,duplicate:false};
@@ -241,7 +260,7 @@ export class IntelligenceStore implements ContextBuilder {
     // Registry is append-only. Include only referenced topics and their immutable ancestors.
     const registry=new Map(this.topics().map(t=>[t.id,t]));
     const selected=new Map<string,Topic>();
-    for(const id of [...profile.preferences.map(p=>p.topicId),...profile.goals.map(g=>g.topicId),...profile.knowledge.map(k=>k.conceptId),...profile.context.flatMap(c=>c.topicId?[c.topicId]:[]),...profile.behaviour.filter(s=>s.dimension==='topic'||s.dimension==='depth').map(s=>s.key)]){
+    for(const id of [...profile.preferences.map(p=>p.topicId),...profile.goals.map(g=>g.topicId),...profile.knowledge.map(k=>k.conceptId),...profile.context.flatMap(c=>c.topicId?[c.topicId]:[]),...profile.explorationCandidates.flatMap(c=>[c.topicId,c.anchorTopicId]),...profile.explorationLinks.flatMap(l=>[l.fromTopicId,l.toTopicId]),...profile.exploration.map(e=>e.topicId),...profile.behaviour.filter(s=>s.dimension==='topic'||s.dimension==='depth').map(s=>s.key)]){
       let topic=registry.get(id);
       while(topic&&!selected.has(topic.id)){selected.set(topic.id,topic);topic=topic.parentId?registry.get(topic.parentId):undefined;}
     }
@@ -253,8 +272,9 @@ export class IntelligenceStore implements ContextBuilder {
     const blocked=(id:string)=>{let t=registry.get(id);while(t){if(exclusions.includes(t.id))return true;t=t.parentId?registry.get(t.parentId):undefined;}return false;};
     const temporal=activeContext(profile,asOf,blocked);
     const activeConcepts=[...active.filter(p=>p.value==='interested').map(p=>p.topicId),...profile.goals.filter(g=>g.status==='active').map(g=>g.topicId)].filter(id=>registry.get(id)?.kind==='concept'&&!blocked(id));
-    const effective={knowledge:profile.knowledge.filter(k=>!blocked(k.conceptId)),knowledgeGaps:knowledgeGaps(profile,activeConcepts,version===undefined?now():profile.updatedAt).filter(g=>!blocked(g.conceptId)),interests:active.filter(p=>p.value==='interested'&&!blocked(p.topicId)),exclusions,goals:profile.goals.filter(g=>g.status==='active'&&!blocked(g.topicId)),sources:profile.sourcePreferences.filter(p=>p.value!=='neutral'),content:{...profile.contentPreferences,...(temporal.depthOverride?{depth:temporal.depthOverride}:{})},behaviour:effectiveBehaviour(profile,blocked).filter(s=>fresh(s.evidenceIds)),context:temporal.context,focusPriorities:temporal.focusPriorities,learningBudgetMinutes:temporal.learningBudgetMinutes};
-    const evidenceIds=[...new Set([...profile.preferences,...profile.goals,...profile.sourcePreferences,...Object.values(profile.contentPreferences),...profile.behaviour,...profile.behaviourCorrections,...profile.knowledge,...profile.context].flatMap(p=>p.evidenceIds))];
+    const anchorIds=new Set([...active.filter(p=>p.value==='interested'&&!blocked(p.topicId)).map(p=>p.topicId),...temporal.focusPriorities]);
+    const effective={exploration:effectiveExploration(profile,anchorIds,blocked),explorationBudget:profile.explorationBudget,knowledge:profile.knowledge.filter(k=>!blocked(k.conceptId)),knowledgeGaps:knowledgeGaps(profile,activeConcepts,version===undefined?now():profile.updatedAt).filter(g=>!blocked(g.conceptId)),interests:active.filter(p=>p.value==='interested'&&!blocked(p.topicId)),exclusions,goals:profile.goals.filter(g=>g.status==='active'&&!blocked(g.topicId)),sources:profile.sourcePreferences.filter(p=>p.value!=='neutral'),content:{...profile.contentPreferences,...(temporal.depthOverride?{depth:temporal.depthOverride}:{})},behaviour:effectiveBehaviour(profile,blocked).filter(s=>fresh(s.evidenceIds)),context:temporal.context,focusPriorities:temporal.focusPriorities,learningBudgetMinutes:temporal.learningBudgetMinutes};
+    const evidenceIds=[...new Set([...profile.preferences,...profile.goals,...profile.sourcePreferences,...Object.values(profile.contentPreferences),...profile.behaviour,...profile.behaviourCorrections,...profile.knowledge,...profile.context,...profile.exploration,...profile.explorationLinks,...profile.explorationCandidates,profile.explorationBudget].flatMap(p=>p.evidenceIds))];
     return {contractVersion,profile,topics:[...selected.values()].sort((a,b)=>a.id.localeCompare(b.id)),evidenceIds,effective};
   }
 }

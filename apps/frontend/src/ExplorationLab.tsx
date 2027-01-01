@@ -1,0 +1,18 @@
+import {useState,type FormEvent} from 'react';
+import {LabStatus,TopicSelect,useLab,type LabProps} from './IntelligenceLab';
+export default function ExplorationLab(props:LabProps){
+ const {context,topics}=props;const {busy,error,note,record}=useLab(props);
+ const [percent,setPercent]=useState(String(context.profile.explorationBudget.percent)),[size,setSize]=useState(String(context.profile.explorationBudget.editionSize)),[from,setFrom]=useState(''),[to,setTo]=useState(''),[reason,setReason]=useState('');
+ const name=(id:string)=>topics.find(t=>t.id===id)?.label||id;
+ function budget(e:FormEvent){e.preventDefault();void record({type:'exploration.budget',percent:Number(percent),editionSize:Number(size)});}
+ function link(e:FormEvent){e.preventDefault();void record({type:'exploration.linked',fromTopicId:from,toTopicId:to,reason});}
+ return <section className="panel intelligence-lab" aria-label="Curiosity and exploration"><p className="eyebrow">PHASE 06 / EXPLORATION</p><h2>Discover adjacent knowledge</h2><p className="muted">Explore topics connected to current interests or temporary focus. Suggestions are hypotheses, not new permanent interests.</p>
+ <form onSubmit={budget}><div className="change-fields"><label>Exploration budget (%)<input type="number" min={0} max={40} value={percent} onChange={e=>setPercent(e.target.value)} required/></label><label>Edition size<input type="number" min={1} max={50} value={size} onChange={e=>setSize(e.target.value)} required/></label></div><button disabled={busy}>Save exploration budget</button></form>
+ <p className="badge">Exploration slots: {Math.floor(context.effective.explorationBudget.percent*context.effective.explorationBudget.editionSize/100)}</p>
+ <details><summary>Connect two topics</summary><form onSubmit={link}><div className="change-fields"><TopicSelect topics={topics} value={from} onChange={setFrom} label="Anchor topic"/><TopicSelect topics={topics} value={to} onChange={setTo} label="Related topic"/></div><label>Why are they connected?<input value={reason} onChange={e=>setReason(e.target.value)} required maxLength={300}/></label><button disabled={busy||!from||!to||from===to}>Save relationship</button></form></details>
+ <button className="quiet" disabled={busy} onClick={()=>void record({type:'exploration.refresh'})}>Refresh suggestions</button><LabStatus error={error} note={note}/>
+ <h3>Suggested discoveries</h3>{!context.effective.exploration.length&&<p className="muted">No candidates within the budget. Register related concepts or set an interest first.</p>}
+ {context.effective.exploration.map(c=><div className="profile-row exploration-candidate" key={c.topicId}><div><strong>{c.label}</strong><small>From {name(c.anchorTopicId)} · {c.relationship}</small><small>{c.reason}</small></div><div className="profile-actions"><button className="quiet" disabled={busy} onClick={()=>void record({type:'exploration.feedback',topicId:c.topicId,rating:'interesting'})}>Interesting</button><button className="quiet" disabled={busy} onClick={()=>void record({type:'exploration.feedback',topicId:c.topicId,rating:'not-interesting'})}>Not interesting</button><button className="quiet" disabled={busy} onClick={()=>void record({type:'exploration.feedback',topicId:c.topicId,rating:'skip'})}>Skip</button></div></div>)}
+ <h3>Exploration feedback</h3>{context.profile.exploration.map(h=><div className="profile-row" key={h.topicId}><div><strong>{name(h.topicId)}</strong><small>{h.rating} · {h.feedbackCount} feedback events</small></div><button className="quiet" disabled={busy||h.rating==='reset'} onClick={()=>void record({type:'exploration.feedback',topicId:h.topicId,rating:'reset'})}>Reset exploration feedback</button></div>)}
+ </section>;
+}

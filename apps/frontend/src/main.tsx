@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { createRoot } from 'react-dom/client';
 import { LearnerContext, Evidence, TopicInput, EventResult, type Topic } from '@baymax/contracts';
 import './style.css';
+import ExplorationLab from './ExplorationLab';
 import TemporalLab from './TemporalLab';
 import KnowledgeLab from './KnowledgeLab';
 import IntelligenceLab from './IntelligenceLab';
@@ -33,7 +34,7 @@ function App(){
  function simulateReading(){void execute(async()=>{const result=EventResult.parse(await request(token,'/events',{id:crypto.randomUUID(),occurredAt:new Date().toISOString(),type:'reading.recorded',topicId,contentId:'demo-reading',action:'completed'}));await refresh(token);setStatus('Interaction recorded. Profile stays at version '+result.profileVersion+'.');});}
  const shown=historical||ctx;
  return <main>
-  <header><div className="mark" aria-hidden="true">● ━ ●</div><div><p className="eyebrow">BAYMAX / PHASE 05</p><h1>Learner intelligence</h1><p className="muted">Preference intelligence · evidence · provenance</p></div>{token&&<button className="quiet" disabled={busy} onClick={()=>{setToken('');setCtx(null);setTopics([]);setEvidence([]);setVersions([]);setHistorical(null);setStatus('');setError('');}}>Disconnect</button>}</header>
+  <header><div className="mark" aria-hidden="true">● ━ ●</div><div><p className="eyebrow">BAYMAX / PHASE 06</p><h1>Learner intelligence</h1><p className="muted">Preference intelligence · evidence · provenance</p></div>{token&&<button className="quiet" disabled={busy} onClick={()=>{setToken('');setCtx(null);setTopics([]);setEvidence([]);setVersions([]);setHistorical(null);setStatus('');setError('');}}>Disconnect</button>}</header>
   {error&&<p role="alert" className="error">{error}</p>}{status&&<p role="status" className="status">{status}</p>}
   {!token?<section className="panel connect"><h2>Connect to your local instance</h2><p>Paste the user access token printed when the API starts. It is held in this tab’s memory, not stored in the browser.</p><form onSubmit={connect}><label htmlFor="token">Access token</label><input id="token" type="password" value={key} onChange={e=>setKey(e.target.value)} required autoComplete="off"/><button disabled={busy}>{busy?'Connecting…':'Connect'}</button></form></section>:ctx&&<>
   <div className="stats"><div><span>Profile version</span><strong>{ctx.profile.version}</strong></div><div><span>Canonical topics</span><strong>{topics.length}</strong></div><div><span>Recent evidence</span><strong>{evidence.length}</strong></div><div><span>Explicit preferences</span><strong>{ctx.profile.preferences.filter(p=>p.origin==='explicit').length}</strong></div></div>
@@ -41,6 +42,7 @@ function App(){
   <IntelligenceLab context={ctx} topics={topics} request={(path,body)=>request(token,path,body)} refresh={()=>refresh(token)}/>
   <KnowledgeLab context={ctx} topics={topics} request={(path,body)=>request(token,path,body)} refresh={()=>refresh(token)}/>
   <TemporalLab context={ctx} topics={topics} request={(path,body)=>request(token,path,body)} refresh={()=>refresh(token)}/>
+  <ExplorationLab context={ctx} topics={topics} request={(path,body)=>request(token,path,body)} refresh={()=>refresh(token)}/>
   <div className="grid">
   <section className="panel"><h2>Learning profile</h2><p className="muted">Declare a preference. It cannot be replaced by an agent inference.</p>
    <form onSubmit={addTopic}><label htmlFor="label">New topic</label><div className="row"><input id="label" value={label} onChange={e=>setLabel(e.target.value)} required maxLength={100} placeholder="Distributed systems"/><button disabled={busy}>Register</button></div><label htmlFor="topic-kind">Registry kind</label><select id="topic-kind" value={topicKind} onChange={e=>setTopicKind(e.target.value as typeof topicKind)}><option value="topic">Topic</option><option value="concept">Concept</option></select><label htmlFor="topic-parent">Parent topic (optional)</label><select id="topic-parent" value={parentId} onChange={e=>setParentId(e.target.value)}><option value="">No parent</option>{topics.map(t=><option key={t.id} value={t.id}>{t.label}</option>)}</select></form>
