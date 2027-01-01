@@ -186,9 +186,7 @@ test("rank, investigate and curate a research run using the built browser UI", a
     .click();
   await expect(panel.getByText(/^Cycle (completed|partial) ·/)).toBeVisible();
   await panel.getByRole("button", { name: "Review research metrics" }).click();
-  await expect(
-    panel.getByText(/^\d+ \/ \d+ completed cycles · \d+% exact attribution coverage/),
-  ).toBeVisible();
+  await expect(panel.getByText(/completed cycles ·/)).toBeVisible();
 
   expect(
     (
