@@ -19,6 +19,7 @@ export function buildEvidence(
   method: EvidenceBundle["extraction"],
   prerequisites: string[],
   at: string,
+  contentDifficulty = false,
 ): EvidenceBundle {
   if (!validateDrafts(extraction, passages))
     throw new Error("Extraction references are not valid authorized passages");
@@ -58,6 +59,7 @@ export function buildEvidence(
       assessed.references,
       prerequisites,
       at,
+      contentDifficulty,
     );
     if (atom) atoms.push(atom);
   }

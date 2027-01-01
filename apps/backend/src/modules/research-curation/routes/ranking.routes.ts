@@ -11,6 +11,7 @@ import {
   ResearchMemory,
   ResearchOrchestration,
   ResearchHandoffGate,
+  LessonHandoffGate,
 } from "@baymax/research-curation-engine/services";
 import {
   validateRankRequest,
@@ -23,6 +24,7 @@ import {
   validateMemorySearch,
   validateResearchCycle,
   validateResearchFeedback,
+  validateLessonHandoff,
 } from "../http/request.validators.ts";
 import { runResearch } from "../http/errors.ts";
 import type { AppRuntime } from "../../../bootstrap/runtime.ts";
@@ -144,6 +146,17 @@ export function registerResearchRanking(
       runtime,
       Effect.flatMap(GapResolution, (service) =>
         service.resolve(userId, id, input),
+      ),
+    );
+  });
+  app.post(base + "/runs/:id/lesson-handoff", (req) => {
+    auth.owner(req);
+    const { id } = validateRunParams(req.params);
+    validateLessonHandoff(req.body);
+    return runResearch(
+      runtime,
+      Effect.flatMap(LessonHandoffGate, (service) =>
+        service.validate(userId, id),
       ),
     );
   });

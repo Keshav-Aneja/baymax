@@ -37,3 +37,7 @@ export const validateResearchCycle = (input: unknown) =>
   ResearchCycleRequest.parse(input);
 export const validateResearchFeedback = (input: unknown) =>
   ResearchFeedback.parse(input);
+
+const lessonHandoffRequest = z.object({}).strict();
+export const validateLessonHandoff = (input: unknown) =>
+  lessonHandoffRequest.parse(input === undefined ? {} : input);

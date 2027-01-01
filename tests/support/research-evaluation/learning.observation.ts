@@ -6,6 +6,8 @@ import type {
 import type {
   ShadowVerdict,
   CriterionAction,
+  LessonHandoff,
+  RunDecision,
 } from "@baymax/contracts/research-curation";
 import type { DiscoveryMatch } from "@baymax/contracts/knowledge-opportunities";
 import type { RankingDecision } from "@baymax/contracts/research-curation";
@@ -29,6 +31,8 @@ export interface LearningObservation extends CaseObservation {
   unassessedRuns: number;
   searchGroups: readonly SearchGroup[];
   criterionActions: readonly CriterionAction[];
+  lessonHandoffs: readonly LessonHandoff[];
+  lessonDecisions: readonly RunDecision[];
   pool: DiscoveryMatch[];
   ranking: RankingDecision[];
   questionPools: Map<string, DiscoveryMatch[]>;

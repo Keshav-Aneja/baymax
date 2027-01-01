@@ -12,3 +12,4 @@ export * from "./investigated-version";
 
 export * from "./coverage";
 export * from "./criterion-actions";
+export * from "./lesson";

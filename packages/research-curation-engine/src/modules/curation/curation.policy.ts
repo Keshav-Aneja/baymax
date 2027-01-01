@@ -57,19 +57,15 @@ const stableAtomKey = (item: CuratedAtom) =>
       .sort(),
   ]);
 
-export function curateKnowledge(
-  id: string,
+/** Shared hard gates, before either legacy atom budgeting or reviewed whole-unit selection. */
+export function collectEligibleAtoms(
   candidates: CurationInput[],
   input: ResearchInput,
   request: CurationRequest & { mode: KnowledgePackage["mode"] },
   at: string,
   stableSelection = false,
-): KnowledgePackage {
+) {
   const { context } = input;
-  const budget = Math.min(
-    request.maxMinutes,
-    context.effective.learningBudgetMinutes ?? request.maxMinutes,
-  );
   const knowledge = new Map(
     context.effective.knowledge.map((k) => [k.conceptId, k]),
   );
@@ -238,6 +234,28 @@ export function curateKnowledge(
         );
       });
     });
+  return { queues, decisions };
+}
+export function curateKnowledge(
+  id: string,
+  candidates: CurationInput[],
+  input: ResearchInput,
+  request: CurationRequest & { mode: KnowledgePackage["mode"] },
+  at: string,
+  stableSelection = false,
+): KnowledgePackage {
+  const { context } = input;
+  const budget = Math.min(
+    request.maxMinutes,
+    context.effective.learningBudgetMinutes ?? request.maxMinutes,
+  );
+  const { queues, decisions } = collectEligibleAtoms(
+    candidates,
+    input,
+    request,
+    at,
+    stableSelection,
+  );
   const sequence: CuratedAtom[] = [];
   const seen = new Set<string>();
   const everyPassage = candidates.flatMap((item) =>
@@ -288,6 +306,41 @@ export function curateKnowledge(
   sequence.sort(
     (a, b) => sequenceOrder[a.atom.type] - sequenceOrder[b.atom.type],
   );
+  return materializePackage(
+    id,
+    candidates,
+    input,
+    request,
+    at,
+    sequence,
+    decisions,
+  );
+}
+
+/** Build the immutable v1 internal package from the actual chosen atoms. */
+export function materializePackage(
+  id: string,
+  candidates: CurationInput[],
+  input: ResearchInput,
+  request: CurationRequest & { mode: KnowledgePackage["mode"] },
+  at: string,
+  sequence: CuratedAtom[],
+  decisions: CurationDecision[],
+): KnowledgePackage {
+  const { context } = input;
+  const budget = Math.min(
+    request.maxMinutes,
+    context.effective.learningBudgetMinutes ?? request.maxMinutes,
+  );
+  const knowledge = new Map(
+    context.effective.knowledge.map((k) => [k.conceptId, k]),
+  );
+  const mastered = (concept: string) => {
+    const k = knowledge.get(concept);
+    return (
+      k?.level === "mastered" && Date.parse(k.nextReviewAt) > Date.parse(at)
+    );
+  };
   const target = unique(sequence.flatMap((item) => item.atom.conceptIds));
   for (const { run } of candidates)
     if (!sequence.some((item) => item.runId === run.id))
@@ -349,7 +402,10 @@ export function curateKnowledge(
     ),
     decisions,
     maxMinutes: budget,
-    estimatedMinutes: budget - remaining,
+    estimatedMinutes: sequence.reduce(
+      (sum, item) => sum + item.estimatedMinutes,
+      0,
+    ),
     quality: sequence.length ? "qualified" : "blocked",
     createdAt: at,
   };

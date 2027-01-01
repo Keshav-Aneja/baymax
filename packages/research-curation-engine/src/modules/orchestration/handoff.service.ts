@@ -10,12 +10,17 @@ import {
 } from "../../shared/treatment.service.ts";
 import { attempt, now } from "../../shared/operation.ts";
 import { missing } from "../research/investigation-state.service.ts";
+import {
+  LessonHandoffGate,
+  isLessonPackage,
+} from "./lesson-handoff.service.ts";
 import { critiquePackage } from "./critic.policy.ts";
 const makeHandoff = Effect.gen(function* () {
   const treatment = yield* configuredTreatment;
   const store = yield* ResearchStore,
     memory = yield* ResearchMemory,
-    inputs = yield* ResearchInputs;
+    inputs = yield* ResearchInputs,
+    lessonGate = yield* LessonHandoffGate;
   return {
     validate: (userId: string, runId: string) =>
       Effect.gen(function* () {
@@ -88,6 +93,16 @@ const makeHandoff = Effect.gen(function* () {
           )
         )
           reasons.push("Run ownership or completion invalid");
+        const lessonCandidate = yield* attempt("handoff.lesson-policy", () =>
+          isLessonPackage(store, value),
+        );
+        if (lessonCandidate) {
+          const lesson = yield* Effect.either(
+            lessonGate.validate(userId, runId),
+          );
+          if (lesson._tag !== "Right" || lesson.right.status !== "ready")
+            reasons.push("Reviewed learning session is not ready");
+        }
         if (!value.sequence.some((item) => item.runId === runId))
           reasons.push("Requested run did not contribute selected knowledge");
         const ready = freshness.status === "current" && reasons.length === 0;

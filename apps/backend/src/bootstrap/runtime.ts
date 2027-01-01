@@ -29,9 +29,14 @@ import {
   Curator,
   ResearchMemory,
   ResearchHandoffGate,
+  LessonHandoffGate,
   ResearchOrchestration,
 } from "@baymax/research-curation-engine/services";
 import { synthesisAdvisorLayer } from "../modules/research-curation/adapters/synthesis-advisor.service.ts";
+import {
+  TeachingMaterials,
+  noTeachingMaterials,
+} from "@baymax/research-curation-engine/teaching-materials";
 import { noSynthesisAdvisor } from "@baymax/research-curation-engine/synthesis-advisor";
 import { claimExtractorLayer } from "../modules/research-curation/adapters/claim-extractor.service.ts";
 import { noClaimExtractor } from "@baymax/research-curation-engine/extractor";
@@ -60,6 +65,7 @@ export function createRuntime(
   searchConfig: SearchConfiguration = {},
   decisionObserver?: DecisionObserver,
   treatment: LearningTreatment = "legacy",
+  teachingMaterials: Layer.Layer<TeachingMaterials> = noTeachingMaterials,
 ) {
   const policy = LearningTreatment.parse(treatment);
   const agent =
@@ -111,6 +117,10 @@ export function createRuntime(
     Layer.provide(learner),
     Layer.provide(connectors),
   );
+  const lessonHandoff = LessonHandoffGate.layer.pipe(
+    Layer.provide(ResearchMemory.layer),
+    Layer.provide(Layer.succeed(ResearchLearningTreatment, policy)),
+  );
   const researchStages = Layer.mergeAll(
     CandidateRanking.layer.pipe(
       Layer.provide(Layer.succeed(ResearchLearningTreatment, policy)),
@@ -119,12 +129,15 @@ export function createRuntime(
     InvestigationEngine.layer.pipe(
       Layer.provide(Layer.succeed(ResearchLearningTreatment, policy)),
     ),
-    EvidenceEngine.layer,
+    EvidenceEngine.layer.pipe(
+      Layer.provide(Layer.succeed(ResearchLearningTreatment, policy)),
+    ),
     SynthesisEngine.layer,
     GapResolution.layer.pipe(
       Layer.provide(Layer.succeed(ResearchLearningTreatment, policy)),
     ),
     Curator.layer.pipe(
+      Layer.provide(lessonHandoff),
       Layer.provide(Layer.succeed(ResearchLearningTreatment, policy)),
     ),
     ResearchMemory.layer,
@@ -132,15 +145,18 @@ export function createRuntime(
   const handoff = ResearchHandoffGate.layer.pipe(
     Layer.provide(Layer.succeed(ResearchLearningTreatment, policy)),
     Layer.provide(researchStages),
+    Layer.provide(lessonHandoff),
   );
   const research = Layer.mergeAll(
     researchStages,
     handoff,
+    lessonHandoff,
     ResearchOrchestration.layer.pipe(
       Layer.provide(Layer.merge(researchStages, handoff)),
     ),
   ).pipe(
     Layer.provide(repositories),
+    Layer.provide(teachingMaterials),
     Layer.provide(
       researchInputLayer.pipe(
         Layer.provide(Layer.succeed(ResearchLearningTreatment, policy)),

@@ -1,3 +1,10 @@
+import { LessonHandoffGate } from "../orchestration/lesson-handoff.service.ts";
+import { TeachingMaterials } from "../../ports/teaching-materials.ts";
+import {
+  approvedMaterials,
+  loadResearchArtifacts,
+} from "./lesson-input.service.ts";
+import { selectLesson } from "./lesson-selection.policy.ts";
 import { memoryEntries } from "../memory/memory.policy.ts";
 import { Context, Effect, Layer } from "effect";
 import {
@@ -24,16 +31,21 @@ import { curateKnowledge, packageId } from "./curation.policy.ts";
 
 const makeCurator = Effect.gen(function* () {
   const treatment = yield* configuredTreatment;
-  const { stableSelection } = learningFeatures(treatment);
+  const { stableSelection, lessonSelection } = learningFeatures(treatment);
   const repository = yield* ResearchStore,
     inputs = yield* ResearchInputs,
-    retrieval = yield* ResearchRetrieval;
+    retrieval = yield* ResearchRetrieval,
+    materials = yield* TeachingMaterials,
+    lessonGate = yield* LessonHandoffGate;
   const inspect = (userId: string, runId: string) =>
-    attempt("curation.inspect", async () => {
-      const run = await repository.findRun(userId, runId);
-      if (!run) throw missing();
-      await requireTreatment(repository, run, treatment);
-      return (await repository.knowledgePackage(userId, runId)) ?? null;
+    Effect.gen(function* () {
+      const value = yield* attempt("curation.inspect", async () => {
+        const run = await repository.findRun(userId, runId);
+        if (!run) throw missing();
+        await requireTreatment(repository, run, treatment);
+        return (await repository.knowledgePackage(userId, runId)) ?? null;
+      });
+      return value ? yield* lessonGate.projectV1(value, runId) : null;
     });
   return {
     inspect,
@@ -55,7 +67,7 @@ const makeCurator = Effect.gen(function* () {
             return yield* Effect.fail(
               conflict("Run already curated in a different learning session"),
             );
-          return existing;
+          return yield* lessonGate.projectV1(existing, request.runIds[0] ?? "");
         }
         const candidates = yield* attempt("curation.load", async () => {
           const rows = [];
@@ -65,37 +77,7 @@ const makeCurator = Effect.gen(function* () {
             await requireTreatment(repository, run, treatment);
             if (run.status !== "curating")
               throw conflict("Gap resolution is required");
-            const [brief, synthesis, report, evidence, batch] =
-              await Promise.all([
-                repository.brief(userId, runId),
-                repository.synthesis(userId, runId),
-                repository.gapReport(userId, runId),
-                repository.evidenceBundle(userId, runId),
-                repository.findBatch(userId, run.rankingBatchId),
-              ]);
-            if (!brief || !synthesis || !report || !evidence || !batch)
-              throw conflict("Curation inputs incomplete");
-            rows.push({
-              run,
-              brief,
-              synthesis,
-              report,
-              bundles: [
-                evidence,
-                ...report.gaps.flatMap((gap) =>
-                  gap.followup
-                    ? [
-                        {
-                          ...gap.followup,
-                          atoms:
-                            gap.status === "resolved" ? gap.followup.atoms : [],
-                        },
-                      ]
-                    : [],
-                ),
-              ],
-              mode: batch.batch.request.mode,
-            });
+            rows.push(await loadResearchArtifacts(repository, userId, runId));
           }
           return rows;
         });
@@ -158,22 +140,49 @@ const makeCurator = Effect.gen(function* () {
             "Learner context changed during curation",
           );
         const at = yield* now;
+        const mode = request.mode ?? candidates[0]?.mode ?? "mastery";
+        const lessonInputs = lessonSelection
+          ? yield* Effect.forEach(
+              candidates,
+              (candidate) =>
+                Effect.gen(function* () {
+                  const objective = yield* attempt(
+                    "lesson.curation-objective",
+                    () => repository.runObjective(userId, candidate.run.id),
+                  );
+                  const reviewed = objective
+                    ? yield* approvedMaterials(
+                        userId,
+                        candidate.run,
+                        objective.planVersion,
+                        materials,
+                      )
+                    : [];
+                  return { ...candidate, objective, materials: reviewed };
+                }),
+              { concurrency: 2 },
+            )
+          : [];
+        const selected = lessonSelection
+          ? yield* attempt("lesson.curation-select", async () =>
+              selectLesson(id, lessonInputs, latest, { ...request, mode }, at),
+            )
+          : undefined;
         const value = yield* attempt("curation.validate", async () =>
           KnowledgePackage.parse(
-            curateKnowledge(
-              id,
-              candidates,
-              latest,
-              {
-                ...request,
-                mode: request.mode ?? candidates[0]?.mode ?? "mastery",
-              },
-              at,
-              stableSelection,
-            ),
+            selected?.package ??
+              curateKnowledge(
+                id,
+                candidates,
+                latest,
+                { ...request, mode },
+                at,
+                stableSelection,
+              ),
           ),
         );
-        return yield* attempt("curation.commit", () =>
+        const lessonDecisions = selected?.decisions;
+        const committed = yield* attempt("curation.commit", () =>
           repository.transaction(async (store) => {
             const prior = await store.knowledgePackage(
               userId,
@@ -204,8 +213,14 @@ const makeCurator = Effect.gen(function* () {
               }
             }
             await store.saveKnowledgePackage(value);
-            for (const entry of memoryEntries(value, at))
-              await store.saveMemoryEntry(entry);
+            if (lessonDecisions)
+              await store.saveLessonDecisions(value, lessonDecisions);
+            if (
+              !lessonDecisions ||
+              lessonDecisions.every((d) => d.verdict.status === "ready")
+            )
+              for (const entry of memoryEntries(value, at))
+                await store.saveMemoryEntry(entry);
             await store.savePackageFreshness(userId, {
               packageId: value.id,
               version: value.version,
@@ -219,6 +234,7 @@ const makeCurator = Effect.gen(function* () {
             return value;
           }),
         );
+        return yield* lessonGate.projectV1(committed, request.runIds[0] ?? "");
       }),
   };
 });

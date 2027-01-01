@@ -14,11 +14,14 @@ export const LearningTreatment = z.enum([
   "phase04-score",
   "phase04-diversity",
   "phase04",
+  "phase05-shadow",
+  "phase05",
 ]);
 export type LearningTreatment = z.infer<typeof LearningTreatment>;
 
 export function learningFeatures(treatment: LearningTreatment) {
-  const targeted = treatment.startsWith("phase04");
+  const lesson = treatment.startsWith("phase05");
+  const targeted = treatment.startsWith("phase04") || lesson;
   return {
     knowledgeEvidence: treatment !== "legacy" && treatment !== "r-evidence",
     researchEvidence: treatment !== "legacy" && treatment !== "k-evidence",
@@ -30,8 +33,11 @@ export function learningFeatures(treatment: LearningTreatment) {
     objectivePlans: treatment === "phase03" || targeted,
     targeted,
     answerability: targeted && treatment !== "phase04-groups",
-    diversity: treatment === "phase04-diversity" || treatment === "phase04",
-    criterionRepair: treatment === "phase04",
+    diversity:
+      treatment === "phase04-diversity" || treatment === "phase04" || lesson,
+    criterionRepair: treatment === "phase04" || lesson,
+    contentDifficulty: lesson,
+    lessonSelection: treatment === "phase05",
     stableSelection:
       treatment === "stable-selection" ||
       treatment === "phase02" ||

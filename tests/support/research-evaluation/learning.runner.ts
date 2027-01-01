@@ -3,6 +3,8 @@ import { Effect } from "effect";
 import { postgresRepositories } from "@baymax/persistence/postgres";
 import { KnowledgeStore } from "@baymax/knowledge-opportunity-engine/ports";
 import { shadowVerdict } from "@baymax/research-curation-engine/policies/coverage";
+import { loadResearchArtifacts } from "../../../packages/research-curation-engine/src/modules/curation/lesson-input.service.ts";
+import { selectLesson } from "@baymax/research-curation-engine/policies/lesson-selection";
 import { ResearchStore } from "@baymax/research-curation-engine/ports";
 import { learningFeatures } from "@baymax/contracts/learning-engine/treatment";
 import {
@@ -16,6 +18,7 @@ import {
 } from "@baymax/contracts/knowledge-opportunities";
 import {
   RankingBatch,
+  LessonHandoff,
   ResearchCycle,
 } from "@baymax/contracts/research-curation";
 import { LearnerContext } from "@baymax/contracts/user-preference-engine";
@@ -349,6 +352,83 @@ export async function runLearningCase(
           ).pipe(Effect.provide(postgresRepositories(db.url))),
         )
       : { searchGroups: [], criterionActions: [] };
+    const lessonContext =
+      trial.treatment === "phase05-shadow"
+        ? LearnerContext.parse(await call("/context"))
+        : context;
+    const lessonHandoffs = learningFeatures(trial.treatment ?? "legacy")
+      .lessonSelection
+      ? await Promise.all(
+          cycle.runIds.map(async (id) =>
+            LessonHandoff.parse(
+              await call("/research/runs/" + id + "/lesson-handoff", {}),
+            ),
+          ),
+        )
+      : [];
+    const lessonDecisions = learningFeatures(trial.treatment ?? "legacy")
+      .lessonSelection
+      ? await Effect.runPromise(
+          Effect.flatMap(ResearchStore, (store) =>
+            Effect.promise(async () => {
+              const results = (
+                await Promise.all(
+                  cycle.runIds.map((id) => store.lessonDecisions(userId, id)),
+                )
+              ).flat();
+              return [...new Map(results.map((r) => [r.runId, r])).values()];
+            }),
+          ).pipe(Effect.provide(postgresRepositories(db.url))),
+        )
+      : trial.treatment === "phase05-shadow"
+        ? await Effect.runPromise(
+            Effect.gen(function* () {
+              const store = yield* ResearchStore;
+              const knowledge = yield* KnowledgeStore;
+              const artifacts = yield* Effect.promise(async () => {
+                const out = [];
+                for (const id of cycle.runIds) {
+                  if (!(await store.knowledgePackage(userId, id))) continue;
+                  const artifact = await loadResearchArtifacts(
+                    store,
+                    userId,
+                    id,
+                  );
+                  const objective = await store.runObjective(userId, id);
+                  out.push({ ...artifact, objective, materials: [] });
+                }
+                return out;
+              });
+              if (!artifacts.length) return [];
+              const prerequisites = yield* Effect.promise(() =>
+                knowledge.prerequisites(userId),
+              );
+              return selectLesson(
+                "shadow-evaluation",
+                artifacts,
+                {
+                  context: lessonContext,
+                  opportunities,
+                  eligibleIds: opportunities.map((o) => o.id),
+                  prerequisites,
+                  evaluations: [],
+                },
+                {
+                  runIds: artifacts.map((a) => a.run.id),
+                  maxMinutes: minutes,
+                  mode: "mastery",
+                },
+                new Date().toISOString(),
+              ).decisions;
+            }).pipe(Effect.provide(postgresRepositories(db.url))),
+          )
+        : [];
+    if (trial.treatment === "phase05") {
+      assert.ok(
+        lessonHandoffs.every((h) => h.status === "blocked" && !("units" in h)),
+        "Unreviewed material cannot yield learner units",
+      );
+    }
     const unassessedRuns = runs.filter(
       (run) =>
         !objectiveShadows.some(
@@ -360,6 +440,8 @@ export async function runLearningCase(
       trial,
       objectiveShadows,
       ...diagnostics,
+      lessonHandoffs,
+      lessonDecisions,
       unassessedRuns,
       decisionTrace,
       durableInvestigatedVersions,

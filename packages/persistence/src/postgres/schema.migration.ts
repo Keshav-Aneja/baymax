@@ -19,6 +19,8 @@ import { vectorSchema } from "../modules/knowledge-opportunities/embedding.migra
 
 import { criterionGapsSchema } from "../modules/research-curation/criterion-gaps.migration.ts";
 
+import { lessonSchema } from "../modules/research-curation/lesson.migration.ts";
+
 const migrations = [
   { version: 1, sql: learnerSchema },
   { version: 2, sql: corpusSchema },
@@ -35,6 +37,7 @@ const migrations = [
   { version: 13, sql: investigatedVersionsSchema },
   { version: 14, sql: objectivesSchema },
   { version: 15, sql: criterionGapsSchema },
+  { version: 16, sql: lessonSchema },
 ] as const;
 
 export async function migratePostgres(

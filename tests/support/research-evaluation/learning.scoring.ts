@@ -331,6 +331,27 @@ export function scoreLearning(
       hadRun: Boolean(verdict.runId),
     })),
     unassessedRuns: obs.unassessedRuns,
+    learnerHandoffs: obs.lessonHandoffs.map((h) => ({
+      status: h.status,
+      reason: h.status === "blocked" ? h.reason : undefined,
+      nextAction: h.status === "blocked" ? h.nextAction : undefined,
+      units: h.status === "blocked" ? 0 : h.units.length,
+      gaps: h.gaps.map((g) => ({ reason: g.reason, nextAction: g.nextAction })),
+      remainingFacets: h.parentRemainder.facetIds.length,
+      pendingClauses: h.parentRemainder.pendingClauseIds.length,
+    })),
+    learnerDecisions: obs.lessonDecisions.map((d) => ({
+      status: d.verdict.status,
+      reason: d.verdict.status === "blocked" ? d.verdict.reason : undefined,
+      researchSupported: d.research.facets.filter(
+        (f) => f.state === "supported",
+      ).length,
+      deliveredSupported: d.delivery.facets.filter(
+        (f) => f.state === "supported",
+      ).length,
+      units: d.units.length,
+    })),
+
     groupCount: obs.searchGroups.length,
     criterionRepairs: obs.criterionActions.map((a) => ({
       ordinal: a.ordinal,

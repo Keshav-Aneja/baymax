@@ -37,7 +37,8 @@ import { checkpointGap } from "./gap-settlement.handler.ts";
 
 const makeGapResolution = Effect.gen(function* () {
   const treatment = yield* configuredTreatment;
-  const { uniqueSlots, criterionRepair } = learningFeatures(treatment);
+  const { uniqueSlots, criterionRepair, contentDifficulty } =
+    learningFeatures(treatment);
   const repository = yield* ResearchStore,
     inputs = yield* ResearchInputs,
     retrieval = yield* ResearchRetrieval;
@@ -284,6 +285,7 @@ const makeGapResolution = Effect.gen(function* () {
                           .map((p) => p.prerequisiteConceptId)
                       : []),
                   finishedAt,
+                  contentDifficulty,
                 );
                 const bundle = { ...supplemental, runId };
                 const freshFollowup = yield* evidenceCurrent(

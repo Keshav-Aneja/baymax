@@ -21,6 +21,11 @@ import {
 import { currentOpportunity } from "../research/investigation.policy.ts";
 import { extractPassages, matchesOriginal } from "./passages.policy.ts";
 import { extractClaims, validateDrafts } from "./extraction.policy.ts";
+import { learningFeatures } from "@baymax/contracts/learning-engine/treatment";
+import {
+  configuredTreatment,
+  requireTreatment,
+} from "../../shared/treatment.service.ts";
 import { buildEvidence } from "./evidence-build.policy.ts";
 
 async function evidenceGuard(
@@ -40,6 +45,8 @@ async function evidenceGuard(
   return run;
 }
 const makeEvidence = Effect.gen(function* () {
+  const treatment = yield* configuredTreatment;
+  const { contentDifficulty } = learningFeatures(treatment);
   const repository = yield* ResearchStore,
     inputs = yield* ResearchInputs,
     retrieval = yield* ResearchRetrieval,
@@ -62,6 +69,7 @@ const makeEvidence = Effect.gen(function* () {
             repository.transaction(async (store) => {
               const run = await store.findRun(userId, runId);
               if (!run) throw missing();
+              await requireTreatment(store, run, treatment);
               if (!["analyzing", "verifying"].includes(run.status))
                 throw conflict(
                   "Run must finish research retrieval before evidence evaluation",
@@ -263,6 +271,7 @@ const makeEvidence = Effect.gen(function* () {
                 method,
                 prerequisites,
                 at,
+                contentDifficulty,
               );
               return yield* attempt("evidence.commit", () =>
                 repository.transaction(async (store) => {

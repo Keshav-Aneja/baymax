@@ -11,6 +11,7 @@ import type {
   ResearchMemory,
   ResearchOrchestration,
   ResearchHandoffGate,
+  LessonHandoffGate,
 } from "@baymax/research-curation-engine/services";
 import type { AppRuntime } from "../../../bootstrap/runtime.ts";
 export const researchStatus: Record<ResearchError["kind"], number> = {
@@ -34,6 +35,7 @@ export async function runResearch<A>(
     | ResearchMemory
     | ResearchOrchestration
     | ResearchHandoffGate
+    | LessonHandoffGate
   >,
 ): Promise<A> {
   const result = await runtime.runPromise(Effect.either(effect));

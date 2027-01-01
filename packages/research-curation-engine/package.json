@@ -30,7 +30,13 @@
     "./policies/document-allocation": "./src/modules/research/document-allocation.policy.ts",
     "./policies/criterion-support": "./src/modules/evidence/criterion-support.policy.ts",
     "./policies/coverage": "./src/modules/curation/coverage.policy.ts",
-    "./policies/criterion-repair": "./src/modules/gaps/criterion-repair.policy.ts"
+    "./policies/criterion-repair": "./src/modules/gaps/criterion-repair.policy.ts",
+    "./teaching-materials": "./src/ports/teaching-materials.ts",
+    "./policies/teaching-level": "./src/modules/evidence/teaching-level.policy.ts",
+    "./policies/lesson-selection": "./src/modules/curation/lesson-selection.policy.ts",
+    "./policies/reviewed-unit": "./src/modules/curation/reviewed-unit.policy.ts",
+    "./policies/lesson-critic": "./src/modules/orchestration/lesson-critic.policy.ts",
+    "./policies/lesson-handoff": "./src/modules/orchestration/lesson-handoff.policy.ts"
   },
   "scripts": {
     "build": "tsc --noEmit",

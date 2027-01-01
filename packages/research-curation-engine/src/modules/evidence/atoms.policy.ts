@@ -6,6 +6,7 @@ import type {
   ResearchRun,
 } from "@baymax/contracts/research-curation";
 import { sourceCoverageGap } from "./coverage-gap.policy.ts";
+import { contentLevel } from "./teaching-level.policy.ts";
 import { evidenceId } from "./passages.policy.ts";
 function atomType(statement: string): KnowledgeAtom["type"] {
   if (/\b(?:trade.?off|however|cost|exchange)\b/i.test(statement))
@@ -26,6 +27,7 @@ export function atomFor(
   references: EvidenceReference[],
   prerequisiteConceptIds: string[],
   at: string,
+  contentDifficulty = false,
 ): KnowledgeAtom | undefined {
   if (
     assessment.status !== "supported" ||
@@ -35,6 +37,7 @@ export function atomFor(
     return undefined;
   const support = references.filter((ref) => ref.relationship === "supports");
   if (!support.length) return undefined;
+  const level = contentDifficulty ? contentLevel(claim.statement) : undefined;
   return {
     id: evidenceId("atom", [claim.id, 1]),
     version: 1,
@@ -50,8 +53,11 @@ export function atomFor(
       "Not independently verified as an empirical fact",
       "Preserve original source context; no generalization",
     ],
-    difficulty:
-      run.depth === "deep"
+    difficulty: level
+      ? level === "unknown"
+        ? "intermediate"
+        : level
+      : run.depth === "deep"
         ? "technical"
         : run.depth === "standard"
           ? "intermediate"

@@ -8,3 +8,5 @@ export { Curator } from "../modules/curation/curation.service.ts";
 export { ResearchMemory } from "../modules/memory/memory.service.ts";
 export { ResearchHandoffGate } from "../modules/orchestration/handoff.service.ts";
 export { ResearchOrchestration } from "../modules/orchestration/orchestration.service.ts";
+
+export { LessonHandoffGate } from "../modules/orchestration/lesson-handoff.service.ts";
