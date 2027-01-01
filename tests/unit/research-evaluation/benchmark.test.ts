@@ -182,3 +182,128 @@ test("baseline comparison validates corpus identity and does not invent deltas f
     }),
   );
 });
+
+test("semantic evaluator excludes other-owner content and uses exact verdict IDs", async () => {
+  const { semanticInput } =
+    await import("../../support/research-evaluation/semantic.mappers.ts");
+  const { validateVerdict } =
+    await import("../../support/research-evaluation/semantic.validators.ts");
+  const scenario = benchmarkCases.find((c) => c.id === "private-scope");
+  assert.ok(scenario);
+  const input = semanticInput(scenario, emptyObservation());
+  const prompt = input.messages[1]?.content ?? "";
+  for (const source of scenario.sources.filter(
+    (s) => s.owner === "other" || s.relevance === "forbidden",
+  ))
+    assert.equal(prompt.includes(source.text), false);
+  assert.ok(input.findingIds.length);
+  const verdict = {
+    findings: input.findingIds.map((id) => ({
+      id,
+      verdict: "missed" as const,
+      reason: "No research delivered",
+    })),
+    claims: [],
+  };
+  assert.deepEqual(validateVerdict(verdict, input.findingIds, []), verdict);
+  assert.throws(
+    () => validateVerdict({ ...verdict, findings: [] }, input.findingIds, []),
+    /missing/,
+  );
+  assert.throws(
+    () =>
+      validateVerdict(
+        {
+          ...verdict,
+          findings: [
+            ...verdict.findings,
+            { id: "invented", verdict: "missed", reason: "invalid" },
+          ],
+        },
+        input.findingIds,
+        [],
+      ),
+    /invented/,
+  );
+});
+
+test("semantic evaluator uses the shared client, explicit direct endpoint and bounded provider usage", async () => {
+  const { createSemanticJudge } =
+    await import("../../support/research-evaluation/semantic.service.ts");
+  const { semanticInput } =
+    await import("../../support/research-evaluation/semantic.mappers.ts");
+  const scenario = benchmarkCases[0];
+  assert.ok(scenario);
+  const observation = emptyObservation();
+  const input = semanticInput(scenario, observation);
+  const verdict = {
+    findings: input.findingIds.map((id) => ({
+      id,
+      verdict: "missed",
+      reason: "No research delivered",
+    })),
+    claims: [],
+  };
+  let calls = 0;
+  const transport: typeof fetch = async (target, init) => {
+    calls++;
+    assert.equal(
+      String(target),
+      "https://opencode.ai/inference/openai/v1/chat/completions",
+    );
+    assert.equal(init?.redirect, "error");
+    assert.equal(
+      new Headers(init?.headers).get("Authorization"),
+      "Bearer fake-test-key",
+    );
+    assert.equal(typeof init?.body, "string");
+    const request = JSON.parse(String(init?.body));
+    assert.equal(request.model, "deepseek-v4.1-flash");
+    assert.equal(request.max_tokens, 2400);
+    assert.equal(request.max_completion_tokens, undefined);
+    assert.deepEqual(request.thinking, { type: "disabled" });
+    assert.equal(request.tools, undefined);
+    return Response.json({
+      choices: [{ message: { content: JSON.stringify(verdict) } }],
+      usage: {
+        prompt_tokens: 100,
+        completion_tokens: 30,
+        cost: 0.00001,
+        opencode: { billing_source: "balance" },
+      },
+    });
+  };
+  const judge = createSemanticJudge("fake-test-key", transport);
+  for (let i = 0; i < 20; i++)
+    assert.equal(
+      (await judge.judge(scenario, observation)).caseId,
+      scenario.id,
+    );
+  await assert.rejects(judge.judge(scenario, observation));
+  assert.equal(calls, 20);
+  assert.equal(judge.usage().attempts, 20);
+  assert.equal(judge.usage().inputTokens, 2000);
+  assert.equal(judge.usage().outputTokens, 600);
+  assert.ok(judge.usage().reservedPeakCostMicros <= 150000);
+  assert.throws(() => createSemanticJudge(""));
+});
+
+test("semantic evaluator refuses missing provider usage, authentication failures and retries", async () => {
+  const { createSemanticJudge } =
+    await import("../../support/research-evaluation/semantic.service.ts");
+  const scenario = benchmarkCases[0];
+  assert.ok(scenario);
+  for (const response of [
+    Response.json({ choices: [{ message: { content: "{}" } }] }),
+    new Response("provider error", { status: 401 }),
+  ]) {
+    let calls = 0;
+    const judge = createSemanticJudge("fake-test-key", async () => {
+      calls++;
+      return response;
+    });
+    await assert.rejects(judge.judge(scenario, emptyObservation()));
+    assert.equal(calls, 1);
+    assert.equal(judge.usage().attempts, 1);
+  }
+});

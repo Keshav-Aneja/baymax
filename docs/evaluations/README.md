@@ -55,3 +55,13 @@ These documented misses are useful research-quality baseline findings, not a rea
 The current runner is model-free by design. For the next controlled run, explicitly configure an authorized model endpoint and immutable model ID through the shared AgentClient (including bounded token and cost policies); use the same fixture objectives, preserve all provider/schema failures and report fallbacks explicitly. Keep live-provider trials separate from deterministic CI. For live web data, track access/rights, retrieval timestamps, content versions and evaluation cutoff. Never publish provider secrets or private user content in benchmark reports.
 
 Phase 1 then adds the shared Research Gateway and authorized free search adapters. Evaluate relevance gains, quality regressions and usage independently before adding additional capabilities. See [ADR 0020](../adr/0020-research-evaluation-baseline.md).
+
+### Opt-in semantic judgment
+
+Run the existing deterministic checks with a separately configured OpenCode Console API key (`BAYMAX_MODEL_KEY` in the process environment, never in source), then opt in with:
+
+```sh
+npm run eval:research -- --semantic --baseline docs/evaluations/phase-0-baseline.json
+```
+
+The manual **Semantic research evaluation** GitHub workflow accepts the repository Actions secret of the same name, executes only from trusted main, and saves a separate report artifact. The paid DeepSeek Flash model uses the standard OpenCode Console endpoint supplied by the repository owner; it may charge prepaid balance rather than the Go subscription. No credit purchases. No provider fallback or automatic retries. Uses at most 20 model calls and a $0.15 peak-price estimated cap. The original deterministic report remains immutable; semantic findings are advisory and restricted to synthetic fixtures, not real-world research or model-assisted generation. The report records raw typed judgments and token usage.

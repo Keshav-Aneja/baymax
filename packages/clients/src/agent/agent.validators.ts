@@ -4,6 +4,8 @@ export const AgentProviderConfig = z.object({
   baseUrl: z.string().url(),
   model: z.string().min(1),
   apiKey: z.string().optional(),
+  protocol: z.enum(["openai", "deepseek"]).optional(),
+  timeoutMs: z.number().int().min(1).max(120_000).optional(),
   researchPricing: z
     .object({
       inputMicrosPerMillion: z.number().int().min(0).max(100_000_000_000),

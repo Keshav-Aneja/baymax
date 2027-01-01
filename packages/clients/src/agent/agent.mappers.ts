@@ -19,14 +19,19 @@ export function toCompletionRequest(
     ...(config.apiKey
       ? { headers: { Authorization: "Bearer " + config.apiKey } }
       : {}),
-    timeoutMs: 20_000,
+    timeoutMs: config.timeoutMs ?? 20_000,
     body: {
       model: config.model,
       response_format: { type: "json_object" },
       temperature: 0,
+      ...(config.protocol === "deepseek"
+        ? { thinking: { type: "disabled" } }
+        : {}),
       ...(maxOutputTokens === undefined
         ? {}
-        : { max_completion_tokens: maxOutputTokens }),
+        : config.protocol === "deepseek"
+          ? { max_tokens: maxOutputTokens }
+          : { max_completion_tokens: maxOutputTokens }),
       messages,
     },
   };
