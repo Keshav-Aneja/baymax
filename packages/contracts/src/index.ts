@@ -6,7 +6,9 @@ import { InteractionAction, InteractionMetadata, BehaviourDimension, BehaviourSi
 export * from './behaviour';
 import { KnowledgeState, KnowledgeGap } from './knowledge';
 export * from './knowledge';
-export const contractVersion = 4 as const;
+import { ContextEntry, ContextSetting } from './temporal';
+export * from './temporal';
+export const contractVersion = 5 as const;
 export const Id = z.string().min(1).max(120).regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]*$/);
 export const CanonicalId = z.string().min(1).max(100).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 export const IsoTime = z.string().datetime({offset:true});
@@ -16,6 +18,8 @@ export const TopicInput = z.object({id:CanonicalId,kind:z.enum(['topic','concept
 export type Topic = z.infer<typeof TopicInput>;
 
 export const EventInput = z.discriminatedUnion('type',[
+  z.object({...originFields,type:z.literal('context.set'),setting:ContextSetting}).strict(),
+  z.object({...originFields,type:z.literal('context.cleared'),key:Id}).strict(),
   z.object({...originFields,type:z.literal('assessment.answered'),questionId:Id,choiceIndex:z.number().int().min(0).max(5)}).strict(),
   z.object({...originFields,type:z.literal('interaction.observed'),topicId:CanonicalId,contentId:Id,action:InteractionAction,metadata:InteractionMetadata.default({})}).strict(),
   z.object({...originFields,type:z.literal('behaviour.corrected'),dimension:BehaviourDimension,key:z.string().min(1).max(220),ignored:z.boolean()}).strict(),
@@ -33,7 +37,7 @@ export const LearnerProfile = z.object({
   userId:Id,version:z.number().int().nonnegative(),updatedAt:IsoTime,
   preferences:z.array(Preference),
   // These independent dimensions have explicit empty initial states. Later phases own their semantics.
-  goals:z.array(Goal),sourcePreferences:z.array(SourcePreference).default([]),contentPreferences:ContentPreferences.default({}),knowledge:z.array(KnowledgeState),behaviour:z.array(BehaviourSignal),behaviourCorrections:z.array(BehaviourCorrection).default([]),context:z.array(z.unknown()),exploration:z.array(z.unknown()),
+  goals:z.array(Goal),sourcePreferences:z.array(SourcePreference).default([]),contentPreferences:ContentPreferences.default({}),knowledge:z.array(KnowledgeState),behaviour:z.array(BehaviourSignal),behaviourCorrections:z.array(BehaviourCorrection).default([]),context:z.array(ContextEntry),exploration:z.array(z.unknown()),
 });
 export type LearnerProfile = z.infer<typeof LearnerProfile>;
 export type Preference = z.infer<typeof Preference>;
@@ -41,6 +45,6 @@ export const EventResult = z.object({eventId:Id,outcome:z.enum(['recorded','appl
 export type EventResult = z.infer<typeof EventResult>;
 export const Evidence = z.object({id:Id,userId:Id,actor:z.enum(['user','agent']),event:EventInput,recordedAt:IsoTime,outcome:EventResult.shape.outcome,profileVersion:z.number().int().nonnegative()});
 export type Evidence = z.infer<typeof Evidence>;
-export const LearnerContext = z.object({contractVersion:z.literal(contractVersion),profile:LearnerProfile,topics:z.array(TopicInput),evidenceIds:z.array(Id),effective:z.object({interests:z.array(Preference),exclusions:z.array(CanonicalId),goals:z.array(Goal),sources:z.array(SourcePreference),content:ContentPreferences,behaviour:z.array(BehaviourSignal),knowledge:z.array(KnowledgeState),knowledgeGaps:z.array(KnowledgeGap)})});
+export const LearnerContext = z.object({contractVersion:z.literal(contractVersion),profile:LearnerProfile,topics:z.array(TopicInput),evidenceIds:z.array(Id),effective:z.object({interests:z.array(Preference),exclusions:z.array(CanonicalId),goals:z.array(Goal),sources:z.array(SourcePreference),content:ContentPreferences,behaviour:z.array(BehaviourSignal),knowledge:z.array(KnowledgeState),knowledgeGaps:z.array(KnowledgeGap),context:z.array(ContextEntry),focusPriorities:z.array(CanonicalId),learningBudgetMinutes:z.number().int().positive().nullable()})});
 export type LearnerContext = z.infer<typeof LearnerContext>;
 export interface ContextBuilder { build(userId:string,version?:number):LearnerContext }

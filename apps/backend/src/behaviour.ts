@@ -17,6 +17,7 @@ export class BehaviourAnalyzer {
    if(!existing||priority>existing.rank||(priority===existing.rank&&Date.parse(sample.time)>=Date.parse(existing.time)))bucket.samples.set(event.contentId,sample);
   }
   for(const e of events){
+   if(e.metadata.scope==='temporary')continue;
    const value=weight[e.action];
    add('topic',e.topicId,e.topicId,e,value,rank[e.action]);
    if(e.metadata.source){const source=e.metadata.source;add('source',source.kind+':'+normalize(source.name),source.name,e,value,rank[e.action]);}

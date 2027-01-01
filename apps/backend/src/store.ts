@@ -1,3 +1,4 @@
+import { ActiveFocusAnalyzer, activeContext, inferenceFresh } from './temporal.ts';
 import { KnowledgeEvaluator, knowledgeGaps, grade } from './knowledge.ts';
 import { applyBehaviour, effectiveBehaviour } from './behaviour.ts';
 import { DatabaseSync } from 'node:sqlite';
@@ -188,6 +189,23 @@ export class IntelligenceStore implements ContextBuilder {
         this.db.prepare('INSERT INTO profile_versions(user_id,version,snapshot,event_id) VALUES(?,?,?,?)').run(userId,nextVersion,JSON.stringify(profile),event.id);
         outcome='applied';
       }
+      if(event.type==='context.set'||event.type==='context.cleared'){
+        if(event.type==='context.set'){
+          const setting=event.setting;
+          if(setting.kind==='focus'&&!setting.topicId)throw new DomainError(400,'Focus requires a canonical topic');
+          if(setting.topicId&&!this.db.prepare('SELECT id FROM topics WHERE id=?').get(setting.topicId))throw new DomainError(400,'Unknown context topic');
+          if(setting.key.startsWith('auto-'))throw new DomainError(400,'Reserved context key');
+          if(setting.kind!=='session'&&(setting.budgetMinutes!==undefined||setting.depthOverride!==undefined))throw new DomainError(400,'Budget/depth override requires session context');
+          const {ttlMinutes,...fields}=setting;const at=now();
+          profile.context=profile.context.filter(c=>c.key!==setting.key);
+          profile.context.push({...fields,origin:'explicit',status:'active',updatedAt:at,expiresAt:new Date(Date.parse(at)+ttlMinutes*60000).toISOString(),evidenceIds:[event.id]});
+        }else{
+          const existing=profile.context.find(c=>c.key===event.key);if(!existing)throw new DomainError(404,'Context entry not found');
+          profile.context=profile.context.filter(c=>c.key!==event.key);profile.context.push({...existing,status:'cleared',updatedAt:now(),evidenceIds:[...existing.evidenceIds,event.id]});
+        }
+        nextVersion=profile.version+1;profile.version=nextVersion;profile.updatedAt=now();
+        this.db.prepare('INSERT INTO profile_versions(user_id,version,snapshot,event_id) VALUES(?,?,?,?)').run(userId,nextVersion,JSON.stringify(profile),event.id);outcome='applied';
+      }
       if(event.type==='interaction.observed'||event.type==='behaviour.corrected'){
         if(event.type==='behaviour.corrected'){
           if(!profile.behaviour.some(s=>s.dimension===event.dimension&&s.key===event.key))throw new DomainError(404,'Behaviour signal not found');
@@ -198,6 +216,10 @@ export class IntelligenceStore implements ContextBuilder {
         const interactions=this.db.prepare("SELECT event FROM evidence WHERE user_id=? AND json_extract(event,'$.type')='interaction.observed' ORDER BY rowid").all(userId).map(r=>parse<Extract<IntelligenceEvent,{type:'interaction.observed'}>>(r.event));
         if(event.type==='interaction.observed')interactions.push(event);
         applyBehaviour(profile,interactions,now());
+        if(event.type==='interaction.observed'){
+          const observations=this.db.prepare("SELECT event,recorded_at FROM evidence WHERE user_id=? AND json_extract(event,'$.type')='interaction.observed' ORDER BY rowid").all(userId).map(r=>({event:parse<Extract<IntelligenceEvent,{type:'interaction.observed'}>>(r.event),recordedAt:String(r.recorded_at)}));
+          observations.push({event,recordedAt:now()});new ActiveFocusAnalyzer().analyze(profile,observations,now());
+        }
         nextVersion=profile.version+1;profile.version=nextVersion;profile.updatedAt=now();
         this.db.prepare('INSERT INTO profile_versions(user_id,version,snapshot,event_id) VALUES(?,?,?,?)').run(userId,nextVersion,JSON.stringify(profile),event.id);
         outcome='applied';
@@ -219,17 +241,20 @@ export class IntelligenceStore implements ContextBuilder {
     // Registry is append-only. Include only referenced topics and their immutable ancestors.
     const registry=new Map(this.topics().map(t=>[t.id,t]));
     const selected=new Map<string,Topic>();
-    for(const id of [...profile.preferences.map(p=>p.topicId),...profile.goals.map(g=>g.topicId),...profile.knowledge.map(k=>k.conceptId),...profile.behaviour.filter(s=>s.dimension==='topic'||s.dimension==='depth').map(s=>s.key)]){
+    for(const id of [...profile.preferences.map(p=>p.topicId),...profile.goals.map(g=>g.topicId),...profile.knowledge.map(k=>k.conceptId),...profile.context.flatMap(c=>c.topicId?[c.topicId]:[]),...profile.behaviour.filter(s=>s.dimension==='topic'||s.dimension==='depth').map(s=>s.key)]){
       let topic=registry.get(id);
       while(topic&&!selected.has(topic.id)){selected.set(topic.id,topic);topic=topic.parentId?registry.get(topic.parentId):undefined;}
     }
-    const active=profile.preferences.filter(p=>p.status==='active');
+    const asOf=version===undefined?now():profile.updatedAt;
+    const fresh=(ids:string[])=>inferenceFresh(ids.flatMap(id=>{const e=this.findEvidence(userId,id);return e&&e.profileVersion<=profile.version?[Date.parse(e.recordedAt)>Date.parse(asOf)?asOf:e.recordedAt]:[];}),asOf);
+    const active=profile.preferences.filter(p=>p.status==='active'&&(p.origin==='explicit'||fresh(p.evidenceIds)));
     const exclusions=active.filter(p=>p.value==='excluded').map(p=>p.topicId);
     // Explicit exclusions also suppress goals within descendant topics.
     const blocked=(id:string)=>{let t=registry.get(id);while(t){if(exclusions.includes(t.id))return true;t=t.parentId?registry.get(t.parentId):undefined;}return false;};
+    const temporal=activeContext(profile,asOf,blocked);
     const activeConcepts=[...active.filter(p=>p.value==='interested').map(p=>p.topicId),...profile.goals.filter(g=>g.status==='active').map(g=>g.topicId)].filter(id=>registry.get(id)?.kind==='concept'&&!blocked(id));
-    const effective={knowledge:profile.knowledge.filter(k=>!blocked(k.conceptId)),knowledgeGaps:knowledgeGaps(profile,activeConcepts,version===undefined?now():profile.updatedAt).filter(g=>!blocked(g.conceptId)),interests:active.filter(p=>p.value==='interested'&&!blocked(p.topicId)),exclusions,goals:profile.goals.filter(g=>g.status==='active'&&!blocked(g.topicId)),sources:profile.sourcePreferences.filter(p=>p.value!=='neutral'),content:profile.contentPreferences,behaviour:effectiveBehaviour(profile,blocked)};
-    const evidenceIds=[...new Set([...profile.preferences,...profile.goals,...profile.sourcePreferences,...Object.values(profile.contentPreferences),...profile.behaviour,...profile.behaviourCorrections,...profile.knowledge].flatMap(p=>p.evidenceIds))];
+    const effective={knowledge:profile.knowledge.filter(k=>!blocked(k.conceptId)),knowledgeGaps:knowledgeGaps(profile,activeConcepts,version===undefined?now():profile.updatedAt).filter(g=>!blocked(g.conceptId)),interests:active.filter(p=>p.value==='interested'&&!blocked(p.topicId)),exclusions,goals:profile.goals.filter(g=>g.status==='active'&&!blocked(g.topicId)),sources:profile.sourcePreferences.filter(p=>p.value!=='neutral'),content:{...profile.contentPreferences,...(temporal.depthOverride?{depth:temporal.depthOverride}:{})},behaviour:effectiveBehaviour(profile,blocked).filter(s=>fresh(s.evidenceIds)),context:temporal.context,focusPriorities:temporal.focusPriorities,learningBudgetMinutes:temporal.learningBudgetMinutes};
+    const evidenceIds=[...new Set([...profile.preferences,...profile.goals,...profile.sourcePreferences,...Object.values(profile.contentPreferences),...profile.behaviour,...profile.behaviourCorrections,...profile.knowledge,...profile.context].flatMap(p=>p.evidenceIds))];
     return {contractVersion,profile,topics:[...selected.values()].sort((a,b)=>a.id.localeCompare(b.id)),evidenceIds,effective};
   }
 }
