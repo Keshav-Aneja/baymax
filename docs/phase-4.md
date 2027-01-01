@@ -1,0 +1,9 @@
+# Phase 4 — Knowledge intelligence
+
+Knowledge is independent of preference and reading behaviour. The local Assessment Engine registers immutable user-scoped multiple-choice questions against canonical concepts. The question list intentionally omits answer keys and explanations. The server grades a submitted option, returns feedback, records evidence, and updates the concept profile in a single transaction. The supplied attempt ID is idempotent; client-supplied scores and ordinary reading events do not establish knowledge.
+
+KnowledgeEvaluator tracks distinct question coverage, latest answer accuracy, total attempts, confidence, active/resolved misconception labels, delayed recall (at least 24 hours between recorded attempts), estimated level and a next-review timestamp. One question repeated is still one distinct question. Mastery requires at least three distinct questions, strong accuracy, and successful delayed recall. These are transparent heuristics, not validated psychometric scores. The assessment registry is local author-supplied; generation of a reliable question bank is future Assessment Engine work.
+
+Context v4 exposes knowledge and actionable gaps: unassessed active concepts, developing understanding, misconceptions and due recall. Excluded concepts are suppressed from effective context. Historical snapshots use their snapshot time for due-review decisions. Evidence records retain the answered option and immutable question reference; the grader computes feedback rather than trusting a claimed score.
+
+Routes: POST/GET /api/v1/assessments/questions (user only), POST /api/v1/assessments/answer (user only, id, occurredAt, questionId, choiceIndex). The UI supports registering questions and practice. Backend and browser tests cover wrong/correct answers, repeated questions, withheld keys, authorization, explicit separation from reading and delayed recall.

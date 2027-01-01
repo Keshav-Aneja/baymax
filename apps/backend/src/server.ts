@@ -1,7 +1,7 @@
 import Fastify, {type FastifyRequest} from 'fastify';
 import { timingSafeEqual } from 'node:crypto';
 import { z, ZodError } from 'zod';
-import { EventInput, TopicInput, Id, contractVersion, type Actor } from '@baymax/contracts';
+import { EventInput, TopicInput, Id, AssessmentQuestion, IsoTime, contractVersion, type Actor } from '@baymax/contracts';
 import { RuleInterpreter, TopicResolver, type PreferenceInterpreter } from './preferences.ts';
 import { DomainError, IntelligenceStore } from './store.ts';
 
@@ -41,6 +41,15 @@ export function createServer(store:IntelligenceStore,config:ServerConfig){
       const parsed=new TopicResolver(store).resolve(await interpreter.interpret(input));
       return {...parsed,input,baseVersion,interpreter:useModel?'model':'rules'};
     }catch(error){if(error instanceof DomainError)throw error;throw new DomainError(422,'Could not interpret preferences. Use a simpler instruction or manual changes.');}
+  });
+  app.post('/api/v1/assessments/questions',(req,res)=>{owner(req);const q=store.addQuestion(config.userId,AssessmentQuestion.parse(req.body));return res.code(201).send({id:q.id,conceptId:q.conceptId});});
+  app.get('/api/v1/assessments/questions',(req)=>{owner(req);return store.questions(config.userId);});
+  app.post('/api/v1/assessments/answer',(req,res)=>{
+    owner(req);
+    const body=z.object({id:Id,occurredAt:IsoTime,questionId:Id,choiceIndex:z.number().int().min(0).max(5)}).strict().parse(req.body);
+    const feedback=store.assessmentFeedback(config.userId,body.questionId,body.choiceIndex);
+    const result=store.record(config.userId,'user',{...body,type:'assessment.answered'});
+    return res.code(result.duplicate?200:201).send({...result,feedback});
   });
   app.post('/api/v1/events',(req,res)=>{
     const result=store.record(config.userId,actor(req),EventInput.parse(req.body));

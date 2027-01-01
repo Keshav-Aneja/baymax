@@ -1,9 +1,10 @@
+import { KnowledgeEvaluator, knowledgeGaps, grade } from './knowledge.ts';
 import { applyBehaviour, effectiveBehaviour } from './behaviour.ts';
 import { DatabaseSync } from 'node:sqlite';
 import { createHash } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { LearnerProfile, contractVersion, type Actor, type ContextBuilder, type Evidence, type EventResult, type IntelligenceEvent, type LearnerContext, type Topic } from '@baymax/contracts';
+import { LearnerProfile, contractVersion, type Actor, type ContextBuilder, type Evidence, type EventResult, type IntelligenceEvent, type LearnerContext, type Topic, type AssessmentQuestion } from '@baymax/contracts';
 
 export class DomainError extends Error { constructor(public status:number,message:string){super(message);} }
 const now=()=>new Date().toISOString();
@@ -26,7 +27,8 @@ CREATE TABLE IF NOT EXISTS evidence(
   recorded_at TEXT NOT NULL,outcome TEXT NOT NULL,profile_version INTEGER NOT NULL,
   PRIMARY KEY(user_id,id), FOREIGN KEY(user_id,profile_version) REFERENCES profile_versions(user_id,version)
 );
-CREATE INDEX IF NOT EXISTS evidence_user_recorded ON evidence(user_id,recorded_at,id);`;
+CREATE INDEX IF NOT EXISTS evidence_user_recorded ON evidence(user_id,recorded_at,id);
+CREATE TABLE IF NOT EXISTS assessment_questions(user_id TEXT NOT NULL,id TEXT NOT NULL,definition TEXT NOT NULL,PRIMARY KEY(user_id,id));`;
 
 export class IntelligenceStore implements ContextBuilder {
   private db:DatabaseSync;
@@ -115,6 +117,29 @@ export class IntelligenceStore implements ContextBuilder {
     profile.preferences.sort((a,b)=>a.topicId.localeCompare(b.topicId));
     return profile;
   }
+  addQuestion(userId:string,question:AssessmentQuestion){
+    return this.transaction(()=>{
+      const topic=this.resolve(question.conceptId);
+      if(topic?.id!==question.conceptId||topic.kind!=='concept')throw new DomainError(400,'Assessments require a canonical concept');
+      const existing=this.db.prepare('SELECT definition FROM assessment_questions WHERE user_id=? AND id=?').get(userId,question.id);
+      if(existing){if(canonical(parse(existing.definition))===canonical(question))return question;throw new DomainError(409,'Question ID already exists');}
+      this.db.prepare('INSERT INTO assessment_questions(user_id,id,definition) VALUES(?,?,?)').run(userId,question.id,JSON.stringify(question));
+      return question;
+    });
+  }
+  question(userId:string,id:string):AssessmentQuestion{
+    const row=this.db.prepare('SELECT definition FROM assessment_questions WHERE user_id=? AND id=?').get(userId,id);
+    if(!row)throw new DomainError(404,'Assessment question not found');
+    return parse<AssessmentQuestion>(row.definition);
+  }
+  questions(userId:string){
+    return this.db.prepare('SELECT definition FROM assessment_questions WHERE user_id=? ORDER BY id').all(userId).map(r=>{const {id,conceptId,prompt,options}=parse<AssessmentQuestion>(r.definition);return {id,conceptId,prompt,options};});
+  }
+  assessmentFeedback(userId:string,questionId:string,choiceIndex:number){
+    const question=this.question(userId,questionId);
+    if(choiceIndex>=question.options.length)throw new DomainError(400,'Invalid answer option');
+    return grade(question,choiceIndex);
+  }
   evidence(userId:string,limit=100):Evidence[]{
     return this.db.prepare('SELECT * FROM evidence WHERE user_id=? ORDER BY recorded_at DESC,rowid DESC LIMIT ?').all(userId,limit).map(r=>this.mapEvidence(r));
   }
@@ -177,6 +202,14 @@ export class IntelligenceStore implements ContextBuilder {
         this.db.prepare('INSERT INTO profile_versions(user_id,version,snapshot,event_id) VALUES(?,?,?,?)').run(userId,nextVersion,JSON.stringify(profile),event.id);
         outcome='applied';
       }
+      if(event.type==='assessment.answered'){
+        this.assessmentFeedback(userId,event.questionId,event.choiceIndex);
+        const records=this.db.prepare("SELECT event,recorded_at FROM evidence WHERE user_id=? AND json_extract(event,'$.type')='assessment.answered' ORDER BY rowid").all(userId).map(r=>{const answer=parse<Extract<IntelligenceEvent,{type:'assessment.answered'}>>(r.event);return {event:answer,question:this.question(userId,answer.questionId),recordedAt:String(r.recorded_at)};});
+        records.push({event,question:this.question(userId,event.questionId),recordedAt:now()});
+        profile.knowledge=new KnowledgeEvaluator().evaluate(records);
+        nextVersion=profile.version+1;profile.version=nextVersion;profile.updatedAt=now();
+        this.db.prepare('INSERT INTO profile_versions(user_id,version,snapshot,event_id) VALUES(?,?,?,?)').run(userId,nextVersion,JSON.stringify(profile),event.id);outcome='applied';
+      }
       this.db.prepare('INSERT INTO evidence(user_id,id,actor,fingerprint,event,recorded_at,outcome,profile_version) VALUES(?,?,?,?,?,?,?,?)').run(userId,event.id,actor,fingerprint,JSON.stringify(event),now(),outcome,nextVersion);
       return {eventId:event.id,outcome,profileVersion:nextVersion,duplicate:false};
     });
@@ -186,7 +219,7 @@ export class IntelligenceStore implements ContextBuilder {
     // Registry is append-only. Include only referenced topics and their immutable ancestors.
     const registry=new Map(this.topics().map(t=>[t.id,t]));
     const selected=new Map<string,Topic>();
-    for(const id of [...profile.preferences.map(p=>p.topicId),...profile.goals.map(g=>g.topicId),...profile.behaviour.filter(s=>s.dimension==='topic'||s.dimension==='depth').map(s=>s.key)]){
+    for(const id of [...profile.preferences.map(p=>p.topicId),...profile.goals.map(g=>g.topicId),...profile.knowledge.map(k=>k.conceptId),...profile.behaviour.filter(s=>s.dimension==='topic'||s.dimension==='depth').map(s=>s.key)]){
       let topic=registry.get(id);
       while(topic&&!selected.has(topic.id)){selected.set(topic.id,topic);topic=topic.parentId?registry.get(topic.parentId):undefined;}
     }
@@ -194,8 +227,9 @@ export class IntelligenceStore implements ContextBuilder {
     const exclusions=active.filter(p=>p.value==='excluded').map(p=>p.topicId);
     // Explicit exclusions also suppress goals within descendant topics.
     const blocked=(id:string)=>{let t=registry.get(id);while(t){if(exclusions.includes(t.id))return true;t=t.parentId?registry.get(t.parentId):undefined;}return false;};
-    const effective={interests:active.filter(p=>p.value==='interested'&&!blocked(p.topicId)),exclusions,goals:profile.goals.filter(g=>g.status==='active'&&!blocked(g.topicId)),sources:profile.sourcePreferences.filter(p=>p.value!=='neutral'),content:profile.contentPreferences,behaviour:effectiveBehaviour(profile,blocked)};
-    const evidenceIds=[...new Set([...profile.preferences,...profile.goals,...profile.sourcePreferences,...Object.values(profile.contentPreferences),...profile.behaviour,...profile.behaviourCorrections].flatMap(p=>p.evidenceIds))];
+    const activeConcepts=[...active.filter(p=>p.value==='interested').map(p=>p.topicId),...profile.goals.filter(g=>g.status==='active').map(g=>g.topicId)].filter(id=>registry.get(id)?.kind==='concept'&&!blocked(id));
+    const effective={knowledge:profile.knowledge.filter(k=>!blocked(k.conceptId)),knowledgeGaps:knowledgeGaps(profile,activeConcepts,version===undefined?now():profile.updatedAt).filter(g=>!blocked(g.conceptId)),interests:active.filter(p=>p.value==='interested'&&!blocked(p.topicId)),exclusions,goals:profile.goals.filter(g=>g.status==='active'&&!blocked(g.topicId)),sources:profile.sourcePreferences.filter(p=>p.value!=='neutral'),content:profile.contentPreferences,behaviour:effectiveBehaviour(profile,blocked)};
+    const evidenceIds=[...new Set([...profile.preferences,...profile.goals,...profile.sourcePreferences,...Object.values(profile.contentPreferences),...profile.behaviour,...profile.behaviourCorrections,...profile.knowledge].flatMap(p=>p.evidenceIds))];
     return {contractVersion,profile,topics:[...selected.values()].sort((a,b)=>a.id.localeCompare(b.id)),evidenceIds,effective};
   }
 }
