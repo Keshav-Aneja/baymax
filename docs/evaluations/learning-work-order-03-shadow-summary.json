@@ -1,0 +1,2720 @@
+{
+  "datasetDigest": "477b1621634b79a96f81a7fe633dd46be2462c829a5d83f9937e0d3955d34859",
+  "objectiveRubricVersion": "synthetic-clause-recall-v1",
+  "treatment": "phase03",
+  "sourceSha256": "19ff184f3b67a5d44f58f99b2bb98f0d40a06c9f7972ce674a28fe8ab72e7239",
+  "evaluatedTree": "7ddd0cffe1fc7154c1b0939432cf9a0b28745e3d",
+  "evaluatedCommit": "09ed05a7df931faa4a85f10b794ce78160e4e641",
+  "rows": [
+    {
+      "caseId": "quarks",
+      "arm": "seed",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "disposition": "ready",
+      "coverage": {
+        "numerator": 5,
+        "denominator": 5,
+        "rate": 1
+      },
+      "answerableCoverage": {
+        "numerator": 5,
+        "denominator": 5,
+        "rate": 1
+      },
+      "incompleteReady": false,
+      "objectiveRecall": [
+        {
+          "id": "definition",
+          "state": "mapped"
+        },
+        {
+          "id": "flavors",
+          "state": "pending"
+        },
+        {
+          "id": "charge",
+          "state": "pending"
+        },
+        {
+          "id": "confinement",
+          "state": "pending"
+        },
+        {
+          "id": "experiment",
+          "state": "mapped"
+        }
+      ],
+      "objectiveShadow": [
+        {
+          "objectiveId": "objective-3eb4761cfe1c2acd0da5b326966d8e6c",
+          "planVersion": "objective-plan-f9355b0d1c1ab095d4852bc05c72b105",
+          "planningState": "assessable",
+          "promised": 1,
+          "parentFacets": 5,
+          "pendingClauses": 3,
+          "researchSupported": 1,
+          "deliveredSupported": 1,
+          "status": "complete",
+          "reasons": [
+            "unparsed"
+          ],
+          "hadRun": true
+        }
+      ],
+      "unassessedRuns": 0,
+      "allocated": {
+        "maxDocuments": 12,
+        "maxIterations": 5,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 6,
+        "maxIterations": 3,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "durableInvestigatedVersions": 6,
+      "initialSlots": 9,
+      "initialLeadSlots": 0,
+      "initialRepeatSlots": 3,
+      "citations": {
+        "numerator": 6,
+        "denominator": 6,
+        "rate": 1
+      },
+      "elapsedMs": 1372,
+      "outcomes": [
+        {
+          "id": "definition",
+          "stage": "delivered"
+        },
+        {
+          "id": "flavors",
+          "stage": "delivered"
+        },
+        {
+          "id": "charge",
+          "stage": "delivered"
+        },
+        {
+          "id": "confinement",
+          "stage": "delivered"
+        },
+        {
+          "id": "experiment",
+          "stage": "delivered"
+        }
+      ]
+    },
+    {
+      "caseId": "quarks",
+      "arm": "seed-plus-leads",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "disposition": "ready",
+      "coverage": {
+        "numerator": 5,
+        "denominator": 5,
+        "rate": 1
+      },
+      "answerableCoverage": {
+        "numerator": 5,
+        "denominator": 5,
+        "rate": 1
+      },
+      "incompleteReady": false,
+      "objectiveRecall": [
+        {
+          "id": "definition",
+          "state": "mapped"
+        },
+        {
+          "id": "flavors",
+          "state": "pending"
+        },
+        {
+          "id": "charge",
+          "state": "pending"
+        },
+        {
+          "id": "confinement",
+          "state": "pending"
+        },
+        {
+          "id": "experiment",
+          "state": "mapped"
+        }
+      ],
+      "objectiveShadow": [
+        {
+          "objectiveId": "objective-3eb4761cfe1c2acd0da5b326966d8e6c",
+          "planVersion": "objective-plan-f9355b0d1c1ab095d4852bc05c72b105",
+          "planningState": "assessable",
+          "promised": 1,
+          "parentFacets": 5,
+          "pendingClauses": 3,
+          "researchSupported": 1,
+          "deliveredSupported": 1,
+          "status": "complete",
+          "reasons": [
+            "unparsed"
+          ],
+          "hadRun": true
+        }
+      ],
+      "unassessedRuns": 0,
+      "allocated": {
+        "maxDocuments": 12,
+        "maxIterations": 5,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 6,
+        "maxIterations": 3,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "durableInvestigatedVersions": 6,
+      "initialSlots": 9,
+      "initialLeadSlots": 0,
+      "initialRepeatSlots": 3,
+      "citations": {
+        "numerator": 6,
+        "denominator": 6,
+        "rate": 1
+      },
+      "elapsedMs": 1189,
+      "outcomes": [
+        {
+          "id": "definition",
+          "stage": "delivered"
+        },
+        {
+          "id": "flavors",
+          "stage": "delivered"
+        },
+        {
+          "id": "charge",
+          "stage": "delivered"
+        },
+        {
+          "id": "confinement",
+          "stage": "delivered"
+        },
+        {
+          "id": "experiment",
+          "stage": "delivered"
+        }
+      ]
+    },
+    {
+      "caseId": "quarks",
+      "arm": "seed-plus-advanced",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "disposition": "ready",
+      "coverage": {
+        "numerator": 4,
+        "denominator": 5,
+        "rate": 0.8
+      },
+      "answerableCoverage": {
+        "numerator": 4,
+        "denominator": 5,
+        "rate": 0.8
+      },
+      "incompleteReady": true,
+      "objectiveRecall": [
+        {
+          "id": "definition",
+          "state": "mapped"
+        },
+        {
+          "id": "flavors",
+          "state": "pending"
+        },
+        {
+          "id": "charge",
+          "state": "pending"
+        },
+        {
+          "id": "confinement",
+          "state": "pending"
+        },
+        {
+          "id": "experiment",
+          "state": "mapped"
+        }
+      ],
+      "objectiveShadow": [
+        {
+          "objectiveId": "objective-3eb4761cfe1c2acd0da5b326966d8e6c",
+          "planVersion": "objective-plan-f9355b0d1c1ab095d4852bc05c72b105",
+          "planningState": "assessable",
+          "promised": 1,
+          "parentFacets": 5,
+          "pendingClauses": 3,
+          "researchSupported": 0,
+          "deliveredSupported": 0,
+          "status": "incomplete",
+          "reasons": [
+            "no-run",
+            "unparsed",
+            "inadequate-support"
+          ],
+          "hadRun": false
+        }
+      ],
+      "unassessedRuns": 1,
+      "allocated": {
+        "maxDocuments": 12,
+        "maxIterations": 5,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 9,
+        "maxIterations": 3,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "durableInvestigatedVersions": 9,
+      "initialSlots": 9,
+      "initialLeadSlots": 0,
+      "initialRepeatSlots": 0,
+      "citations": {
+        "numerator": 9,
+        "denominator": 9,
+        "rate": 1
+      },
+      "elapsedMs": 2431,
+      "outcomes": [
+        {
+          "id": "definition",
+          "stage": "delivered"
+        },
+        {
+          "id": "flavors",
+          "stage": "delivered"
+        },
+        {
+          "id": "charge",
+          "stage": "delivered"
+        },
+        {
+          "id": "confinement",
+          "stage": "delivered"
+        },
+        {
+          "id": "experiment",
+          "stage": "retrieval"
+        }
+      ]
+    },
+    {
+      "caseId": "quarks",
+      "arm": "seed-plus-both",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "disposition": "ready",
+      "coverage": {
+        "numerator": 4,
+        "denominator": 5,
+        "rate": 0.8
+      },
+      "answerableCoverage": {
+        "numerator": 4,
+        "denominator": 5,
+        "rate": 0.8
+      },
+      "incompleteReady": true,
+      "objectiveRecall": [
+        {
+          "id": "definition",
+          "state": "mapped"
+        },
+        {
+          "id": "flavors",
+          "state": "pending"
+        },
+        {
+          "id": "charge",
+          "state": "pending"
+        },
+        {
+          "id": "confinement",
+          "state": "pending"
+        },
+        {
+          "id": "experiment",
+          "state": "mapped"
+        }
+      ],
+      "objectiveShadow": [
+        {
+          "objectiveId": "objective-3eb4761cfe1c2acd0da5b326966d8e6c",
+          "planVersion": "objective-plan-f9355b0d1c1ab095d4852bc05c72b105",
+          "planningState": "assessable",
+          "promised": 1,
+          "parentFacets": 5,
+          "pendingClauses": 3,
+          "researchSupported": 0,
+          "deliveredSupported": 0,
+          "status": "incomplete",
+          "reasons": [
+            "no-run",
+            "unparsed",
+            "inadequate-support"
+          ],
+          "hadRun": false
+        }
+      ],
+      "unassessedRuns": 1,
+      "allocated": {
+        "maxDocuments": 12,
+        "maxIterations": 5,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 9,
+        "maxIterations": 3,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "durableInvestigatedVersions": 9,
+      "initialSlots": 9,
+      "initialLeadSlots": 0,
+      "initialRepeatSlots": 0,
+      "citations": {
+        "numerator": 9,
+        "denominator": 9,
+        "rate": 1
+      },
+      "elapsedMs": 1541,
+      "outcomes": [
+        {
+          "id": "definition",
+          "stage": "delivered"
+        },
+        {
+          "id": "flavors",
+          "stage": "delivered"
+        },
+        {
+          "id": "charge",
+          "stage": "delivered"
+        },
+        {
+          "id": "confinement",
+          "stage": "delivered"
+        },
+        {
+          "id": "experiment",
+          "stage": "retrieval"
+        }
+      ]
+    },
+    {
+      "caseId": "quarks",
+      "arm": "warm-default",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "disposition": "ready",
+      "coverage": {
+        "numerator": 5,
+        "denominator": 5,
+        "rate": 1
+      },
+      "answerableCoverage": {
+        "numerator": 5,
+        "denominator": 5,
+        "rate": 1
+      },
+      "incompleteReady": false,
+      "objectiveRecall": [
+        {
+          "id": "definition",
+          "state": "mapped"
+        },
+        {
+          "id": "flavors",
+          "state": "pending"
+        },
+        {
+          "id": "charge",
+          "state": "pending"
+        },
+        {
+          "id": "confinement",
+          "state": "pending"
+        },
+        {
+          "id": "experiment",
+          "state": "mapped"
+        }
+      ],
+      "objectiveShadow": [
+        {
+          "objectiveId": "objective-3eb4761cfe1c2acd0da5b326966d8e6c",
+          "planVersion": "objective-plan-f9355b0d1c1ab095d4852bc05c72b105",
+          "planningState": "assessable",
+          "promised": 1,
+          "parentFacets": 5,
+          "pendingClauses": 3,
+          "researchSupported": 1,
+          "deliveredSupported": 1,
+          "status": "complete",
+          "reasons": [
+            "unparsed"
+          ],
+          "hadRun": true
+        }
+      ],
+      "unassessedRuns": 0,
+      "allocated": {
+        "maxDocuments": 12,
+        "maxIterations": 5,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 6,
+        "maxIterations": 3,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "durableInvestigatedVersions": 6,
+      "initialSlots": 9,
+      "initialLeadSlots": 0,
+      "initialRepeatSlots": 3,
+      "citations": {
+        "numerator": 6,
+        "denominator": 6,
+        "rate": 1
+      },
+      "elapsedMs": 2693,
+      "outcomes": [
+        {
+          "id": "definition",
+          "stage": "delivered"
+        },
+        {
+          "id": "flavors",
+          "stage": "delivered"
+        },
+        {
+          "id": "charge",
+          "stage": "delivered"
+        },
+        {
+          "id": "confinement",
+          "stage": "delivered"
+        },
+        {
+          "id": "experiment",
+          "stage": "delivered"
+        }
+      ]
+    },
+    {
+      "caseId": "quarks",
+      "arm": "cold-legacy",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "disposition": "no-opportunity",
+      "coverage": {
+        "numerator": 0,
+        "denominator": 5,
+        "rate": 0
+      },
+      "answerableCoverage": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "incompleteReady": false,
+      "objectiveRecall": [
+        {
+          "id": "definition",
+          "state": "mapped"
+        },
+        {
+          "id": "flavors",
+          "state": "pending"
+        },
+        {
+          "id": "charge",
+          "state": "pending"
+        },
+        {
+          "id": "confinement",
+          "state": "pending"
+        },
+        {
+          "id": "experiment",
+          "state": "mapped"
+        }
+      ],
+      "objectiveShadow": [
+        {
+          "objectiveId": "objective-3eb4761cfe1c2acd0da5b326966d8e6c",
+          "planVersion": "objective-plan-f9355b0d1c1ab095d4852bc05c72b105",
+          "planningState": "assessable",
+          "promised": 1,
+          "parentFacets": 5,
+          "pendingClauses": 3,
+          "researchSupported": 0,
+          "deliveredSupported": 0,
+          "status": "incomplete",
+          "reasons": [
+            "no-run",
+            "unparsed",
+            "inadequate-support"
+          ],
+          "hadRun": false
+        }
+      ],
+      "unassessedRuns": 0,
+      "allocated": {
+        "maxDocuments": 0,
+        "maxIterations": 0,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 0,
+        "maxIterations": 0,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "durableInvestigatedVersions": 0,
+      "initialSlots": 0,
+      "initialLeadSlots": 0,
+      "initialRepeatSlots": 0,
+      "citations": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "elapsedMs": 176,
+      "outcomes": [
+        {
+          "id": "definition",
+          "stage": "absent"
+        },
+        {
+          "id": "flavors",
+          "stage": "absent"
+        },
+        {
+          "id": "charge",
+          "stage": "absent"
+        },
+        {
+          "id": "confinement",
+          "stage": "absent"
+        },
+        {
+          "id": "experiment",
+          "stage": "absent"
+        }
+      ]
+    },
+    {
+      "caseId": "quarks",
+      "arm": "cold-gateway",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "disposition": "ready",
+      "coverage": {
+        "numerator": 0,
+        "denominator": 5,
+        "rate": 0
+      },
+      "answerableCoverage": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "incompleteReady": true,
+      "objectiveRecall": [
+        {
+          "id": "definition",
+          "state": "mapped"
+        },
+        {
+          "id": "flavors",
+          "state": "pending"
+        },
+        {
+          "id": "charge",
+          "state": "pending"
+        },
+        {
+          "id": "confinement",
+          "state": "pending"
+        },
+        {
+          "id": "experiment",
+          "state": "mapped"
+        }
+      ],
+      "objectiveShadow": [
+        {
+          "objectiveId": "objective-3eb4761cfe1c2acd0da5b326966d8e6c",
+          "planVersion": "objective-plan-f9355b0d1c1ab095d4852bc05c72b105",
+          "planningState": "assessable",
+          "promised": 1,
+          "parentFacets": 5,
+          "pendingClauses": 3,
+          "researchSupported": 0,
+          "deliveredSupported": 0,
+          "status": "incomplete",
+          "reasons": [
+            "unparsed",
+            "inadequate-support"
+          ],
+          "hadRun": true
+        }
+      ],
+      "unassessedRuns": 0,
+      "allocated": {
+        "maxDocuments": 12,
+        "maxIterations": 5,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 4,
+        "maxIterations": 3,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "durableInvestigatedVersions": 4,
+      "initialSlots": 9,
+      "initialLeadSlots": 0,
+      "initialRepeatSlots": 5,
+      "citations": {
+        "numerator": 4,
+        "denominator": 4,
+        "rate": 1
+      },
+      "elapsedMs": 1036,
+      "outcomes": [
+        {
+          "id": "definition",
+          "stage": "absent"
+        },
+        {
+          "id": "flavors",
+          "stage": "absent"
+        },
+        {
+          "id": "charge",
+          "stage": "absent"
+        },
+        {
+          "id": "confinement",
+          "stage": "absent"
+        },
+        {
+          "id": "experiment",
+          "stage": "absent"
+        }
+      ]
+    },
+    {
+      "caseId": "inference",
+      "arm": "seed",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "disposition": "ready",
+      "coverage": {
+        "numerator": 5,
+        "denominator": 6,
+        "rate": 0.8333
+      },
+      "answerableCoverage": {
+        "numerator": 5,
+        "denominator": 6,
+        "rate": 0.8333
+      },
+      "incompleteReady": true,
+      "objectiveRecall": [
+        {
+          "id": "latency",
+          "state": "pending"
+        },
+        {
+          "id": "capacity",
+          "state": "pending"
+        },
+        {
+          "id": "batching",
+          "state": "pending"
+        },
+        {
+          "id": "quantization",
+          "state": "pending"
+        },
+        {
+          "id": "draft",
+          "state": "pending"
+        },
+        {
+          "id": "cost",
+          "state": "pending"
+        }
+      ],
+      "objectiveShadow": [
+        {
+          "objectiveId": "objective-1dfddd161931695f4b357a45ce2a387f",
+          "planVersion": "objective-plan-cade3b791ba3b5e9e2e010bc282b64c0",
+          "planningState": "needs-clarification",
+          "promised": 0,
+          "parentFacets": 7,
+          "pendingClauses": 7,
+          "researchSupported": 0,
+          "deliveredSupported": 0,
+          "status": "unassessed",
+          "reasons": [
+            "unparsed",
+            "inadequate-support"
+          ],
+          "hadRun": true
+        }
+      ],
+      "unassessedRuns": 0,
+      "allocated": {
+        "maxDocuments": 12,
+        "maxIterations": 5,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 5,
+        "maxIterations": 3,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "durableInvestigatedVersions": 5,
+      "initialSlots": 9,
+      "initialLeadSlots": 0,
+      "initialRepeatSlots": 4,
+      "citations": {
+        "numerator": 5,
+        "denominator": 5,
+        "rate": 1
+      },
+      "elapsedMs": 1038,
+      "outcomes": [
+        {
+          "id": "latency",
+          "stage": "delivered"
+        },
+        {
+          "id": "capacity",
+          "stage": "delivered"
+        },
+        {
+          "id": "batching",
+          "stage": "delivered"
+        },
+        {
+          "id": "quantization",
+          "stage": "retrieval"
+        },
+        {
+          "id": "draft",
+          "stage": "delivered"
+        },
+        {
+          "id": "cost",
+          "stage": "delivered"
+        }
+      ]
+    },
+    {
+      "caseId": "inference",
+      "arm": "seed-plus-leads",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "disposition": "ready",
+      "coverage": {
+        "numerator": 5,
+        "denominator": 6,
+        "rate": 0.8333
+      },
+      "answerableCoverage": {
+        "numerator": 5,
+        "denominator": 6,
+        "rate": 0.8333
+      },
+      "incompleteReady": true,
+      "objectiveRecall": [
+        {
+          "id": "latency",
+          "state": "pending"
+        },
+        {
+          "id": "capacity",
+          "state": "pending"
+        },
+        {
+          "id": "batching",
+          "state": "pending"
+        },
+        {
+          "id": "quantization",
+          "state": "pending"
+        },
+        {
+          "id": "draft",
+          "state": "pending"
+        },
+        {
+          "id": "cost",
+          "state": "pending"
+        }
+      ],
+      "objectiveShadow": [
+        {
+          "objectiveId": "objective-1dfddd161931695f4b357a45ce2a387f",
+          "planVersion": "objective-plan-cade3b791ba3b5e9e2e010bc282b64c0",
+          "planningState": "needs-clarification",
+          "promised": 0,
+          "parentFacets": 7,
+          "pendingClauses": 7,
+          "researchSupported": 0,
+          "deliveredSupported": 0,
+          "status": "unassessed",
+          "reasons": [
+            "unparsed",
+            "inadequate-support"
+          ],
+          "hadRun": true
+        }
+      ],
+      "unassessedRuns": 0,
+      "allocated": {
+        "maxDocuments": 12,
+        "maxIterations": 5,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 5,
+        "maxIterations": 3,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "durableInvestigatedVersions": 5,
+      "initialSlots": 9,
+      "initialLeadSlots": 0,
+      "initialRepeatSlots": 4,
+      "citations": {
+        "numerator": 5,
+        "denominator": 5,
+        "rate": 1
+      },
+      "elapsedMs": 961,
+      "outcomes": [
+        {
+          "id": "latency",
+          "stage": "delivered"
+        },
+        {
+          "id": "capacity",
+          "stage": "delivered"
+        },
+        {
+          "id": "batching",
+          "stage": "delivered"
+        },
+        {
+          "id": "quantization",
+          "stage": "retrieval"
+        },
+        {
+          "id": "draft",
+          "stage": "delivered"
+        },
+        {
+          "id": "cost",
+          "stage": "delivered"
+        }
+      ]
+    },
+    {
+      "caseId": "inference",
+      "arm": "seed-plus-advanced",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "disposition": "ready",
+      "coverage": {
+        "numerator": 0,
+        "denominator": 6,
+        "rate": 0
+      },
+      "answerableCoverage": {
+        "numerator": 0,
+        "denominator": 6,
+        "rate": 0
+      },
+      "incompleteReady": true,
+      "objectiveRecall": [
+        {
+          "id": "latency",
+          "state": "pending"
+        },
+        {
+          "id": "capacity",
+          "state": "pending"
+        },
+        {
+          "id": "batching",
+          "state": "pending"
+        },
+        {
+          "id": "quantization",
+          "state": "pending"
+        },
+        {
+          "id": "draft",
+          "state": "pending"
+        },
+        {
+          "id": "cost",
+          "state": "pending"
+        }
+      ],
+      "objectiveShadow": [
+        {
+          "objectiveId": "objective-1dfddd161931695f4b357a45ce2a387f",
+          "planVersion": "objective-plan-cade3b791ba3b5e9e2e010bc282b64c0",
+          "planningState": "needs-clarification",
+          "promised": 0,
+          "parentFacets": 7,
+          "pendingClauses": 7,
+          "researchSupported": 0,
+          "deliveredSupported": 0,
+          "status": "unassessed",
+          "reasons": [
+            "no-run",
+            "unparsed",
+            "inadequate-support"
+          ],
+          "hadRun": false
+        }
+      ],
+      "unassessedRuns": 1,
+      "allocated": {
+        "maxDocuments": 12,
+        "maxIterations": 5,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 4,
+        "maxIterations": 3,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "durableInvestigatedVersions": 4,
+      "initialSlots": 9,
+      "initialLeadSlots": 0,
+      "initialRepeatSlots": 5,
+      "citations": {
+        "numerator": 5,
+        "denominator": 5,
+        "rate": 1
+      },
+      "elapsedMs": 1148,
+      "outcomes": [
+        {
+          "id": "latency",
+          "stage": "retrieval"
+        },
+        {
+          "id": "capacity",
+          "stage": "retrieval"
+        },
+        {
+          "id": "batching",
+          "stage": "retrieval"
+        },
+        {
+          "id": "quantization",
+          "stage": "retrieval"
+        },
+        {
+          "id": "draft",
+          "stage": "retrieval"
+        },
+        {
+          "id": "cost",
+          "stage": "retrieval"
+        }
+      ]
+    },
+    {
+      "caseId": "inference",
+      "arm": "seed-plus-both",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "disposition": "ready",
+      "coverage": {
+        "numerator": 0,
+        "denominator": 6,
+        "rate": 0
+      },
+      "answerableCoverage": {
+        "numerator": 0,
+        "denominator": 6,
+        "rate": 0
+      },
+      "incompleteReady": true,
+      "objectiveRecall": [
+        {
+          "id": "latency",
+          "state": "pending"
+        },
+        {
+          "id": "capacity",
+          "state": "pending"
+        },
+        {
+          "id": "batching",
+          "state": "pending"
+        },
+        {
+          "id": "quantization",
+          "state": "pending"
+        },
+        {
+          "id": "draft",
+          "state": "pending"
+        },
+        {
+          "id": "cost",
+          "state": "pending"
+        }
+      ],
+      "objectiveShadow": [
+        {
+          "objectiveId": "objective-1dfddd161931695f4b357a45ce2a387f",
+          "planVersion": "objective-plan-cade3b791ba3b5e9e2e010bc282b64c0",
+          "planningState": "needs-clarification",
+          "promised": 0,
+          "parentFacets": 7,
+          "pendingClauses": 7,
+          "researchSupported": 0,
+          "deliveredSupported": 0,
+          "status": "unassessed",
+          "reasons": [
+            "no-run",
+            "unparsed",
+            "inadequate-support"
+          ],
+          "hadRun": false
+        }
+      ],
+      "unassessedRuns": 1,
+      "allocated": {
+        "maxDocuments": 12,
+        "maxIterations": 5,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 4,
+        "maxIterations": 3,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "durableInvestigatedVersions": 4,
+      "initialSlots": 9,
+      "initialLeadSlots": 0,
+      "initialRepeatSlots": 5,
+      "citations": {
+        "numerator": 5,
+        "denominator": 5,
+        "rate": 1
+      },
+      "elapsedMs": 894,
+      "outcomes": [
+        {
+          "id": "latency",
+          "stage": "retrieval"
+        },
+        {
+          "id": "capacity",
+          "stage": "retrieval"
+        },
+        {
+          "id": "batching",
+          "stage": "retrieval"
+        },
+        {
+          "id": "quantization",
+          "stage": "retrieval"
+        },
+        {
+          "id": "draft",
+          "stage": "retrieval"
+        },
+        {
+          "id": "cost",
+          "stage": "retrieval"
+        }
+      ]
+    },
+    {
+      "caseId": "inference",
+      "arm": "warm-default",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "disposition": "ready",
+      "coverage": {
+        "numerator": 5,
+        "denominator": 6,
+        "rate": 0.8333
+      },
+      "answerableCoverage": {
+        "numerator": 5,
+        "denominator": 6,
+        "rate": 0.8333
+      },
+      "incompleteReady": true,
+      "objectiveRecall": [
+        {
+          "id": "latency",
+          "state": "pending"
+        },
+        {
+          "id": "capacity",
+          "state": "pending"
+        },
+        {
+          "id": "batching",
+          "state": "pending"
+        },
+        {
+          "id": "quantization",
+          "state": "pending"
+        },
+        {
+          "id": "draft",
+          "state": "pending"
+        },
+        {
+          "id": "cost",
+          "state": "pending"
+        }
+      ],
+      "objectiveShadow": [
+        {
+          "objectiveId": "objective-1dfddd161931695f4b357a45ce2a387f",
+          "planVersion": "objective-plan-cade3b791ba3b5e9e2e010bc282b64c0",
+          "planningState": "needs-clarification",
+          "promised": 0,
+          "parentFacets": 7,
+          "pendingClauses": 7,
+          "researchSupported": 0,
+          "deliveredSupported": 0,
+          "status": "unassessed",
+          "reasons": [
+            "unparsed",
+            "inadequate-support"
+          ],
+          "hadRun": true
+        }
+      ],
+      "unassessedRuns": 0,
+      "allocated": {
+        "maxDocuments": 12,
+        "maxIterations": 5,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 5,
+        "maxIterations": 3,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "durableInvestigatedVersions": 5,
+      "initialSlots": 9,
+      "initialLeadSlots": 0,
+      "initialRepeatSlots": 4,
+      "citations": {
+        "numerator": 5,
+        "denominator": 5,
+        "rate": 1
+      },
+      "elapsedMs": 922,
+      "outcomes": [
+        {
+          "id": "latency",
+          "stage": "delivered"
+        },
+        {
+          "id": "capacity",
+          "stage": "delivered"
+        },
+        {
+          "id": "batching",
+          "stage": "delivered"
+        },
+        {
+          "id": "quantization",
+          "stage": "retrieval"
+        },
+        {
+          "id": "draft",
+          "stage": "delivered"
+        },
+        {
+          "id": "cost",
+          "stage": "delivered"
+        }
+      ]
+    },
+    {
+      "caseId": "inference",
+      "arm": "cold-legacy",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "disposition": "no-opportunity",
+      "coverage": {
+        "numerator": 0,
+        "denominator": 6,
+        "rate": 0
+      },
+      "answerableCoverage": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "incompleteReady": false,
+      "objectiveRecall": [
+        {
+          "id": "latency",
+          "state": "pending"
+        },
+        {
+          "id": "capacity",
+          "state": "pending"
+        },
+        {
+          "id": "batching",
+          "state": "pending"
+        },
+        {
+          "id": "quantization",
+          "state": "pending"
+        },
+        {
+          "id": "draft",
+          "state": "pending"
+        },
+        {
+          "id": "cost",
+          "state": "pending"
+        }
+      ],
+      "objectiveShadow": [
+        {
+          "objectiveId": "objective-1dfddd161931695f4b357a45ce2a387f",
+          "planVersion": "objective-plan-cade3b791ba3b5e9e2e010bc282b64c0",
+          "planningState": "needs-clarification",
+          "promised": 0,
+          "parentFacets": 7,
+          "pendingClauses": 7,
+          "researchSupported": 0,
+          "deliveredSupported": 0,
+          "status": "unassessed",
+          "reasons": [
+            "no-run",
+            "unparsed",
+            "inadequate-support"
+          ],
+          "hadRun": false
+        }
+      ],
+      "unassessedRuns": 0,
+      "allocated": {
+        "maxDocuments": 0,
+        "maxIterations": 0,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 0,
+        "maxIterations": 0,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "durableInvestigatedVersions": 0,
+      "initialSlots": 0,
+      "initialLeadSlots": 0,
+      "initialRepeatSlots": 0,
+      "citations": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "elapsedMs": 90,
+      "outcomes": [
+        {
+          "id": "latency",
+          "stage": "absent"
+        },
+        {
+          "id": "capacity",
+          "stage": "absent"
+        },
+        {
+          "id": "batching",
+          "stage": "absent"
+        },
+        {
+          "id": "quantization",
+          "stage": "absent"
+        },
+        {
+          "id": "draft",
+          "stage": "absent"
+        },
+        {
+          "id": "cost",
+          "stage": "absent"
+        }
+      ]
+    },
+    {
+      "caseId": "inference",
+      "arm": "cold-gateway",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "disposition": "ready",
+      "coverage": {
+        "numerator": 0,
+        "denominator": 6,
+        "rate": 0
+      },
+      "answerableCoverage": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "incompleteReady": true,
+      "objectiveRecall": [
+        {
+          "id": "latency",
+          "state": "pending"
+        },
+        {
+          "id": "capacity",
+          "state": "pending"
+        },
+        {
+          "id": "batching",
+          "state": "pending"
+        },
+        {
+          "id": "quantization",
+          "state": "pending"
+        },
+        {
+          "id": "draft",
+          "state": "pending"
+        },
+        {
+          "id": "cost",
+          "state": "pending"
+        }
+      ],
+      "objectiveShadow": [
+        {
+          "objectiveId": "objective-1dfddd161931695f4b357a45ce2a387f",
+          "planVersion": "objective-plan-cade3b791ba3b5e9e2e010bc282b64c0",
+          "planningState": "needs-clarification",
+          "promised": 0,
+          "parentFacets": 7,
+          "pendingClauses": 7,
+          "researchSupported": 0,
+          "deliveredSupported": 0,
+          "status": "unassessed",
+          "reasons": [
+            "unparsed",
+            "inadequate-support"
+          ],
+          "hadRun": true
+        }
+      ],
+      "unassessedRuns": 0,
+      "allocated": {
+        "maxDocuments": 12,
+        "maxIterations": 5,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 4,
+        "maxIterations": 3,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "durableInvestigatedVersions": 4,
+      "initialSlots": 9,
+      "initialLeadSlots": 0,
+      "initialRepeatSlots": 5,
+      "citations": {
+        "numerator": 5,
+        "denominator": 5,
+        "rate": 1
+      },
+      "elapsedMs": 745,
+      "outcomes": [
+        {
+          "id": "latency",
+          "stage": "absent"
+        },
+        {
+          "id": "capacity",
+          "stage": "absent"
+        },
+        {
+          "id": "batching",
+          "stage": "absent"
+        },
+        {
+          "id": "quantization",
+          "stage": "absent"
+        },
+        {
+          "id": "draft",
+          "stage": "absent"
+        },
+        {
+          "id": "cost",
+          "stage": "absent"
+        }
+      ]
+    },
+    {
+      "caseId": "verification",
+      "arm": "seed",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "disposition": "ready",
+      "coverage": {
+        "numerator": 4,
+        "denominator": 5,
+        "rate": 0.8
+      },
+      "answerableCoverage": {
+        "numerator": 4,
+        "denominator": 4,
+        "rate": 1
+      },
+      "incompleteReady": true,
+      "objectiveRecall": [
+        {
+          "id": "feedback",
+          "state": "mapped"
+        },
+        {
+          "id": "independence",
+          "state": "mapped"
+        },
+        {
+          "id": "validity",
+          "state": "pending"
+        },
+        {
+          "id": "audit",
+          "state": "absent"
+        },
+        {
+          "id": "stopping",
+          "state": "pending"
+        }
+      ],
+      "objectiveShadow": [
+        {
+          "objectiveId": "objective-d180488d7a64e21ad1e94f593e9aeb86",
+          "planVersion": "objective-plan-373d4d0526ca128b6ef4e6b0660c9d1a",
+          "planningState": "assessable",
+          "promised": 1,
+          "parentFacets": 4,
+          "pendingClauses": 0,
+          "researchSupported": 0,
+          "deliveredSupported": 0,
+          "status": "incomplete",
+          "reasons": [
+            "inadequate-support"
+          ],
+          "hadRun": true
+        }
+      ],
+      "unassessedRuns": 0,
+      "allocated": {
+        "maxDocuments": 12,
+        "maxIterations": 5,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 4,
+        "maxIterations": 3,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "durableInvestigatedVersions": 4,
+      "initialSlots": 9,
+      "initialLeadSlots": 0,
+      "initialRepeatSlots": 5,
+      "citations": {
+        "numerator": 4,
+        "denominator": 4,
+        "rate": 1
+      },
+      "elapsedMs": 761,
+      "outcomes": [
+        {
+          "id": "feedback",
+          "stage": "delivered"
+        },
+        {
+          "id": "independence",
+          "stage": "delivered"
+        },
+        {
+          "id": "validity",
+          "stage": "delivered"
+        },
+        {
+          "id": "audit",
+          "stage": "delivered"
+        },
+        {
+          "id": "stopping",
+          "stage": "absent"
+        }
+      ]
+    },
+    {
+      "caseId": "verification",
+      "arm": "seed-plus-leads",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "disposition": "ready",
+      "coverage": {
+        "numerator": 4,
+        "denominator": 5,
+        "rate": 0.8
+      },
+      "answerableCoverage": {
+        "numerator": 4,
+        "denominator": 4,
+        "rate": 1
+      },
+      "incompleteReady": true,
+      "objectiveRecall": [
+        {
+          "id": "feedback",
+          "state": "mapped"
+        },
+        {
+          "id": "independence",
+          "state": "mapped"
+        },
+        {
+          "id": "validity",
+          "state": "pending"
+        },
+        {
+          "id": "audit",
+          "state": "absent"
+        },
+        {
+          "id": "stopping",
+          "state": "pending"
+        }
+      ],
+      "objectiveShadow": [
+        {
+          "objectiveId": "objective-d180488d7a64e21ad1e94f593e9aeb86",
+          "planVersion": "objective-plan-373d4d0526ca128b6ef4e6b0660c9d1a",
+          "planningState": "assessable",
+          "promised": 1,
+          "parentFacets": 4,
+          "pendingClauses": 0,
+          "researchSupported": 0,
+          "deliveredSupported": 0,
+          "status": "incomplete",
+          "reasons": [
+            "inadequate-support"
+          ],
+          "hadRun": true
+        }
+      ],
+      "unassessedRuns": 0,
+      "allocated": {
+        "maxDocuments": 12,
+        "maxIterations": 5,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 4,
+        "maxIterations": 3,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "durableInvestigatedVersions": 4,
+      "initialSlots": 9,
+      "initialLeadSlots": 0,
+      "initialRepeatSlots": 5,
+      "citations": {
+        "numerator": 4,
+        "denominator": 4,
+        "rate": 1
+      },
+      "elapsedMs": 930,
+      "outcomes": [
+        {
+          "id": "feedback",
+          "stage": "delivered"
+        },
+        {
+          "id": "independence",
+          "stage": "delivered"
+        },
+        {
+          "id": "validity",
+          "stage": "delivered"
+        },
+        {
+          "id": "audit",
+          "stage": "delivered"
+        },
+        {
+          "id": "stopping",
+          "stage": "absent"
+        }
+      ]
+    },
+    {
+      "caseId": "verification",
+      "arm": "seed-plus-advanced",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "disposition": "ready",
+      "coverage": {
+        "numerator": 4,
+        "denominator": 5,
+        "rate": 0.8
+      },
+      "answerableCoverage": {
+        "numerator": 4,
+        "denominator": 4,
+        "rate": 1
+      },
+      "incompleteReady": true,
+      "objectiveRecall": [
+        {
+          "id": "feedback",
+          "state": "mapped"
+        },
+        {
+          "id": "independence",
+          "state": "mapped"
+        },
+        {
+          "id": "validity",
+          "state": "pending"
+        },
+        {
+          "id": "audit",
+          "state": "absent"
+        },
+        {
+          "id": "stopping",
+          "state": "pending"
+        }
+      ],
+      "objectiveShadow": [
+        {
+          "objectiveId": "objective-d180488d7a64e21ad1e94f593e9aeb86",
+          "planVersion": "objective-plan-373d4d0526ca128b6ef4e6b0660c9d1a",
+          "planningState": "assessable",
+          "promised": 1,
+          "parentFacets": 4,
+          "pendingClauses": 0,
+          "researchSupported": 0,
+          "deliveredSupported": 0,
+          "status": "incomplete",
+          "reasons": [
+            "inadequate-support"
+          ],
+          "hadRun": true
+        }
+      ],
+      "unassessedRuns": 0,
+      "allocated": {
+        "maxDocuments": 12,
+        "maxIterations": 5,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 4,
+        "maxIterations": 3,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "durableInvestigatedVersions": 4,
+      "initialSlots": 9,
+      "initialLeadSlots": 0,
+      "initialRepeatSlots": 5,
+      "citations": {
+        "numerator": 4,
+        "denominator": 4,
+        "rate": 1
+      },
+      "elapsedMs": 882,
+      "outcomes": [
+        {
+          "id": "feedback",
+          "stage": "delivered"
+        },
+        {
+          "id": "independence",
+          "stage": "delivered"
+        },
+        {
+          "id": "validity",
+          "stage": "delivered"
+        },
+        {
+          "id": "audit",
+          "stage": "delivered"
+        },
+        {
+          "id": "stopping",
+          "stage": "absent"
+        }
+      ]
+    },
+    {
+      "caseId": "verification",
+      "arm": "seed-plus-both",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "disposition": "ready",
+      "coverage": {
+        "numerator": 4,
+        "denominator": 5,
+        "rate": 0.8
+      },
+      "answerableCoverage": {
+        "numerator": 4,
+        "denominator": 4,
+        "rate": 1
+      },
+      "incompleteReady": true,
+      "objectiveRecall": [
+        {
+          "id": "feedback",
+          "state": "mapped"
+        },
+        {
+          "id": "independence",
+          "state": "mapped"
+        },
+        {
+          "id": "validity",
+          "state": "pending"
+        },
+        {
+          "id": "audit",
+          "state": "absent"
+        },
+        {
+          "id": "stopping",
+          "state": "pending"
+        }
+      ],
+      "objectiveShadow": [
+        {
+          "objectiveId": "objective-d180488d7a64e21ad1e94f593e9aeb86",
+          "planVersion": "objective-plan-373d4d0526ca128b6ef4e6b0660c9d1a",
+          "planningState": "assessable",
+          "promised": 1,
+          "parentFacets": 4,
+          "pendingClauses": 0,
+          "researchSupported": 0,
+          "deliveredSupported": 0,
+          "status": "incomplete",
+          "reasons": [
+            "inadequate-support"
+          ],
+          "hadRun": true
+        }
+      ],
+      "unassessedRuns": 0,
+      "allocated": {
+        "maxDocuments": 12,
+        "maxIterations": 5,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 4,
+        "maxIterations": 3,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "durableInvestigatedVersions": 4,
+      "initialSlots": 9,
+      "initialLeadSlots": 0,
+      "initialRepeatSlots": 5,
+      "citations": {
+        "numerator": 4,
+        "denominator": 4,
+        "rate": 1
+      },
+      "elapsedMs": 788,
+      "outcomes": [
+        {
+          "id": "feedback",
+          "stage": "delivered"
+        },
+        {
+          "id": "independence",
+          "stage": "delivered"
+        },
+        {
+          "id": "validity",
+          "stage": "delivered"
+        },
+        {
+          "id": "audit",
+          "stage": "delivered"
+        },
+        {
+          "id": "stopping",
+          "stage": "absent"
+        }
+      ]
+    },
+    {
+      "caseId": "verification",
+      "arm": "warm-default",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "disposition": "ready",
+      "coverage": {
+        "numerator": 4,
+        "denominator": 5,
+        "rate": 0.8
+      },
+      "answerableCoverage": {
+        "numerator": 4,
+        "denominator": 4,
+        "rate": 1
+      },
+      "incompleteReady": true,
+      "objectiveRecall": [
+        {
+          "id": "feedback",
+          "state": "mapped"
+        },
+        {
+          "id": "independence",
+          "state": "mapped"
+        },
+        {
+          "id": "validity",
+          "state": "pending"
+        },
+        {
+          "id": "audit",
+          "state": "absent"
+        },
+        {
+          "id": "stopping",
+          "state": "pending"
+        }
+      ],
+      "objectiveShadow": [
+        {
+          "objectiveId": "objective-d180488d7a64e21ad1e94f593e9aeb86",
+          "planVersion": "objective-plan-373d4d0526ca128b6ef4e6b0660c9d1a",
+          "planningState": "assessable",
+          "promised": 1,
+          "parentFacets": 4,
+          "pendingClauses": 0,
+          "researchSupported": 0,
+          "deliveredSupported": 0,
+          "status": "incomplete",
+          "reasons": [
+            "inadequate-support"
+          ],
+          "hadRun": true
+        }
+      ],
+      "unassessedRuns": 0,
+      "allocated": {
+        "maxDocuments": 12,
+        "maxIterations": 5,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 4,
+        "maxIterations": 3,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "durableInvestigatedVersions": 4,
+      "initialSlots": 9,
+      "initialLeadSlots": 0,
+      "initialRepeatSlots": 5,
+      "citations": {
+        "numerator": 4,
+        "denominator": 4,
+        "rate": 1
+      },
+      "elapsedMs": 1201,
+      "outcomes": [
+        {
+          "id": "feedback",
+          "stage": "delivered"
+        },
+        {
+          "id": "independence",
+          "stage": "delivered"
+        },
+        {
+          "id": "validity",
+          "stage": "delivered"
+        },
+        {
+          "id": "audit",
+          "stage": "delivered"
+        },
+        {
+          "id": "stopping",
+          "stage": "absent"
+        }
+      ]
+    },
+    {
+      "caseId": "verification",
+      "arm": "cold-legacy",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "disposition": "no-opportunity",
+      "coverage": {
+        "numerator": 0,
+        "denominator": 5,
+        "rate": 0
+      },
+      "answerableCoverage": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "incompleteReady": false,
+      "objectiveRecall": [
+        {
+          "id": "feedback",
+          "state": "mapped"
+        },
+        {
+          "id": "independence",
+          "state": "mapped"
+        },
+        {
+          "id": "validity",
+          "state": "pending"
+        },
+        {
+          "id": "audit",
+          "state": "absent"
+        },
+        {
+          "id": "stopping",
+          "state": "pending"
+        }
+      ],
+      "objectiveShadow": [
+        {
+          "objectiveId": "objective-d180488d7a64e21ad1e94f593e9aeb86",
+          "planVersion": "objective-plan-373d4d0526ca128b6ef4e6b0660c9d1a",
+          "planningState": "assessable",
+          "promised": 1,
+          "parentFacets": 4,
+          "pendingClauses": 0,
+          "researchSupported": 0,
+          "deliveredSupported": 0,
+          "status": "incomplete",
+          "reasons": [
+            "no-run",
+            "inadequate-support"
+          ],
+          "hadRun": false
+        }
+      ],
+      "unassessedRuns": 0,
+      "allocated": {
+        "maxDocuments": 0,
+        "maxIterations": 0,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 0,
+        "maxIterations": 0,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "durableInvestigatedVersions": 0,
+      "initialSlots": 0,
+      "initialLeadSlots": 0,
+      "initialRepeatSlots": 0,
+      "citations": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "elapsedMs": 100,
+      "outcomes": [
+        {
+          "id": "feedback",
+          "stage": "absent"
+        },
+        {
+          "id": "independence",
+          "stage": "absent"
+        },
+        {
+          "id": "validity",
+          "stage": "absent"
+        },
+        {
+          "id": "audit",
+          "stage": "absent"
+        },
+        {
+          "id": "stopping",
+          "stage": "absent"
+        }
+      ]
+    },
+    {
+      "caseId": "verification",
+      "arm": "cold-gateway",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "disposition": "no-opportunity",
+      "coverage": {
+        "numerator": 0,
+        "denominator": 5,
+        "rate": 0
+      },
+      "answerableCoverage": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "incompleteReady": false,
+      "objectiveRecall": [
+        {
+          "id": "feedback",
+          "state": "mapped"
+        },
+        {
+          "id": "independence",
+          "state": "mapped"
+        },
+        {
+          "id": "validity",
+          "state": "pending"
+        },
+        {
+          "id": "audit",
+          "state": "absent"
+        },
+        {
+          "id": "stopping",
+          "state": "pending"
+        }
+      ],
+      "objectiveShadow": [
+        {
+          "objectiveId": "objective-d180488d7a64e21ad1e94f593e9aeb86",
+          "planVersion": "objective-plan-373d4d0526ca128b6ef4e6b0660c9d1a",
+          "planningState": "assessable",
+          "promised": 1,
+          "parentFacets": 4,
+          "pendingClauses": 0,
+          "researchSupported": 0,
+          "deliveredSupported": 0,
+          "status": "incomplete",
+          "reasons": [
+            "no-run",
+            "inadequate-support"
+          ],
+          "hadRun": false
+        }
+      ],
+      "unassessedRuns": 0,
+      "allocated": {
+        "maxDocuments": 0,
+        "maxIterations": 0,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 0,
+        "maxIterations": 0,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "durableInvestigatedVersions": 0,
+      "initialSlots": 0,
+      "initialLeadSlots": 0,
+      "initialRepeatSlots": 0,
+      "citations": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "elapsedMs": 195,
+      "outcomes": [
+        {
+          "id": "feedback",
+          "stage": "absent"
+        },
+        {
+          "id": "independence",
+          "stage": "absent"
+        },
+        {
+          "id": "validity",
+          "stage": "absent"
+        },
+        {
+          "id": "audit",
+          "stage": "absent"
+        },
+        {
+          "id": "stopping",
+          "stage": "absent"
+        }
+      ]
+    },
+    {
+      "caseId": "queues",
+      "arm": "seed",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "disposition": "ready",
+      "coverage": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1
+      },
+      "answerableCoverage": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1
+      },
+      "incompleteReady": false,
+      "objectiveRecall": [
+        {
+          "id": "cause",
+          "state": "mapped"
+        }
+      ],
+      "objectiveShadow": [
+        {
+          "objectiveId": "objective-aad42dadd4f29e9b4d749699922d7d23",
+          "planVersion": "objective-plan-42d3106b1d51ee51e90e88db05a17ddc",
+          "planningState": "assessable",
+          "promised": 1,
+          "parentFacets": 1,
+          "pendingClauses": 0,
+          "researchSupported": 0,
+          "deliveredSupported": 0,
+          "status": "incomplete",
+          "reasons": [
+            "inadequate-support"
+          ],
+          "hadRun": true
+        }
+      ],
+      "unassessedRuns": 0,
+      "allocated": {
+        "maxDocuments": 12,
+        "maxIterations": 5,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 3,
+        "maxIterations": 3,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "durableInvestigatedVersions": 3,
+      "initialSlots": 9,
+      "initialLeadSlots": 0,
+      "initialRepeatSlots": 6,
+      "citations": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "elapsedMs": 862,
+      "outcomes": [
+        {
+          "id": "cause",
+          "stage": "delivered"
+        }
+      ]
+    },
+    {
+      "caseId": "queues",
+      "arm": "seed-plus-leads",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "disposition": "ready",
+      "coverage": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1
+      },
+      "answerableCoverage": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1
+      },
+      "incompleteReady": false,
+      "objectiveRecall": [
+        {
+          "id": "cause",
+          "state": "mapped"
+        }
+      ],
+      "objectiveShadow": [
+        {
+          "objectiveId": "objective-aad42dadd4f29e9b4d749699922d7d23",
+          "planVersion": "objective-plan-42d3106b1d51ee51e90e88db05a17ddc",
+          "planningState": "assessable",
+          "promised": 1,
+          "parentFacets": 1,
+          "pendingClauses": 0,
+          "researchSupported": 0,
+          "deliveredSupported": 0,
+          "status": "incomplete",
+          "reasons": [
+            "inadequate-support"
+          ],
+          "hadRun": true
+        }
+      ],
+      "unassessedRuns": 0,
+      "allocated": {
+        "maxDocuments": 12,
+        "maxIterations": 5,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 3,
+        "maxIterations": 3,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "durableInvestigatedVersions": 3,
+      "initialSlots": 9,
+      "initialLeadSlots": 0,
+      "initialRepeatSlots": 6,
+      "citations": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "elapsedMs": 664,
+      "outcomes": [
+        {
+          "id": "cause",
+          "stage": "delivered"
+        }
+      ]
+    },
+    {
+      "caseId": "queues",
+      "arm": "seed-plus-advanced",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "disposition": "ready",
+      "coverage": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1
+      },
+      "answerableCoverage": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1
+      },
+      "incompleteReady": false,
+      "objectiveRecall": [
+        {
+          "id": "cause",
+          "state": "mapped"
+        }
+      ],
+      "objectiveShadow": [
+        {
+          "objectiveId": "objective-aad42dadd4f29e9b4d749699922d7d23",
+          "planVersion": "objective-plan-42d3106b1d51ee51e90e88db05a17ddc",
+          "planningState": "assessable",
+          "promised": 1,
+          "parentFacets": 1,
+          "pendingClauses": 0,
+          "researchSupported": 0,
+          "deliveredSupported": 0,
+          "status": "incomplete",
+          "reasons": [
+            "no-run",
+            "inadequate-support"
+          ],
+          "hadRun": false
+        }
+      ],
+      "unassessedRuns": 1,
+      "allocated": {
+        "maxDocuments": 12,
+        "maxIterations": 5,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 4,
+        "maxIterations": 3,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "durableInvestigatedVersions": 4,
+      "initialSlots": 9,
+      "initialLeadSlots": 0,
+      "initialRepeatSlots": 5,
+      "citations": {
+        "numerator": 4,
+        "denominator": 4,
+        "rate": 1
+      },
+      "elapsedMs": 964,
+      "outcomes": [
+        {
+          "id": "cause",
+          "stage": "delivered"
+        }
+      ]
+    },
+    {
+      "caseId": "queues",
+      "arm": "seed-plus-both",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "disposition": "ready",
+      "coverage": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1
+      },
+      "answerableCoverage": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1
+      },
+      "incompleteReady": false,
+      "objectiveRecall": [
+        {
+          "id": "cause",
+          "state": "mapped"
+        }
+      ],
+      "objectiveShadow": [
+        {
+          "objectiveId": "objective-aad42dadd4f29e9b4d749699922d7d23",
+          "planVersion": "objective-plan-42d3106b1d51ee51e90e88db05a17ddc",
+          "planningState": "assessable",
+          "promised": 1,
+          "parentFacets": 1,
+          "pendingClauses": 0,
+          "researchSupported": 0,
+          "deliveredSupported": 0,
+          "status": "incomplete",
+          "reasons": [
+            "no-run",
+            "inadequate-support"
+          ],
+          "hadRun": false
+        }
+      ],
+      "unassessedRuns": 1,
+      "allocated": {
+        "maxDocuments": 12,
+        "maxIterations": 5,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 4,
+        "maxIterations": 3,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "durableInvestigatedVersions": 4,
+      "initialSlots": 9,
+      "initialLeadSlots": 0,
+      "initialRepeatSlots": 5,
+      "citations": {
+        "numerator": 4,
+        "denominator": 4,
+        "rate": 1
+      },
+      "elapsedMs": 802,
+      "outcomes": [
+        {
+          "id": "cause",
+          "stage": "delivered"
+        }
+      ]
+    },
+    {
+      "caseId": "queues",
+      "arm": "warm-default",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "disposition": "ready",
+      "coverage": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1
+      },
+      "answerableCoverage": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1
+      },
+      "incompleteReady": false,
+      "objectiveRecall": [
+        {
+          "id": "cause",
+          "state": "mapped"
+        }
+      ],
+      "objectiveShadow": [
+        {
+          "objectiveId": "objective-aad42dadd4f29e9b4d749699922d7d23",
+          "planVersion": "objective-plan-42d3106b1d51ee51e90e88db05a17ddc",
+          "planningState": "assessable",
+          "promised": 1,
+          "parentFacets": 1,
+          "pendingClauses": 0,
+          "researchSupported": 0,
+          "deliveredSupported": 0,
+          "status": "incomplete",
+          "reasons": [
+            "inadequate-support"
+          ],
+          "hadRun": true
+        }
+      ],
+      "unassessedRuns": 0,
+      "allocated": {
+        "maxDocuments": 12,
+        "maxIterations": 5,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 3,
+        "maxIterations": 3,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "durableInvestigatedVersions": 3,
+      "initialSlots": 9,
+      "initialLeadSlots": 0,
+      "initialRepeatSlots": 6,
+      "citations": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "elapsedMs": 660,
+      "outcomes": [
+        {
+          "id": "cause",
+          "stage": "delivered"
+        }
+      ]
+    },
+    {
+      "caseId": "queues",
+      "arm": "cold-legacy",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "disposition": "no-opportunity",
+      "coverage": {
+        "numerator": 0,
+        "denominator": 1,
+        "rate": 0
+      },
+      "answerableCoverage": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "incompleteReady": false,
+      "objectiveRecall": [
+        {
+          "id": "cause",
+          "state": "mapped"
+        }
+      ],
+      "objectiveShadow": [
+        {
+          "objectiveId": "objective-aad42dadd4f29e9b4d749699922d7d23",
+          "planVersion": "objective-plan-42d3106b1d51ee51e90e88db05a17ddc",
+          "planningState": "assessable",
+          "promised": 1,
+          "parentFacets": 1,
+          "pendingClauses": 0,
+          "researchSupported": 0,
+          "deliveredSupported": 0,
+          "status": "incomplete",
+          "reasons": [
+            "no-run",
+            "inadequate-support"
+          ],
+          "hadRun": false
+        }
+      ],
+      "unassessedRuns": 0,
+      "allocated": {
+        "maxDocuments": 0,
+        "maxIterations": 0,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 0,
+        "maxIterations": 0,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "durableInvestigatedVersions": 0,
+      "initialSlots": 0,
+      "initialLeadSlots": 0,
+      "initialRepeatSlots": 0,
+      "citations": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "elapsedMs": 90,
+      "outcomes": [
+        {
+          "id": "cause",
+          "stage": "absent"
+        }
+      ]
+    },
+    {
+      "caseId": "queues",
+      "arm": "cold-gateway",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "disposition": "ready",
+      "coverage": {
+        "numerator": 0,
+        "denominator": 1,
+        "rate": 0
+      },
+      "answerableCoverage": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "incompleteReady": true,
+      "objectiveRecall": [
+        {
+          "id": "cause",
+          "state": "mapped"
+        }
+      ],
+      "objectiveShadow": [
+        {
+          "objectiveId": "objective-aad42dadd4f29e9b4d749699922d7d23",
+          "planVersion": "objective-plan-42d3106b1d51ee51e90e88db05a17ddc",
+          "planningState": "assessable",
+          "promised": 1,
+          "parentFacets": 1,
+          "pendingClauses": 0,
+          "researchSupported": 0,
+          "deliveredSupported": 0,
+          "status": "incomplete",
+          "reasons": [
+            "inadequate-support"
+          ],
+          "hadRun": true
+        }
+      ],
+      "unassessedRuns": 0,
+      "allocated": {
+        "maxDocuments": 12,
+        "maxIterations": 5,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 1,
+        "maxIterations": 3,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "durableInvestigatedVersions": 1,
+      "initialSlots": 3,
+      "initialLeadSlots": 0,
+      "initialRepeatSlots": 2,
+      "citations": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1
+      },
+      "elapsedMs": 533,
+      "outcomes": [
+        {
+          "id": "cause",
+          "stage": "absent"
+        }
+      ]
+    }
+  ]
+}
