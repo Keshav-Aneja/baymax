@@ -8,7 +8,8 @@
     "./ports": "./src/ports/repository.ts",
     "./connectors": "./src/ports/connector.ts",
     "./errors": "./src/shared/errors.ts",
-    "./policies/sources": "./src/modules/sources/source.policy.ts"
+    "./policies/sources": "./src/modules/sources/source.policy.ts",
+    "./policies/discovery": "./src/modules/discovery/discovery.policy.ts"
   },
   "scripts": {
     "build": "tsc --noEmit",

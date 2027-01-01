@@ -2,6 +2,7 @@ import { z } from "zod";
 import { Id } from "@baymax/contracts/user-preference-engine";
 import {
   SourceInput,
+  DiscoveryQuery,
   ImportInput,
 } from "@baymax/contracts/knowledge-opportunities";
 
@@ -14,3 +15,6 @@ export const validateImport = (value: unknown) => ImportInput.parse(value);
 export const validateIdParams = (value: unknown) => idParams.parse(value);
 export const validateDocumentQuery = (value: unknown) =>
   documentQuery.parse(value);
+
+export const validateDiscoveryQuery = (value: unknown) =>
+  DiscoveryQuery.parse(value);

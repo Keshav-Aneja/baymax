@@ -1,6 +1,9 @@
 import { Effect, Either } from "effect";
 import type { OpportunityError } from "@baymax/knowledge-opportunity-engine/errors";
-import type { Sources } from "@baymax/knowledge-opportunity-engine/services";
+import type {
+  Sources,
+  Discovery,
+} from "@baymax/knowledge-opportunity-engine/services";
 import type { AppRuntime } from "../../../bootstrap/runtime.ts";
 
 export const opportunityStatus: Record<OpportunityError["kind"], number> = {
@@ -12,7 +15,7 @@ export const opportunityStatus: Record<OpportunityError["kind"], number> = {
 };
 export function runKnowledge<A>(
   runtime: AppRuntime,
-  program: Effect.Effect<A, OpportunityError, Sources>,
+  program: Effect.Effect<A, OpportunityError, Sources | Discovery>,
 ): Promise<A> {
   return runtime.runPromise(Effect.either(program)).then((result) => {
     if (Either.isLeft(result)) throw result.left;

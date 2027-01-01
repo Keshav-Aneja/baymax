@@ -15,7 +15,10 @@ export interface KnowledgeRepository {
   claimRun(run: IngestionRun): void;
   finishRun(run: IngestionRun): void;
   runs(userId: string, sourceId: string): IngestionRun[];
-  saveDocument(document: Document): ChangeCount;
+  saveDocument(document: Document): { documentId: string; change: ChangeCount };
+  fullText(userId: string, expression: string, limit: number): Document[];
+  provenance(userId: string, documentId: string): string[];
+  relatedDocuments(userId: string, document: Document): string[];
   documents(userId: string, limit: number): Document[];
   documentVersions(userId: string, id: string): Document[];
 }

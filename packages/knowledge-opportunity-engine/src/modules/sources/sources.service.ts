@@ -65,8 +65,7 @@ const makeSources = Effect.gen(function* () {
         const document = normalizeDocument(userId, source, input.document, at);
         return yield* attempt("documents.import", () =>
           store.transaction(() => {
-            const change = store.saveDocument(document);
-            return { documentId: document.id, change };
+            return store.saveDocument(document);
           }),
         );
       }),
@@ -127,7 +126,7 @@ const makeSources = Effect.gen(function* () {
               completed[
                 store.saveDocument(
                   normalizeDocument(userId, source, item, finishedAt),
-                )
+                ).change
               ]++;
             const clean = { ...source };
             delete clean.lastError;

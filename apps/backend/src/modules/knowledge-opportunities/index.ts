@@ -1,13 +1,17 @@
 import type { FastifyInstance } from "fastify";
 import type { RouteContext } from "../user-preference-engine/route-context.ts";
 import { Effect } from "effect";
-import { Sources } from "@baymax/knowledge-opportunity-engine/services";
+import {
+  Sources,
+  Discovery,
+} from "@baymax/knowledge-opportunity-engine/services";
 import { runKnowledge } from "./http/errors.ts";
 import {
   validateSource,
   validateImport,
   validateIdParams,
   validateDocumentQuery,
+  validateDiscoveryQuery,
 } from "./http/source.validators.ts";
 
 export function registerKnowledgeOpportunities(
@@ -79,6 +83,14 @@ export function registerKnowledgeOpportunities(
     return runKnowledge(
       runtime,
       Effect.flatMap(Sources, (s) => s.versions(userId, id)),
+    );
+  });
+  app.post(base + "/discovery/search", (req) => {
+    auth.actor(req);
+    const query = validateDiscoveryQuery(req.body);
+    return runKnowledge(
+      runtime,
+      Effect.flatMap(Discovery, (s) => s.search(userId, query)),
     );
   });
 }

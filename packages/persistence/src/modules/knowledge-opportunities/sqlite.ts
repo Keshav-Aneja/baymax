@@ -1,3 +1,11 @@
+import { discoveryMigration } from "./discovery.migration.ts";
+import {
+  findIdentity,
+  linkIdentities,
+  fullText,
+  provenance,
+  relatedDocuments,
+} from "./discovery.repository.ts";
 import { DatabaseSync } from "node:sqlite";
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
@@ -18,7 +26,6 @@ import { knowledgeMigration } from "./migration.ts";
 import {
   decodeSource,
   decodeSources,
-  decodeDocument,
   decodeDocuments,
   decodeRun,
   decodeRuns,
@@ -34,6 +41,7 @@ export class KnowledgeSqlite implements KnowledgeRepository {
         "PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000; PRAGMA journal_mode=WAL;",
       );
       this.db.exec(knowledgeMigration);
+      this.db.exec(discoveryMigration);
     } catch (cause) {
       this.db.close();
       throw cause;
@@ -154,17 +162,16 @@ export class KnowledgeSqlite implements KnowledgeRepository {
         .all(userId, sourceId),
     );
   }
-  saveDocument(document: Document): ChangeCount {
-    const row = this.db
-      .prepare(
-        "SELECT definition FROM knowledge_documents WHERE scope=? AND canonical_url=?",
-      )
-      .get(document.scope, document.content.canonicalUrl);
-    const existing = row ? decodeDocument.parse(row) : undefined;
+  saveDocument(document: Document): {
+    documentId: string;
+    change: ChangeCount;
+  } {
+    const existing = findIdentity(this.db, document);
     const id = existing?.id ?? document.id;
     if (existing && existing.contentHash === document.contentHash) {
       this.linkSource(id, document.sourceId);
-      return "unchanged";
+      linkIdentities(this.db, { ...document, id });
+      return { documentId: id, change: "unchanged" };
     }
     const next = {
       ...document,
@@ -198,7 +205,8 @@ export class KnowledgeSqlite implements KnowledgeRepository {
       )
       .run(id, next.version, JSON.stringify(next));
     this.linkSource(id, document.sourceId);
-    return existing ? "revised" : "inserted";
+    linkIdentities(this.db, next);
+    return { documentId: id, change: existing ? "revised" : "inserted" };
   }
   private linkSource(id: string, sourceId: string): void {
     this.db
@@ -206,6 +214,15 @@ export class KnowledgeSqlite implements KnowledgeRepository {
         "INSERT OR IGNORE INTO knowledge_document_sources(document_id,source_id) VALUES(?,?)",
       )
       .run(id, sourceId);
+  }
+  fullText(userId: string, expression: string, limit: number) {
+    return fullText(this.db, userId, expression, limit);
+  }
+  provenance(userId: string, documentId: string) {
+    return provenance(this.db, userId, documentId);
+  }
+  relatedDocuments(userId: string, document: Document) {
+    return relatedDocuments(this.db, userId, document);
   }
   documents(userId: string, limit: number): Document[] {
     return decodeDocuments.parse(
