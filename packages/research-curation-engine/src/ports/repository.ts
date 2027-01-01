@@ -1,3 +1,4 @@
+import type { GapsRepository } from "./gaps.repository.ts";
 import type { SynthesisRepository } from "./synthesis.repository.ts";
 import type { EvidenceRepository } from "./evidence.repository.ts";
 import type { InvestigationRepository } from "./investigation.repository.ts";
@@ -9,7 +10,11 @@ import type {
   ResearchStatus,
 } from "@baymax/contracts/research-curation";
 export interface ResearchRepository
-  extends InvestigationRepository, EvidenceRepository, SynthesisRepository {
+  extends
+    InvestigationRepository,
+    EvidenceRepository,
+    SynthesisRepository,
+    GapsRepository {
   transaction<A>(
     work: (repository: ResearchRepository) => Promise<A>,
   ): Promise<A>;

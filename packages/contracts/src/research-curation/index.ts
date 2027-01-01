@@ -3,3 +3,4 @@ export * from "./runs";
 export * from "./research";
 export * from "./evidence";
 export * from "./synthesis";
+export * from "./gaps";

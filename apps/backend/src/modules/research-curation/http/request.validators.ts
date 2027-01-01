@@ -4,6 +4,7 @@ import {
   InvestigationRequest,
   EvidenceRequest,
   SynthesisRequest,
+  GapResolutionRequest,
   RankRequest,
 } from "@baymax/contracts/research-curation";
 export const validateRankRequest = (input: unknown) => RankRequest.parse(input);
@@ -18,3 +19,6 @@ export const validateEvidence = (input: unknown) =>
 
 export const validateSynthesis = (input: unknown) =>
   SynthesisRequest.parse(input);
+
+export const validateGapResolution = (input: unknown) =>
+  GapResolutionRequest.parse(input);

@@ -2,6 +2,7 @@ import {
   CanonicalSynthesis,
   EvidenceBundle,
   Investigation,
+  GapReport,
   RankingBatch,
   RankingResult,
   ResearchRun,
@@ -21,3 +22,6 @@ export const validateEvidenceBundle = (data: unknown) =>
 
 export const validateSynthesis = (data: unknown) =>
   CanonicalSynthesis.nullable().parse(data);
+
+export const validateGapReport = (data: unknown) =>
+  GapReport.nullable().parse(data);

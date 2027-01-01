@@ -201,7 +201,14 @@ const makeInvestigation = Effect.gen(function* () {
             const finishedAt = yield* now;
             yield* attempt("research.checkpoint", () =>
               repository.transaction(async (store) => {
-                await guarded(store, userId, runId, leaseId, finishedAt);
+                const current = await guarded(
+                  store,
+                  userId,
+                  runId,
+                  leaseId,
+                  finishedAt,
+                );
+                let unused = 0;
                 for (const [index, outcome] of outcomes.entries()) {
                   const prior = pending[index];
                   if (!prior) continue;
@@ -209,6 +216,7 @@ const makeInvestigation = Effect.gen(function* () {
                     outcome._tag === "Right"
                       ? outcome.right.slice(0, prior.result.documentLimit)
                       : [];
+                  unused += prior.result.documentLimit - docs.length;
                   await store.saveQuestionResult({
                     ...prior.result,
                     status:
@@ -228,6 +236,21 @@ const makeInvestigation = Effect.gen(function* () {
                         }
                       : {}),
                   });
+                }
+                if (unused > 0) {
+                  const next = {
+                    ...current,
+                    usage: {
+                      ...current.usage,
+                      maxDocuments: Math.max(
+                        0,
+                        current.usage.maxDocuments - unused,
+                      ),
+                    },
+                    updatedAt: finishedAt,
+                  };
+                  if (!(await store.updateRun(next, current.status)))
+                    throw conflict("Run changed");
                 }
               }),
             );

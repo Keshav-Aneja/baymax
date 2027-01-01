@@ -21,6 +21,7 @@ export class ResearchRetrieval extends Context.Tag("@baymax/ResearchRetrieval")<
       opportunity: KnowledgeOpportunity,
       query: string,
       limit: number,
+      excludeDocumentIds?: readonly string[],
     ): Effect.Effect<RetrievedDocument[], ResearchError>;
   }
 >() {}

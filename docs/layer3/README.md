@@ -9,6 +9,7 @@ Rank by relevance, novelty, learning value, preliminary evidence, transferabilit
 Each ranking batch stores profile version, algorithm version, inputs, component scores and reasons. It reserves document, iteration, token and cost limits per pending research run. Zero tokens/cost means no external model budget. Open runs suppress duplicate allocations. Cancellation retains the record. See ADR 0012. Retrieval, research briefs and model execution belong to Phase 2. The initial deterministic fixture evaluation validates ranking policies and budget accounting, not real-world learning quality.
 
 API:
+
 - POST /api/v1/research/rank (owner only)
 - GET /api/v1/research/rankings
 - GET /api/v1/research/runs
@@ -32,3 +33,10 @@ The Evidence Engine resolves every retrieved document against its visible curren
 ## Phase 4 — Cross-source synthesis
 
 Group equivalent wording using explicitly registered concept aliases while preserving numeric values, negation and scope. Align verified source-attribution records, distinguish reported agreement from competing interpretations, preserve complementary findings, and label inferred connections as questions rather than facts. Repeated identical wording never creates consensus. Optional model-assisted relationships must refer to existing claim IDs and remain provisional. A source-reported canonical synthesis is persisted with a reuse-scope label; personalized post-ranking is separately stored, recomputing configured weights from actual attribution coverage and observed atom yield rather than preliminary metadata. The run advances to checking_gaps; no final curation or teaching content is produced.
+
+## Phase 5 — Adaptive gap resolution
+
+Question reservations leave a bounded iteration available for adaptive research when possible. The gap engine prioritizes evidence, prerequisite, mechanism, contradiction, applicability, perspective and freshness questions using estimated value of information. It reserves remaining quotas before retrieving distinct current authorized corpus documents, persists follow-up evidence and records explicit unresolved or deferred findings. It stops at its budget, follow-up limit or lack of a useful eligible next question. Exact source evidence may support a bounded answer without establishing empirical truth. The report remains qualified or blocked, and the run advances to curating.
+
+- POST /api/v1/research/runs/:id/gaps (owner only)
+- GET /api/v1/research/runs/:id/gaps

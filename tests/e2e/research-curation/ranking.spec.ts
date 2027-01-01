@@ -125,7 +125,17 @@ test("rank, investigate and cancel a research run using the built browser UI", a
     .filter({ hasText: "checking_gaps" })
     .first();
   await expect(checking).toContainText("checking_gaps");
-  await checking.getByRole("button", { name: "Cancel research run" }).click();
+  await checking.getByRole("button", { name: "Resolve research gaps" }).click();
+  await expect(
+    panel.getByRole("heading", { name: "Research gap resolution" }),
+  ).toBeVisible();
+  const curating = panel
+    .locator("li")
+    .filter({ hasText: label })
+    .filter({ hasText: "curating" })
+    .first();
+  await expect(curating).toContainText("curating");
+  await curating.getByRole("button", { name: "Cancel research run" }).click();
   await expect(
     panel
       .locator("li")

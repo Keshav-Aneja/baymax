@@ -1,3 +1,8 @@
+import * as gapStorage from "./gaps.repository.ts";
+import type {
+  ResearchGap,
+  GapReport,
+} from "@baymax/contracts/research-curation";
 import * as synthesis from "./synthesis.repository.ts";
 import type { CanonicalSynthesis } from "@baymax/contracts/research-curation";
 import * as evidence from "./evidence.repository.ts";
@@ -218,5 +223,17 @@ export class PostgresResearchRepository implements ResearchRepository {
   }
   claimSynthesisModel(userId: string, runId: string) {
     return synthesis.claimSynthesisModel(this.db, userId, runId);
+  }
+  gaps(userId: string, runId: string) {
+    return gapStorage.gaps(this.db, userId, runId);
+  }
+  saveGap(gap: ResearchGap) {
+    return gapStorage.saveGap(this.db, gap);
+  }
+  gapReport(userId: string, runId: string) {
+    return gapStorage.gapReport(this.db, userId, runId);
+  }
+  saveGapReport(report: GapReport) {
+    return gapStorage.saveGapReport(this.db, report);
   }
 }

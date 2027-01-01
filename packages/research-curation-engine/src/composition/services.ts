@@ -3,3 +3,4 @@ export { ResearchRuns } from "../modules/runs/runs.service.ts";
 export { InvestigationEngine } from "../modules/research/investigation.service.ts";
 export { EvidenceEngine } from "../modules/evidence/evidence.service.ts";
 export { SynthesisEngine } from "../modules/synthesis/synthesis.service.ts";
+export { GapResolution } from "../modules/gaps/gap-resolution.service.ts";

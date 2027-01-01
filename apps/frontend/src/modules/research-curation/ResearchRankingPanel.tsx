@@ -4,6 +4,7 @@ import type {
   CanonicalSynthesis,
   EvidenceBundle,
   Investigation,
+  GapReport,
   RankingBatch,
   ResearchRun,
 } from "@baymax/contracts/research-curation";
@@ -12,10 +13,12 @@ import {
   validateInvestigation,
   validateEvidenceBundle,
   validateSynthesis,
+  validateGapReport,
   validateRankingBatches,
   validateResearchRuns,
 } from "./services/ranking.validators";
 
+import GapResolutionView from "./GapResolutionView";
 import SynthesisView from "./SynthesisView";
 import EvidenceView from "./EvidenceView";
 import InvestigationView from "./InvestigationView";
@@ -26,6 +29,7 @@ export default function ResearchRankingPanel({
 }) {
   const [mode, setMode] = useState<LearningMode>("mastery");
   const [batch, setBatch] = useState<RankingBatch>();
+  const [gaps, setGaps] = useState<GapReport | null>(null);
   const [synthesis, setSynthesis] = useState<CanonicalSynthesis | null>(null);
   const [evidence, setEvidence] = useState<EvidenceBundle | null>(null);
   const [investigation, setInvestigation] = useState<Investigation>();
@@ -250,6 +254,41 @@ export default function ResearchRankingPanel({
             >
               Inspect synthesis
             </button>
+            {record.status === "checking_gaps" && (
+              <button
+                disabled={busy}
+                onClick={() =>
+                  void run(async () => {
+                    setGaps(
+                      validateGapReport(
+                        await request(
+                          "/research/runs/" + record.id + "/gaps",
+                          {},
+                        ),
+                      ),
+                    );
+                    await refresh();
+                  })
+                }
+              >
+                Resolve research gaps
+              </button>
+            )}
+            <button
+              className="quiet"
+              disabled={busy}
+              onClick={() =>
+                void run(async () => {
+                  setGaps(
+                    validateGapReport(
+                      await request("/research/runs/" + record.id + "/gaps"),
+                    ),
+                  );
+                })
+              }
+            >
+              Inspect gaps
+            </button>
             {[
               "pending",
               "planning",
@@ -258,6 +297,7 @@ export default function ResearchRankingPanel({
               "verifying",
               "synthesizing",
               "checking_gaps",
+              "curating",
             ].includes(record.status) && (
               <button
                 disabled={busy}
@@ -279,6 +319,7 @@ export default function ResearchRankingPanel({
       </ul>
       {investigation && <InvestigationView investigation={investigation} />}
       {evidence && <EvidenceView bundle={evidence} />}
+      {gaps && <GapResolutionView report={gaps} />}
       {synthesis && <SynthesisView synthesis={synthesis} />}
     </section>
   );

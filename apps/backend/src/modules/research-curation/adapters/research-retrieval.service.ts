@@ -37,14 +37,19 @@ export const researchRetrievalLayer = Layer.effect(
         opportunity: KnowledgeOpportunity,
         query: string,
         limit: number,
+        excludeDocumentIds?: readonly string[],
       ) =>
         Effect.gen(function* () {
           const matches = yield* discovery.searchAllowed(userId, context, {
             query,
-            limit,
+            limit: Math.min(100, limit + (excludeDocumentIds?.length ?? 0)),
           });
           const docs: RetrievedDocument[] = matches
-            .filter((hit) => hit.sourceIds.length > 0)
+            .filter(
+              (hit) =>
+                hit.sourceIds.length > 0 &&
+                !excludeDocumentIds?.includes(hit.document.id),
+            )
             .map((hit) => ({
               document: hit.document,
               sourceIds: hit.sourceIds,
@@ -52,7 +57,7 @@ export const researchRetrievalLayer = Layer.effect(
             }));
           // Seed exact candidate versions if there is unused capacity. The current qualified
           // Layer 2 opportunity already guarantees exclusion and provenance checks.
-          for (const ref of opportunity.candidates) {
+          for (const ref of excludeDocumentIds ? [] : opportunity.candidates) {
             if (docs.length >= limit) break;
             if (docs.some((item) => item.document.id === ref.documentId))
               continue;

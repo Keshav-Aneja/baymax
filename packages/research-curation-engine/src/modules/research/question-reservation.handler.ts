@@ -43,6 +43,16 @@ export async function reserveQuestionBatch(
       work.push({ question, result: previous });
       continue;
     }
+    if (
+      run.budget.maxIterations > 1 &&
+      run.budget.maxIterations - run.usage.maxIterations === 1 &&
+      results.some((result) => result.status === "retrieved")
+    ) {
+      await store.saveQuestionResult(
+        unresolved(run, question, "reserved-for-follow-up", at),
+      );
+      continue;
+    }
     const limit = documentAllowance(run);
     if (limit === 0 || run.usage.maxIterations >= run.budget.maxIterations) {
       await store.saveQuestionResult(
