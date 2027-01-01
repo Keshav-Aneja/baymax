@@ -1,4 +1,5 @@
-import {request} from "./services/api.service";
+import SourceFoundation from "../knowledge-opportunities/SourceFoundation";
+import {request} from "../../services/api.service";
 import {validateContext,validateTopics,validateEvidence,validateEventResult,validateVersions} from "./services/api.validators";
 import { useState, type FormEvent } from 'react';
 import { type LearnerContext, type Evidence, type Topic, type ProfileVersion } from '@baymax/contracts/user-preference-engine';
@@ -52,6 +53,7 @@ export default function PreferenceEnginePage(){
   </section></div>
   <section className="panel"><h2>Evidence ledger</h2><p className="muted">Raw interaction records and policy outcomes. No behaviour or mastery is inferred yet.</p>{evidence.length?<ul className="ledger">{evidence.map(e=><li key={e.id}><div><strong>{e.event.type}</strong><small>{'topicId' in e.event?e.event.topicId:'changes' in e.event?e.event.changes.length+' reviewed changes':e.event.type} · {e.actor} · {new Date(e.recordedAt).toLocaleString()}</small></div><span className="badge">{e.outcome} · v{e.profileVersion}</span></li>)}</ul>:<p className="empty">No events recorded. Register a topic to begin.</p>}</section>
   </>}
+  {token&&<SourceFoundation request={(path,body)=>request(token,path,body)}/>}
   <footer>Local development workspace · no AI providers connected · no real data seeded.</footer>
  </main>
 }

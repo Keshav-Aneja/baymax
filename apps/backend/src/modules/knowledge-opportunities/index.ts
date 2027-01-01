@@ -1,0 +1,84 @@
+import type { FastifyInstance } from "fastify";
+import type { RouteContext } from "../user-preference-engine/route-context.ts";
+import { Effect } from "effect";
+import { Sources } from "@baymax/knowledge-opportunity-engine/services";
+import { runKnowledge } from "./http/errors.ts";
+import {
+  validateSource,
+  validateImport,
+  validateIdParams,
+  validateDocumentQuery,
+} from "./http/source.validators.ts";
+
+export function registerKnowledgeOpportunities(
+  app: FastifyInstance,
+  { runtime, auth, userId }: RouteContext,
+): void {
+  const base = "/api/v1/knowledge";
+  app.get(base + "/connectors", (req) => {
+    auth.actor(req);
+    return runKnowledge(
+      runtime,
+      Effect.flatMap(Sources, (s) => s.capabilities()),
+    );
+  });
+  app.get(base + "/sources", (req) => {
+    auth.actor(req);
+    return runKnowledge(
+      runtime,
+      Effect.flatMap(Sources, (s) => s.list(userId)),
+    );
+  });
+  app.post(base + "/sources", async (req, res) => {
+    auth.owner(req);
+    const source = validateSource(req.body);
+    return res.code(201).send(
+      await runKnowledge(
+        runtime,
+        Effect.flatMap(Sources, (s) => s.register(userId, source)),
+      ),
+    );
+  });
+  app.post(base + "/sources/:id/sync", async (req, res) => {
+    auth.owner(req);
+    const { id } = validateIdParams(req.params);
+    const result = await runKnowledge(
+      runtime,
+      Effect.flatMap(Sources, (s) => s.sync(userId, id)),
+    );
+    return res.code(result.status === "failed" ? 502 : 200).send(result);
+  });
+  app.get(base + "/sources/:id/runs", (req) => {
+    auth.actor(req);
+    const { id } = validateIdParams(req.params);
+    return runKnowledge(
+      runtime,
+      Effect.flatMap(Sources, (s) => s.runs(userId, id)),
+    );
+  });
+  app.post(base + "/imports", async (req, res) => {
+    auth.owner(req);
+    const input = validateImport(req.body);
+    const result = await runKnowledge(
+      runtime,
+      Effect.flatMap(Sources, (s) => s.importDocument(userId, input)),
+    );
+    return res.code(result.change === "unchanged" ? 200 : 201).send(result);
+  });
+  app.get(base + "/documents", (req) => {
+    auth.actor(req);
+    const { limit } = validateDocumentQuery(req.query);
+    return runKnowledge(
+      runtime,
+      Effect.flatMap(Sources, (s) => s.documents(userId, limit)),
+    );
+  });
+  app.get(base + "/documents/:id/versions", (req) => {
+    auth.actor(req);
+    const { id } = validateIdParams(req.params);
+    return runKnowledge(
+      runtime,
+      Effect.flatMap(Sources, (s) => s.versions(userId, id)),
+    );
+  });
+}

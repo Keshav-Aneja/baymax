@@ -1,4 +1,4 @@
-import { validateApiError } from "./api.validators";
+import { validateApiError } from "../modules/user-preference-engine/services/api.validators";
 
 const base = "/api/v1";
 export async function request(

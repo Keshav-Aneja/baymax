@@ -11,12 +11,14 @@
     "test": "npm --prefix ../.. run test:unit && npm --prefix ../.. run test:integration"
   },
   "dependencies": {
+    "@baymax/clients": "*",
     "@baymax/contracts": "*",
+    "@baymax/knowledge-opportunity-engine": "*",
     "@baymax/persistence": "*",
     "@baymax/user-preference-engine": "*",
     "effect": "^3.22.6",
+    "fast-xml-parser": "^5.12.2",
     "fastify": "^5.3.0",
-    "zod": "^3.25.0",
-    "@baymax/clients": "*"
+    "zod": "^3.25.0"
   }
 }

@@ -11,6 +11,7 @@ These records are the authoritative architectural decisions for Baymax. The [eng
 | [0005](0005-typescript-quality-gates.md) | Strict TypeScript, schema-first contracts and quality gates | Accepted |
 | [0006](0006-external-services-and-agent-client.md) | External API service and one reusable AI client | Accepted |
 | [0007](0007-validators-and-mappers.md) | Dedicated boundary validators and pure mappers | Accepted |
+| [0008](0008-knowledge-corpus.md) | Knowledge corpus and secure public source acquisition | Accepted |
 
 ## How to use these records
 

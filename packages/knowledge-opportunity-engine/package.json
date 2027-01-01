@@ -1,0 +1,21 @@
+{
+  "name": "@baymax/knowledge-opportunity-engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./services": "./src/composition/services.ts",
+    "./ports": "./src/ports/repository.ts",
+    "./connectors": "./src/ports/connector.ts",
+    "./errors": "./src/shared/errors.ts",
+    "./policies/sources": "./src/modules/sources/source.policy.ts"
+  },
+  "scripts": {
+    "build": "tsc --noEmit",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@baymax/contracts": "*",
+    "effect": "^3.22.6"
+  }
+}

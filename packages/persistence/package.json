@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./user-preference-engine": "./src/modules/user-preference-engine/sqlite.ts"
+    "./user-preference-engine": "./src/modules/user-preference-engine/sqlite.ts",
+    "./knowledge-opportunities": "./src/modules/knowledge-opportunities/sqlite.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
@@ -14,6 +15,7 @@
     "@baymax/contracts": "*",
     "@baymax/user-preference-engine": "*",
     "effect": "^3.22.6",
-    "zod": "^3.25.0"
+    "zod": "^3.25.0",
+    "@baymax/knowledge-opportunity-engine": "*"
   }
 }

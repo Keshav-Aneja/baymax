@@ -1,0 +1,5 @@
+# Layer 2 — Knowledge Opportunity Engine
+
+Roadmap: source foundation → discovery infrastructure → source intelligence → learning planner → exploration intelligence → opportunity intelligence → adaptive orchestration. Two workflows: continuous acquisition builds a reusable information corpus; personalized planning uses Layer 1's versioned context to produce supported learning opportunities for Layer 3.
+
+Phase 1: source registry/subscriptions, public and private normalized documents, audited manual synchronization, source adapters (RSS/Atom, Crossref, arXiv; manual imports for X/articles), idempotent content versions. Use public metadata and permitted feeds, never bypass access controls. Public source acquisition uses bounded HTTPS with DNS pinning. SQLite remains the local storage implementation per ADR 0008. Provider docs: [Crossref REST API](https://www.crossref.org/documentation/retrieve-metadata/rest-api/), [Substack RSS](https://support.substack.com/hc/en-us/articles/360038239391-Is-there-an-RSS-feed-for-my-publication), [arXiv API](https://info.arxiv.org/help/api/index.html).

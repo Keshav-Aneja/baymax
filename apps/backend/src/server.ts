@@ -1,3 +1,6 @@
+import { registerKnowledgeOpportunities } from "./modules/knowledge-opportunities/index.ts";
+import { OpportunityError } from "@baymax/knowledge-opportunity-engine/errors";
+import { opportunityStatus } from "./modules/knowledge-opportunities/http/errors.ts";
 import Fastify from "fastify";
 import { registerUserPreferenceEngine } from "./modules/user-preference-engine/index.ts";
 import { ZodError } from "zod";
@@ -25,6 +28,10 @@ export function createServer(runtime: AppRuntime, config: ServerConfig) {
       return res.code(400).send(toInvalidRequest(error));
     if (error instanceof DomainError)
       return res.code(statusByKind[error.kind]).send({ error: error.message });
+    if (error instanceof OpportunityError)
+      return res
+        .code(opportunityStatus[error.kind])
+        .send({ error: error.message });
     const status =
       typeof error === "object" &&
       error !== null &&
@@ -40,5 +47,6 @@ export function createServer(runtime: AppRuntime, config: ServerConfig) {
   const context = { runtime, auth, userId: config.userId };
   app.get("/api/health", () => ({ status: "ok", contractVersion }));
   registerUserPreferenceEngine(app, context);
+  registerKnowledgeOpportunities(app, context);
   return app;
 }

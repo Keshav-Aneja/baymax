@@ -70,6 +70,12 @@
         "^build"
       ],
       "outputs": []
+    },
+    "@baymax/knowledge-opportunity-engine#build": {
+      "dependsOn": [
+        "^build"
+      ],
+      "outputs": []
     }
   }
 }

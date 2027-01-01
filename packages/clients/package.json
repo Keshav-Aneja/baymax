@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "effect": "^3.22.6",
+    "ipaddr.js": "^2.5.0",
     "zod": "^3.25.0"
   }
 }

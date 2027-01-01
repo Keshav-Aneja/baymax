@@ -60,3 +60,14 @@ export function httpClientLayer(transport: typeof fetch = fetch) {
   };
   return Layer.succeed(HttpClient, service);
 }
+
+export {
+  PublicHttpClient,
+  publicHttpLayer,
+  type PublicHttpService,
+  type PublicResponse,
+} from "./public-http.service.ts";
+export {
+  type PublicRequest,
+  isPublicAddress,
+} from "./public-http.validators.ts";

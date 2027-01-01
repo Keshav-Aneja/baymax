@@ -1,0 +1,25 @@
+import { Context } from "effect";
+import type {
+  Document,
+  IngestionRun,
+  Source,
+} from "@baymax/contracts/knowledge-opportunities";
+
+export type ChangeCount = "inserted" | "revised" | "unchanged";
+export interface KnowledgeRepository {
+  transaction<A>(work: () => A extends PromiseLike<unknown> ? never : A): A;
+  registerSource(userId: string, source: Source): Source;
+  listSources(userId: string): Source[];
+  findSource(userId: string, id: string): Source | undefined;
+  updateSource(source: Source): void;
+  claimRun(run: IngestionRun): void;
+  finishRun(run: IngestionRun): void;
+  runs(userId: string, sourceId: string): IngestionRun[];
+  saveDocument(document: Document): ChangeCount;
+  documents(userId: string, limit: number): Document[];
+  documentVersions(userId: string, id: string): Document[];
+}
+export class KnowledgeStore extends Context.Tag("@baymax/KnowledgeStore")<
+  KnowledgeStore,
+  KnowledgeRepository
+>() {}

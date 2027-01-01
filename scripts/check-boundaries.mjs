@@ -64,7 +64,8 @@ function violation(from, specifier, to) {
   if (source === "packages/contracts" && target && target !== source)
     return "Contracts must not depend on implementation";
   if (
-    source === "packages/user-preference-engine" &&
+    (source === "packages/user-preference-engine" ||
+      source === "packages/knowledge-opportunity-engine") &&
     target &&
     target !== source &&
     target !== "packages/contracts"
@@ -80,14 +81,17 @@ function violation(from, specifier, to) {
   )
     return "Frontend can only consume contracts";
   if (
+    source === "apps/backend" &&
     (from.startsWith("apps/backend/src/http/") ||
       from.includes("/modules/user-preference-engine/routes/") ||
+      from.includes("/modules/knowledge-opportunities/") ||
       from.includes("/modules/user-preference-engine/http/")) &&
     target === "packages/persistence"
   )
     return "HTTP routes must call application services";
   if (
-    source === "packages/user-preference-engine" &&
+    (source === "packages/user-preference-engine" ||
+      source === "packages/knowledge-opportunity-engine") &&
     (from.endsWith(".policy.ts") ||
       ((from.endsWith(".validators.ts") || from.endsWith(".mappers.ts")) &&
         from.includes("/src/modules/"))) &&
@@ -210,8 +214,7 @@ for (const workspace of workspaces) {
         if (
           (directFetch || globalFetch) &&
           path !== "packages/clients/src/http/http.service.ts" &&
-          path !==
-            "apps/frontend/src/modules/user-preference-engine/services/api.service.ts"
+          path !== "apps/frontend/src/services/api.service.ts"
         )
           failures.push(
             path + ": direct network calls belong in the client service",

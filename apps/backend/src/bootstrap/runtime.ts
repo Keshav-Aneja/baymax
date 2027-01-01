@@ -1,3 +1,7 @@
+import { Sources } from "@baymax/knowledge-opportunity-engine/services";
+import { knowledgeSqliteLayer } from "@baymax/persistence/knowledge-opportunities";
+import { PublicHttpClient, publicHttpLayer } from "@baymax/clients/http";
+import { connectorsLayer } from "../modules/knowledge-opportunities/providers/connectors.service.ts";
 import { Effect, Layer, ManagedRuntime } from "effect";
 import { sqliteLayer } from "@baymax/persistence/user-preference-engine";
 import { servicesLayer } from "@baymax/user-preference-engine/services";
@@ -13,6 +17,7 @@ export function createRuntime(
   path: string,
   model?: AgentProviderConfig,
   transport?: typeof fetch,
+  publicNetwork: Layer.Layer<PublicHttpClient> = publicHttpLayer(),
 ) {
   const layer =
     model === undefined
@@ -28,6 +33,12 @@ export function createRuntime(
             ),
           ),
         );
-  return ManagedRuntime.make(layer.pipe(Layer.provide(sqliteLayer(path))));
+  const knowledge = Sources.layer.pipe(
+    Layer.provide(knowledgeSqliteLayer(path)),
+    Layer.provide(connectorsLayer.pipe(Layer.provide(publicNetwork))),
+  );
+  return ManagedRuntime.make(
+    Layer.merge(layer.pipe(Layer.provide(sqliteLayer(path))), knowledge),
+  );
 }
 export type AppRuntime = ReturnType<typeof createRuntime>;
