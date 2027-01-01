@@ -1,3 +1,5 @@
+import { ResearchAdvisor } from "@baymax/research-curation-engine/research-advisor";
+import { adviseGroups } from "./research-advisor-group.service.ts";
 import { Effect, Layer, Option } from "effect";
 import { Profiles } from "@baymax/user-preference-engine/services";
 import {
@@ -19,6 +21,9 @@ export const researchInputLayer = Layer.effect(
       () => "legacy" as const,
     );
     const profiles = yield* Profiles;
+    const advisor = Option.getOrUndefined(
+      yield* Effect.serviceOption(ResearchAdvisor),
+    );
     const opportunities = yield* OpportunityBank;
     const learning = yield* LearningPlanner;
     const sourceIntelligence = yield* SourceIntelligence;
@@ -37,6 +42,25 @@ export const researchInputLayer = Layer.effect(
                   item.learningIntentId ? [item.learningIntentId] : [],
                 ),
               )
+            : [];
+          const searchGroups = learningFeatures(treatment).targeted
+            ? (yield* Effect.forEach(objectivePlans, (p) => {
+                const baseline = planSearchGroups(p, context);
+                return advisor
+                  ? adviseGroups(
+                      advisor,
+                      p,
+                      context,
+                      baseline,
+                      profiles.context(userId).pipe(
+                        Effect.map(
+                          (c) => c.profile.version === context.profile.version,
+                        ),
+                        Effect.orDie,
+                      ),
+                    )
+                  : Effect.succeed(baseline);
+              })).flat()
             : [];
           const latest = yield* profiles.context(userId);
           if (latest.profile.version !== context.profile.version)
@@ -61,9 +85,7 @@ export const researchInputLayer = Layer.effect(
                   objectivePlans,
                   ...(learningFeatures(treatment).targeted
                     ? {
-                        searchGroups: objectivePlans.flatMap((p) =>
-                          planSearchGroups(p, context),
-                        ),
+                        searchGroups,
                       }
                     : {}),
                 }

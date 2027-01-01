@@ -1,3 +1,5 @@
+import { ResearchAdvisor } from "@baymax/research-curation-engine/research-advisor";
+import { Profiles } from "@baymax/user-preference-engine/services";
 import {
   DecisionDiagnostics,
   type CandidateDecision,
@@ -36,6 +38,12 @@ export const researchRetrievalLayer = Layer.effect(
     );
     const features = learningFeatures(treatment);
     const discovery = yield* Discovery;
+    const advisor = Option.getOrUndefined(
+      yield* Effect.serviceOption(ResearchAdvisor),
+    );
+    const profiles = Option.getOrUndefined(
+      yield* Effect.serviceOption(Profiles),
+    );
     const sources = yield* Sources;
     const memory = yield* ResearchStore;
     return {
@@ -138,6 +146,30 @@ export const researchRetrievalLayer = Layer.effect(
               options?.groupContext,
               features.answerability,
               features.diversity,
+              advisor,
+              (docs) =>
+                Effect.gen(function* () {
+                  if (!profiles) return false;
+                  const current = yield* profiles
+                    .context(userId)
+                    .pipe(Effect.orDie);
+                  if (current.profile.version !== context.profile.version)
+                    return false;
+                  const versions = yield* Effect.forEach(
+                    docs,
+                    (d) =>
+                      discovery
+                        .allowedVersion(
+                          userId,
+                          current,
+                          d.document.id,
+                          d.document.version,
+                        )
+                        .pipe(Effect.orDie),
+                    { concurrency: 2 },
+                  );
+                  return versions.every(Boolean);
+                }),
             );
           const decisions: CandidateDecision[] = [];
           const record = (

@@ -36,7 +36,9 @@
     "./policies/lesson-selection": "./src/modules/curation/lesson-selection.policy.ts",
     "./policies/reviewed-unit": "./src/modules/curation/reviewed-unit.policy.ts",
     "./policies/lesson-critic": "./src/modules/orchestration/lesson-critic.policy.ts",
-    "./policies/lesson-handoff": "./src/modules/orchestration/lesson-handoff.policy.ts"
+    "./policies/lesson-handoff": "./src/modules/orchestration/lesson-handoff.policy.ts",
+    "./research-advisor": "./src/ports/research-advisor.ts",
+    "./policies/advice": "./src/modules/research/advice.policy.ts"
   },
   "scripts": {
     "build": "tsc --noEmit",

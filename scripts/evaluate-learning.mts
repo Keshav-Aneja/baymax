@@ -38,7 +38,7 @@ const { values } = parseArgs({
   },
 });
 if (values.experiment !== undefined) {
-  if (values.experiment !== "acquisition")
+  if (values.experiment !== "acquisition" && values.experiment !== "advisor")
     throw Error("Unknown offline experiment");
   if (
     values.case ||
@@ -51,19 +51,29 @@ if (values.experiment !== undefined) {
     values["request-key"] !== "learning-cycle"
   )
     throw Error(
-      "Acquisition uses its predeclared matched design; no overridden arms",
+      "Offline experiment uses its predeclared matched design; no overridden arms",
     );
   if (!process.env.BAYMAX_TEST_DATABASE_URL)
     throw Error("Disposable PostgreSQL required");
   const output = resolve(
     values.output ??
-      "data/research-evaluation/acquisition-" + Date.now() + ".json",
+      "data/research-evaluation/" +
+        values.experiment +
+        "-" +
+        Date.now() +
+        ".json",
   );
   if (existsSync(output)) throw Error("Output already exists");
   await mkdir(dirname(output), { recursive: true });
-  const { runAcquisitionExperiment } =
-    await import("../tests/support/research-evaluation/acquisition.runner.ts");
-  await runAcquisitionExperiment(output);
+  if (values.experiment === "acquisition") {
+    const { runAcquisitionExperiment } =
+      await import("../tests/support/research-evaluation/acquisition.runner.ts");
+    await runAcquisitionExperiment(output);
+  } else {
+    const { runAdvisorExperiment } =
+      await import("../tests/support/research-evaluation/advisor.runner.ts");
+    await runAdvisorExperiment(output);
+  }
   process.exit(0);
 }
 const cases = learningCases.filter(

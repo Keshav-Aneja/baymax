@@ -130,3 +130,57 @@ export function planSearchGroups(
     return SearchGroup.parse({ ...group, ...(alternate ? { alternate } : {}) });
   });
 }
+
+/** Rebuild a validated partition using only deterministic existing query phrases. */
+export function rebuildSearchGroups(
+  plan: ObjectivePlan,
+  context: LearnerContext,
+  baseline: readonly SearchGroup[],
+  partition: readonly string[][],
+): SearchGroup[] | undefined {
+  const all = baseline.flatMap((g) => g.criterionIds);
+  if (
+    partition.flat().length !== new Set(all).size ||
+    new Set(partition.flat()).size !== partition.flat().length ||
+    !partition.flat().every((id) => all.includes(id)) ||
+    partition.length > baseline.length
+  )
+    return undefined;
+  const result: SearchGroup[] = [];
+  for (const ids of partition) {
+    const fresh = planSearchGroups(plan, context, 8, new Set(ids));
+    if (
+      !fresh.length ||
+      new Set(fresh.flatMap((g) => g.criterionIds)).size !== ids.length ||
+      fresh.some((g) => g.dependsOn.length)
+    )
+      return undefined;
+    const first = fresh[0];
+    if (!first || fresh.some((g) => g.purpose !== first.purpose))
+      return undefined;
+    const primary = [...new Set(fresh.map((g) => g.primary))].join(" ");
+    if (primary.length > 300) return undefined;
+    const alternate = fresh.every((g) => g.alternate)
+      ? [...new Set(fresh.map((g) => g.alternate))].join(" ")
+      : undefined;
+    result.push(
+      SearchGroup.parse({
+        id: objectiveKey("search-group", [
+          plan.planVersion,
+          normalizeSearch(primary),
+        ]),
+        planVersion: plan.planVersion,
+        facetIds: [...new Set(fresh.flatMap((g) => g.facetIds))],
+        criterionIds: ids,
+        purpose: first.purpose,
+        primary,
+        dependsOn: [],
+        ...(alternate && alternate.length <= 300 && alternate !== primary
+          ? { alternate }
+          : {}),
+      }),
+    );
+  }
+  if (new Set(result.map((g) => g.id)).size !== result.length) return undefined;
+  return result;
+}

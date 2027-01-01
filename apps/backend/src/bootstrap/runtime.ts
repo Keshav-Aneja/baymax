@@ -1,3 +1,7 @@
+import {
+  ResearchAdvisor,
+  noResearchAdvisor,
+} from "@baymax/research-curation-engine/research-advisor";
 import { Materials, Sessions } from "@baymax/learning-session-engine/services";
 import { LearningSessionMode } from "@baymax/learning-session-engine/authority";
 import { materialAuthorityLayer } from "../modules/learning-sessions/adapters/material-authority.service.ts";
@@ -74,8 +78,12 @@ export function createRuntime(
   decisionObserver?: DecisionObserver,
   treatment: LearningTreatment = "legacy",
   teachingMaterials?: Layer.Layer<TeachingMaterials>,
+  advisorExperiment?: Layer.Layer<ResearchAdvisor>,
 ) {
   const policy = LearningTreatment.parse(treatment);
+  if (advisorExperiment && model)
+    throw Error("Offline advisor experiments cannot compose a live model");
+  const advisor = advisorExperiment ?? noResearchAdvisor;
   const agent =
     model === undefined
       ? undefined
@@ -182,11 +190,14 @@ export function createRuntime(
     Layer.provide(teaching),
     Layer.provide(
       researchInputLayer.pipe(
+        Layer.provide(advisor),
         Layer.provide(Layer.succeed(ResearchLearningTreatment, policy)),
       ),
     ),
     Layer.provide(
       makeResearchRetrievalLayer(decisionObserver, policy).pipe(
+        Layer.provide(advisor),
+        Layer.provide(learner),
         Layer.provide(repositories),
       ),
     ),
@@ -224,7 +235,7 @@ export function createRuntime(
     ),
   );
   return ManagedRuntime.make(
-    Layer.mergeAll(learner, knowledge, research, materials, sessions),
+    Layer.mergeAll(learner, knowledge, research, materials, sessions, advisor),
   );
 }
 export type AppRuntime = ReturnType<typeof createRuntime>;

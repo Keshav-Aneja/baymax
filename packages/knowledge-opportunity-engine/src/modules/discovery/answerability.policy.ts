@@ -186,6 +186,7 @@ export function rankForGroup<T extends Candidate>(
   context: LearnerContext,
   diverse: boolean,
   topicIds: readonly string[] = [],
+  advisorFits?: ReadonlyMap<string, number>,
 ): RankedCandidate<T>[] {
   const remaining: RankedCandidate<T>[] = candidates
     .map((item) => ({
@@ -204,12 +205,19 @@ export function rankForGroup<T extends Candidate>(
   const criteria = new Set(group.criterionIds);
   const sources = new Set<string>();
   const score = (x: RankedCandidate<T>) => {
-    if (!diverse || !ranked.length) return x.signal.potential;
+    const fit = advisorFits?.get(
+      x.item.document.id + ":" + x.item.document.version,
+    );
+    const potential =
+      fit === undefined
+        ? x.signal.potential
+        : 0.8 * x.signal.potential + 0.2 * Math.max(0, Math.min(1, fit));
+    if (!diverse || !ranked.length) return potential;
     const novel =
       x.signal.plausibleCriterionIds.filter((id) => criteria.has(id)).length /
       Math.max(1, criteria.size);
     return (
-      0.7 * x.signal.potential +
+      0.7 * potential +
       0.25 * novel +
       0.05 * (sources.has(x.signal.sourceGroup) ? 0 : 1)
     );

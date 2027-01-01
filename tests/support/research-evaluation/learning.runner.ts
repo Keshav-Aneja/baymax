@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
-import { Effect } from "effect";
+import { Effect, type Layer } from "effect";
+import {
+  ResearchAdvisor,
+  type AdvisorUsage,
+} from "@baymax/research-curation-engine/research-advisor";
 import { postgresRepositories } from "@baymax/persistence/postgres";
 import { KnowledgeStore } from "@baymax/knowledge-opportunity-engine/ports";
 import { shadowVerdict } from "@baymax/research-curation-engine/policies/coverage";
@@ -48,11 +52,16 @@ export interface OfflineAcquisition {
     call: (path: string, body?: object) => Promise<unknown>,
   ): Promise<void>;
 }
+export interface OfflineAdvisorHarness {
+  layer: Layer.Layer<ResearchAdvisor>;
+  observe: (usage: AdvisorUsage) => void;
+}
 export async function runLearningCase(
   input: CaseInput,
   trial: Trial,
   observeDecisions = true,
   acquisition?: OfflineAcquisition,
+  advisor?: OfflineAdvisorHarness,
 ): Promise<LearningObservation> {
   const { arm, minutes, reverse, requestKey } = trial;
   const cold = arm === "cold-gateway" || arm === "cold-legacy";
@@ -82,11 +91,13 @@ export async function runLearningCase(
   const runtime = createRuntime(
     db.url,
     undefined,
-    acquisition ? offlineFetch : undefined,
+    acquisition || advisor ? offlineFetch : undefined,
     replay.layer,
     {},
     observeDecisions ? trace.observe : undefined,
     trial.treatment ?? "legacy",
+    undefined,
+    advisor?.layer,
   );
   const app = createServer(runtime, { userId, userToken });
   const call = (path: string, body?: object) => request(app, path, body);
@@ -464,8 +475,14 @@ export async function runLearningCase(
     assert.equal(
       unexpectedHttp,
       0,
-      "No real HTTP requests in offline acquisition",
+      "No real HTTP requests in offline experiment",
     );
+    if (advisor)
+      advisor.observe(
+        await runtime.runPromise(
+          Effect.flatMap(ResearchAdvisor, (r) => r.usage()),
+        ),
+      );
     return {
       trial,
       objectiveShadows,

@@ -1,3 +1,5 @@
+import type { AdvisorService } from "@baymax/research-curation-engine/research-advisor";
+import { adviseRanking } from "./research-advisor-rank.service.ts";
 import { Effect } from "effect";
 import {
   answerability,
@@ -36,6 +38,8 @@ export function evidencePool(
   groupContext?: GroupSearchContext,
   scoreGroup = false,
   diverse = false,
+  advisor?: AdvisorService,
+  current?: (items: readonly RetrievedDocument[]) => Effect.Effect<boolean>,
 ) {
   return Effect.gen(function* () {
     const maxPool = Math.min(100, 5 * limit + excluded.length);
@@ -118,7 +122,7 @@ export function evidencePool(
           ? stableDocumentCompare(a.item.document, b.item.document)
           : compareId(a.item, b.item)),
     );
-    const computed =
+    let computed =
       scoreGroup && groupContext
         ? rankForGroup(
             baseRanked.map((p) => p.item),
@@ -129,6 +133,16 @@ export function evidencePool(
             opportunity.topicIds,
           )
         : undefined;
+    if (computed && groupContext && advisor && current)
+      computed = yield* adviseRanking(
+        advisor,
+        context,
+        opportunity,
+        groupContext,
+        computed,
+        diverse,
+        current,
+      );
     const ranked = computed
       ? computed.flatMap((row) => {
           const proposal = proposals.get(key(row.item));

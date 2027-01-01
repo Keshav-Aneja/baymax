@@ -1,0 +1,21 @@
+# ADR 0031 — Bounded semantic advice remains an offline experiment
+
+- **Status:** Accepted for deterministic fake-provider experiments only. Default disabled; no online deployment, new provider configuration or user-data dispatch.
+- **Date:** 2027-01-02
+
+## Context
+
+The frozen best deterministic research treatment has nine retrieval losses and two selection losses after acquiring permitted source material. A semantic advisor may help distinguish direct supporting passages from mentions, or group compatible objectives, but cannot replace missing evidence or override an authoritative criterion.
+
+## Decision
+
+- R owns the `ResearchAdvisor` port and disabled layer; canonical strict grouping/ranking contracts use request-local c1/p1 IDs and exact finite output partitions. A owns explicit prompts, projections, validators, pricing and the shared structured AgentClient adapter. Raw goals, URLs, profiles, answer rubrics, credentials and arbitrary tools do not enter messages. The provided exact synthetic text is untrusted user data, never concatenated into system instructions.
+- The offline-only composition refuses a simultaneously configured live model. A predeclared finite synthetic rights/approval predicate validates every criterion field and exact candidate passage; owner consent, configured cap, positive pricing and both token/monetary limits are mandatory. Conservative wire allowance and the existing planner reservation bound the fake request. A single atomic Ref reservation per isolated experiment consumes the slot before dispatch. Deadline, cancellation, stale context and invalid provider responses fail closed; no automatic retry. Cached output is keyed to the exact opaque input and reused only after current checks. No online attempt ledger is introduced without separate authorization and transactional server-side reservation design.
+- Group advice can only partition existing original planned criteria once each within the existing group cap. Empty, duplicate, unknown IDs, incompatible roles/subjects/conditions, comparison changes or prerequisites/dependencies invalidate it. K rebuilds all local search phrases deterministically from the frozen groups. The advisor cannot supply query text or authorize an external request. No change returns the original groups.
+- Ranking is confined to the first predeclared eligible group under deterministic ordering, at most eight already admissible candidates, one fake request. A resolves the exact local source passages to opaque IDs and independently rechecks current profile and allowed versions before and after advice. Blend only deterministic potential with 20% advisor fit; K's level and marginal/diversity signals remain, other groups and candidates outside the shortlist preserve order. Advisor level is recorded separately, never used as proof of factuality. No change or invalid advice returns original order. Placebo validates the same protocol but deliberately uses original order.
+- RRF is separate, restricted to existing permitted lexical candidate keys and exact document version, model and dimensions, using reciprocal ranks with k=60. No embedding provider calls. Missing or invalid vectors leave the original lexical order. The frozen synthetic corpus has no such vector list; a separate real PG synthetic test verifies eligible stored vectors, model/dimension isolation and source refresh.
+- The offline evaluator isolates baseline, placebo, grouping-only, ranking-only and missing-vector fallback at matched research/time budgets with no live planning, extraction or synthesis model configured. False output, denied consent, stale data, timeout, concurrency, cancellation, and no-improvement behavior are assessed. Quality gates require delivered exact evidence; model advice cannot award learning mastery or approve materials.
+
+## Consequences
+
+A deterministic fake can demonstrate integration, constraints, failure handling and a hypothetical ranking change; it cannot establish provider efficacy, actual billed cost, or learning outcomes. Do not promote an experimental advisor without meaningful paired gain on independently reviewed locked data, a separate consent and rights decision, online transactional lease/reservation/aggregate cap and verified account-side controls. Rollback leaves the default disabled layer and all research history intact.
