@@ -1,3 +1,4 @@
+import { researchSchema } from "../modules/research-curation/ranking.migration.ts";
 import type { PostgresDatabase } from "./database.service.ts";
 import { learnerSchema } from "../modules/user-preference-engine/postgres.migration.ts";
 import { corpusSchema } from "../modules/knowledge-opportunities/postgres.migration.ts";
@@ -10,6 +11,7 @@ const migrations = [
   { version: 1, sql: learnerSchema },
   { version: 2, sql: corpusSchema },
   { version: 3, sql: vectorSchema },
+  { version: 4, sql: researchSchema },
 ] as const;
 
 export async function migratePostgres(

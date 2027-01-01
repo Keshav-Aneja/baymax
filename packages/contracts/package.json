@@ -18,7 +18,8 @@
     "./user-preference-engine/exploration": "./src/user-preference-engine/exploration.ts",
     "./user-preference-engine/consolidation": "./src/user-preference-engine/consolidation.ts",
     "./user-preference-engine/responses": "./src/user-preference-engine/responses.ts",
-    "./knowledge-opportunities": "./src/knowledge-opportunities/index.ts"
+    "./knowledge-opportunities": "./src/knowledge-opportunities/index.ts",
+    "./research-curation": "./src/research-curation/index.ts"
   },
   "scripts": {
     "build": "tsc --noEmit",

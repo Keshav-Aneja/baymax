@@ -65,7 +65,8 @@ function violation(from, specifier, to) {
     return "Contracts must not depend on implementation";
   if (
     (source === "packages/user-preference-engine" ||
-      source === "packages/knowledge-opportunity-engine") &&
+      source === "packages/knowledge-opportunity-engine" ||
+      source === "packages/research-curation-engine") &&
     target &&
     target !== source &&
     target !== "packages/contracts"
@@ -85,13 +86,15 @@ function violation(from, specifier, to) {
     (from.startsWith("apps/backend/src/http/") ||
       from.includes("/modules/user-preference-engine/routes/") ||
       from.includes("/modules/knowledge-opportunities/") ||
+      from.includes("/modules/research-curation/") ||
       from.includes("/modules/user-preference-engine/http/")) &&
     target === "packages/persistence"
   )
     return "HTTP routes must call application services";
   if (
     (source === "packages/user-preference-engine" ||
-      source === "packages/knowledge-opportunity-engine") &&
+      source === "packages/knowledge-opportunity-engine" ||
+      source === "packages/research-curation-engine") &&
     (from.endsWith(".policy.ts") ||
       ((from.endsWith(".validators.ts") || from.endsWith(".mappers.ts")) &&
         from.includes("/src/modules/"))) &&

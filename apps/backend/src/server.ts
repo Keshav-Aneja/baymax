@@ -1,3 +1,6 @@
+import { ResearchError } from "@baymax/research-curation-engine/errors";
+import { researchStatus } from "./modules/research-curation/http/errors.ts";
+import { registerResearchRanking } from "./modules/research-curation/routes/ranking.routes.ts";
 import { registerKnowledgeOpportunities } from "./modules/knowledge-opportunities/index.ts";
 import { OpportunityError } from "@baymax/knowledge-opportunity-engine/errors";
 import { opportunityStatus } from "./modules/knowledge-opportunities/http/errors.ts";
@@ -28,6 +31,10 @@ export function createServer(runtime: AppRuntime, config: ServerConfig) {
       return res.code(400).send(toInvalidRequest(error));
     if (error instanceof DomainError)
       return res.code(statusByKind[error.kind]).send({ error: error.message });
+    if (error instanceof ResearchError)
+      return res
+        .code(researchStatus[error.kind])
+        .send({ error: error.message });
     if (error instanceof OpportunityError)
       return res
         .code(opportunityStatus[error.kind])
@@ -48,5 +55,6 @@ export function createServer(runtime: AppRuntime, config: ServerConfig) {
   app.get("/api/health", () => ({ status: "ok", contractVersion }));
   registerUserPreferenceEngine(app, context);
   registerKnowledgeOpportunities(app, context);
+  registerResearchRanking(app, context);
   return app;
 }

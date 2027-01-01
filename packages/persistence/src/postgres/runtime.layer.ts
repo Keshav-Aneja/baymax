@@ -1,3 +1,5 @@
+import { ResearchStore } from "@baymax/research-curation-engine/ports";
+import { PostgresResearchRepository } from "../modules/research-curation/ranking.repository.ts";
 import { Context, Effect, Layer } from "effect";
 import { Repository } from "@baymax/user-preference-engine/ports";
 import { KnowledgeStore } from "@baymax/knowledge-opportunity-engine/ports";
@@ -32,7 +34,7 @@ export function postgresRepositories(connectionString: string) {
       ),
     ),
   );
-  return Layer.merge(
+  return Layer.mergeAll(
     Layer.effect(
       Repository,
       Effect.map(
@@ -45,6 +47,13 @@ export function postgresRepositories(connectionString: string) {
       Effect.map(
         Database,
         (db) => new PostgresKnowledgeRepository(db.session, db),
+      ),
+    ),
+    Layer.effect(
+      ResearchStore,
+      Effect.map(
+        Database,
+        (db) => new PostgresResearchRepository(db.session, db),
       ),
     ),
   ).pipe(Layer.provide(database));

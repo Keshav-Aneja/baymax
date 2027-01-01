@@ -1,0 +1,148 @@
+import { useState } from "react";
+import { LearningMode } from "@baymax/contracts/knowledge-opportunities";
+import type {
+  RankingBatch,
+  ResearchRun,
+} from "@baymax/contracts/research-curation";
+import {
+  validateRankingResult,
+  validateRankingBatches,
+  validateResearchRuns,
+} from "./services/ranking.validators";
+
+export default function ResearchRankingPanel({
+  request,
+}: {
+  request: (path: string, body?: unknown) => Promise<unknown>;
+}) {
+  const [mode, setMode] = useState<LearningMode>("mastery");
+  const [batch, setBatch] = useState<RankingBatch>();
+  const [runs, setRuns] = useState<ResearchRun[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [status, setStatus] = useState("");
+  async function run(work: () => Promise<void>) {
+    setBusy(true);
+    setError("");
+    setStatus("");
+    try {
+      await work();
+    } catch (cause) {
+      setError(
+        cause instanceof Error ? cause.message : "Research request failed",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function refresh() {
+    const [batches, records] = await Promise.all([
+      request("/research/rankings"),
+      request("/research/runs"),
+    ]);
+    setBatch(validateRankingBatches(batches)[0]);
+    setRuns(validateResearchRuns(records));
+  }
+  function rank() {
+    void run(async () => {
+      const result = validateRankingResult(
+        await request("/research/rank", {
+          mode,
+          maxRuns: 5,
+          budget: {
+            maxDocuments: 20,
+            maxIterations: 10,
+            maxTokens: 0,
+            maxCostMicros: 0,
+          },
+        }),
+      );
+      setBatch(result.batch);
+      setRuns(validateResearchRuns(await request("/research/runs")));
+      setStatus(result.runs.length + " research run(s) allocated.");
+    });
+  }
+  return (
+    <section className="panel">
+      <h2>Research and curation</h2>
+      <p className="muted">
+        Rank qualified opportunities before spending research resources.
+        Evidence quality is preliminary, not claim verification.
+      </p>
+      <label>
+        Research objective{" "}
+        <select
+          value={mode}
+          onChange={(e) => setMode(LearningMode.parse(e.target.value))}
+        >
+          {LearningMode.options.map((option) => (
+            <option key={option}>{option}</option>
+          ))}
+        </select>
+      </label>
+      <button disabled={busy} onClick={rank}>
+        Rank research candidates
+      </button>
+      <button
+        className="quiet"
+        disabled={busy}
+        onClick={() => void run(refresh)}
+      >
+        Refresh research runs
+      </button>
+      {status && <p role="status">{status}</p>}
+      {error && <p role="alert">{error}</p>}
+      {batch && (
+        <>
+          <p>
+            Allocated {batch.allocatedBudget.maxDocuments} documents ·{" "}
+            {batch.allocatedBudget.maxIterations} iterations · profile v
+            {batch.profileVersion}
+          </p>
+          <ul>
+            {batch.decisions.map((decision) => {
+              const record = runs.find(
+                (item) => item.opportunity.id === decision.opportunityId,
+              );
+              return (
+                <li key={decision.opportunityId}>
+                  <strong>
+                    {record?.opportunity.title ?? decision.opportunityId}
+                  </strong>{" "}
+                  · {Math.round(decision.overallScore * 100)}% ·{" "}
+                  {decision.decision} · {decision.researchDepth}
+                  <p>{decision.reasons.join(", ")}</p>
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
+      <h3>Research runs</h3>
+      <ul>
+        {runs.map((record) => (
+          <li key={record.id}>
+            <strong>{record.opportunity.title}</strong> · {record.status} ·{" "}
+            {record.depth}
+            {record.status === "pending" && (
+              <button
+                disabled={busy}
+                onClick={() =>
+                  void run(async () => {
+                    await request(
+                      "/research/runs/" + record.id + "/cancel",
+                      {},
+                    );
+                    await refresh();
+                  })
+                }
+              >
+                Cancel research run
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

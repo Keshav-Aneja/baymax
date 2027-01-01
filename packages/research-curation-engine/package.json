@@ -1,0 +1,22 @@
+{
+  "name": "@baymax/research-curation-engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./services": "./src/composition/services.ts",
+    "./ports": "./src/ports/repository.ts",
+    "./inputs": "./src/ports/research-input.ts",
+    "./errors": "./src/shared/errors.ts",
+    "./policies/ranking": "./src/modules/ranking/ranking.policy.ts",
+    "./policies/runs": "./src/modules/runs/run.policy.ts"
+  },
+  "scripts": {
+    "build": "tsc --noEmit",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@baymax/contracts": "*",
+    "effect": "^3.22.6"
+  }
+}

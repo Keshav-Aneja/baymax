@@ -1,0 +1,95 @@
+import { test, expect } from "@playwright/test";
+const token = "synthetic-browser-user-token-000000000";
+test("rank and cancel a research run using the built browser UI", async ({
+  page,
+  request,
+}, info) => {
+  const headers = { authorization: "Bearer " + token },
+    id = "research-" + info.project.name,
+    label = "Research ranking " + info.project.name;
+  expect(
+    (
+      await request.post("/api/v1/topics", {
+        headers,
+        data: { id, label, kind: "concept", aliases: [] },
+      })
+    ).ok(),
+  ).toBeTruthy();
+  expect(
+    (
+      await request.post("/api/v1/events", {
+        headers,
+        data: {
+          id: "focus-" + id,
+          type: "context.set",
+          setting: {
+            key: "research-test-focus",
+            kind: "focus",
+            label,
+            topicId: id,
+            ttlMinutes: 60,
+          },
+          occurredAt: new Date().toISOString(),
+        },
+      })
+    ).ok(),
+  ).toBeTruthy();
+  const src = await request.post("/api/v1/knowledge/sources", {
+    headers,
+    data: { kind: "manual", name: label, access: "private" },
+  });
+  const { id: sourceId } = await src.json();
+  expect(
+    (
+      await request.post("/api/v1/knowledge/imports", {
+        headers,
+        data: {
+          sourceId,
+          document: {
+            title: label + " evidence",
+            canonicalUrl: "https://example.org/" + id,
+            type: "research_paper",
+          },
+        },
+      })
+    ).ok(),
+  ).toBeTruthy();
+  const plan = await request.post("/api/v1/knowledge/learning/plan", {
+    headers,
+    data: { maxMinutes: 120, maxIntents: 20 },
+  });
+  expect(plan.ok()).toBeTruthy();
+  const { id: planId } = await plan.json();
+  expect(
+    (
+      await request.post("/api/v1/knowledge/opportunities/build", {
+        headers,
+        data: { planId },
+      })
+    ).ok(),
+  ).toBeTruthy();
+  await page.goto("/");
+  await page.getByLabel("Access token").fill(token);
+  await page.getByRole("button", { name: "Connect", exact: true }).click();
+  const panel = page.locator("section").filter({
+    has: page.getByRole("heading", {
+      name: "Research and curation",
+      exact: true,
+    }),
+  });
+  await panel.getByRole("button", { name: "Rank research candidates" }).click();
+  const row = panel
+    .locator("li")
+    .filter({ hasText: label })
+    .filter({ hasText: "pending" })
+    .first();
+  await expect(row).toContainText("pending");
+  await row.getByRole("button", { name: "Cancel research run" }).click();
+  await expect(
+    panel
+      .locator("li")
+      .filter({ hasText: label })
+      .filter({ hasText: "cancelled" })
+      .first(),
+  ).toContainText("cancelled");
+});

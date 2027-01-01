@@ -1,0 +1,23 @@
+import { Context } from "effect";
+import type {
+  RankingBatch,
+  RankingResult,
+  ResearchRun,
+  ResearchStatus,
+} from "@baymax/contracts/research-curation";
+export interface ResearchRepository {
+  transaction<A>(
+    work: (repository: ResearchRepository) => Promise<A>,
+  ): Promise<A>;
+  findBatch(userId: string, id: string): Promise<RankingResult | undefined>;
+  batches(userId: string): Promise<RankingBatch[]>;
+  runs(userId: string): Promise<ResearchRun[]>;
+  activeOpportunityIds(userId: string): Promise<string[]>;
+  findRun(userId: string, id: string): Promise<ResearchRun | undefined>;
+  saveBatch(batch: RankingBatch, runs: ResearchRun[]): Promise<void>;
+  updateRun(run: ResearchRun, expected: ResearchStatus): Promise<boolean>;
+}
+export class ResearchStore extends Context.Tag("@baymax/ResearchStore")<
+  ResearchStore,
+  ResearchRepository
+>() {}

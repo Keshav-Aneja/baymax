@@ -15,6 +15,7 @@ These records are the authoritative architectural decisions for Baymax. The [eng
 | [0009](0009-derived-learning-intelligence.md) | Derived learning objectives and evidence | Accepted |
 | [0010](0010-discovery-orchestration.md) | Bounded discovery orchestration | Accepted |
 | [0011](0011-postgres-migration.md) | PostgreSQL and pgvector migration | Accepted |
+| [0012](0012-research-foundation.md) | Research ranking and bounded run allocation | Accepted |
 
 ## How to use these records
 

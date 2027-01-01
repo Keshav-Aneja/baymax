@@ -10,6 +10,11 @@ import {
   OpportunityBank,
   Orchestration,
 } from "@baymax/knowledge-opportunity-engine/services";
+import {
+  CandidateRanking,
+  ResearchRuns,
+} from "@baymax/research-curation-engine/services";
+import { researchInputLayer } from "../modules/research-curation/adapters/research-input.service.ts";
 import { postgresRepositories } from "@baymax/persistence/postgres";
 import { PublicHttpClient, publicHttpLayer } from "@baymax/clients/http";
 import { connectorsLayer } from "../modules/knowledge-opportunities/providers/connectors.service.ts";
@@ -60,6 +65,11 @@ export function createRuntime(
     Layer.provide(learner),
     Layer.provide(connectorsLayer.pipe(Layer.provide(publicNetwork))),
   );
-  return ManagedRuntime.make(Layer.merge(learner, knowledge));
+  const research = Layer.merge(CandidateRanking.layer, ResearchRuns.layer).pipe(
+    Layer.provide(repositories),
+    Layer.provide(researchInputLayer),
+    Layer.provide(Layer.merge(learner, knowledge)),
+  );
+  return ManagedRuntime.make(Layer.mergeAll(learner, knowledge, research));
 }
 export type AppRuntime = ReturnType<typeof createRuntime>;
