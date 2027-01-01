@@ -35,7 +35,11 @@ const userToken = "synthetic-benchmark-token-0000000000";
 const learner = "benchmark-learner";
 const other = "benchmark-other";
 
-async function request(app: FastifyInstance, path: string, input?: object) {
+export async function request(
+  app: FastifyInstance,
+  path: string,
+  input?: object,
+) {
   const result = await researchCall(app, path, input, userToken);
   assert.ok(
     result.statusCode >= 200 && result.statusCode < 300,
@@ -102,7 +106,7 @@ async function initializeLearner(
   });
 }
 
-async function readRun(
+export async function readRun(
   app: FastifyInstance,
   id: string,
 ): Promise<RunObservation> {

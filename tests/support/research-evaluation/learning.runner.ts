@@ -1,0 +1,237 @@
+import assert from "node:assert/strict";
+import {
+  DiscoveryMatch,
+  DiscoveryRun,
+  Document,
+  GatewaySearchResult,
+  KnowledgeOpportunity,
+  LearningPlan,
+  Source,
+} from "@baymax/contracts/knowledge-opportunities";
+import {
+  RankingBatch,
+  ResearchCycle,
+} from "@baymax/contracts/research-curation";
+import { LearnerContext } from "@baymax/contracts/user-preference-engine";
+import { createRuntime } from "../../../apps/backend/src/bootstrap/runtime.ts";
+import { createServer } from "../../../apps/backend/src/server.ts";
+import { createTestDatabase } from "../persistence/database.lifecycle.ts";
+import { readRun, request } from "./benchmark.runner.ts";
+import { fixtureUrl } from "./benchmark.validators.ts";
+import { learningReplay } from "./learning.replay.ts";
+import type { CaseInput } from "./learning.validators.ts";
+import type { LearningObservation, Trial } from "./learning.observation.ts";
+
+export const learningBudget = {
+  maxDocuments: 25,
+  maxIterations: 8,
+  maxTokens: 0,
+  maxCostMicros: 0,
+};
+const userToken = "synthetic-benchmark-token-0000000000";
+const userId = "benchmark-learner";
+
+export async function runLearningCase(
+  input: CaseInput,
+  trial: Trial,
+): Promise<LearningObservation> {
+  const { arm, minutes, reverse, requestKey } = trial;
+  const cold = arm === "cold-gateway" || arm === "cold-legacy";
+  const forced = arm.startsWith("seed-plus-");
+  const crossref =
+    cold || arm === "seed-plus-leads" || arm === "seed-plus-both";
+  const arxiv =
+    arm === "cold-gateway" ||
+    arm === "seed-plus-advanced" ||
+    arm === "seed-plus-both";
+  const ordered = <T>(items: T[]) => (reverse ? [...items].reverse() : items);
+  const replay = learningReplay(
+    input.topic,
+    crossref ? ordered(input.leads) : [],
+    arxiv ? ordered(input.papers) : [],
+    arxiv && input.papers.length === 0,
+  );
+  const db = await createTestDatabase();
+  const runtime = createRuntime(db.url, undefined, undefined, replay.layer);
+  const app = createServer(runtime, { userId, userToken });
+  const call = (path: string, body?: object) => request(app, path, body);
+  try {
+    await call("/topics", {
+      id: input.id,
+      label: input.topic,
+      kind: "concept",
+      aliases: input.aliases,
+    });
+    if (trial.intentOnly)
+      await call("/events", {
+        id: "intent-only",
+        occurredAt: "2027-01-01T00:00:00.000Z",
+        type: "exploration.budget",
+        percent: 0,
+        editionSize: 10,
+      });
+    const context = LearnerContext.parse(await call("/context"));
+    await call("/events", {
+      id: "learning-goal",
+      occurredAt: "2027-01-01T00:00:00.000Z",
+      type: "preferences.reviewed",
+      expectedVersion: context.profile.version,
+      changes: [
+        {
+          kind: "interest",
+          topic: input.id,
+          value: "interested",
+          priority: "high",
+          mode: "mastery",
+        },
+        {
+          kind: "goal",
+          topic: input.id,
+          mode: "mastery",
+          objective: input.goal,
+        },
+      ],
+    });
+    if (!cold)
+      for (const note of ordered(input.seeds)) {
+        const source = Source.parse(
+          await call("/knowledge/sources", {
+            kind: "manual",
+            name: "Synthetic " + note.id,
+            access: "private",
+          }),
+        );
+        await call("/knowledge/imports", {
+          sourceId: source.id,
+          document: {
+            canonicalUrl: fixtureUrl(input.id, note.id),
+            title: note.title,
+            description: note.text,
+            type: "article",
+            access: "private",
+          },
+        });
+      }
+    const start = performance.now();
+    if (forced) {
+      const result = GatewaySearchResult.parse(
+        await call("/knowledge/research-gateway/search", {
+          query: input.topic,
+          providers: [
+            ...(crossref ? ["crossref"] : []),
+            ...(arxiv ? ["arxiv"] : []),
+          ],
+          consent: true,
+          limit: 10,
+        }),
+      );
+      assert.equal(
+        result.status,
+        "succeeded",
+        JSON.stringify(result.executions.map((e) => e.reason)),
+      );
+    }
+    const afterAcquisition = performance.now();
+    const discovery = DiscoveryRun.parse(
+      await call("/knowledge/orchestration/run", {
+        mode: "personalized",
+        maxMinutes: minutes,
+        maxQueries: 10,
+        maxExternalQueries: cold || arm === "warm-default" ? 2 : 0,
+        ...(arm === "cold-gateway" || arm === "warm-default"
+          ? { externalProviders: ["crossref", "arxiv"] }
+          : {}),
+        useModel: false,
+      }),
+    );
+    replay.assertConsumed();
+    assert.equal(discovery.metrics.sourceFailures, 0);
+    assert.equal(discovery.metrics.modelCalls, 0);
+    assert.ok(
+      discovery.metrics.queries <= 10 && discovery.metrics.externalQueries <= 2,
+    );
+    const afterDiscovery = performance.now();
+    const documents = Document.array().parse(
+      await call("/knowledge/documents"),
+    );
+    const opportunities = KnowledgeOpportunity.array().parse(
+      await call("/knowledge/opportunities/qualified"),
+    );
+    const preCycle = performance.now();
+    const cycle = ResearchCycle.parse(
+      await call("/research/cycles", {
+        id: requestKey,
+        mode: "personalized",
+        ranking: { mode: "mastery", maxRuns: 1, budget: learningBudget },
+        maxMinutes: minutes,
+        useModel: false,
+      }),
+    );
+    const afterResearch = performance.now();
+    const runs = await Promise.all(cycle.runIds.map((id) => readRun(app, id)));
+    const end = performance.now();
+    const durations = {
+      acquisition: Math.round(afterAcquisition - start),
+      discovery: Math.round(afterDiscovery - afterAcquisition),
+      research: Math.round(afterResearch - preCycle),
+      handoff: Math.round(end - afterResearch),
+    };
+    // Diagnostic read against the immutable post-ingestion corpus. No extra production queries or gold inputs.
+    const plan = LearningPlan.array()
+      .parse(await call("/knowledge/learning/plans"))
+      .find((p) => p.id === discovery.planId);
+    const intent = plan?.intents.find((i) => i.topicIds.includes(input.id));
+    const pool = intent
+      ? DiscoveryMatch.array().parse(
+          await call("/knowledge/discovery/search", {
+            query: intent.query.slice(0, 300),
+            limit: 25,
+          }),
+        )
+      : [];
+    const ranking =
+      RankingBatch.array().parse(await call("/research/rankings"))[0]
+        ?.decisions ?? [];
+    const questionPools = new Map<string, DiscoveryMatch[]>();
+    for (const run of runs)
+      for (const q of run.investigation.brief?.plan.questions ?? []) {
+        const result = run.investigation.results.find(
+          (r) => r.questionId === q.id,
+        );
+        if (result?.documentLimit)
+          questionPools.set(
+            q.id,
+            DiscoveryMatch.array().parse(
+              await call("/knowledge/discovery/search", {
+                query: q.query,
+                limit: Math.min(100, result.documentLimit * 5),
+              }),
+            ),
+          );
+      }
+    return {
+      trial,
+      documents,
+      discovery,
+      opportunities,
+      cycle,
+      runs,
+      pool,
+      ranking,
+      questionPools,
+      durations,
+      elapsedMs: Math.round(end - start),
+      outboundAttempts: replay.calls.length,
+    };
+  } finally {
+    try {
+      await app.close();
+    } finally {
+      try {
+        await runtime.dispose();
+      } finally {
+        await db.close();
+      }
+    }
+  }
+}

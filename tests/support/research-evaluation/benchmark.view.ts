@@ -20,6 +20,13 @@ export function evaluationView(
       source,
     ]),
   );
+  return viewWithSources(byUrl, observation);
+}
+
+export function viewWithSources(
+  byUrl: Map<string, BenchmarkCase["sources"][number]>,
+  observation: CaseObservation,
+) {
   const documents = new Map(observation.documents.map((doc) => [doc.id, doc]));
   const bundles = allBundles(observation);
   const retrieved = new Set(

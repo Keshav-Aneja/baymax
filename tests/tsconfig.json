@@ -16,6 +16,7 @@
     "support/**/*.ts",
     "e2e/**/*.ts",
     "../scripts/evaluate-research.mts",
+    "../scripts/evaluate-learning.mts",
     "../scripts/evaluate-gateway.mts"
   ]
 }

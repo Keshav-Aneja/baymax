@@ -16,6 +16,7 @@
     "./policies/learning-graph": "./src/modules/learning-planner/learning-graph.policy.ts",
     "./policies/exploration": "./src/modules/exploration/exploration.policy.ts",
     "./policies/opportunities": "./src/modules/opportunities/opportunity.policy.ts",
+    "./policies/qualification": "./src/modules/opportunities/opportunity-qualification.service.ts",
     "./query-advisor": "./src/ports/query-advisor.ts",
     "./scheduler": "./src/modules/orchestration/orchestration.scheduler.ts",
     "./policies/orchestration": "./src/modules/orchestration/orchestration.policy.ts",

@@ -7,8 +7,16 @@ const database = await createTestDatabase();
 const token = "synthetic-smoke-token-000000000000";
 const port = String(19001);
 let child;
+const windows = process.platform === "win32";
 async function start() {
-  child = spawn(process.execPath, ["apps/backend/dist/index.js"], {
+  const entry = windows
+    ? [
+        "--import",
+        "./tests/support/backend/windows-shutdown.mjs",
+        "apps/backend/dist/index.js",
+      ]
+    : ["apps/backend/dist/index.js"];
+  child = spawn(process.execPath, entry, {
     env: {
       ...process.env,
       PORT: port,
@@ -19,7 +27,7 @@ async function start() {
       BAYMAX_PLANNING_INTERVAL_MINUTES: "60",
       BAYMAX_RESEARCH_MAINTENANCE_INTERVAL_MINUTES: "60",
     },
-    stdio: "inherit",
+    stdio: windows ? ["inherit", "inherit", "inherit", "ipc"] : "inherit",
   });
   for (let attempt = 0; attempt < 100; attempt++) {
     if (child.exitCode !== null) throw Error("Backend exited during startup");
@@ -67,7 +75,8 @@ async function start() {
 async function stop() {
   if (!child || child.exitCode !== null) return;
   const exit = once(child, "exit");
-  child.kill("SIGTERM");
+  if (windows) child.send("shutdown");
+  else child.kill("SIGTERM");
   const [code, signal] = await exit;
   assert.equal(signal, null);
   assert.equal(code, 0);

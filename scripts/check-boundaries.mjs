@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
+import { posix, relative, resolve, sep } from "node:path";
 import ts from "typescript";
 
 const root = process.cwd();
+// Match the slash-delimited rule paths and graph keys on Windows as well.
+const { dirname, join } = posix;
 const workspaces = ["apps", "packages"].flatMap((parent) =>
   readdirSync(parent, { withFileTypes: true })
     .filter(
@@ -170,7 +172,9 @@ for (const workspace of workspaces) {
     const check = (specifier, typeOnly) => {
       let target;
       if (specifier.startsWith(".")) {
-        const candidate = relative(root, resolve(dirname(path), specifier));
+        const candidate = relative(root, resolve(dirname(path), specifier))
+          .split(sep)
+          .join("/");
         target = [
           candidate,
           candidate + ".ts",

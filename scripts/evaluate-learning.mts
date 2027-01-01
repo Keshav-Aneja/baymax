@@ -1,0 +1,107 @@
+import { execFileSync } from "node:child_process";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { dirname, resolve } from "node:path";
+import { parseArgs } from "node:util";
+import { learningCases } from "../tests/support/research-evaluation/learning-cases.ts";
+import { Arm } from "../tests/support/research-evaluation/learning.validators.ts";
+import { runLearningCase } from "../tests/support/research-evaluation/learning.runner.ts";
+import {
+  scoreLearning,
+  type LearningScore,
+} from "../tests/support/research-evaluation/learning.scoring.ts";
+import {
+  compareLearning,
+  dataset,
+  digest,
+  metrics,
+  pairedLosses,
+  summarize,
+} from "../tests/support/research-evaluation/learning.report.ts";
+
+const { values } = parseArgs({
+  options: {
+    case: { type: "string", multiple: true },
+    arm: { type: "string", multiple: true },
+    minutes: { type: "string", multiple: true },
+    "intent-only": { type: "boolean", default: false },
+    reverse: { type: "boolean", default: false },
+    "request-key": { type: "string", default: "learning-cycle" },
+    baseline: { type: "string" },
+    output: { type: "string" },
+  },
+});
+const cases = learningCases.filter(
+  (c) => !values.case || values.case.includes(c.input.id),
+);
+const arms = Arm.array()
+  .min(1)
+  .parse(values.arm ?? Arm.options);
+const times = (values.minutes ?? ["60"]).map(Number);
+if (
+  !cases.length ||
+  (values.case && cases.length !== values.case.length) ||
+  new Set(arms).size !== arms.length ||
+  new Set(times).size !== times.length ||
+  times.some((t) => ![6, 15, 60].includes(t)) ||
+  !/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,119}$/.test(values["request-key"])
+)
+  throw Error(
+    "Unknown or duplicate case, arm, minute limit or invalid request key",
+  );
+if (!process.env.BAYMAX_TEST_DATABASE_URL)
+  throw Error(
+    "Set BAYMAX_TEST_DATABASE_URL for disposable PostgreSQL + pgvector",
+  );
+const output = resolve(
+  values.output ?? "data/research-evaluation/learning-" + Date.now() + ".json",
+);
+const baseline: unknown = values.baseline
+  ? JSON.parse(await readFile(values.baseline, "utf8"))
+  : undefined;
+const rows: LearningScore[] = [];
+for (const { input, rubric } of cases)
+  for (const minutes of times)
+    for (const arm of arms) {
+      const observation = await runLearningCase(input, {
+        arm,
+        minutes,
+        intentOnly: values["intent-only"],
+        reverse: values.reverse,
+        requestKey: values["request-key"],
+      });
+      const row = scoreLearning(input, rubric, observation);
+      rows.push(row);
+      console.log(
+        input.id,
+        arm,
+        minutes,
+        row.disposition,
+        row.coverage.numerator + "/" + row.coverage.denominator,
+        "delivered",
+        row.initialLeadSlots,
+        "lead slots",
+        row.initialRepeatSlots,
+        "repeats",
+      );
+    }
+const report = {
+  dataset,
+  metrics,
+  digest,
+  baseRevision: execFileSync("git", ["rev-parse", "HEAD"], {
+    encoding: "utf8",
+  }).trim(),
+  node: process.version,
+  icu: process.versions.icu,
+  clock: "system",
+  mode: "synthetic-offline",
+  summary: summarize(rows),
+  pairedLosses: pairedLosses(rows),
+  comparison:
+    baseline === undefined ? undefined : compareLearning(baseline, rows),
+  rows,
+};
+await mkdir(dirname(output), { recursive: true });
+await writeFile(output, JSON.stringify(report, null, 2) + "\n", { flag: "wx" });
+console.log(output);
+if (rows.some((r) => r.disposition === "failed")) process.exitCode = 1;
