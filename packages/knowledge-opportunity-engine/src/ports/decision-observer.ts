@@ -21,7 +21,8 @@ export type CandidateDecision = {
     | "topic-mismatch"
     | "previously-retrieved"
     | "already-present"
-    | "version-unavailable";
+    | "version-unavailable"
+    | "evidence-ineligible";
   readonly discoveryOnly: boolean | null;
   readonly hasDescription: boolean | null;
   readonly score?: number;
@@ -40,7 +41,8 @@ export interface DecisionBatch {
     | "discovery-rank"
     | "discovery-scope"
     | "opportunity-qualification"
-    | "research-retrieval";
+    | "research-retrieval"
+    | "research-pool";
   readonly limit: number;
   readonly entries: readonly CandidateDecision[];
 }

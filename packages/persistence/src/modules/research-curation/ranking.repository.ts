@@ -1,3 +1,5 @@
+import * as investigated from "./investigated-versions.repository.ts";
+import type { InvestigatedVersion } from "@baymax/contracts/research-curation";
 import * as cycleStorage from "./orchestration.repository.ts";
 import type {
   ResearchCycle,
@@ -195,6 +197,21 @@ export class PostgresResearchRepository implements ResearchRepository {
   }
   questionResults(userId: string, runId: string) {
     return investigation.questionResults(this.db, userId, runId);
+  }
+  investigatedVersions(userId: string, runId: string) {
+    return investigated.investigatedVersions(this.db, userId, runId);
+  }
+  recordInvestigatedVersion(
+    userId: string,
+    runId: string,
+    version: InvestigatedVersion,
+  ) {
+    return investigated.recordInvestigatedVersion(
+      this.db,
+      userId,
+      runId,
+      version,
+    );
   }
   saveQuestionResult(result: QuestionResult) {
     return investigation.saveQuestionResult(this.db, result);

@@ -307,6 +307,7 @@ export function scoreLearning(
     discoveryQueries: obs.discovery.metrics.queries,
     allocated,
     used,
+    durableInvestigatedVersions: obs.durableInvestigatedVersions,
     initialSlots: slots.length,
     initialLeadSlots: slots.filter((s) => leads.has(s)).length,
     initialRepeatSlots: slots.length - new Set(slots).size,

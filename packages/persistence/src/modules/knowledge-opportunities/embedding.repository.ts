@@ -1,3 +1,4 @@
+import { evidencePrefilter } from "./discovery.repository.ts";
 import type { PgSession } from "../../postgres/database.service.ts";
 import { embeddingInput, vectorHit } from "./embedding.validators.ts";
 import { mapVectorHit } from "./embedding.mappers.ts";
@@ -37,6 +38,7 @@ export class DocumentEmbeddings {
     model: string,
     values: readonly number[],
     limit: number,
+    evidenceOnly = false,
   ) {
     const input = embeddingInput.parse({ model, values });
     if (!Number.isInteger(limit) || limit < 1 || limit > 100)
@@ -45,6 +47,7 @@ export class DocumentEmbeddings {
       `SELECT e.document_id,e.document_version,d.definition,e.embedding <=> $4::vector AS distance
        FROM knowledge_document_embeddings e JOIN knowledge_documents d ON d.id=e.document_id
        WHERE d.scope IN ('public',$1) AND e.model=$2 AND e.dimensions=$3 AND e.document_version=d.version
+       ${evidenceOnly ? "AND " + evidencePrefilter : ""}
        ORDER BY distance,e.document_id LIMIT $5`,
       [
         userScope(userId),

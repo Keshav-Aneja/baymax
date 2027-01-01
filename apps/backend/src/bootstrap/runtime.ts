@@ -3,6 +3,9 @@ import {
   type SearchConfiguration,
 } from "../modules/knowledge-opportunities/providers/research-gateway/registry.service.ts";
 import { queryAdvisorLayer } from "../modules/knowledge-opportunities/adapters/query-advisor.service.ts";
+import { LearningTreatment } from "@baymax/contracts/learning-engine/treatment";
+import { KnowledgeLearningTreatment } from "@baymax/knowledge-opportunity-engine/learning-treatment";
+import { ResearchLearningTreatment } from "@baymax/research-curation-engine/learning-treatment";
 import type { DecisionObserver } from "@baymax/knowledge-opportunity-engine/decision-observer";
 import { noQueryAdvisor } from "@baymax/knowledge-opportunity-engine/query-advisor";
 import { learnerReaderLayer } from "../modules/knowledge-opportunities/adapters/learner-context.service.ts";
@@ -56,7 +59,9 @@ export function createRuntime(
   publicNetwork: Layer.Layer<PublicHttpClient> = publicHttpLayer(),
   searchConfig: SearchConfiguration = {},
   decisionObserver?: DecisionObserver,
+  treatment: LearningTreatment = "legacy",
 ) {
+  const policy = LearningTreatment.parse(treatment);
   const agent =
     model === undefined
       ? undefined
@@ -88,7 +93,10 @@ export function createRuntime(
     SourceIntelligence.layer,
     LearningPlanner.layer,
     Exploration.layer,
-    opportunityBank.pipe(Layer.provide(discovery)),
+    opportunityBank.pipe(
+      Layer.provide(discovery),
+      Layer.provide(Layer.succeed(KnowledgeLearningTreatment, policy)),
+    ),
     Orchestration.layer,
   ).pipe(
     Layer.provide(repositories),
@@ -100,16 +108,27 @@ export function createRuntime(
     Layer.provide(connectors),
   );
   const researchStages = Layer.mergeAll(
-    CandidateRanking.layer,
+    CandidateRanking.layer.pipe(
+      Layer.provide(Layer.succeed(ResearchLearningTreatment, policy)),
+    ),
     ResearchRuns.layer,
-    InvestigationEngine.layer,
+    InvestigationEngine.layer.pipe(
+      Layer.provide(Layer.succeed(ResearchLearningTreatment, policy)),
+    ),
     EvidenceEngine.layer,
     SynthesisEngine.layer,
-    GapResolution.layer,
-    Curator.layer,
+    GapResolution.layer.pipe(
+      Layer.provide(Layer.succeed(ResearchLearningTreatment, policy)),
+    ),
+    Curator.layer.pipe(
+      Layer.provide(Layer.succeed(ResearchLearningTreatment, policy)),
+    ),
     ResearchMemory.layer,
   );
-  const handoff = ResearchHandoffGate.layer.pipe(Layer.provide(researchStages));
+  const handoff = ResearchHandoffGate.layer.pipe(
+    Layer.provide(Layer.succeed(ResearchLearningTreatment, policy)),
+    Layer.provide(researchStages),
+  );
   const research = Layer.mergeAll(
     researchStages,
     handoff,
@@ -120,7 +139,7 @@ export function createRuntime(
     Layer.provide(repositories),
     Layer.provide(researchInputLayer),
     Layer.provide(
-      makeResearchRetrievalLayer(decisionObserver).pipe(
+      makeResearchRetrievalLayer(decisionObserver, policy).pipe(
         Layer.provide(repositories),
       ),
     ),

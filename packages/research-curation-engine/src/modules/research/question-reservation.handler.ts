@@ -4,6 +4,7 @@ import type {
   ResearchBrief,
 } from "@baymax/contracts/research-curation";
 import type { ResearchRepository } from "../../ports/repository.ts";
+import { initialQuestionAllocation } from "./document-allocation.policy.ts";
 import {
   documentAllowance,
   nextQuestions,
@@ -21,6 +22,7 @@ export async function reserveQuestionBatch(
   runId: string,
   leaseId: string,
   at: string,
+  uniqueSlots = false,
 ) {
   let run = await guarded(store, userId, runId, leaseId, at);
   const results = await store.questionResults(userId, runId);
@@ -29,7 +31,22 @@ export async function reserveQuestionBatch(
     await store.saveQuestionResult(result);
     results.push(result);
   }
-  const ready = nextQuestions(brief, results).slice(0, 2);
+  const available = nextQuestions(brief, results);
+  const inProgress = new Set(
+    results
+      .filter((r) => r.status === "investigating")
+      .map((r) => r.questionId),
+  );
+  const ready = (
+    uniqueSlots
+      ? available.sort(
+          (a, b) => Number(inProgress.has(b.id)) - Number(inProgress.has(a.id)),
+        )
+      : available
+  ).slice(0, 2);
+  const allocation = uniqueSlots
+    ? initialQuestionAllocation(run, brief)
+    : undefined;
   const work: {
     question: ResearchQuestion;
     result: QuestionResult;
@@ -44,6 +61,7 @@ export async function reserveQuestionBatch(
       continue;
     }
     if (
+      !uniqueSlots &&
       run.budget.maxIterations > 1 &&
       run.budget.maxIterations - run.usage.maxIterations === 1 &&
       results.some((result) => result.status === "retrieved")
@@ -53,7 +71,18 @@ export async function reserveQuestionBatch(
       );
       continue;
     }
-    const limit = documentAllowance(run);
+    const limit = uniqueSlots
+      ? Math.min(
+          allocation?.get(question.id) ?? 0,
+          run.budget.maxDocuments - run.usage.maxDocuments,
+        )
+      : documentAllowance(run);
+    if (uniqueSlots && !allocation?.has(question.id)) {
+      await store.saveQuestionResult(
+        unresolved(run, question, "reserved-for-follow-up", at),
+      );
+      continue;
+    }
     if (limit === 0 || run.usage.maxIterations >= run.budget.maxIterations) {
       await store.saveQuestionResult(
         unresolved(run, question, "budget-exhausted", at),

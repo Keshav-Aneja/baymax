@@ -9,6 +9,10 @@ import { documentIdentities } from "@baymax/knowledge-opportunity-engine/policie
 import { OpportunityError } from "@baymax/knowledge-opportunity-engine/errors";
 import { decodeDocument, decodeDocuments } from "./row-codecs.ts";
 
+// Cheap SQL prefilter only; source rights, quarantine and full extraction eligibility are rechecked by the application.
+export const evidencePrefilter =
+  "d.definition#>>'{content,discoveryOnly}' IS DISTINCT FROM 'true' AND NULLIF(btrim(d.definition#>>'{content,description}'), '') IS NOT NULL AND d.definition#>>'{content,access}' IS DISTINCT FROM 'restricted'";
+
 const sourceIds = z.array(z.object({ id: z.string() }));
 export async function findIdentity(
   db: PgSession,
@@ -47,11 +51,12 @@ export async function fullText(
   userId: string,
   expression: string,
   limit: number,
+  evidenceOnly = false,
 ): Promise<Document[]> {
   if (!expression) return [];
   return decodeDocuments.parse(
     await db.rows(
-      "SELECT d.definition FROM knowledge_documents d WHERE d.search_document @@ to_tsquery('simple',$1) AND d.scope IN ('public',$2) ORDER BY d.discovered_at DESC,d.id LIMIT $3",
+      `SELECT d.definition FROM knowledge_documents d WHERE d.search_document @@ to_tsquery('simple',$1) AND d.scope IN ('public',$2) ${evidenceOnly ? "AND " + evidencePrefilter : ""} ORDER BY d.discovered_at DESC,d.id LIMIT $3`,
       [expression, userScope(userId), limit],
     ),
   );

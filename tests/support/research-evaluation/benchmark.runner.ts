@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import type { LearningTreatment } from "@baymax/contracts/learning-engine/treatment";
 import { performance } from "node:perf_hooks";
 import type { FastifyInstance } from "fastify";
 import { Effect, Layer } from "effect";
@@ -133,6 +134,7 @@ export async function readRun(
 /** Run the real HTTP/Effect pipeline in a disposable, isolated schema, not a mocked domain. */
 export async function runBenchmarkCase(
   scenario: BenchmarkCase,
+  treatment: LearningTreatment = "legacy",
 ): Promise<CaseObservation> {
   const fixture = await createTestDatabase();
   let outboundAttempts = 0;
@@ -144,7 +146,15 @@ export async function runBenchmarkCase(
         return Effect.fail(new HttpClientError({ kind: "invalid-request" }));
       }),
   });
-  const runtime = createRuntime(fixture.url, undefined, undefined, noNetwork);
+  const runtime = createRuntime(
+    fixture.url,
+    undefined,
+    undefined,
+    noNetwork,
+    {},
+    undefined,
+    treatment,
+  );
   const app = createServer(runtime, { userId: learner, userToken });
   const privateRuntime = createRuntime(
     fixture.url,

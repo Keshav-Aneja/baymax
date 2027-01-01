@@ -1,3 +1,4 @@
+import type { LearningTreatment } from "@baymax/contracts/learning-engine/treatment";
 import type { DiscoveryMatch } from "@baymax/contracts/knowledge-opportunities";
 import type { RankingDecision } from "@baymax/contracts/research-curation";
 import type { DecisionBatch } from "@baymax/knowledge-opportunity-engine/decision-observer";
@@ -10,10 +11,12 @@ export interface Trial {
   reverse: boolean;
   requestKey: string;
   intentOnly: boolean;
+  treatment?: LearningTreatment;
 }
 export interface LearningObservation extends CaseObservation {
   trial: Trial;
   decisionTrace: readonly DecisionBatch[];
+  durableInvestigatedVersions: number;
   pool: DiscoveryMatch[];
   ranking: RankingDecision[];
   questionPools: Map<string, DiscoveryMatch[]>;

@@ -213,6 +213,7 @@ function evaluate(
   depth: "light" | "standard" | "deep" = "deep",
   id = "run-1",
   maxMinutes = 60,
+  stableSelection = false,
 ) {
   const run = makeRun(id, depth);
   const brief = buildBrief(run, context, at);
@@ -270,6 +271,7 @@ function evaluate(
     input,
     { runIds: [run.id], maxMinutes, mode: "mastery" },
     at,
+    stableSelection,
   );
   const reasons = critiquePackage(
     value,
@@ -408,4 +410,20 @@ test("equal eligible statements are selected by run-dependent IDs", (t) => {
     `Selection counts by sentence order: ${JSON.stringify(distributions)}`,
   );
   assert.deepEqual(distributions[0], distributions[1]);
+});
+
+test("candidate tie selection is independent of run IDs and sentence order", () => {
+  const definition = "Quarks are fundamental particles.";
+  const selected = new Set<string>();
+  for (const sentences of [
+    [definition, mixing],
+    [mixing, definition],
+  ])
+    for (let i = 1; i <= 100; i++) {
+      const result = evaluate(sentences.join(" "), "deep", "run-" + i, 6, true);
+      const first = result.value.sequence[0]?.claims[0]?.statement;
+      assert.ok(first);
+      selected.add(first);
+    }
+  assert.equal(selected.size, 1);
 });

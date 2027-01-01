@@ -83,3 +83,13 @@ export function documentIdentities(document: Document): string[] {
       : []),
   ];
 }
+
+/** Stable code-point tie key, independent of generated database IDs. */
+export function stableDocumentCompare(a: Document, b: Document) {
+  const compare = (x: string, y: string) => (x < y ? -1 : x > y ? 1 : 0);
+  return (
+    compare(a.content.canonicalUrl, b.content.canonicalUrl) ||
+    a.version - b.version ||
+    compare(a.contentHash, b.contentHash)
+  );
+}

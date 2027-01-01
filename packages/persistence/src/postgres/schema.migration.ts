@@ -1,3 +1,4 @@
+import { investigatedVersionsSchema } from "../modules/research-curation/investigated-versions.migration.ts";
 import { gatewaySchema } from "../modules/research-gateway/ledger.migration.ts";
 import { orchestrationSchema } from "../modules/research-curation/orchestration.migration.ts";
 import { memorySchema } from "../modules/research-curation/memory.migration.ts";
@@ -28,6 +29,7 @@ const migrations = [
   { version: 10, sql: memorySchema },
   { version: 11, sql: orchestrationSchema },
   { version: 12, sql: gatewaySchema },
+  { version: 13, sql: investigatedVersionsSchema },
 ] as const;
 
 export async function migratePostgres(

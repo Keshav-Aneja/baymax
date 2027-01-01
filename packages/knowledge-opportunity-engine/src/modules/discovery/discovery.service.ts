@@ -1,3 +1,4 @@
+import { classifyEvidence } from "./evidence-eligibility.policy.ts";
 import { documentAllowed } from "../../shared/eligibility.policy.ts";
 import type { LearnerContext } from "@baymax/contracts/user-preference-engine";
 import { Context, Effect, Layer, Option } from "effect";
@@ -17,6 +18,7 @@ import {
   ftsExpression,
   matchComponents,
   similarTitles,
+  stableDocumentCompare,
 } from "./discovery.policy.ts";
 
 const makeDiscovery = Effect.gen(function* () {
@@ -24,12 +26,18 @@ const makeDiscovery = Effect.gen(function* () {
     yield* Effect.serviceOption(DecisionDiagnostics),
   );
   const store = yield* KnowledgeStore;
-  const search = (userId: string, input: DiscoveryQuery) =>
+  const search = (
+    userId: string,
+    input: DiscoveryQuery,
+    evidenceContext?: LearnerContext,
+    stable = false,
+  ) =>
     attempt("discovery.search", async () => {
       const fullText = await store.fullText(
         userId,
         ftsExpression(input.query),
         Math.min(500, input.limit * 10),
+        Boolean(evidenceContext),
       );
       const hits = new Set(fullText.map((doc) => doc.id));
       const semantic = input.embedding
@@ -37,6 +45,7 @@ const makeDiscovery = Effect.gen(function* () {
             userId,
             input.embedding,
             Math.min(100, input.limit * 5),
+            Boolean(evidenceContext),
           )
         : [];
       const key = (doc: Document) => doc.id + ":" + doc.version;
@@ -52,7 +61,7 @@ const makeDiscovery = Effect.gen(function* () {
           [
             ...fullText,
             ...semantic.map((hit) => hit.document),
-            ...(await store.documents(userId, 500)),
+            ...(await store.documents(userId, 500, Boolean(evidenceContext))),
           ].map((doc) => [doc.id, doc]),
         ).values(),
       ];
@@ -74,9 +83,46 @@ const makeDiscovery = Effect.gen(function* () {
         .filter((hit) => hit.score >= 0.08)
         .sort(
           (a, b) =>
-            b.score - a.score || a.document.id.localeCompare(b.document.id),
+            b.score - a.score ||
+            (stable
+              ? stableDocumentCompare(a.document, b.document)
+              : a.document.id.localeCompare(b.document.id)),
         );
-      const ranked = eligible.slice(0, input.limit);
+      const admittedSources = new Map<string, string[]>();
+      const denied = new Map<string, CandidateDecision["reason"]>();
+      const ranked = [];
+      if (evidenceContext) {
+        for (const hit of eligible) {
+          if (ranked.length >= input.limit) break;
+          const latest = (
+            await store.documentVersions(userId, hit.document.id)
+          ).at(-1);
+          if (!latest || latest.version !== hit.document.version) {
+            denied.set(key(hit.document), "version-unavailable");
+            continue;
+          }
+          if (
+            !documentAllowed(
+              evidenceContext,
+              latest,
+              await store.sourceNames(userId, latest.id),
+            )
+          ) {
+            denied.set(key(hit.document), "scope-excluded");
+            continue;
+          }
+          const sourceIds = await store.provenance(userId, latest.id);
+          if (classifyEvidence(latest, sourceIds, true).kind !== "candidate") {
+            denied.set(key(hit.document), "evidence-ineligible");
+            continue;
+          }
+          admittedSources.set(key(latest), sourceIds);
+          ranked.push(hit);
+        }
+      } else ranked.push(...eligible.slice(0, input.limit));
+      const outputRanks = new Map(
+        ranked.map((hit, index) => [key(hit.document), index + 1]),
+      );
       if (observe) {
         const ranks = new Map(
           eligible.map((hit, index) => [key(hit.document), index + 1]),
@@ -90,13 +136,13 @@ const makeDiscovery = Effect.gen(function* () {
               documentId: document.id,
               version: document.version,
               inputRank: rank,
-              outputRank: rank !== null && rank <= input.limit ? rank : null,
+              outputRank: outputRanks.get(key(document)) ?? null,
               reason:
                 rank === null
                   ? "below-threshold"
-                  : rank <= input.limit
+                  : outputRanks.has(key(document))
                     ? "selected"
-                    : "rank-cutoff",
+                    : (denied.get(key(document)) ?? "rank-cutoff"),
               discoveryOnly: document.content.discoveryOnly === true,
               hasDescription: Boolean(document.content.description),
               lexical,
@@ -118,7 +164,9 @@ const makeDiscovery = Effect.gen(function* () {
               ? ["semantic-vector" as const]
               : []),
           ],
-          sourceIds: await store.provenance(userId, document.id),
+          sourceIds:
+            admittedSources.get(key(document)) ??
+            (await store.provenance(userId, document.id)),
           relatedDocumentIds: await store.relatedDocuments(userId, document),
           overlappingDocumentIds: pool
             .filter((other) => similarTitles(document, other))
@@ -129,6 +177,12 @@ const makeDiscovery = Effect.gen(function* () {
     });
   return {
     search,
+    searchEvidence: (
+      userId: string,
+      context: LearnerContext,
+      input: DiscoveryQuery,
+      stable = false,
+    ) => search(userId, input, context, stable),
     allowedVersion: (
       userId: string,
       context: LearnerContext,

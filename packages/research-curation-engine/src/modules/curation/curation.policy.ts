@@ -34,12 +34,36 @@ const sequenceOrder = {
   application: 5,
 };
 const unique = <T>(items: T[]) => [...new Set(items)];
+const compareText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+const stableRunKey = (input: CurationInput) =>
+  JSON.stringify([
+    normalizeAssertion(input.brief.objective),
+    [...input.run.opportunity.topicIds].sort(),
+    input.run.opportunity.origin,
+  ]);
+const stableAtomKey = (item: CuratedAtom) =>
+  JSON.stringify([
+    normalizeAssertion(item.atom.canonicalExplanation),
+    item.passages
+      .map((p) =>
+        JSON.stringify([
+          p.canonicalUrl,
+          p.documentVersion,
+          p.field,
+          p.start,
+          p.end,
+        ]),
+      )
+      .sort(),
+  ]);
+
 export function curateKnowledge(
   id: string,
   candidates: CurationInput[],
   input: ResearchInput,
   request: CurationRequest & { mode: KnowledgePackage["mode"] },
   at: string,
+  stableSelection = false,
 ): KnowledgePackage {
   const { context } = input;
   const budget = Math.min(
@@ -62,7 +86,9 @@ export function curateKnowledge(
       (a, b) =>
         b.synthesis.postRanking.overallScore -
           a.synthesis.postRanking.overallScore ||
-        a.run.id.localeCompare(b.run.id),
+        (stableSelection
+          ? compareText(stableRunKey(a), stableRunKey(b))
+          : a.run.id.localeCompare(b.run.id)),
     )
     .map((candidate) => {
       const { run, brief, report, bundles } = candidate;
@@ -206,7 +232,9 @@ export function curateKnowledge(
         return (
           usefulness(b) - usefulness(a) ||
           sequenceOrder[a.atom.type] - sequenceOrder[b.atom.type] ||
-          a.atom.id.localeCompare(b.atom.id)
+          (stableSelection
+            ? compareText(stableAtomKey(a), stableAtomKey(b))
+            : a.atom.id.localeCompare(b.atom.id))
         );
       });
     });

@@ -4,10 +4,15 @@ import { ResearchInputs } from "../../ports/research-input.ts";
 import { relevanceTarget } from "../../shared/relevance.policy.ts";
 import { ResearchStore } from "../../ports/repository.ts";
 import { ResearchMemory } from "../memory/memory.service.ts";
+import {
+  configuredTreatment,
+  treatmentMatches,
+} from "../../shared/treatment.service.ts";
 import { attempt, now } from "../../shared/operation.ts";
 import { missing } from "../research/investigation-state.service.ts";
 import { critiquePackage } from "./critic.policy.ts";
 const makeHandoff = Effect.gen(function* () {
+  const treatment = yield* configuredTreatment;
   const store = yield* ResearchStore,
     memory = yield* ResearchMemory,
     inputs = yield* ResearchInputs;
@@ -56,7 +61,19 @@ const makeHandoff = Effect.gen(function* () {
               : [];
           }),
         );
+        const compatible = yield* attempt("handoff.treatment", () =>
+          Promise.all(
+            data.runs.map((run) =>
+              run
+                ? treatmentMatches(store, run, treatment)
+                : Promise.resolve(false),
+            ),
+          ),
+        );
         const reasons = [
+          ...(compatible.every(Boolean)
+            ? []
+            : ["Research treatment unavailable"]),
           ...freshness.reasons,
           ...critiquePackage(value, data.bundles, at, targets),
         ];

@@ -1,3 +1,8 @@
+import {
+  learningFeatures,
+  learningPolicyVersion,
+  type LearningTreatment,
+} from "@baymax/contracts/learning-engine/treatment";
 import type {
   ComponentScores,
   RankRequest,
@@ -308,6 +313,7 @@ export function rankCandidates(
   request: RankRequest,
   activeIds: ReadonlySet<string>,
   at: string,
+  treatment: LearningTreatment = "legacy",
 ) {
   const policy = request.weights ?? weights[request.mode];
   const preliminary = input.opportunities
@@ -324,7 +330,7 @@ export function rankCandidates(
       return {
         opportunityId: opportunity.id,
         profileVersion: input.context.profile.version,
-        policyVersion: rankingPolicyVersion,
+        policyVersion: learningPolicyVersion(treatment),
         stage: "pre_research",
         componentScores: scores,
         overallScore: score,
@@ -345,7 +351,24 @@ export function rankCandidates(
         researchDepth: depth,
       };
     })
-    .sort(compare);
+    .sort((a, b) => {
+      if (!learningFeatures(treatment).stableSelection) return compare(a, b);
+      const key = (id: string) => {
+        const item = input.opportunities.find(
+          (opportunity) => opportunity.id === id,
+        );
+        return item
+          ? JSON.stringify([
+              item.title.normalize("NFKC").trim().toLowerCase(),
+              [...item.topicIds].sort(),
+              item.origin,
+            ])
+          : "";
+      };
+      const x = key(a.opportunityId),
+        y = key(b.opportunityId);
+      return b.overallScore - a.overallScore || (x < y ? -1 : x > y ? 1 : 0);
+    });
   let allocated = { ...emptyBudget },
     count = 0;
   const decisions = preliminary.map((decision): RankingDecision => {

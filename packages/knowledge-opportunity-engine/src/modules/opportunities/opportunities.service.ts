@@ -1,4 +1,8 @@
 import { Context, Effect, Layer, Option } from "effect";
+import { learningFeatures } from "@baymax/contracts/learning-engine/treatment";
+import { KnowledgeLearningTreatment } from "../../ports/learning-treatment.ts";
+import type { LearnerContext } from "@baymax/contracts/user-preference-engine";
+import type { DiscoveryQuery } from "@baymax/contracts/knowledge-opportunities";
 import {
   DecisionDiagnostics,
   type DecisionObserver,
@@ -45,20 +49,45 @@ const makeOpportunityBank = Effect.gen(function* () {
   const observe = Option.getOrUndefined(
     yield* Effect.serviceOption(DecisionDiagnostics),
   );
+  const treatment = Option.getOrElse(
+    yield* Effect.serviceOption(KnowledgeLearningTreatment),
+    () => "legacy" as const,
+  );
+  const features = learningFeatures(treatment);
   const store = yield* KnowledgeStore;
   const learner = yield* LearnerReader;
   const discovery = yield* Discovery;
+  const searchCandidates = (
+    userId: string,
+    context: LearnerContext,
+    query: DiscoveryQuery,
+  ) =>
+    features.knowledgeEvidence
+      ? discovery.searchEvidence(
+          userId,
+          context,
+          query,
+          features.stableSelection,
+        )
+      : discovery.search(userId, query);
   async function save(
     store: KnowledgeRepository,
     userId: string,
     item: KnowledgeOpportunity,
     at: string,
+    context: LearnerContext,
   ) {
-    const next = mergeDiscovery(
-      await store.findOpportunity(userId, item.id),
-      item,
-      at,
-    );
+    let previous = await store.findOpportunity(userId, item.id);
+    if (
+      features.knowledgeEvidence &&
+      previous &&
+      !item.candidates.length &&
+      ["qualified", "deferred", "discovered"].includes(previous.status) &&
+      !(await isEligible(store, context, previous, at, true))
+    ) {
+      previous = { ...previous, candidates: [], candidateDocumentIds: [] };
+    }
+    const next = mergeDiscovery(previous, item, at);
     await store.saveOpportunity(next);
     return next;
   }
@@ -96,7 +125,7 @@ const makeOpportunityBank = Effect.gen(function* () {
             continue;
           let candidates: CandidateDocument[] = [];
           if (queries < input.maxQueries) {
-            const hits = yield* discovery.search(userId, {
+            const hits = yield* searchCandidates(userId, context, {
               query: intent.query.slice(0, 300),
               limit: Math.min(50, input.maxCandidatesPerIntent * 5),
             });
@@ -109,6 +138,7 @@ const makeOpportunityBank = Effect.gen(function* () {
                 intent.topicIds,
                 input.maxCandidatesPerIntent,
                 observe,
+                features.knowledgeEvidence,
               ),
             );
           }
@@ -119,7 +149,7 @@ const makeOpportunityBank = Effect.gen(function* () {
             alternate !== intent.query &&
             queries < input.maxQueries
           ) {
-            const hits = yield* discovery.search(userId, {
+            const hits = yield* searchCandidates(userId, context, {
               query: alternate,
               limit: Math.min(50, input.maxCandidatesPerIntent * 5),
             });
@@ -132,6 +162,7 @@ const makeOpportunityBank = Effect.gen(function* () {
                 intent.topicIds,
                 input.maxCandidatesPerIntent,
                 observe,
+                features.knowledgeEvidence,
               ),
             );
           }
@@ -160,7 +191,12 @@ const makeOpportunityBank = Effect.gen(function* () {
             async () => {
               const selected: CandidateDocument[] = [];
               for (const ref of hypothesis.documents) {
-                const found = await directCandidate(store, context, ref);
+                const found = await directCandidate(
+                  store,
+                  context,
+                  ref,
+                  features.knowledgeEvidence,
+                );
                 if (found) selected.push(found);
                 if (selected.length >= input.maxCandidatesPerIntent) break;
               }
@@ -172,7 +208,7 @@ const makeOpportunityBank = Effect.gen(function* () {
             topicIds.length &&
             queries < input.maxQueries
           ) {
-            const hits = yield* discovery.search(userId, {
+            const hits = yield* searchCandidates(userId, context, {
               query: hypothesis.targetLabel.slice(0, 300),
               limit: Math.min(50, input.maxCandidatesPerIntent * 5),
             });
@@ -187,6 +223,7 @@ const makeOpportunityBank = Effect.gen(function* () {
                   topicIds,
                   input.maxCandidatesPerIntent,
                   observe,
+                  features.knowledgeEvidence,
                 ),
             );
           }
@@ -204,7 +241,7 @@ const makeOpportunityBank = Effect.gen(function* () {
           store.transaction(async (store) => {
             const saved: KnowledgeOpportunity[] = [];
             for (const item of records)
-              saved.push(await save(store, userId, item, at));
+              saved.push(await save(store, userId, item, at, context));
             return saved;
           }),
         );
@@ -226,10 +263,15 @@ const makeOpportunityBank = Effect.gen(function* () {
             for (const id of [...new Set(input.documentIds)]) {
               const doc = await currentDocument(store, userId, id);
               if (!doc) throw missing("Document not found");
-              const candidate = await directCandidate(store, context, {
-                documentId: id,
-                documentVersion: doc.version,
-              });
+              const candidate = await directCandidate(
+                store,
+                context,
+                {
+                  documentId: id,
+                  documentVersion: doc.version,
+                },
+                features.knowledgeEvidence,
+              );
               if (!candidate)
                 throw invalid("Document is excluded or lacks provenance");
               candidates.push(candidate);
@@ -263,7 +305,7 @@ const makeOpportunityBank = Effect.gen(function* () {
               discoveredAt: at,
               updatedAt: at,
             };
-            return save(store, userId, item, at);
+            return save(store, userId, item, at, context);
           }),
         );
       }),
@@ -286,7 +328,13 @@ const makeOpportunityBank = Effect.gen(function* () {
           for (const item of await store.opportunities(userId)) {
             if (
               (item.status === "qualified" || item.status === "deferred") &&
-              (await isEligible(store, context, item, at))
+              (await isEligible(
+                store,
+                context,
+                item,
+                at,
+                features.knowledgeEvidence,
+              ))
             )
               eligible.push(item);
           }
@@ -310,7 +358,13 @@ const makeOpportunityBank = Effect.gen(function* () {
               throw invalid("Invalid opportunity lifecycle transition");
             if (
               input.status === "selected" &&
-              (!(await isEligible(store, context, item, at)) ||
+              (!(await isEligible(
+                store,
+                context,
+                item,
+                at,
+                features.knowledgeEvidence,
+              )) ||
                 !canAllocate(
                   context,
                   await store.opportunities(userId),

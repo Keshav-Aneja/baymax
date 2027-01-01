@@ -5,6 +5,7 @@ import { dirname, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { learningCases } from "../tests/support/research-evaluation/learning-cases.ts";
 import { traceVersion } from "../tests/support/research-evaluation/learning.trace.ts";
+import { LearningTreatment } from "@baymax/contracts/learning-engine/treatment";
 import { Arm } from "../tests/support/research-evaluation/learning.validators.ts";
 import { runLearningCase } from "../tests/support/research-evaluation/learning.runner.ts";
 import {
@@ -29,6 +30,7 @@ const { values } = parseArgs({
     "intent-only": { type: "boolean", default: false },
     reverse: { type: "boolean", default: false },
     "request-key": { type: "string", default: "learning-cycle" },
+    treatment: { type: "string" },
     baseline: { type: "string" },
     output: { type: "string" },
   },
@@ -62,10 +64,12 @@ if (existsSync(output)) throw Error("Output already exists: " + output);
 const baseline: unknown = values.baseline
   ? JSON.parse(await readFile(values.baseline, "utf8"))
   : undefined;
+const treatment = LearningTreatment.parse(values.treatment ?? "legacy");
 const settings = {
   intentOnly: values["intent-only"],
   reverse: values.reverse,
   requestKey: values["request-key"],
+  ...(treatment === "legacy" ? {} : { treatment }),
 };
 if (baseline !== undefined)
   matchLearningBaseline(
@@ -111,6 +115,7 @@ const report = {
   metrics,
   digest,
   traceVersion,
+  treatment,
   baseRevision: execFileSync("git", ["rev-parse", "HEAD"], {
     encoding: "utf8",
   }).trim(),

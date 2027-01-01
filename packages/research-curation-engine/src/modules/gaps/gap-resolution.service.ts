@@ -12,6 +12,12 @@ import {
 } from "../../ports/repository.ts";
 import { ResearchInputs } from "../../ports/research-input.ts";
 import { ResearchRetrieval } from "../../ports/research-retrieval.ts";
+import { learningFeatures } from "@baymax/contracts/learning-engine/treatment";
+import { retrievedVersion } from "../research/document-allocation.policy.ts";
+import {
+  configuredTreatment,
+  requireTreatment,
+} from "../../shared/treatment.service.ts";
 import { attempt, now } from "../../shared/operation.ts";
 import {
   conflict,
@@ -42,6 +48,8 @@ async function guard(
   return run;
 }
 const makeGapResolution = Effect.gen(function* () {
+  const treatment = yield* configuredTreatment;
+  const { uniqueSlots } = learningFeatures(treatment);
   const repository = yield* ResearchStore,
     inputs = yield* ResearchInputs,
     retrieval = yield* ResearchRetrieval;
@@ -63,6 +71,7 @@ const makeGapResolution = Effect.gen(function* () {
             repository.transaction(async (store) => {
               const run = await store.findRun(userId, runId);
               if (!run) throw missing();
+              await requireTreatment(store, run, treatment);
               if (run.status !== "checking_gaps")
                 throw conflict("Cross-source synthesis is required");
               if (
@@ -181,8 +190,18 @@ const makeGapResolution = Effect.gen(function* () {
                         current,
                         gaps,
                       };
+                    const attempted = gaps.filter(
+                      (item) => item.documentLimit > 0,
+                    ).length;
+                    const perRepair = uniqueSlots
+                      ? current.depth === "deep"
+                        ? attempted === 0
+                          ? 2
+                          : 1
+                        : 2
+                      : 3;
                     const limit = Math.min(
-                      3,
+                      perRepair,
                       current.budget.maxDocuments - current.usage.maxDocuments,
                     );
                     if (
@@ -223,11 +242,17 @@ const makeGapResolution = Effect.gen(function* () {
                   break;
                 }
                 const { gap, current, gaps } = reservation;
+                const chargedVersions = uniqueSlots
+                  ? yield* attempt("gaps.investigated", () =>
+                      repository.investigatedVersions(userId, runId),
+                    )
+                  : [];
                 const exclude = [
                   ...new Set(
                     [
                       ...evidence.passages,
                       ...gaps.flatMap((item) => item.followup?.passages ?? []),
+                      ...chargedVersions,
                     ].map((p) => p.documentId),
                   ),
                 ];
@@ -290,6 +315,19 @@ const makeGapResolution = Effect.gen(function* () {
                           }
                         : resolved,
                     );
+                    let charged = docs.length;
+                    if (uniqueSlots) {
+                      charged = 0;
+                      for (const doc of docs)
+                        if (
+                          await store.recordInvestigatedVersion(
+                            userId,
+                            runId,
+                            retrievedVersion(doc),
+                          )
+                        )
+                          charged++;
+                    }
                     const next = {
                       ...active,
                       usage: {
@@ -298,7 +336,7 @@ const makeGapResolution = Effect.gen(function* () {
                           0,
                           active.usage.maxDocuments -
                             gap.documentLimit +
-                            docs.length,
+                            charged,
                         ),
                       },
                       updatedAt: finishedAt,

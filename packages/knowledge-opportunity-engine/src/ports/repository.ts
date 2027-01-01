@@ -37,6 +37,7 @@ export interface KnowledgeRepository
     userId: string,
     expression: string,
     limit: number,
+    evidenceOnly?: boolean,
   ): Promise<Document[]>;
   saveEmbedding(
     userId: string,
@@ -48,10 +49,15 @@ export interface KnowledgeRepository
     userId: string,
     embedding: EmbeddingVector,
     limit: number,
+    evidenceOnly?: boolean,
   ): Promise<{ document: Document; distance: number }[]>;
   provenance(userId: string, documentId: string): Promise<string[]>;
   relatedDocuments(userId: string, document: Document): Promise<string[]>;
-  documents(userId: string, limit: number): Promise<Document[]>;
+  documents(
+    userId: string,
+    limit: number,
+    evidenceOnly?: boolean,
+  ): Promise<Document[]>;
   documentVersions(userId: string, id: string): Promise<Document[]>;
 }
 export class KnowledgeStore extends Context.Tag("@baymax/KnowledgeStore")<

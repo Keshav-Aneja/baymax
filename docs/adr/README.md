@@ -2,32 +2,33 @@
 
 These records are the authoritative architectural decisions for Baymax. The [engineering guide](../backend-architecture.md) describes how the current implementation applies them.
 
-| ADR | Decision | Status |
-| --- | --- | --- |
-| [0001](0001-modular-monolith.md) | Modular monolith, feature ownership and dependency direction | Accepted |
-| [0002](0002-effect-runtime.md) | Effect services, typed failures, and synchronous SQLite transaction boundaries | Partially superseded by 0011 |
-| [0003](0003-flat-feature-structure.md) | Flat feature folders with explicit role suffixes | Accepted |
-| [0004](0004-testing-and-cache-inputs.md) | Separate test hierarchy and explicit cache inputs | Accepted |
-| [0005](0005-typescript-quality-gates.md) | Strict TypeScript, schema-first contracts and quality gates | Accepted |
-| [0006](0006-external-services-and-agent-client.md) | External API service and one reusable AI client | Accepted |
-| [0007](0007-validators-and-mappers.md) | Dedicated boundary validators and pure mappers | Accepted |
-| [0008](0008-knowledge-corpus.md) | Knowledge corpus and secure public source acquisition | Storage clause superseded by 0011 |
-| [0009](0009-derived-learning-intelligence.md) | Derived learning objectives and evidence | Accepted |
-| [0010](0010-discovery-orchestration.md) | Bounded discovery orchestration | Accepted |
-| [0011](0011-postgres-migration.md) | PostgreSQL and pgvector migration | Accepted |
-| [0012](0012-research-foundation.md) | Research ranking and bounded run allocation | Accepted |
-| [0013](0013-bounded-research-execution.md) | Checkpointed and bounded research execution | Accepted |
-| [0014](0014-claim-level-evidence.md) | Exact passage provenance and conservative knowledge atoms | Accepted |
-| [0015](0015-cross-source-synthesis.md) | Canonical synthesis and post-research ranking | Accepted |
-| [0016](0016-adaptive-gap-resolution.md) | Bounded adaptive gap resolution | Accepted |
-| [0017](0017-personalized-knowledge-packages.md) | Personalized evidence-qualified knowledge packages | Accepted |
-| [0018](0018-research-memory.md) | Scoped cumulative research memory and freshness | Accepted |
-| [0019](0019-research-orchestration-and-handoff.md) | Durable research cycles and qualified Layer 4 handoff | Accepted |
-| [0020](0020-research-evaluation-baseline.md) | Independent reproducible research evaluation baseline and zero-cost fixture policy | Accepted |
-| [0021](0021-opt-in-semantic-evaluation.md) | Independent opt-in semantic judgment with bounded provider use | Provider choice superseded by 0022 |
-| [0022](0022-opencode-go-decision-judge.md) | OpenCode Go decision model, entitlement preflight and allowance limits | Accepted |
-| [0023](0023-research-quality-remediation.md) | Scoped conflict, claim relevance, source omission and benchmark auditability | Accepted |
-| [0024](0024-research-gateway.md) | Bounded Research Gateway and discovery-only references | Accepted |
+| ADR                                                          | Decision                                                                           | Status                             |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------------- | ---------------------------------- |
+| [0001](0001-modular-monolith.md)                             | Modular monolith, feature ownership and dependency direction                       | Accepted                           |
+| [0002](0002-effect-runtime.md)                               | Effect services, typed failures, and synchronous SQLite transaction boundaries     | Partially superseded by 0011       |
+| [0003](0003-flat-feature-structure.md)                       | Flat feature folders with explicit role suffixes                                   | Accepted                           |
+| [0004](0004-testing-and-cache-inputs.md)                     | Separate test hierarchy and explicit cache inputs                                  | Accepted                           |
+| [0005](0005-typescript-quality-gates.md)                     | Strict TypeScript, schema-first contracts and quality gates                        | Accepted                           |
+| [0006](0006-external-services-and-agent-client.md)           | External API service and one reusable AI client                                    | Accepted                           |
+| [0007](0007-validators-and-mappers.md)                       | Dedicated boundary validators and pure mappers                                     | Accepted                           |
+| [0008](0008-knowledge-corpus.md)                             | Knowledge corpus and secure public source acquisition                              | Storage clause superseded by 0011  |
+| [0009](0009-derived-learning-intelligence.md)                | Derived learning objectives and evidence                                           | Accepted                           |
+| [0010](0010-discovery-orchestration.md)                      | Bounded discovery orchestration                                                    | Accepted                           |
+| [0011](0011-postgres-migration.md)                           | PostgreSQL and pgvector migration                                                  | Accepted                           |
+| [0012](0012-research-foundation.md)                          | Research ranking and bounded run allocation                                        | Accepted                           |
+| [0013](0013-bounded-research-execution.md)                   | Checkpointed and bounded research execution                                        | Accepted                           |
+| [0014](0014-claim-level-evidence.md)                         | Exact passage provenance and conservative knowledge atoms                          | Accepted                           |
+| [0015](0015-cross-source-synthesis.md)                       | Canonical synthesis and post-research ranking                                      | Accepted                           |
+| [0016](0016-adaptive-gap-resolution.md)                      | Bounded adaptive gap resolution                                                    | Accepted                           |
+| [0017](0017-personalized-knowledge-packages.md)              | Personalized evidence-qualified knowledge packages                                 | Accepted                           |
+| [0018](0018-research-memory.md)                              | Scoped cumulative research memory and freshness                                    | Accepted                           |
+| [0019](0019-research-orchestration-and-handoff.md)           | Durable research cycles and qualified Layer 4 handoff                              | Accepted                           |
+| [0020](0020-research-evaluation-baseline.md)                 | Independent reproducible research evaluation baseline and zero-cost fixture policy | Accepted                           |
+| [0021](0021-opt-in-semantic-evaluation.md)                   | Independent opt-in semantic judgment with bounded provider use                     | Provider choice superseded by 0022 |
+| [0022](0022-opencode-go-decision-judge.md)                   | OpenCode Go decision model, entitlement preflight and allowance limits             | Accepted                           |
+| [0023](0023-research-quality-remediation.md)                 | Scoped conflict, claim relevance, source omission and benchmark auditability       | Accepted                           |
+| [0024](0024-research-gateway.md)                             | Bounded Research Gateway and discovery-only references                             | Accepted                           |
+| [0025](0025-learning-engine-evidence-capacity-experiment.md) | Isolated evidence-capacity and stable-selection treatments                         | Accepted (offline only)            |
 
 ## How to use these records
 

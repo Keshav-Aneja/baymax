@@ -1,22 +1,26 @@
 import { createHash } from "node:crypto";
-import { Context, Effect, Layer } from "effect";
+import { Context, Effect, Layer, Option } from "effect";
 import type {
   RankRequest,
   RankingBatch,
   ResearchRun,
 } from "@baymax/contracts/research-curation";
+import { ResearchLearningTreatment } from "../../ports/learning-treatment.ts";
+import { learningPolicyVersion } from "@baymax/contracts/learning-engine/treatment";
+import { ResearchError } from "../../shared/errors.ts";
 import { ResearchInputs } from "../../ports/research-input.ts";
 import { ResearchStore } from "../../ports/repository.ts";
 import { attempt, now } from "../../shared/operation.ts";
-import {
-  emptyBudget,
-  rankCandidates,
-  rankingPolicyVersion,
-} from "./ranking.policy.ts";
+import { emptyBudget, rankCandidates } from "./ranking.policy.ts";
 
 const id = (value: unknown) =>
   createHash("sha256").update(JSON.stringify(value)).digest("hex").slice(0, 32);
 const makeRanking = Effect.gen(function* () {
+  const treatment = Option.getOrElse(
+    yield* Effect.serviceOption(ResearchLearningTreatment),
+    () => "legacy" as const,
+  );
+  const policyVersion = learningPolicyVersion(treatment);
   const inputs = yield* ResearchInputs;
   const repository = yield* ResearchStore;
   return {
@@ -33,7 +37,7 @@ const makeRanking = Effect.gen(function* () {
                 input.context.profile.version,
                 input.context.effective,
                 request,
-                rankingPolicyVersion,
+                policyVersion,
                 at.slice(0, 10),
                 input.opportunities
                   .map((opportunity) => ({
@@ -50,18 +54,26 @@ const makeRanking = Effect.gen(function* () {
         return yield* attempt("research.rank", () =>
           repository.transaction(async (store) => {
             const previous = await store.findBatch(userId, batchId);
-            if (previous) return previous;
+            if (previous) {
+              if (previous.batch.policyVersion !== policyVersion)
+                throw new ResearchError({
+                  kind: "Conflict",
+                  message: "Session is pinned to another research treatment",
+                });
+              return previous;
+            }
             const { decisions, allocatedBudget } = rankCandidates(
               input,
               request,
               new Set(await store.activeOpportunityIds(userId)),
               at,
+              treatment,
             );
             const batch: RankingBatch = {
               id: batchId,
               userId,
               profileVersion: input.context.profile.version,
-              policyVersion: rankingPolicyVersion,
+              policyVersion,
               rankedAt: at,
               request,
               decisions,

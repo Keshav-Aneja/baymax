@@ -19,7 +19,9 @@
     "./user-preference-engine/consolidation": "./src/user-preference-engine/consolidation.ts",
     "./user-preference-engine/responses": "./src/user-preference-engine/responses.ts",
     "./knowledge-opportunities": "./src/knowledge-opportunities/index.ts",
-    "./research-curation": "./src/research-curation/index.ts"
+    "./research-curation": "./src/research-curation/index.ts",
+    "./learning-engine/treatment": "./src/learning-engine/treatment.ts",
+    "./knowledge-opportunities/evidence-text": "./src/knowledge-opportunities/evidence-text.ts"
   },
   "scripts": {
     "build": "tsc --noEmit",

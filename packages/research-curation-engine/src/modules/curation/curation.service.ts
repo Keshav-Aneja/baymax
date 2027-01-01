@@ -7,6 +7,11 @@ import {
 import { ResearchStore } from "../../ports/repository.ts";
 import { ResearchInputs } from "../../ports/research-input.ts";
 import { ResearchRetrieval } from "../../ports/research-retrieval.ts";
+import {
+  configuredTreatment,
+  requireTreatment,
+} from "../../shared/treatment.service.ts";
+import { learningFeatures } from "@baymax/contracts/learning-engine/treatment";
 import { attempt, now } from "../../shared/operation.ts";
 import {
   conflict,
@@ -18,12 +23,16 @@ import { evidenceCurrent } from "../evidence/freshness.service.ts";
 import { curateKnowledge, packageId } from "./curation.policy.ts";
 
 const makeCurator = Effect.gen(function* () {
+  const treatment = yield* configuredTreatment;
+  const { stableSelection } = learningFeatures(treatment);
   const repository = yield* ResearchStore,
     inputs = yield* ResearchInputs,
     retrieval = yield* ResearchRetrieval;
   const inspect = (userId: string, runId: string) =>
     attempt("curation.inspect", async () => {
-      if (!(await repository.findRun(userId, runId))) throw missing();
+      const run = await repository.findRun(userId, runId);
+      if (!run) throw missing();
+      await requireTreatment(repository, run, treatment);
       return (await repository.knowledgePackage(userId, runId)) ?? null;
     });
   return {
@@ -35,6 +44,13 @@ const makeCurator = Effect.gen(function* () {
           repository.knowledgePackage(userId, request.runIds[0] ?? ""),
         );
         if (existing) {
+          yield* attempt("curation.treatment", async () => {
+            for (const runId of request.runIds) {
+              const run = await repository.findRun(userId, runId);
+              if (!run) throw missing();
+              await requireTreatment(repository, run, treatment);
+            }
+          });
           if (existing.id !== id)
             return yield* Effect.fail(
               conflict("Run already curated in a different learning session"),
@@ -46,6 +62,7 @@ const makeCurator = Effect.gen(function* () {
           for (const runId of request.runIds) {
             const run = await repository.findRun(userId, runId);
             if (!run) throw missing();
+            await requireTreatment(repository, run, treatment);
             if (run.status !== "curating")
               throw conflict("Gap resolution is required");
             const [brief, synthesis, report, evidence, batch] =
@@ -152,6 +169,7 @@ const makeCurator = Effect.gen(function* () {
                 mode: request.mode ?? candidates[0]?.mode ?? "mastery",
               },
               at,
+              stableSelection,
             ),
           ),
         );

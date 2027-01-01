@@ -5,6 +5,12 @@ import { ResearchStore } from "../../ports/repository.ts";
 import { ResearchInputs } from "../../ports/research-input.ts";
 import { ResearchPlanner } from "../../ports/research-planner.ts";
 import { ResearchRetrieval } from "../../ports/research-retrieval.ts";
+import { learningFeatures } from "@baymax/contracts/learning-engine/treatment";
+import { allocateQuestionDocuments } from "./document-allocation.policy.ts";
+import {
+  configuredTreatment,
+  requireTreatment,
+} from "../../shared/treatment.service.ts";
 import { attempt, now } from "../../shared/operation.ts";
 import { reserveQuestionBatch } from "./question-reservation.handler.ts";
 import { buildBrief, validPlan } from "./brief.policy.ts";
@@ -20,6 +26,8 @@ import {
 } from "./investigation-state.service.ts";
 
 const makeInvestigation = Effect.gen(function* () {
+  const treatment = yield* configuredTreatment;
+  const { uniqueSlots } = learningFeatures(treatment);
   const repository = yield* ResearchStore,
     inputs = yield* ResearchInputs,
     planner = yield* ResearchPlanner,
@@ -39,6 +47,7 @@ const makeInvestigation = Effect.gen(function* () {
             repository.transaction(async (store) => {
               const run = await store.findRun(userId, runId);
               if (!run) throw missing();
+              await requireTreatment(store, run, treatment);
               if (!isExecutable(run.status))
                 throw conflict("Research run is no longer executable");
               if (
@@ -175,6 +184,7 @@ const makeInvestigation = Effect.gen(function* () {
                   runId,
                   leaseId,
                   at,
+                  uniqueSlots,
                 );
               }),
             );
@@ -194,11 +204,29 @@ const makeInvestigation = Effect.gen(function* () {
                     snapshot.run.opportunity,
                     item.question.query,
                     item.result.documentLimit,
+                    undefined,
+                    uniqueSlots ? { returnPool: true } : undefined,
                   )
                   .pipe(Effect.either),
               { concurrency: 2 },
             );
             const finishedAt = yield* now;
+            if (uniqueSlots) {
+              const fresh = yield* inputs.read(userId);
+              if (!currentOpportunity(fresh, snapshot.run)) {
+                yield* attempt("research.block-before-settlement", () =>
+                  repository.transaction(async (store) =>
+                    move(
+                      store,
+                      await guarded(store, userId, runId, leaseId, finishedAt),
+                      "blocked",
+                      finishedAt,
+                    ),
+                  ),
+                );
+                return yield* inspect(userId, runId);
+              }
+            }
             yield* attempt("research.checkpoint", () =>
               repository.transaction(async (store) => {
                 const current = await guarded(
@@ -209,14 +237,31 @@ const makeInvestigation = Effect.gen(function* () {
                   finishedAt,
                 );
                 let unused = 0;
+                const allocation = uniqueSlots
+                  ? allocateQuestionDocuments(
+                      pending.map((item, index) => ({
+                        questionId: item.question.id,
+                        limit: item.result.documentLimit,
+                        documents:
+                          outcomes[index]?._tag === "Right"
+                            ? outcomes[index].right
+                            : [],
+                      })),
+                      await store.investigatedVersions(userId, runId),
+                    )
+                  : undefined;
                 for (const [index, outcome] of outcomes.entries()) {
                   const prior = pending[index];
                   if (!prior) continue;
                   const docs =
                     outcome._tag === "Right"
-                      ? outcome.right.slice(0, prior.result.documentLimit)
+                      ? allocation
+                        ? (allocation.documents.get(prior.question.id) ?? [])
+                        : outcome.right.slice(0, prior.result.documentLimit)
                       : [];
-                  unused += prior.result.documentLimit - docs.length;
+                  unused +=
+                    prior.result.documentLimit -
+                    (uniqueSlots ? 0 : docs.length);
                   await store.saveQuestionResult({
                     ...prior.result,
                     status:
@@ -236,6 +281,17 @@ const makeInvestigation = Effect.gen(function* () {
                         }
                       : {}),
                   });
+                }
+                if (allocation) {
+                  for (const version of allocation.newly)
+                    if (
+                      await store.recordInvestigatedVersion(
+                        userId,
+                        runId,
+                        version,
+                      )
+                    )
+                      unused--;
                 }
                 if (unused > 0) {
                   const next = {

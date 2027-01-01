@@ -1,4 +1,8 @@
 import assert from "node:assert/strict";
+import { Effect } from "effect";
+import { postgresRepositories } from "@baymax/persistence/postgres";
+import { ResearchStore } from "@baymax/research-curation-engine/ports";
+import { learningFeatures } from "@baymax/contracts/learning-engine/treatment";
 import {
   DiscoveryMatch,
   DiscoveryRun,
@@ -62,6 +66,7 @@ export async function runLearningCase(
     replay.layer,
     {},
     observeDecisions ? trace.observe : undefined,
+    trial.treatment ?? "legacy",
   );
   const app = createServer(runtime, { userId, userToken });
   const call = (path: string, body?: object) => request(app, path, body);
@@ -182,6 +187,33 @@ export async function runLearningCase(
     const end = performance.now();
     // Snapshot before reconstructed diagnostic reads so the trace is the actual measured execution.
     const decisionTrace = trace.snapshot();
+    const durableInvestigatedVersions = await Effect.runPromise(
+      Effect.flatMap(ResearchStore, (store) =>
+        Effect.promise(async () => {
+          const versionSets = await Promise.all(
+            cycle.runIds.map((id) => store.investigatedVersions(userId, id)),
+          );
+          return versionSets.reduce(
+            (sum, versions) => sum + versions.length,
+            0,
+          );
+        }),
+      ).pipe(Effect.provide(postgresRepositories(db.url))),
+    );
+    if (
+      learningFeatures(trial.treatment ?? "legacy").uniqueSlots &&
+      runs.every(
+        (run) =>
+          !["pending", "planning", "retrieving", "checking_gaps"].includes(
+            run.investigation.run.status,
+          ),
+      )
+    )
+      assert.equal(
+        cycle.metrics.used.maxDocuments,
+        durableInvestigatedVersions,
+        "Unique-version settlement differs from durable ledger",
+      );
     const durations = {
       acquisition: Math.round(afterAcquisition - start),
       discovery: Math.round(afterDiscovery - afterAcquisition),
@@ -221,9 +253,11 @@ export async function runLearningCase(
             ),
           );
       }
+    replay.assertConsumed();
     return {
       trial,
       decisionTrace,
+      durableInvestigatedVersions,
       documents,
       discovery,
       opportunities,

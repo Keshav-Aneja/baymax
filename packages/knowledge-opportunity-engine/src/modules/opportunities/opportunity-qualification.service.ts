@@ -11,6 +11,7 @@ import type {
   DecisionObserver,
 } from "../../ports/decision-observer.ts";
 import type { KnowledgeRepository } from "../../ports/repository.ts";
+import { classifyEvidence } from "../discovery/evidence-eligibility.policy.ts";
 import { documentAllowed } from "../../shared/eligibility.policy.ts";
 import { allowedTopics, matchesTopic, expired } from "./opportunity.policy.ts";
 export async function currentDocument(
@@ -24,6 +25,7 @@ export async function directCandidate(
   store: KnowledgeRepository,
   context: LearnerContext,
   reference: DocumentEvidence,
+  evidenceOnly = false,
 ): Promise<CandidateDocument | undefined> {
   const doc = await currentDocument(
     store,
@@ -41,7 +43,9 @@ export async function directCandidate(
   )
     return undefined;
   const sourceIds = await store.provenance(context.profile.userId, doc.id);
-  return sourceIds.length
+  return sourceIds.length &&
+    (!evidenceOnly ||
+      classifyEvidence(doc, sourceIds, true).kind === "candidate")
     ? {
         documentId: doc.id,
         documentVersion: doc.version,
@@ -58,6 +62,7 @@ export async function qualifyMatches(
   topicIds: readonly string[],
   limit: number,
   observe?: DecisionObserver,
+  evidenceOnly = false,
 ): Promise<CandidateDocument[]> {
   const selected: CandidateDocument[] = [];
   const overlapping = new Set<string>();
@@ -82,24 +87,27 @@ export async function qualifyMatches(
   };
   for (const [index, hit] of hits.entries()) {
     const reason =
-      hit.score < 0.22
-        ? "below-threshold"
-        : overlapping.has(hit.document.id)
-          ? "overlap"
-          : !hit.sourceIds.length
-            ? "missing-provenance"
-            : !matchesTopic(context, topicIds, hit.document)
-              ? "topic-mismatch"
-              : !documentAllowed(
-                    context,
-                    hit.document,
-                    await store.sourceNames(
-                      context.profile.userId,
-                      hit.document.id,
-                    ),
-                  )
-                ? "scope-excluded"
-                : "selected";
+      evidenceOnly &&
+      classifyEvidence(hit.document, hit.sourceIds, true).kind !== "candidate"
+        ? "evidence-ineligible"
+        : hit.score < 0.22
+          ? "below-threshold"
+          : overlapping.has(hit.document.id)
+            ? "overlap"
+            : !hit.sourceIds.length
+              ? "missing-provenance"
+              : !matchesTopic(context, topicIds, hit.document)
+                ? "topic-mismatch"
+                : !documentAllowed(
+                      context,
+                      hit.document,
+                      await store.sourceNames(
+                        context.profile.userId,
+                        hit.document.id,
+                      ),
+                    )
+                  ? "scope-excluded"
+                  : "selected";
     if (reason !== "selected") {
       record(hit, index, reason, null);
       continue;
@@ -129,6 +137,7 @@ export async function isEligible(
   context: LearnerContext,
   item: KnowledgeOpportunity,
   at: string,
+  evidenceOnly = false,
 ): Promise<boolean> {
   if (
     expired(item, at) ||
@@ -150,6 +159,7 @@ export async function isEligible(
   }
   // Preserve the exact checked version; revised or newly excluded evidence requires requalification.
   for (const ref of item.candidates)
-    if (!(await directCandidate(store, context, ref))) return false;
+    if (!(await directCandidate(store, context, ref, evidenceOnly)))
+      return false;
   return true;
 }

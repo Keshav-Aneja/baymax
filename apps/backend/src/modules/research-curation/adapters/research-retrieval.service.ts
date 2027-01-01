@@ -3,7 +3,13 @@ import {
   type CandidateDecision,
   type DecisionObserver,
 } from "@baymax/knowledge-opportunity-engine/decision-observer";
+import {
+  learningFeatures,
+  type LearningTreatment,
+} from "@baymax/contracts/learning-engine/treatment";
+import { evidencePool } from "./evidence-pool.service.ts";
 import { ResearchStore } from "@baymax/research-curation-engine/ports";
+import { ResearchLearningTreatment } from "@baymax/research-curation-engine/learning-treatment";
 import { Effect, Layer, Clock, Option } from "effect";
 import {
   Discovery,
@@ -21,6 +27,11 @@ export const researchRetrievalLayer = Layer.effect(
     const observe = Option.getOrUndefined(
       yield* Effect.serviceOption(DecisionDiagnostics),
     );
+    const treatment = Option.getOrElse(
+      yield* Effect.serviceOption(ResearchLearningTreatment),
+      () => "legacy" as const,
+    );
+    const features = learningFeatures(treatment);
     const discovery = yield* Discovery;
     const sources = yield* Sources;
     const memory = yield* ResearchStore;
@@ -60,12 +71,15 @@ export const researchRetrievalLayer = Layer.effect(
         query: string,
         limit: number,
         excludeDocumentIds?: readonly string[],
+        options?: { returnPool?: boolean },
       ) =>
         Effect.gen(function* () {
-          const matches = yield* discovery.searchAllowed(userId, context, {
-            query,
-            limit: Math.min(100, limit + (excludeDocumentIds?.length ?? 0)),
-          });
+          const matches = features.researchEvidence
+            ? []
+            : yield* discovery.searchAllowed(userId, context, {
+                query,
+                limit: Math.min(100, limit + (excludeDocumentIds?.length ?? 0)),
+              });
           const at = yield* Effect.map(Clock.currentTimeMillis, (ms) =>
             new Date(ms).toISOString(),
           );
@@ -105,6 +119,20 @@ export const researchRetrievalLayer = Layer.effect(
               continue;
             reused.push({ ...known, score: 0.5, reusedMemoryId: entry.id });
           }
+          if (features.researchEvidence)
+            return yield* evidencePool(
+              discovery,
+              userId,
+              context,
+              opportunity,
+              query,
+              limit,
+              excludeDocumentIds ?? [],
+              reused,
+              features.stableSelection,
+              options?.returnPool === true,
+              observe,
+            );
           const decisions: CandidateDecision[] = [];
           const record = (
             item: RetrievedDocument,
@@ -225,10 +253,14 @@ export const researchRetrievalLayer = Layer.effect(
   }),
 );
 
-export function makeResearchRetrievalLayer(observe?: DecisionObserver) {
+export function makeResearchRetrievalLayer(
+  observe?: DecisionObserver,
+  treatment: LearningTreatment = "legacy",
+) {
+  const layer = researchRetrievalLayer.pipe(
+    Layer.provide(Layer.succeed(ResearchLearningTreatment, treatment)),
+  );
   return observe
-    ? researchRetrievalLayer.pipe(
-        Layer.provide(Layer.succeed(DecisionDiagnostics, observe)),
-      )
-    : researchRetrievalLayer;
+    ? layer.pipe(Layer.provide(Layer.succeed(DecisionDiagnostics, observe)))
+    : layer;
 }

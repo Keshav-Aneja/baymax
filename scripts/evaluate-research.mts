@@ -1,3 +1,4 @@
+import { LearningTreatment } from "@baymax/contracts/learning-engine/treatment";
 import { mkdir, readFile, writeFile, lstat } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { parseArgs } from "node:util";
@@ -26,9 +27,15 @@ const { values } = parseArgs({
     case: { type: "string", multiple: true },
     baseline: { type: "string" },
     semantic: { type: "boolean", default: false },
+    treatment: { type: "string" },
   },
   strict: true,
 });
+const treatment = LearningTreatment.parse(values.treatment ?? "legacy");
+if (values.semantic && treatment !== "legacy")
+  throw new Error(
+    "Semantic model evaluation is not authorized for learning experiments",
+  );
 const selected = values.case
   ? [...benchmarkCases, coldStartControl].filter((c) =>
       values.case?.includes(c.id),
@@ -67,7 +74,7 @@ const judge = values.semantic
 const semanticVerdicts = [];
 const scores = [];
 for (const scenario of selected) {
-  const observation = await runBenchmarkCase(scenario);
+  const observation = await runBenchmarkCase(scenario, treatment);
   const result = scoreBenchmark(scenario, observation);
   if (judge) {
     if (result.violations.length)
@@ -106,7 +113,9 @@ const report = judge
         verdicts: semanticVerdicts,
       },
     }
-  : deterministic;
+  : treatment === "legacy"
+    ? deterministic
+    : { ...deterministic, learningTreatment: treatment };
 await mkdir(dirname(path), { recursive: true });
 await writeFile(path, JSON.stringify(report, null, 2) + "\n", { flag: "wx" });
 console.log(

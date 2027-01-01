@@ -23,6 +23,7 @@ import {
   findIdentity,
   linkIdentities,
   fullText,
+  evidencePrefilter,
   provenance,
   relatedDocuments,
 } from "./discovery.repository.ts";
@@ -322,16 +323,23 @@ export class PostgresKnowledgeRepository implements KnowledgeRepository {
     userId: string,
     embedding: EmbeddingVector,
     limit: number,
+    evidenceOnly = false,
   ) {
     return new DocumentEmbeddings(this.db).nearest(
       userId,
       embedding.model,
       embedding.values,
       limit,
+      evidenceOnly,
     );
   }
-  async fullText(userId: string, expression: string, limit: number) {
-    return fullText(this.db, userId, expression, limit);
+  async fullText(
+    userId: string,
+    expression: string,
+    limit: number,
+    evidenceOnly = false,
+  ) {
+    return fullText(this.db, userId, expression, limit, evidenceOnly);
   }
   async provenance(userId: string, documentId: string) {
     return provenance(this.db, userId, documentId);
@@ -339,10 +347,14 @@ export class PostgresKnowledgeRepository implements KnowledgeRepository {
   async relatedDocuments(userId: string, document: Document) {
     return relatedDocuments(this.db, userId, document);
   }
-  async documents(userId: string, limit: number): Promise<Document[]> {
+  async documents(
+    userId: string,
+    limit: number,
+    evidenceOnly = false,
+  ): Promise<Document[]> {
     return decodeDocuments.parse(
       await this.db.rows(
-        "SELECT definition FROM knowledge_documents WHERE scope IN ('public',$1) ORDER BY discovered_at DESC,id LIMIT $2",
+        `SELECT d.definition FROM knowledge_documents d WHERE d.scope IN ('public',$1) ${evidenceOnly ? "AND " + evidencePrefilter : ""} ORDER BY d.discovered_at DESC,d.id LIMIT $2`,
         [userScope(userId), limit],
       ),
     );
