@@ -6,3 +6,5 @@ export * from "./exploration";
 export * from "./opportunities";
 export * from "./orchestration";
 export * from "./research-gateway";
+
+export * from "./objectives";

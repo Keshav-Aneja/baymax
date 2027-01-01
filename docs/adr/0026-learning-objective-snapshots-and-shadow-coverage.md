@@ -1,0 +1,19 @@
+# ADR 0026 — Immutable private objective plans and shadow criterion coverage
+
+- **Status:** Accepted for versioned offline/shadow evaluation. Existing v1 package/readiness behavior is unchanged.
+- **Date:** 2027-01-02
+
+## Context
+
+The work order 02 candidate improved outcome recall but did not solve goal omission or false readiness. A learner's intent needs an identifiable parent objective, a frozen promise at the session level and separate research support and delivered coverage. The legacy planner can replace explicit goals with generic focus work. A source-reported statement that shares topic words is not necessarily an answer to a required relationship.
+
+## Decision
+
+- A candidate planning treatment preserves distinct explicit active goals, focus urgency, due review and owner-confirmed prerequisite work. It does not conflate an unknown knowledge state with mastery. Generic fallback interests/focus/unassessed work cannot replace an explicit compatible goal. A bounded deterministic parser creates objective clauses and typed facets/criteria; unsupported syntax and ambiguity are pending, not silently removed. Content-semantic scoped IDs are stable across equivalent clause reorderings; revisions include scope, profile, budget, policy and dependencies. A session promise is a dependency-closed in-budget subset of the parent. No source result can rewrite it.
+- Store private objective plans in migration 14 keyed by owner and immutable intent ID, with a unique version. Persist alongside the learning plan, validate its owner/profile/intent membership, compare existing content on idempotent conflicts. The exact revision is bound to eligible learning-plan runs in the same ranking transaction; stale/newer goals cannot replace it. Both run and plan are scoped and binding is validated on storage/read. Exploration and legacy runs without a plan remain unassessed. No new learner-facing endpoint or public memory content.
+- A separate conservative criterion-support policy checks explicit subject, relation, object, conditions and source-backed evidence. Mere lexical matches, hedges, unresolved evidence, contradicting passages or unsupported grammar do not imply criterion satisfaction. Research support and delivery support are evaluated separately; selected atom/claim/reference/passage identity must match the original evidence. Pending clauses and no-run outcomes remain inspectable. An independently reviewed mapping is a later approved material route, not an implicit model judgment.
+- Compute shadow verdicts from persisted evidence and selected delivered material (or explicit no-run). The evaluator uses the private objective snapshot after the pipeline; independent synthetic cue annotations evaluate plan preservation without entering the planner. No shadow verdict overrides existing binary v1 readiness; no second package write or new external requests.
+
+## Consequences
+
+Legacy contracts, ranking/readiness gates and old reports remain compatible. Migration 14 adds only private plan/binding snapshots. Candidate treatment is version-pinned and not enabled by default. Shadow completeness is not factual verification, appropriate learner level, or demonstrated learning. Unknown syntactic patterns and subjective relations are conservatively left uncertain. Exact normalized canonical aliases resolve within the scoped registry; ambiguous or excluded matches require clarification. Controlled enumerations retain inherited action, purpose and domain; broad introductory proposals carry definition and example criteria but do not silently satisfy the parent request. Work orders 04 and 05 use these snapshots to search missing criteria and independently validate a scoped lesson; 06 authoring supplies reviewed materials/checks. Rollback disables creating/serving candidate work and retains exact historic snapshots without reinterpretation.

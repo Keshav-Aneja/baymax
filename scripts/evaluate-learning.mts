@@ -4,6 +4,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { learningCases } from "../tests/support/research-evaluation/learning-cases.ts";
+import { objectiveRubricVersion } from "../tests/support/research-evaluation/learning.objective-rubric.ts";
 import { traceVersion } from "../tests/support/research-evaluation/learning.trace.ts";
 import { LearningTreatment } from "@baymax/contracts/learning-engine/treatment";
 import { Arm } from "../tests/support/research-evaluation/learning.validators.ts";
@@ -115,6 +116,7 @@ const report = {
   metrics,
   digest,
   traceVersion,
+  objectiveRubricVersion,
   treatment,
   baseRevision: execFileSync("git", ["rev-parse", "HEAD"], {
     encoding: "utf8",

@@ -9,3 +9,5 @@ export * from "./memory";
 export * from "./orchestration";
 
 export * from "./investigated-version";
+
+export * from "./coverage";

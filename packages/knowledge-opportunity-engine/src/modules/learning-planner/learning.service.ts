@@ -1,4 +1,4 @@
-import { Context, Effect, Layer } from "effect";
+import { Context, Effect, Layer, Option } from "effect";
 import type {
   LearningPlanRequest,
   PrerequisiteInput,
@@ -7,10 +7,19 @@ import { KnowledgeStore } from "../../ports/repository.ts";
 import { LearnerReader } from "../../ports/learner-context.ts";
 import { OpportunityError } from "../../shared/errors.ts";
 import { attempt, now } from "../../shared/operation.ts";
+import { learningFeatures } from "@baymax/contracts/learning-engine/treatment";
+import { KnowledgeLearningTreatment } from "../../ports/learning-treatment.ts";
+import { buildObjectivePlan } from "./objective.policy.ts";
+import { objectiveKey } from "./objective-identity.policy.ts";
 import { planLearning } from "./learning.policy.ts";
 import { validatePrerequisite } from "./learning-graph.policy.ts";
 
 const makeLearningPlanner = Effect.gen(function* () {
+  const treatment = Option.getOrElse(
+    yield* Effect.serviceOption(KnowledgeLearningTreatment),
+    () => "legacy" as const,
+  );
+  const candidate = learningFeatures(treatment).objectivePlans;
   const store = yield* KnowledgeStore;
   const learner = yield* LearnerReader;
   return {
@@ -19,18 +28,40 @@ const makeLearningPlanner = Effect.gen(function* () {
         const context = yield* learner.read(userId);
         const at = yield* now;
         return yield* attempt("learning.generate", () =>
-          store.transaction(async (store) =>
-            store.saveLearningPlan(
-              planLearning(
-                context,
-                input,
-                await store.prerequisites(userId),
-                at,
-              ),
-            ),
-          ),
+          store.transaction(async (store) => {
+            const planned = planLearning(
+              context,
+              input,
+              await store.prerequisites(userId),
+              at,
+              candidate,
+            );
+            if (!candidate) return store.saveLearningPlan(planned);
+            const snapshots = planned.intents.map((intent) =>
+              buildObjectivePlan(context, intent),
+            );
+            const value = {
+              ...planned,
+              intents: snapshots.map((item) => item.intent),
+            };
+            const id = objectiveKey("plan", [
+              value.userId,
+              value.profileVersion,
+              value.budgetMinutes,
+              value.intents,
+              value.deferred,
+            ]);
+            const saved = await store.saveLearningPlan({ ...value, id });
+            for (const item of snapshots)
+              await store.saveObjectivePlan(userId, saved.id, item.plan);
+            return saved;
+          }),
         );
       }),
+    objectivePlans: (userId: string, intentIds: readonly string[]) =>
+      attempt("learning.objective-plans", () =>
+        store.objectivePlans(userId, intentIds),
+      ),
     plans: (userId: string) =>
       attempt("learning.plans", () => store.learningPlans(userId)),
     confirmPrerequisite: (userId: string, input: PrerequisiteInput) =>

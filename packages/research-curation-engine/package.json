@@ -27,7 +27,9 @@
     "./policies/relevance": "./src/shared/relevance.policy.ts",
     "./scheduler": "./src/modules/orchestration/orchestration.scheduler.ts",
     "./learning-treatment": "./src/ports/learning-treatment.ts",
-    "./policies/document-allocation": "./src/modules/research/document-allocation.policy.ts"
+    "./policies/document-allocation": "./src/modules/research/document-allocation.policy.ts",
+    "./policies/criterion-support": "./src/modules/evidence/criterion-support.policy.ts",
+    "./policies/coverage": "./src/modules/curation/coverage.policy.ts"
   },
   "scripts": {
     "build": "tsc --noEmit",

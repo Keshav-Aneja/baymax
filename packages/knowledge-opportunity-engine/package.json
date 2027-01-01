@@ -23,7 +23,8 @@
     "./research-gateway": "./src/ports/research-gateway.ts",
     "./decision-observer": "./src/ports/decision-observer.ts",
     "./policies/evidence-eligibility": "./src/modules/discovery/evidence-eligibility.policy.ts",
-    "./learning-treatment": "./src/ports/learning-treatment.ts"
+    "./learning-treatment": "./src/ports/learning-treatment.ts",
+    "./policies/objective": "./src/modules/learning-planner/objective.policy.ts"
   },
   "scripts": {
     "build": "tsc --noEmit",

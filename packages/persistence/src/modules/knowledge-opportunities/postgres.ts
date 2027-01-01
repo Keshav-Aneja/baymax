@@ -1,3 +1,5 @@
+import * as objectives from "./objectives.repository.ts";
+import type { ObjectivePlan } from "@baymax/contracts/knowledge-opportunities";
 import { DocumentEmbeddings } from "./embedding.repository.ts";
 import * as orchestration from "./orchestration.repository.ts";
 import type {
@@ -264,6 +266,16 @@ export class PostgresKnowledgeRepository implements KnowledgeRepository {
   }
   async sourceNames(userId: string, documentId: string) {
     return exploration.sourceNames(this.db, userId, documentId);
+  }
+  async objectivePlans(userId: string, intentIds: readonly string[]) {
+    return objectives.objectivePlans(this.db, userId, intentIds);
+  }
+  async saveObjectivePlan(
+    userId: string,
+    learningPlanId: string,
+    plan: ObjectivePlan,
+  ) {
+    return objectives.saveObjectivePlan(this.db, userId, learningPlanId, plan);
   }
   async saveLearningPlan(plan: LearningPlan) {
     return learning.saveLearningPlan(this.db, plan);

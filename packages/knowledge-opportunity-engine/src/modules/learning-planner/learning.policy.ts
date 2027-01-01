@@ -1,3 +1,4 @@
+import { normalizeObjective } from "./objective-identity.policy.ts";
 import { createHash } from "node:crypto";
 import type { LearnerContext } from "@baymax/contracts/user-preference-engine";
 import type {
@@ -41,7 +42,10 @@ function mode(value: string): LearningMode {
 function label(context: LearnerContext, id: string): string {
   return context.topics.find((topic) => topic.id === id)?.label ?? id;
 }
-function objectives(context: LearnerContext): Objective[] {
+function objectives(
+  context: LearnerContext,
+  preserveGoals = false,
+): Objective[] {
   const effective = context.effective;
   const result: Objective[] = [];
   for (const id of effective.focusPriorities) {
@@ -56,6 +60,7 @@ function objectives(context: LearnerContext): Objective[] {
     });
   }
   for (const goal of effective.goals) {
+    if (preserveGoals && goal.status !== "active") continue;
     result.push({
       topicId: goal.topicId,
       mode: mode(goal.mode),
@@ -89,6 +94,54 @@ function objectives(context: LearnerContext): Objective[] {
       reason: "Active learner interest",
       evidenceIds: interest.evidenceIds,
     });
+  }
+  if (preserveGoals) {
+    const explicit = new Set(
+      result
+        .filter((item) => item.reason === "Explicit learning goal")
+        .map((item) => item.topicId),
+    );
+    const focused = new Set(effective.focusPriorities);
+    const fallback = new Set(
+      result
+        .filter((item) => item.reason === "Current focus priority")
+        .map((item) => item.topicId),
+    );
+    const semantic = (item: Objective) =>
+      JSON.stringify([
+        item.topicId,
+        item.mode,
+        normalizeObjective(item.objective),
+      ]);
+    const seen = new Set<string>();
+    return result
+      .filter(
+        (item) =>
+          !blockedTopic(context, item.topicId) &&
+          !(
+            explicit.has(item.topicId) &&
+            (item.reason === "Current focus priority" ||
+              item.reason === "Active learner interest" ||
+              item.reason === "Knowledge gap: unassessed" ||
+              item.reason === "Knowledge gap: developing")
+          ) &&
+          !(
+            fallback.has(item.topicId) &&
+            item.reason === "Active learner interest"
+          ),
+      )
+      .sort(
+        (a, b) =>
+          Number(focused.has(b.topicId)) - Number(focused.has(a.topicId)) ||
+          Number(b.reason === "Explicit learning goal") -
+            Number(a.reason === "Explicit learning goal"),
+      )
+      .filter((item) => {
+        const key = semantic(item);
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
   }
   return result.filter(
     (item, index, all) =>
@@ -158,6 +211,7 @@ export function planLearning(
   request: LearningPlanRequest,
   edges: readonly Prerequisite[],
   at: string,
+  preserveGoals = false,
 ): LearningPlan {
   const budgetMinutes = Math.min(
     request.maxMinutes ?? 180,
@@ -171,31 +225,40 @@ export function planLearning(
       .map((k) => k.conceptId),
   );
   const planned = new Set<string>();
+  const plannedPrerequisites = new Set<string>();
+  const itemKey = (item: Objective, target: string) =>
+    preserveGoals
+      ? JSON.stringify([target, item.mode, normalizeObjective(item.objective)])
+      : target;
   let remaining = budgetMinutes;
   function add(
     item: Objective,
     target: string,
     requirements: string[],
   ): boolean {
-    if (planned.has(target)) return true;
+    const key = itemKey(item, target);
+    if (planned.has(key)) return true;
     if (remaining === 0 || intents.length >= request.maxIntents) return false;
     const minutes = Math.min(
       remaining,
       item.mode === "revision" || item.mode === "awareness" ? 3 : 6,
     );
     intents.push(makeIntent(context, item, target, requirements, minutes));
-    planned.add(target);
+    planned.add(key);
     remaining -= minutes;
     return true;
   }
-  for (const item of objectives(context)) {
+  for (const item of objectives(context, preserveGoals)) {
     const gap = context.effective.knowledgeGaps.find(
       (g) =>
         topicWithin(context, g.conceptId, item.topicId) &&
         !mastered.has(g.conceptId),
     );
-    const target = gap?.conceptId ?? item.topicId;
-    if (planned.has(target)) continue;
+    const target =
+      preserveGoals && item.reason === "Explicit learning goal"
+        ? item.topicId
+        : (gap?.conceptId ?? item.topicId);
+    if (planned.has(itemKey(item, target))) continue;
     const requirements = prerequisiteOrder(edges, target);
     if (requirements.some((id) => blockedTopic(context, id))) {
       deferred.push({ topicId: item.topicId, reason: "blocked-prerequisite" });
@@ -211,7 +274,13 @@ export function planLearning(
     }
     let unresolved = false;
     for (const prerequisite of requirements) {
-      if (mastered.has(prerequisite) || planned.has(prerequisite)) continue;
+      if (
+        mastered.has(prerequisite) ||
+        (preserveGoals
+          ? plannedPrerequisites.has(prerequisite)
+          : planned.has(prerequisite))
+      )
+        continue;
       const prerequisiteItem: Objective = {
         topicId: prerequisite,
         objective: "Establish prerequisite: " + label(context, prerequisite),
@@ -229,6 +298,7 @@ export function planLearning(
         unresolved = true;
         break;
       }
+      plannedPrerequisites.add(prerequisite);
     }
     if (unresolved) {
       deferred.push({ topicId: item.topicId, reason: "unmet-prerequisite" });

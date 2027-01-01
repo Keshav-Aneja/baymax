@@ -1,3 +1,5 @@
+import * as objective from "./objective-binding.repository.ts";
+import type { ObjectivePlan } from "@baymax/contracts/knowledge-opportunities";
 import * as investigated from "./investigated-versions.repository.ts";
 import type { InvestigatedVersion } from "@baymax/contracts/research-curation";
 import * as cycleStorage from "./orchestration.repository.ts";
@@ -136,6 +138,12 @@ export class PostgresResearchRepository implements ResearchRepository {
       [userId, id],
     );
     return row ? toRun(runRow.parse(row)) : undefined;
+  }
+  bindRunObjective(userId: string, runId: string, plan: ObjectivePlan) {
+    return objective.bindRunObjective(this.db, userId, runId, plan);
+  }
+  runObjective(userId: string, runId: string) {
+    return objective.runObjective(this.db, userId, runId);
   }
   async saveBatch(batch: RankingBatch, runs: ResearchRun[]) {
     const { decisions, ...metadata } = batch;

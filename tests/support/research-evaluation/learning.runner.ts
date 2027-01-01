@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { Effect } from "effect";
 import { postgresRepositories } from "@baymax/persistence/postgres";
+import { KnowledgeStore } from "@baymax/knowledge-opportunity-engine/ports";
+import { shadowVerdict } from "@baymax/research-curation-engine/policies/coverage";
 import { ResearchStore } from "@baymax/research-curation-engine/ports";
 import { learningFeatures } from "@baymax/contracts/learning-engine/treatment";
 import {
@@ -253,9 +255,87 @@ export async function runLearningCase(
             ),
           );
       }
+    const objectiveShadows =
+      learningFeatures(trial.treatment ?? "legacy").objectivePlans && plan
+        ? await Effect.runPromise(
+            Effect.gen(function* () {
+              const knowledge = yield* KnowledgeStore;
+              const research = yield* ResearchStore;
+              const plans = yield* Effect.promise(() =>
+                knowledge.objectivePlans(
+                  userId,
+                  plan.intents.map((i) => i.id),
+                ),
+              );
+              assert.equal(
+                plans.length,
+                plan.intents.length,
+                "Candidate intent lost its immutable objective",
+              );
+              return yield* Effect.forEach(plans, (objective) =>
+                Effect.gen(function* () {
+                  const run = runs.find(
+                    (item) =>
+                      item.investigation.run.opportunity.learningIntentId ===
+                      objective.intentId,
+                  );
+                  if (!run)
+                    return {
+                      plan: objective,
+                      verdict: shadowVerdict(objective, [], []),
+                    };
+                  const binding = yield* Effect.promise(() =>
+                    research.runObjective(userId, run.investigation.run.id),
+                  );
+                  assert.deepEqual(
+                    binding,
+                    objective,
+                    "Run must use its exact objective snapshot",
+                  );
+                  const bundles = [
+                    ...(run.evidence ? [run.evidence] : []),
+                    ...(run.gaps?.gaps.flatMap((gap) =>
+                      gap.followup
+                        ? [
+                            {
+                              ...gap.followup,
+                              atoms:
+                                gap.status === "resolved"
+                                  ? gap.followup.atoms
+                                  : [],
+                            },
+                          ]
+                        : [],
+                    ) ?? []),
+                  ];
+                  const sequence = run.handoff?.ready
+                    ? (run.handoff.package?.sequence ?? [])
+                    : [];
+                  return {
+                    plan: objective,
+                    verdict: shadowVerdict(
+                      objective,
+                      bundles,
+                      sequence,
+                      run.investigation.run.id,
+                    ),
+                  };
+                }),
+              );
+            }).pipe(Effect.provide(postgresRepositories(db.url))),
+          )
+        : [];
+    const unassessedRuns = runs.filter(
+      (run) =>
+        !objectiveShadows.some(
+          (item) => item.verdict.runId === run.investigation.run.id,
+        ),
+    ).length;
     replay.assertConsumed();
     return {
       trial,
+      objectiveShadows,
+      unassessedRuns,
       decisionTrace,
       durableInvestigatedVersions,
       documents,

@@ -6,7 +6,10 @@ import type {
   ResearchRun,
 } from "@baymax/contracts/research-curation";
 import { ResearchLearningTreatment } from "../../ports/learning-treatment.ts";
-import { learningPolicyVersion } from "@baymax/contracts/learning-engine/treatment";
+import {
+  learningFeatures,
+  learningPolicyVersion,
+} from "@baymax/contracts/learning-engine/treatment";
 import { ResearchError } from "../../shared/errors.ts";
 import { ResearchInputs } from "../../ports/research-input.ts";
 import { ResearchStore } from "../../ports/repository.ts";
@@ -109,6 +112,21 @@ const makeRanking = Effect.gen(function* () {
               });
             }
             await store.saveBatch(batch, runs);
+            if (learningFeatures(treatment).objectivePlans)
+              for (const run of runs) {
+                const intentId = run.opportunity.learningIntentId;
+                const plan = input.objectivePlans?.find(
+                  (x) =>
+                    x.intentId === intentId &&
+                    x.profileVersion === run.profileVersion,
+                );
+                if (plan) await store.bindRunObjective(userId, run.id, plan);
+                else if (run.opportunity.origin === "learning_plan")
+                  throw new ResearchError({
+                    kind: "Conflict",
+                    message: "Learning run lacks its immutable objective plan",
+                  });
+              }
             return { batch, runs };
           }),
         );

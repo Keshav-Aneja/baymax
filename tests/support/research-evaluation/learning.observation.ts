@@ -1,4 +1,6 @@
 import type { LearningTreatment } from "@baymax/contracts/learning-engine/treatment";
+import type { ObjectivePlan } from "@baymax/contracts/knowledge-opportunities";
+import type { ShadowVerdict } from "@baymax/contracts/research-curation";
 import type { DiscoveryMatch } from "@baymax/contracts/knowledge-opportunities";
 import type { RankingDecision } from "@baymax/contracts/research-curation";
 import type { DecisionBatch } from "@baymax/knowledge-opportunity-engine/decision-observer";
@@ -17,6 +19,8 @@ export interface LearningObservation extends CaseObservation {
   trial: Trial;
   decisionTrace: readonly DecisionBatch[];
   durableInvestigatedVersions: number;
+  objectiveShadows: readonly { plan: ObjectivePlan; verdict: ShadowVerdict }[];
+  unassessedRuns: number;
   pool: DiscoveryMatch[];
   ranking: RankingDecision[];
   questionPools: Map<string, DiscoveryMatch[]>;

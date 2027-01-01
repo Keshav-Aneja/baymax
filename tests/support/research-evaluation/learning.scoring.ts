@@ -5,6 +5,7 @@ import { fixtureUrl, type SourceFixture } from "./benchmark.validators.ts";
 import { viewWithSources } from "./benchmark.view.ts";
 import { leadUrl, paperUrl } from "./learning.replay.ts";
 import type { LearningObservation } from "./learning.observation.ts";
+import { objectiveRecall } from "./learning.objective-rubric.ts";
 import { validateTrace } from "./learning.trace.ts";
 import {
   validateRubric,
@@ -308,6 +309,28 @@ export function scoreLearning(
     allocated,
     used,
     durableInvestigatedVersions: obs.durableInvestigatedVersions,
+    objectiveRecall: objectiveRecall(
+      rubric,
+      obs.objectiveShadows.map((s) => s.plan),
+    ),
+    objectiveShadow: obs.objectiveShadows.map(({ plan, verdict }) => ({
+      objectiveId: plan.objectiveId,
+      planVersion: plan.planVersion,
+      planningState: plan.planningState,
+      promised: plan.sessionFacetIds.length,
+      parentFacets: plan.facets.length,
+      pendingClauses: plan.pendingClauseIds.length,
+      researchSupported: verdict.research.facets.filter(
+        (f) => f.state === "supported",
+      ).length,
+      deliveredSupported: verdict.delivery.facets.filter(
+        (f) => f.state === "supported",
+      ).length,
+      status: verdict.status,
+      reasons: verdict.reasons,
+      hadRun: Boolean(verdict.runId),
+    })),
+    unassessedRuns: obs.unassessedRuns,
     initialSlots: slots.length,
     initialLeadSlots: slots.filter((s) => leads.has(s)).length,
     initialRepeatSlots: slots.length - new Set(slots).size,

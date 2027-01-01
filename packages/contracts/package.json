@@ -21,7 +21,9 @@
     "./knowledge-opportunities": "./src/knowledge-opportunities/index.ts",
     "./research-curation": "./src/research-curation/index.ts",
     "./learning-engine/treatment": "./src/learning-engine/treatment.ts",
-    "./knowledge-opportunities/evidence-text": "./src/knowledge-opportunities/evidence-text.ts"
+    "./knowledge-opportunities/evidence-text": "./src/knowledge-opportunities/evidence-text.ts",
+    "./knowledge-opportunities/objectives": "./src/knowledge-opportunities/objectives.ts",
+    "./research-curation/coverage": "./src/research-curation/coverage.ts"
   },
   "scripts": {
     "build": "tsc --noEmit",

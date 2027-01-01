@@ -1,3 +1,4 @@
+import type { ObjectivePlan } from "@baymax/contracts/knowledge-opportunities";
 import type { OrchestrationRepository } from "./orchestration.repository.ts";
 import type { MemoryRepository } from "./memory.repository.ts";
 import type { CurationRepository } from "./curation.repository.ts";
@@ -30,6 +31,15 @@ export interface ResearchRepository
   activeOpportunityIds(userId: string): Promise<string[]>;
   findRun(userId: string, id: string): Promise<ResearchRun | undefined>;
   saveBatch(batch: RankingBatch, runs: ResearchRun[]): Promise<void>;
+  bindRunObjective(
+    userId: string,
+    runId: string,
+    plan: ObjectivePlan,
+  ): Promise<void>;
+  runObjective(
+    userId: string,
+    runId: string,
+  ): Promise<ObjectivePlan | undefined>;
   updateRun(run: ResearchRun, expected: ResearchStatus): Promise<boolean>;
 }
 export class ResearchStore extends Context.Tag("@baymax/ResearchStore")<

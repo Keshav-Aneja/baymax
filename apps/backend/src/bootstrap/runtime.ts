@@ -91,7 +91,9 @@ export function createRuntime(
     Sources.layer,
     discovery,
     SourceIntelligence.layer,
-    LearningPlanner.layer,
+    LearningPlanner.layer.pipe(
+      Layer.provide(Layer.succeed(KnowledgeLearningTreatment, policy)),
+    ),
     Exploration.layer,
     opportunityBank.pipe(
       Layer.provide(discovery),
@@ -137,7 +139,11 @@ export function createRuntime(
     ),
   ).pipe(
     Layer.provide(repositories),
-    Layer.provide(researchInputLayer),
+    Layer.provide(
+      researchInputLayer.pipe(
+        Layer.provide(Layer.succeed(ResearchLearningTreatment, policy)),
+      ),
+    ),
     Layer.provide(
       makeResearchRetrievalLayer(decisionObserver, policy).pipe(
         Layer.provide(repositories),

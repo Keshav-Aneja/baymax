@@ -1,16 +1,22 @@
-import { Effect, Layer } from "effect";
+import { Effect, Layer, Option } from "effect";
 import { Profiles } from "@baymax/user-preference-engine/services";
 import {
   LearningPlanner,
   OpportunityBank,
   SourceIntelligence,
 } from "@baymax/knowledge-opportunity-engine/services";
+import { ResearchLearningTreatment } from "@baymax/research-curation-engine/learning-treatment";
+import { learningFeatures } from "@baymax/contracts/learning-engine/treatment";
 import { ResearchInputs } from "@baymax/research-curation-engine/inputs";
 import { ResearchError } from "@baymax/research-curation-engine/errors";
 
 export const researchInputLayer = Layer.effect(
   ResearchInputs,
   Effect.gen(function* () {
+    const treatment = Option.getOrElse(
+      yield* Effect.serviceOption(ResearchLearningTreatment),
+      () => "legacy" as const,
+    );
     const profiles = yield* Profiles;
     const opportunities = yield* OpportunityBank;
     const learning = yield* LearningPlanner;
@@ -23,6 +29,14 @@ export const researchInputLayer = Layer.effect(
           const qualified = yield* opportunities.qualified(userId);
           const prerequisites = yield* learning.prerequisites(userId);
           const evaluations = yield* sourceIntelligence.evaluations(userId);
+          const objectivePlans = learningFeatures(treatment).objectivePlans
+            ? yield* learning.objectivePlans(
+                userId,
+                qualified.flatMap((item) =>
+                  item.learningIntentId ? [item.learningIntentId] : [],
+                ),
+              )
+            : [];
           const latest = yield* profiles.context(userId);
           if (latest.profile.version !== context.profile.version)
             return yield* Effect.fail(
@@ -41,6 +55,9 @@ export const researchInputLayer = Layer.effect(
             eligibleIds: qualified.map((item) => item.id),
             prerequisites,
             evaluations,
+            ...(learningFeatures(treatment).objectivePlans
+              ? { objectivePlans }
+              : {}),
           };
         }).pipe(
           Effect.mapError((cause) =>

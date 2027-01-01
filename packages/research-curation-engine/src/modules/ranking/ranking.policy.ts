@@ -14,6 +14,7 @@ import type {
 import type { LearnerContext } from "@baymax/contracts/user-preference-engine";
 import type {
   KnowledgeOpportunity,
+  ObjectivePlan,
   Prerequisite,
   SourceEvaluation,
 } from "@baymax/contracts/knowledge-opportunities";
@@ -23,6 +24,7 @@ export interface ResearchInput {
   eligibleIds: readonly string[];
   prerequisites: Prerequisite[];
   evaluations: SourceEvaluation[];
+  objectivePlans?: ObjectivePlan[];
 }
 
 export const rankingPolicyVersion = "pre-rank-v1";
