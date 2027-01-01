@@ -23,6 +23,7 @@ These records are the authoritative architectural decisions for Baymax. The [eng
 | [0017](0017-personalized-knowledge-packages.md) | Personalized evidence-qualified knowledge packages | Accepted |
 | [0018](0018-research-memory.md) | Scoped cumulative research memory and freshness | Accepted |
 | [0019](0019-research-orchestration-and-handoff.md) | Durable research cycles and qualified Layer 4 handoff | Accepted |
+| [0020](0020-research-evaluation-baseline.md) | Independent reproducible research evaluation baseline and zero-cost fixture policy | Accepted |
 
 ## How to use these records
 

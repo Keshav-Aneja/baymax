@@ -21,3 +21,7 @@ tests/
 Keep each test named after its behavior and feature; fixture data must be synthetic. Run all checks before publishing.
 
 Integration, smoke and browser tests require a disposable PostgreSQL URL in BAYMAX_TEST_DATABASE_URL. Each test suite creates and removes isolated schemas; never use a production database.
+
+## Research evaluation
+
+Run `npm run eval:research` against the disposable PostgreSQL test database to record a versioned deterministic research benchmark. See the [Phase 0 evaluation guide](../docs/evaluations/README.md). Its quality observations do not replace the unit, integration and browser correctness gates.
