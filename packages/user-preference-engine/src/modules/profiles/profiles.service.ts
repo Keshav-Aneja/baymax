@@ -1,8 +1,8 @@
 import { Context, Effect, Layer } from "effect";
-import { Repository } from "../../../ports/repository.ts";
-import { compactContext } from "../../consolidation/domain/consolidation.ts";
-import { buildContext } from "./context-builder.ts";
-import { withTime } from "../../../shared/application/operation.ts";
+import { Repository } from "../../ports/repository.ts";
+import { compactContext } from "../consolidation/consolidation.policy.ts";
+import { buildContext } from "./context.builder.ts";
+import { withTime } from "../../shared/operation.ts";
 const makeProfiles = Effect.gen(function* () {
   const repository = yield* Repository;
   return {

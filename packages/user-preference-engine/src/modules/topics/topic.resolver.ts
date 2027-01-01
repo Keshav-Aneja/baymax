@@ -2,7 +2,7 @@ import {
   Interpretation,
   type Interpretation as Parsed,
 } from "@baymax/contracts/user-preference-engine";
-import type { TopicRegistry } from "../../../ports/repository.ts";
+import type { TopicRegistry } from "../../ports/repository.ts";
 export class TopicResolver {
   constructor(private store: Pick<TopicRegistry, "resolve">) {}
   resolve(parsed: Parsed): Parsed {

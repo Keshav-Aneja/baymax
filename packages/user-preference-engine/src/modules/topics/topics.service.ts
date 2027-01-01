@@ -1,7 +1,7 @@
 import { Context, Effect, Layer } from "effect";
-import { Repository } from "../../../ports/repository.ts";
+import { Repository } from "../../ports/repository.ts";
 import type { Topic } from "@baymax/contracts/user-preference-engine";
-import { attempt } from "../../../shared/application/operation.ts";
+import { attempt } from "../../shared/operation.ts";
 const makeTopics = Effect.gen(function* () {
   const repository = yield* Repository;
   return {

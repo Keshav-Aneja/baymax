@@ -2,8 +2,8 @@ import {
   type LearnerProfile,
   type IntelligenceEvent,
 } from "@baymax/contracts/user-preference-engine";
-import { DomainError } from "../../../shared/errors.ts";
-import type { IntelligenceRepository } from "../../../ports/repository.ts";
+import { DomainError } from "../../shared/errors.ts";
+import type { IntelligenceRepository } from "../../ports/repository.ts";
 export function applyExploration(
   repository: IntelligenceRepository,
   profile: LearnerProfile,

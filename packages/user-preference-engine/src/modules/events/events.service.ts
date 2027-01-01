@@ -1,11 +1,11 @@
 import { Context, Effect, Layer } from "effect";
-import { Repository } from "../../../ports/repository.ts";
+import { Repository } from "../../ports/repository.ts";
 import type {
   Actor,
   IntelligenceEvent,
 } from "@baymax/contracts/user-preference-engine";
-import { recordEvent } from "./record-event.ts";
-import { attempt, withTime } from "../../../shared/application/operation.ts";
+import { recordEvent } from "./record-event.handler.ts";
+import { attempt, withTime } from "../../shared/operation.ts";
 const makeEvents = Effect.gen(function* () {
   const repository = yield* Repository;
   return {

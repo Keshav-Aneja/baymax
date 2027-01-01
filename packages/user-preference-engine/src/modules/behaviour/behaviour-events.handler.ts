@@ -2,11 +2,11 @@ import {
   type LearnerProfile,
   type IntelligenceEvent,
 } from "@baymax/contracts/user-preference-engine";
-import { DomainError } from "../../../shared/errors.ts";
-import type { IntelligenceRepository } from "../../../ports/repository.ts";
+import { DomainError } from "../../shared/errors.ts";
+import type { IntelligenceRepository } from "../../ports/repository.ts";
 
-import { applyBehaviour } from "../domain/behaviour.ts";
-import { ActiveFocusAnalyzer } from "../../temporal/domain/temporal.ts";
+import { applyBehaviour } from "./behaviour.policy.ts";
+import { ActiveFocusAnalyzer } from "../temporal/temporal.policy.ts";
 
 export function applyObservation(
   repository: IntelligenceRepository,

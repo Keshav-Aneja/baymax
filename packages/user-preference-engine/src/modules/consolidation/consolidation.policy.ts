@@ -5,9 +5,9 @@ import type {
   LearnerProfile,
   Topic,
 } from "@baymax/contracts/user-preference-engine";
-import { applyBehaviour } from "../../behaviour/domain/behaviour.ts";
-import { inferenceFresh } from "../../temporal/domain/temporal.ts";
-import { topicBlocked } from "../../exploration/domain/exploration.ts";
+import { applyBehaviour } from "../behaviour/behaviour.policy.ts";
+import { inferenceFresh } from "../temporal/temporal.policy.ts";
+import { topicBlocked } from "../exploration/exploration.policy.ts";
 
 import type { IntelligenceEvent } from "@baymax/contracts/user-preference-engine";
 type Interaction = Extract<IntelligenceEvent, { type: "interaction.observed" }>;

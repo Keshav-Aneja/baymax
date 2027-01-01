@@ -3,7 +3,7 @@ import type {
   LearnerProfile,
   Topic,
 } from "@baymax/contracts/user-preference-engine";
-import { activeContext } from "../../temporal/domain/temporal.ts";
+import { activeContext } from "../temporal/temporal.policy.ts";
 const words = (t: Topic) =>
   new Set(
     [t.label, ...t.aliases]

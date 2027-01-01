@@ -3,14 +3,11 @@ import {
   type LearnerContext,
   type Topic,
 } from "@baymax/contracts/user-preference-engine";
-import { effectiveExploration } from "../../exploration/domain/exploration.ts";
-import {
-  activeContext,
-  inferenceFresh,
-} from "../../temporal/domain/temporal.ts";
-import { knowledgeGaps } from "../../knowledge/domain/knowledge.ts";
-import { effectiveBehaviour } from "../../behaviour/domain/behaviour.ts";
-import type { IntelligenceRepository } from "../../../ports/repository.ts";
+import { effectiveExploration } from "../exploration/exploration.policy.ts";
+import { activeContext, inferenceFresh } from "../temporal/temporal.policy.ts";
+import { knowledgeGaps } from "../knowledge/knowledge.policy.ts";
+import { effectiveBehaviour } from "../behaviour/behaviour.policy.ts";
+import type { IntelligenceRepository } from "../../ports/repository.ts";
 export function buildContext(
   repository: IntelligenceRepository,
   userId: string,

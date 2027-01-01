@@ -1,12 +1,15 @@
 import { Context, Effect, Layer } from "effect";
-import { Repository } from "../../../ports/repository.ts";
+import { Repository } from "../../ports/repository.ts";
 import type {
   AssessmentQuestion,
   IntelligenceEvent,
 } from "@baymax/contracts/user-preference-engine";
-import { assessmentFeedback, registerQuestion } from "./assessment-events.ts";
-import { recordEvent } from "../../events/application/record-event.ts";
-import { attempt, withTime } from "../../../shared/application/operation.ts";
+import {
+  assessmentFeedback,
+  registerQuestion,
+} from "./assessment-events.handler.ts";
+import { recordEvent } from "../events/record-event.handler.ts";
+import { attempt, withTime } from "../../shared/operation.ts";
 const makeAssessments = Effect.gen(function* () {
   const repository = yield* Repository;
   return {

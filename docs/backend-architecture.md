@@ -15,7 +15,7 @@ Request flow: route parses input → runtime runs feature Effect → use case ex
 
 The user preference engine is one independently scoped workspace package, not the global backend. Future engines receive their own packages and composition roots rather than adding unrelated services here.
 
-- `packages/user-preference-engine/src/modules/` owns preferences, behaviour, knowledge, temporal context, exploration, consolidation, events, profiles and topics. Each module distinguishes application workflow from domain policy where both exist; shared helpers and repository ports sit outside feature folders.
+- `packages/user-preference-engine/src/modules/` owns preferences, behaviour, knowledge, temporal context, exploration, consolidation, events, profiles and topics. Each small module keeps its files together, naming domain rules `*.policy.ts` and application orchestration `*.service.ts`, `*.handler.ts`, `*.scheduler.ts`, `*.builder.ts` or `*.resolver.ts`. The boundary checker prevents policy files from depending on application or persistence; add nested directories only when volume warrants them. Shared helpers and repository ports sit outside feature folders.
 - `apps/backend/src/modules/user-preference-engine/` owns HTTP routes, local authentication helpers and model provider adapter. The backend bootstrap remains the composition root.
 - `packages/contracts/src/user-preference-engine/` is the browser-safe engine contract; import `@baymax/contracts/user-preference-engine` or the relevant explicit feature subpath.
 - `packages/persistence/src/modules/user-preference-engine/` is the SQLite adapter and schema. It implements the engine's ports and is exported under `@baymax/persistence/user-preference-engine`.

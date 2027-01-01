@@ -5,17 +5,17 @@ import type {
   IntelligenceEvent,
   LearnerProfile,
 } from "@baymax/contracts/user-preference-engine";
-import { DomainError } from "../../../shared/errors.ts";
-import type { IntelligenceRepository } from "../../../ports/repository.ts";
-import { canonical } from "../../../shared/domain/canonical.ts";
-import { CuriosityModeler } from "../../exploration/domain/exploration.ts";
-import { inferenceFresh } from "../../temporal/domain/temporal.ts";
-import { applyPreference } from "../../preferences/application/preference-events.ts";
-import { applyContext } from "../../temporal/application/context-events.ts";
-import { applyObservation } from "../../behaviour/application/behaviour-events.ts";
-import { applyAssessment } from "../../knowledge/application/assessment-events.ts";
-import { applyExploration } from "../../exploration/application/exploration-events.ts";
-import { consolidate } from "../../consolidation/application/consolidation-event.ts";
+import { DomainError } from "../../shared/errors.ts";
+import type { IntelligenceRepository } from "../../ports/repository.ts";
+import { canonical } from "../../shared/canonical.ts";
+import { CuriosityModeler } from "../exploration/exploration.policy.ts";
+import { inferenceFresh } from "../temporal/temporal.policy.ts";
+import { applyPreference } from "../preferences/preference-events.handler.ts";
+import { applyContext } from "../temporal/context-events.handler.ts";
+import { applyObservation } from "../behaviour/behaviour-events.handler.ts";
+import { applyAssessment } from "../knowledge/assessment-events.handler.ts";
+import { applyExploration } from "../exploration/exploration-events.handler.ts";
+import { consolidate } from "../consolidation/consolidation-event.handler.ts";
 
 function checkAuthority(actor: Actor, event: IntelligenceEvent): void {
   if (

@@ -2,9 +2,9 @@ import {
   type LearnerProfile,
   type IntelligenceEvent,
 } from "@baymax/contracts/user-preference-engine";
-import type { IntelligenceRepository } from "../../../ports/repository.ts";
+import type { IntelligenceRepository } from "../../ports/repository.ts";
 
-import { ProfileConsolidator } from "../domain/consolidation.ts";
+import { ProfileConsolidator } from "./consolidation.policy.ts";
 export function consolidate(
   repository: IntelligenceRepository,
   profile: LearnerProfile,

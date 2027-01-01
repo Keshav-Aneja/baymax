@@ -2,11 +2,11 @@ import {
   type LearnerProfile,
   type IntelligenceEvent,
 } from "@baymax/contracts/user-preference-engine";
-import { DomainError } from "../../../shared/errors.ts";
-import type { IntelligenceRepository } from "../../../ports/repository.ts";
+import { DomainError } from "../../shared/errors.ts";
+import type { IntelligenceRepository } from "../../ports/repository.ts";
 
 import { type AssessmentQuestion } from "@baymax/contracts/user-preference-engine";
-import { KnowledgeEvaluator, grade } from "../domain/knowledge.ts";
+import { KnowledgeEvaluator, grade } from "./knowledge.policy.ts";
 
 export function assessmentFeedback(
   repository: IntelligenceRepository,

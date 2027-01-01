@@ -74,10 +74,12 @@ function violation(from, specifier, to) {
     return "HTTP routes must call application services";
   if (
     source === "packages/user-preference-engine" &&
-    from.includes("/domain/") &&
-    (to?.includes("/application/") || to?.includes("/composition/"))
+    from.endsWith(".policy.ts") &&
+    target === source &&
+    to !== "packages/user-preference-engine/src/shared/canonical.ts" &&
+    !to?.endsWith(".policy.ts")
   )
-    return "Domain may not depend on application";
+    return "Domain policy may not depend on application or persistence";
   if (to?.startsWith("tests/"))
     return "Production source cannot depend on test code";
   if (specifier.startsWith(".") && target && source !== target)
@@ -86,7 +88,7 @@ function violation(from, specifier, to) {
 }
 assert.equal(
   violation(
-    "packages/user-preference-engine/src/application/service.ts",
+    "packages/user-preference-engine/src/modules/preferences/preferences.service.ts",
     "@baymax/persistence/user-preference-engine",
     "packages/persistence/src/modules/user-preference-engine/sqlite.ts",
   ),
@@ -95,6 +97,22 @@ assert.equal(
 assert.equal(
   violation("apps/backend/src/http/routes/topics.ts", "node:sqlite"),
   "SQLite is infrastructure-only",
+);
+assert.equal(
+  violation(
+    "packages/user-preference-engine/src/modules/preferences/preferences.policy.ts",
+    "./preferences.service.ts",
+    "packages/user-preference-engine/src/modules/preferences/preferences.service.ts",
+  ),
+  "Domain policy may not depend on application or persistence",
+);
+assert.equal(
+  violation(
+    "packages/user-preference-engine/src/modules/preferences/preferences.policy.ts",
+    "@baymax/contracts/user-preference-engine",
+    "packages/contracts/src/user-preference-engine/index.ts",
+  ),
+  undefined,
 );
 const graph = new Map();
 const failures = [];

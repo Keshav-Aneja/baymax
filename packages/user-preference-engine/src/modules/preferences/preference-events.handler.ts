@@ -2,10 +2,10 @@ import {
   type LearnerProfile,
   type IntelligenceEvent,
 } from "@baymax/contracts/user-preference-engine";
-import { DomainError } from "../../../shared/errors.ts";
-import type { IntelligenceRepository } from "../../../ports/repository.ts";
+import { DomainError } from "../../shared/errors.ts";
+import type { IntelligenceRepository } from "../../ports/repository.ts";
 
-import { applyReview } from "./review-preferences.ts";
+import { applyReview } from "./review-preferences.handler.ts";
 type PreferenceEvent = Extract<
   IntelligenceEvent,
   {

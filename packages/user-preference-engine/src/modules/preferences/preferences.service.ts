@@ -1,15 +1,15 @@
 import type { Proposal } from "@baymax/contracts/user-preference-engine";
-import type { IntelligenceError } from "../../../shared/errors.ts";
+import type { IntelligenceError } from "../../shared/errors.ts";
 import { Context, Effect, Layer } from "effect";
-import { Repository } from "../../../ports/repository.ts";
+import { Repository } from "../../ports/repository.ts";
 import {
   RuleInterpreter,
   type PreferenceInterpreter,
-} from "../domain/preferences.ts";
-import { TopicResolver } from "../../topics/application/topic-resolver.ts";
-import { Profiles } from "../../profiles/application/profiles-service.ts";
-import { DomainError } from "../../../shared/errors.ts";
-import { attempt } from "../../../shared/application/operation.ts";
+} from "./preferences.policy.ts";
+import { TopicResolver } from "../topics/topic.resolver.ts";
+import { Profiles } from "../profiles/profiles.service.ts";
+import { DomainError } from "../../shared/errors.ts";
+import { attempt } from "../../shared/operation.ts";
 export function preferenceLayer(model?: PreferenceInterpreter) {
   return Layer.effect(
     Preferences,

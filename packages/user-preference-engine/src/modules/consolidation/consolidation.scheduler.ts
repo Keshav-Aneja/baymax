@@ -1,5 +1,5 @@
 import { Clock, Effect, Schedule } from "effect";
-import { Events } from "../../../composition/services.ts";
+import { Events } from "../../composition/services.ts";
 
 export function scheduledConsolidation(userId: string, at?: Date) {
   return Effect.gen(function* () {

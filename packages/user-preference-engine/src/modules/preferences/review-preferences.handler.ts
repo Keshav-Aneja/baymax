@@ -4,9 +4,9 @@ import type {
   IntelligenceEvent,
   Topic,
 } from "@baymax/contracts/user-preference-engine";
-import { DomainError } from "../../../shared/errors.ts";
-import { normalizeTopicName as norm } from "../../topics/domain/topic-name.ts";
-import type { TopicRegistry } from "../../../ports/repository.ts";
+import { DomainError } from "../../shared/errors.ts";
+import { normalizeTopicName as norm } from "../topics/topic-name.policy.ts";
+import type { TopicRegistry } from "../../ports/repository.ts";
 function reviewTopic(
   registry: TopicRegistry,
   name: string,
