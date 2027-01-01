@@ -79,7 +79,9 @@ export function validateRubric(input: CaseInput, raw: unknown) {
     throw new Error("Invalid rubric identity");
   for (const outcome of rubric.outcomes)
     for (const span of outcome.alternatives.flat()) {
-      const source = input.seeds.find((s) => s.id === span.source);
+      const source =
+        input.seeds.find((s) => s.id === span.source) ??
+        input.papers.find((_s, i) => span.source === "paper-" + i);
       if (
         !source ||
         span.end <= span.start ||

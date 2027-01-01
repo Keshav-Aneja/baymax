@@ -41,10 +41,18 @@ export const learningBudget = {
 const userToken = "synthetic-benchmark-token-0000000000";
 const userId = "benchmark-learner";
 
+export interface OfflineAcquisition {
+  replay: ReturnType<typeof learningReplay>;
+  seedIds?: readonly string[];
+  acquire(
+    call: (path: string, body?: object) => Promise<unknown>,
+  ): Promise<void>;
+}
 export async function runLearningCase(
   input: CaseInput,
   trial: Trial,
   observeDecisions = true,
+  acquisition?: OfflineAcquisition,
 ): Promise<LearningObservation> {
   const { arm, minutes, reverse, requestKey } = trial;
   const cold = arm === "cold-gateway" || arm === "cold-legacy";
@@ -56,18 +64,25 @@ export async function runLearningCase(
     arm === "seed-plus-advanced" ||
     arm === "seed-plus-both";
   const ordered = <T>(items: T[]) => (reverse ? [...items].reverse() : items);
-  const replay = learningReplay(
-    input.topic,
-    crossref ? ordered(input.leads) : [],
-    arxiv ? ordered(input.papers) : [],
-    arxiv && input.papers.length === 0,
-  );
+  const replay =
+    acquisition?.replay ??
+    learningReplay(
+      input.topic,
+      crossref ? ordered(input.leads) : [],
+      arxiv ? ordered(input.papers) : [],
+      arxiv && input.papers.length === 0,
+    );
   const db = await createTestDatabase();
   const trace = learningTrace();
+  let unexpectedHttp = 0;
+  const offlineFetch: typeof fetch = async () => {
+    unexpectedHttp++;
+    throw Error("Offline acquisition: outbound HTTP is forbidden");
+  };
   const runtime = createRuntime(
     db.url,
     undefined,
-    undefined,
+    acquisition ? offlineFetch : undefined,
     replay.layer,
     {},
     observeDecisions ? trace.observe : undefined,
@@ -112,8 +127,11 @@ export async function runLearningCase(
         },
       ],
     });
-    if (!cold)
-      for (const note of ordered(input.seeds)) {
+    if (!cold || acquisition?.seedIds?.length)
+      for (const note of ordered(input.seeds).filter(
+        (note) =>
+          !acquisition?.seedIds || acquisition.seedIds.includes(note.id),
+      )) {
         const source = Source.parse(
           await call("/knowledge/sources", {
             kind: "manual",
@@ -133,7 +151,8 @@ export async function runLearningCase(
         });
       }
     const start = performance.now();
-    if (forced) {
+    if (acquisition) await acquisition.acquire(call);
+    else if (forced) {
       const result = GatewaySearchResult.parse(
         await call("/knowledge/research-gateway/search", {
           query: input.topic,
@@ -157,8 +176,12 @@ export async function runLearningCase(
         mode: "personalized",
         maxMinutes: minutes,
         maxQueries: 10,
-        maxExternalQueries: cold || arm === "warm-default" ? 2 : 0,
-        ...(arm === "cold-gateway" || arm === "warm-default"
+        maxExternalQueries: acquisition
+          ? 0
+          : cold || arm === "warm-default"
+            ? 2
+            : 0,
+        ...(!acquisition && (arm === "cold-gateway" || arm === "warm-default")
           ? { externalProviders: ["crossref", "arxiv"] }
           : {}),
         useModel: false,
@@ -438,6 +461,11 @@ export async function runLearningCase(
         ),
     ).length;
     replay.assertConsumed();
+    assert.equal(
+      unexpectedHttp,
+      0,
+      "No real HTTP requests in offline acquisition",
+    );
     return {
       trial,
       objectiveShadows,

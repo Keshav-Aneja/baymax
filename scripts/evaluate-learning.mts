@@ -25,6 +25,7 @@ import {
 
 const { values } = parseArgs({
   options: {
+    experiment: { type: "string" },
     case: { type: "string", multiple: true },
     arm: { type: "string", multiple: true },
     minutes: { type: "string", multiple: true },
@@ -36,6 +37,35 @@ const { values } = parseArgs({
     output: { type: "string" },
   },
 });
+if (values.experiment !== undefined) {
+  if (values.experiment !== "acquisition")
+    throw Error("Unknown offline experiment");
+  if (
+    values.case ||
+    values.arm ||
+    values.minutes ||
+    values.baseline ||
+    values.treatment ||
+    values.reverse ||
+    values["intent-only"] ||
+    values["request-key"] !== "learning-cycle"
+  )
+    throw Error(
+      "Acquisition uses its predeclared matched design; no overridden arms",
+    );
+  if (!process.env.BAYMAX_TEST_DATABASE_URL)
+    throw Error("Disposable PostgreSQL required");
+  const output = resolve(
+    values.output ??
+      "data/research-evaluation/acquisition-" + Date.now() + ".json",
+  );
+  if (existsSync(output)) throw Error("Output already exists");
+  await mkdir(dirname(output), { recursive: true });
+  const { runAcquisitionExperiment } =
+    await import("../tests/support/research-evaluation/acquisition.runner.ts");
+  await runAcquisitionExperiment(output);
+  process.exit(0);
+}
 const cases = learningCases.filter(
   (c) => !values.case || values.case.includes(c.input.id),
 );
