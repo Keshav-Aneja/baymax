@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { SearchProvider } from "./research-gateway";
 import { Id, IsoTime } from "../user-preference-engine/identity";
 
 export const ContentAccess = z.enum(["public", "private", "restricted"]);
@@ -57,9 +58,23 @@ export const SourceInput = z.discriminatedUnion("kind", [
     })
     .strict(),
   z.object({ ...sourceBase, kind: z.literal("manual") }).strict(),
+  z
+    .object({
+      name: sourceBase.name,
+      access: z.literal("private"),
+      kind: z.literal("gateway"),
+      provider: SearchProvider,
+    })
+    .strict(),
 ]);
 export type SourceInput = z.infer<typeof SourceInput>;
-export const SourceKind = z.enum(["rss", "crossref", "arxiv", "manual"]);
+export const SourceKind = z.enum([
+  "rss",
+  "crossref",
+  "arxiv",
+  "manual",
+  "gateway",
+]);
 export type SourceKind = z.infer<typeof SourceKind>;
 export const Source = z.object({
   id: Id,
@@ -81,6 +96,7 @@ export const DocumentInput = z
     canonicalUrl: publicUrl,
     title: z.string().trim().min(1).max(500),
     description: z.string().max(8000).optional(),
+    discoveryOnly: z.literal(true).optional(),
     type: DocumentType,
     externalId: z.string().max(500).optional(),
     doi: z.string().trim().min(1).max(300).optional(),

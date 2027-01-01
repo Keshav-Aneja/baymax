@@ -18,6 +18,40 @@ export function toRuntimeConfig(
       env.BAYMAX_RESEARCH_MAINTENANCE_INTERVAL_MINUTES,
     discoveryInterval: env.BAYMAX_DISCOVERY_INTERVAL_MINUTES,
     planningInterval: env.BAYMAX_PLANNING_INTERVAL_MINUTES,
+    search: {
+      ...(env.BAYMAX_BRAVE_SEARCH_KEY
+        ? {
+            brave: {
+              apiKey: env.BAYMAX_BRAVE_SEARCH_KEY,
+              authorized: env.BAYMAX_BRAVE_SEARCH_AUTHORIZED,
+              dailyLimit: env.BAYMAX_BRAVE_SEARCH_DAILY_LIMIT,
+              monthlyLimit: env.BAYMAX_BRAVE_SEARCH_MONTHLY_LIMIT,
+            },
+          }
+        : {}),
+      ...(env.BAYMAX_EXA_SEARCH_KEY
+        ? {
+            exa: {
+              apiKey: env.BAYMAX_EXA_SEARCH_KEY,
+              authorized: env.BAYMAX_EXA_SEARCH_AUTHORIZED,
+              dailyLimit: env.BAYMAX_EXA_SEARCH_DAILY_LIMIT,
+              monthlyLimit: env.BAYMAX_EXA_SEARCH_MONTHLY_LIMIT,
+            },
+          }
+        : {}),
+      ...(env.BAYMAX_SEARXNG_SEARCH_ENDPOINT &&
+      env.BAYMAX_SEARXNG_SEARCH_ENGINES
+        ? {
+            searxng: {
+              endpoint: env.BAYMAX_SEARXNG_SEARCH_ENDPOINT,
+              engines: env.BAYMAX_SEARXNG_SEARCH_ENGINES,
+              authorized: env.BAYMAX_SEARXNG_SEARCH_AUTHORIZED,
+              dailyLimit: env.BAYMAX_SEARXNG_SEARCH_DAILY_LIMIT,
+              monthlyLimit: env.BAYMAX_SEARXNG_SEARCH_MONTHLY_LIMIT,
+            },
+          }
+        : {}),
+    },
     model:
       env.BAYMAX_MODEL_URL && env.BAYMAX_MODEL_NAME
         ? {

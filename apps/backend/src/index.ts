@@ -7,7 +7,13 @@ import { createRuntime } from "./bootstrap/runtime.ts";
 import { createServer } from "./server.ts";
 
 const config = readConfig(process.env);
-const runtime = createRuntime(config.databaseUrl, config.model);
+const runtime = createRuntime(
+  config.databaseUrl,
+  config.model,
+  undefined,
+  undefined,
+  config.search,
+);
 const app = createServer(runtime, config);
 try {
   await runtime.runtime();

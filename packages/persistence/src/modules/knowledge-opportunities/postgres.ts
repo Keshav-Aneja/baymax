@@ -170,7 +170,19 @@ export class PostgresKnowledgeRepository implements KnowledgeRepository {
   }> {
     const existing = await findIdentity(this.db, document);
     const id = existing?.id ?? document.id;
-    if (existing && existing.contentHash === document.contentHash) {
+    if (
+      existing &&
+      document.content.discoveryOnly &&
+      !existing.content.discoveryOnly
+    ) {
+      // A search result cannot become a new evidence source for an existing rich document.
+      return { documentId: id, change: "unchanged" };
+    }
+    if (
+      existing &&
+      (existing.contentHash === document.contentHash ||
+        document.content.discoveryOnly)
+    ) {
       await this.linkSource(id, document.sourceId);
       await linkIdentities(this.db, { ...document, id });
       return { documentId: id, change: "unchanged" };

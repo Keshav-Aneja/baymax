@@ -37,11 +37,13 @@ export function defineSource(
   const identity =
     definition.kind === "rss"
       ? definition.endpoint
-      : definition.kind === "manual"
-        ? definition.name
-        : definition.kind === "crossref" && definition.targeted
-          ? "targeted:" + definition.query
-          : definition.query;
+      : definition.kind === "gateway"
+        ? definition.provider
+        : definition.kind === "manual"
+          ? definition.name
+          : definition.kind === "crossref" && definition.targeted
+            ? "targeted:" + definition.query
+            : definition.query;
   return {
     id:
       "source-" +

@@ -1,3 +1,5 @@
+import { ToolLedger } from "@baymax/knowledge-opportunity-engine/research-gateway";
+import { PostgresGatewayLedger } from "../modules/research-gateway/ledger.repository.ts";
 import { ResearchStore } from "@baymax/research-curation-engine/ports";
 import { PostgresResearchRepository } from "../modules/research-curation/ranking.repository.ts";
 import { Context, Effect, Layer } from "effect";
@@ -35,6 +37,10 @@ export function postgresRepositories(connectionString: string) {
     ),
   );
   return Layer.mergeAll(
+    Layer.effect(
+      ToolLedger,
+      Effect.map(Database, (db) => new PostgresGatewayLedger(db)),
+    ),
     Layer.effect(
       Repository,
       Effect.map(

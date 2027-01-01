@@ -62,8 +62,11 @@ const makeSourceIntelligence = Effect.gen(function* () {
         store.transaction(async (store) => {
           const source = await store.findSource(userId, input.sourceId);
           if (!source) throw missing("Source not found");
-          if (source.definition.kind === "manual")
-            throw invalid("Manual sources cannot be monitored");
+          if (
+            source.definition.kind === "manual" ||
+            source.definition.kind === "gateway"
+          )
+            throw invalid("Sources without sync cannot be monitored");
           await store.setMonitoring(userId, source.id, input.status);
           return { ...source, status: input.status };
         }),

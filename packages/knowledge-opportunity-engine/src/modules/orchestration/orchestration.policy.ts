@@ -33,6 +33,7 @@ export function dueSources(
     .filter(
       (s) =>
         s.definition.kind !== "manual" &&
+        s.definition.kind !== "gateway" &&
         !(s.definition.kind === "crossref" && s.definition.targeted) &&
         (s.status === "active" || s.status === "trial") &&
         (!s.nextSyncAt || Date.parse(s.nextSyncAt) <= Date.parse(at)),

@@ -49,6 +49,7 @@ export function extractPassages(
       item,
     ]),
   ).values()) {
+    if (document.content.discoveryOnly) continue;
     for (const field of ["title", "description"] as const) {
       const value = document.content[field];
       if (!value) continue;

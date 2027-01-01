@@ -3,6 +3,7 @@ import type { QueryAdvisor } from "@baymax/knowledge-opportunity-engine/query-ad
 import { Effect, Either } from "effect";
 import type { OpportunityError } from "@baymax/knowledge-opportunity-engine/errors";
 import type {
+  ResearchGateway,
   Sources,
   Discovery,
   SourceIntelligence,
@@ -25,6 +26,7 @@ export function runKnowledge<A>(
   program: Effect.Effect<
     A,
     OpportunityError,
+    | ResearchGateway
     | Sources
     | Discovery
     | SourceIntelligence

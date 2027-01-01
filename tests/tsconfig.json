@@ -15,6 +15,7 @@
     "integration/**/*.ts",
     "support/**/*.ts",
     "e2e/**/*.ts",
-    "../scripts/evaluate-research.mts"
+    "../scripts/evaluate-research.mts",
+    "../scripts/evaluate-gateway.mts"
   ]
 }

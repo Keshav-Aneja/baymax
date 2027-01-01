@@ -46,3 +46,11 @@ The full seven-phase engine is local-first. External discovery/research feeds, p
 ## Backend architecture
 
 See [the Effect migration architecture](docs/backend-architecture.md) and [engineering rules](AGENTS.md). Run `npm run check`, `npm run smoke`, and `npm run test:e2e` before merging.
+
+### Research Gateway (Phase 1)
+
+See [the design and provider rights/limits](docs/designs/research-gateway-phase-1.md). Owner-authenticated `GET /api/v1/knowledge/research-gateway/capabilities` lists available providers; `POST /api/v1/knowledge/research-gateway/search` accepts `{ "query": "distributed systems", "providers": ["crossref", "arxiv"], "limit": 5, "consent": true }`. Results persist as private versioned corpus references. Read execution records via owner-authenticated `GET /api/v1/knowledge/research-gateway/executions`. Use `externalProviders` (and an explicit positive `maxExternalQueries`) on a personalized discovery run to permit bounded canonical-topic searches. No automatic external query from scheduled planning.
+
+Optional web providers are disabled by default. For an account with confirmed provider-side zero paid overage and appropriate research/retention rights, configure `BAYMAX_BRAVE_SEARCH_KEY` or `BAYMAX_EXA_SEARCH_KEY`, the respective `BAYMAX_*_SEARCH_AUTHORIZED=true`, `BAYMAX_*_SEARCH_DAILY_LIMIT`, and `BAYMAX_*_SEARCH_MONTHLY_LIMIT`. For an approved SearXNG instance set `BAYMAX_SEARXNG_SEARCH_ENDPOINT`, `BAYMAX_SEARXNG_SEARCH_ENGINES`, `BAYMAX_SEARXNG_SEARCH_AUTHORIZED=true`, and both limits. Never set the authorization flag merely because an API key works. Brave standard terms do not permit this retention/evaluation workflow. Local quotas supplement, not replace, provider-side safeguards. Search metadata is not a source passage.
+
+The manual `Live scholarly gateway smoke` workflow (or `node --import tsx scripts/evaluate-gateway.mts --live` with a disposable `BAYMAX_TEST_DATABASE_URL`) validates free public scholarly acquisition separately from deterministic tests. It reports actual results and transport failures; it does not measure educational relevance.

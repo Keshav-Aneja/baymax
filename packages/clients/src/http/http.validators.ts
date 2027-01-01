@@ -19,6 +19,7 @@ const requestSchema = z
     headers: z.record(z.string()).optional(),
     body: z.unknown().optional(),
     timeoutMs: z.number().int().min(1).max(120_000).default(20_000),
+    maxResponseBytes: z.number().int().min(1).max(10_000_000).optional(),
   })
   .refine(
     (request) => request.method !== "GET" || request.body === undefined,

@@ -7,7 +7,12 @@ import type {
 } from "@baymax/contracts/knowledge-opportunities";
 
 export class AcquisitionError extends Data.TaggedError("AcquisitionError")<{
-  readonly kind: "unsupported" | "transport" | "invalid-data" | "budget";
+  readonly kind:
+    | "unsupported"
+    | "transport"
+    | "invalid-data"
+    | "budget"
+    | "provider-rate-limit";
 }> {}
 export interface SyncBatch {
   readonly documents: readonly DocumentInput[];

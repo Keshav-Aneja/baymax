@@ -1,5 +1,25 @@
 import { z } from "zod";
 import { Id } from "@baymax/contracts/user-preference-engine";
+const searchLimit = z.coerce.number().int().min(0).max(1000).default(0);
+const approved = z
+  .enum(["true", "false"])
+  .default("false")
+  .transform((value) => value === "true");
+const endpoint = z
+  .string()
+  .url()
+  .refine((value) => {
+    const url = new URL(value);
+    return (
+      !url.username &&
+      !url.password &&
+      !url.search &&
+      !url.hash &&
+      (url.protocol === "https:" ||
+        (url.protocol === "http:" &&
+          ["127.0.0.1", "localhost", "[::1]"].includes(url.hostname)))
+    );
+  }, "Use an approved HTTPS or loopback search endpoint without credentials or parameters");
 const environment = z
   .object({
     BAYMAX_USER_TOKEN: z.string().min(24).optional(),
@@ -13,6 +33,23 @@ const environment = z
         "Use a PostgreSQL database URL",
       )
       .default("postgresql://baymax:baymax-local-only@127.0.0.1:5432/baymax"),
+    BAYMAX_BRAVE_SEARCH_KEY: z.string().min(1).optional(),
+    BAYMAX_BRAVE_SEARCH_AUTHORIZED: approved,
+    BAYMAX_BRAVE_SEARCH_DAILY_LIMIT: searchLimit,
+    BAYMAX_BRAVE_SEARCH_MONTHLY_LIMIT: searchLimit,
+    BAYMAX_EXA_SEARCH_KEY: z.string().min(1).optional(),
+    BAYMAX_EXA_SEARCH_AUTHORIZED: approved,
+    BAYMAX_EXA_SEARCH_DAILY_LIMIT: searchLimit,
+    BAYMAX_EXA_SEARCH_MONTHLY_LIMIT: searchLimit,
+    BAYMAX_SEARXNG_SEARCH_ENDPOINT: endpoint.optional(),
+    BAYMAX_SEARXNG_SEARCH_ENGINES: z
+      .string()
+      .regex(/^[a-zA-Z0-9_ ,.-]+$/)
+      .max(200)
+      .optional(),
+    BAYMAX_SEARXNG_SEARCH_AUTHORIZED: approved,
+    BAYMAX_SEARXNG_SEARCH_DAILY_LIMIT: searchLimit,
+    BAYMAX_SEARXNG_SEARCH_MONTHLY_LIMIT: searchLimit,
     BAYMAX_MODEL_URL: z.string().url().optional(),
     BAYMAX_MODEL_NAME: z.string().min(1).optional(),
     BAYMAX_MODEL_KEY: z.string().optional(),

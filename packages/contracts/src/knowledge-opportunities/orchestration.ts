@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { SearchProvider } from "./research-gateway";
 import { Id, IsoTime } from "../user-preference-engine/identity";
 export const MonitorRequest = z
   .object({
@@ -13,6 +14,12 @@ export const PersonalizedRequest = z
     maxQueries: z.number().int().min(1).max(20).default(10),
     maxExternalQueries: z.number().int().min(0).max(5).default(0),
     useModel: z.boolean().default(false),
+    externalProviders: z
+      .array(SearchProvider)
+      .min(1)
+      .max(5)
+      .refine((p) => new Set(p).size === p.length, "Duplicate provider")
+      .optional(),
   })
   .strict();
 export type MonitorRequest = z.infer<typeof MonitorRequest>;
@@ -64,6 +71,7 @@ export const DiscoveryRun = z.object({
   request: DiscoveryRunRequest,
   metrics: DiscoveryRunMetrics,
   sourceRunIds: z.array(Id),
+  toolExecutionIds: z.array(Id).optional(),
   opportunityIds: z.array(Id),
   qualifiedOpportunityIds: z.array(Id),
   errors: z.array(

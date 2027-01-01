@@ -1,7 +1,12 @@
+import {
+  searchRegistryLayer,
+  type SearchConfiguration,
+} from "../modules/knowledge-opportunities/providers/research-gateway/registry.service.ts";
 import { queryAdvisorLayer } from "../modules/knowledge-opportunities/adapters/query-advisor.service.ts";
 import { noQueryAdvisor } from "@baymax/knowledge-opportunity-engine/query-advisor";
 import { learnerReaderLayer } from "../modules/knowledge-opportunities/adapters/learner-context.service.ts";
 import {
+  ResearchGateway,
   Sources,
   Discovery,
   SourceIntelligence,
@@ -48,6 +53,7 @@ export function createRuntime(
   model?: AgentProviderConfig,
   transport?: typeof fetch,
   publicNetwork: Layer.Layer<PublicHttpClient> = publicHttpLayer(),
+  searchConfig: SearchConfiguration = {},
 ) {
   const agent =
     model === undefined
@@ -63,7 +69,12 @@ export function createRuntime(
         ).pipe(Layer.provide(agent));
   const repositories = postgresRepositories(connectionString);
   const learner = layer.pipe(Layer.provide(repositories));
+  const connectors = connectorsLayer.pipe(Layer.provide(publicNetwork));
+  const search = searchRegistryLayer(searchConfig).pipe(
+    Layer.provide(Layer.merge(connectors, httpClientLayer(transport))),
+  );
   const knowledge = Layer.mergeAll(
+    ResearchGateway.layer.pipe(Layer.provide(search)),
     Sources.layer,
     Discovery.layer,
     SourceIntelligence.layer,
@@ -78,7 +89,7 @@ export function createRuntime(
       agent ? queryAdvisorLayer.pipe(Layer.provide(agent)) : noQueryAdvisor,
     ),
     Layer.provide(learner),
-    Layer.provide(connectorsLayer.pipe(Layer.provide(publicNetwork))),
+    Layer.provide(connectors),
   );
   const researchStages = Layer.mergeAll(
     CandidateRanking.layer,

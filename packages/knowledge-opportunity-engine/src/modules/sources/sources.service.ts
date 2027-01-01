@@ -27,6 +27,13 @@ const makeSources = Effect.gen(function* () {
   return {
     register: (userId: string, input: SourceInput) =>
       Effect.gen(function* () {
+        if (input.kind === "gateway")
+          return yield* Effect.fail(
+            new OpportunityError({
+              kind: "InvalidInput",
+              message: "Gateway sources are managed by the research gateway",
+            }),
+          );
         const at = yield* now;
         return yield* attempt("sources.register", () =>
           store.registerSource(userId, defineSource(userId, input, at)),

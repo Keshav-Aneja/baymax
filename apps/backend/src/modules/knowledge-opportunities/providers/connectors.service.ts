@@ -25,11 +25,14 @@ export const connectorsLayer = Layer.effect(
   Effect.gen(function* () {
     const http = yield* PublicHttpClient;
     const get = (url: URL, etag?: string) =>
-      http
-        .get({ url, ...(etag ? { etag } : {}) })
-        .pipe(
-          Effect.mapError(() => new AcquisitionError({ kind: "transport" })),
-        );
+      http.get({ url, ...(etag ? { etag } : {}) }).pipe(
+        Effect.mapError(
+          (error) =>
+            new AcquisitionError({
+              kind: error.status === 429 ? "provider-rate-limit" : "transport",
+            }),
+        ),
+      );
     const parse = <A>(fn: () => A) =>
       Effect.try({
         try: fn,
@@ -112,6 +115,6 @@ export const connectorsLayer = Layer.effect(
       },
       sync: unsupported,
     };
-    return { rss, crossref, arxiv, manual };
+    return { rss, crossref, arxiv, manual, gateway: manual };
   }),
 );

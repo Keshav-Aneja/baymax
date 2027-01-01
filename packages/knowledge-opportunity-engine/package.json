@@ -18,7 +18,8 @@
     "./policies/opportunities": "./src/modules/opportunities/opportunity.policy.ts",
     "./query-advisor": "./src/ports/query-advisor.ts",
     "./scheduler": "./src/modules/orchestration/orchestration.scheduler.ts",
-    "./policies/orchestration": "./src/modules/orchestration/orchestration.policy.ts"
+    "./policies/orchestration": "./src/modules/orchestration/orchestration.policy.ts",
+    "./research-gateway": "./src/ports/research-gateway.ts"
   },
   "scripts": {
     "build": "tsc --noEmit",

@@ -15,6 +15,31 @@ export class HttpClient extends Context.Tag("@baymax/clients/HttpClient")<
   HttpClientService
 >() {}
 
+async function boundedJson(
+  response: Response,
+  maxBytes: number,
+): Promise<unknown> {
+  if (!response.body) throw new Error("Missing response body");
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let length = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      length += value.byteLength;
+      if (length > maxBytes) {
+        await reader.cancel();
+        throw new Error("Response limit exceeded");
+      }
+      chunks.push(value);
+    }
+    return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+  } finally {
+    reader.releaseLock();
+  }
+}
+
 /** The sole server-side network boundary. Never retry a request implicitly. */
 export function httpClientLayer(transport: typeof fetch = fetch) {
   const service: HttpClientService = {
@@ -45,7 +70,10 @@ export function httpClientLayer(transport: typeof fetch = fetch) {
               });
             }
             try {
-              const result: unknown = await response.json();
+              const result: unknown =
+                request.maxResponseBytes === undefined
+                  ? await response.json()
+                  : await boundedJson(response, request.maxResponseBytes);
               return result;
             } catch {
               throw new HttpClientError({ kind: "invalid-json" });

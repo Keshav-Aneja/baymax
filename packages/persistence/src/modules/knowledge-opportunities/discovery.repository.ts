@@ -64,7 +64,7 @@ export async function provenance(
   return sourceIds
     .parse(
       await db.rows(
-        "SELECT s.id FROM knowledge_document_sources ds JOIN knowledge_sources s ON ds.source_id=s.id JOIN knowledge_documents d ON d.id=ds.document_id WHERE d.id=$1 AND d.scope IN ('public',$2) AND s.scope IN ('public',$3) ORDER BY s.id",
+        "SELECT s.id FROM knowledge_document_sources ds JOIN knowledge_sources s ON ds.source_id=s.id JOIN knowledge_documents d ON d.id=ds.document_id WHERE d.id=$1 AND d.scope IN ('public',$2) AND s.scope IN ('public',$3) AND (d.definition#>>'{content,discoveryOnly}'='true' OR s.definition#>>'{definition,kind}' IS DISTINCT FROM 'gateway' OR s.definition#>>'{definition,provider}'='arxiv') ORDER BY s.id",
         [documentId, userScope(userId), userScope(userId)],
       ),
     )

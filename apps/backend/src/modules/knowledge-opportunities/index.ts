@@ -1,3 +1,4 @@
+import { registerResearchGateway } from "./http/research-gateway.routes.ts";
 import type { FastifyInstance } from "fastify";
 import type { RouteContext } from "../user-preference-engine/route-context.ts";
 import { Effect } from "effect";
@@ -28,6 +29,7 @@ export function registerKnowledgeOpportunities(
   app: FastifyInstance,
   { runtime, auth, userId }: RouteContext,
 ): void {
+  registerResearchGateway(app, { runtime, auth, userId });
   registerSourceIntelligence(app, { runtime, auth, userId });
   registerLearningPlanner(app, { runtime, auth, userId });
   registerExploration(app, { runtime, auth, userId });
