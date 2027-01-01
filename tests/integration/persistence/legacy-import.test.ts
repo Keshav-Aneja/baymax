@@ -84,17 +84,15 @@ test("legacy import preserves snapshots, parent relationships, immutable documen
       orchestrationMigration,
     ])
       source.exec(sql);
-    source
-      .prepare("INSERT INTO topics(id,definition) VALUES(?,?)")
-      .run(
-        "parent",
-        JSON.stringify({
-          id: "parent",
-          kind: "topic",
-          label: "Parent",
-          aliases: [],
-        }),
-      );
+    source.prepare("INSERT INTO topics(id,definition) VALUES(?,?)").run(
+      "parent",
+      JSON.stringify({
+        id: "parent",
+        kind: "topic",
+        label: "Parent",
+        aliases: [],
+      }),
+    );
     source
       .prepare("INSERT INTO topics(id,definition,parent_id) VALUES(?,?,?)")
       .run(
