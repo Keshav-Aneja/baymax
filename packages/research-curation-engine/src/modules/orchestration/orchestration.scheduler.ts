@@ -26,7 +26,7 @@ export function researchSchedule(
     ),
   );
   return task.pipe(
-    Effect.repeat(Schedule.spaced(interval + " minutes")),
+    Effect.repeat(Schedule.spaced(interval * 60_000)),
     Effect.asVoid,
   );
 }
