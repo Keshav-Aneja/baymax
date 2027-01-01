@@ -120,8 +120,17 @@ const makeRanking = Effect.gen(function* () {
                     x.intentId === intentId &&
                     x.profileVersion === run.profileVersion,
                 );
-                if (plan) await store.bindRunObjective(userId, run.id, plan);
-                else if (run.opportunity.origin === "learning_plan")
+                if (plan) {
+                  await store.bindRunObjective(userId, run.id, plan);
+                  if (learningFeatures(treatment).targeted)
+                    await store.saveSearchGroups(
+                      userId,
+                      run.id,
+                      input.searchGroups?.filter(
+                        (g) => g.planVersion === plan.planVersion,
+                      ) ?? [],
+                    );
+                } else if (run.opportunity.origin === "learning_plan")
                   throw new ResearchError({
                     kind: "Conflict",
                     message: "Learning run lacks its immutable objective plan",

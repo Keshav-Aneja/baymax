@@ -15,6 +15,7 @@ import type { LearnerContext } from "@baymax/contracts/user-preference-engine";
 import type {
   KnowledgeOpportunity,
   ObjectivePlan,
+  SearchGroup,
   Prerequisite,
   SourceEvaluation,
 } from "@baymax/contracts/knowledge-opportunities";
@@ -25,6 +26,7 @@ export interface ResearchInput {
   prerequisites: Prerequisite[];
   evaluations: SourceEvaluation[];
   objectivePlans?: ObjectivePlan[];
+  searchGroups?: SearchGroup[];
 }
 
 export const rankingPolicyVersion = "pre-rank-v1";
@@ -371,9 +373,42 @@ export function rankCandidates(
         y = key(b.opportunityId);
       return b.overallScore - a.overallScore || (x < y ? -1 : x > y ? 1 : 0);
     });
+  // Preserve one eligible requested learning goal before speculative exploration.
+  // The remaining slots follow normal ranking and the caller's mode/budget.
+  const requestedGoal =
+    learningFeatures(treatment).targeted &&
+    (request.mode === "mastery" || request.mode === "practical")
+      ? preliminary.find((d) => {
+          if (
+            d.decision === "reject" ||
+            d.overallScore < 0.25 ||
+            activeIds.has(d.opportunityId)
+          )
+            return false;
+          const o = input.opportunities.find((o) => o.id === d.opportunityId);
+          const plan = input.objectivePlans?.find(
+            (p) =>
+              p.intentId === o?.learningIntentId &&
+              p.profileVersion === input.context.profile.version,
+          );
+          return (
+            o?.origin === "learning_plan" &&
+            plan?.clauses.some((c) => c.source === "goal")
+          );
+        })
+      : undefined;
+  const ordered = requestedGoal
+    ? [
+        {
+          ...requestedGoal,
+          reasons: [...requestedGoal.reasons, "explicit-goal-first-slot"],
+        },
+        ...preliminary.filter((d) => d !== requestedGoal),
+      ]
+    : preliminary;
   let allocated = { ...emptyBudget },
     count = 0;
-  const decisions = preliminary.map((decision): RankingDecision => {
+  const decisions = ordered.map((decision): RankingDecision => {
     if (decision.decision === "reject") return decision;
     if (activeIds.has(decision.opportunityId))
       return {

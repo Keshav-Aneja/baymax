@@ -167,6 +167,11 @@ export async function runLearningCase(
     assert.ok(
       discovery.metrics.queries <= 10 && discovery.metrics.externalQueries <= 2,
     );
+    if (learningFeatures(trial.treatment ?? "legacy").targeted)
+      assert.ok(
+        discovery.metrics.queries + discovery.metrics.externalQueries <= 10,
+        "Combined query budget exceeded",
+      );
     const afterDiscovery = performance.now();
     const documents = Document.array().parse(
       await call("/knowledge/documents"),
@@ -325,6 +330,25 @@ export async function runLearningCase(
             }).pipe(Effect.provide(postgresRepositories(db.url))),
           )
         : [];
+    const diagnostics = learningFeatures(trial.treatment ?? "legacy").targeted
+      ? await Effect.runPromise(
+          Effect.flatMap(ResearchStore, (store) =>
+            Effect.promise(async () => {
+              const groups = (
+                await Promise.all(
+                  cycle.runIds.map((id) => store.searchGroups(userId, id)),
+                )
+              ).flat();
+              const actions = (
+                await Promise.all(
+                  cycle.runIds.map((id) => store.criterionActions(userId, id)),
+                )
+              ).flat();
+              return { searchGroups: groups, criterionActions: actions };
+            }),
+          ).pipe(Effect.provide(postgresRepositories(db.url))),
+        )
+      : { searchGroups: [], criterionActions: [] };
     const unassessedRuns = runs.filter(
       (run) =>
         !objectiveShadows.some(
@@ -335,6 +359,7 @@ export async function runLearningCase(
     return {
       trial,
       objectiveShadows,
+      ...diagnostics,
       unassessedRuns,
       decisionTrace,
       durableInvestigatedVersions,

@@ -1,3 +1,4 @@
+import { explicitGoalMinutes } from "./objective-cost.policy.ts";
 import { normalizeObjective } from "./objective-identity.policy.ts";
 import { createHash } from "node:crypto";
 import type { LearnerContext } from "@baymax/contracts/user-preference-engine";
@@ -212,6 +213,7 @@ export function planLearning(
   edges: readonly Prerequisite[],
   at: string,
   preserveGoals = false,
+  targetedBudget = false,
 ): LearningPlan {
   const budgetMinutes = Math.min(
     request.maxMinutes ?? 180,
@@ -241,7 +243,11 @@ export function planLearning(
     if (remaining === 0 || intents.length >= request.maxIntents) return false;
     const minutes = Math.min(
       remaining,
-      item.mode === "revision" || item.mode === "awareness" ? 3 : 6,
+      item.mode === "revision" || item.mode === "awareness"
+        ? 3
+        : targetedBudget && item.reason === "Explicit learning goal"
+          ? explicitGoalMinutes(item.objective, label(context, target))
+          : 6,
     );
     intents.push(makeIntent(context, item, target, requirements, minutes));
     planned.add(key);

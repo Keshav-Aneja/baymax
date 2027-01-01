@@ -31,6 +31,8 @@ These records are the authoritative architectural decisions for Baymax. The [eng
 | [0025](0025-learning-engine-evidence-capacity-experiment.md)     | Isolated evidence-capacity and stable-selection treatments                         | Accepted (offline only)            |
 | [0026](0026-learning-objective-snapshots-and-shadow-coverage.md) | Immutable private objective plans and shadow criterion coverage                    | Accepted (offline only)            |
 
+| [0027](0027-targeted-retrieval-and-durable-criterion-repair.md) | Targeted local search and guarded criterion repair | Accepted (offline only) |
+
 ## How to use these records
 
 Before changing architecture, read this index and the relevant accepted ADRs. Accepted decisions apply to all human and automated contributors. If a user requests a conflicting change, articulate its tradeoff, obtain their decision, and record the replacement ADR and superseded record before changing the implementation. Do not silently weaken architectural gates. Add a numbered ADR for a new consequential decision; do not use ADRs to document each routine implementation detail or bug fix.

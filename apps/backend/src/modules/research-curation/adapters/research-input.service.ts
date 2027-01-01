@@ -7,6 +7,7 @@ import {
 } from "@baymax/knowledge-opportunity-engine/services";
 import { ResearchLearningTreatment } from "@baymax/research-curation-engine/learning-treatment";
 import { learningFeatures } from "@baymax/contracts/learning-engine/treatment";
+import { planSearchGroups } from "@baymax/knowledge-opportunity-engine/policies/query-plan";
 import { ResearchInputs } from "@baymax/research-curation-engine/inputs";
 import { ResearchError } from "@baymax/research-curation-engine/errors";
 
@@ -56,7 +57,16 @@ export const researchInputLayer = Layer.effect(
             prerequisites,
             evaluations,
             ...(learningFeatures(treatment).objectivePlans
-              ? { objectivePlans }
+              ? {
+                  objectivePlans,
+                  ...(learningFeatures(treatment).targeted
+                    ? {
+                        searchGroups: objectivePlans.flatMap((p) =>
+                          planSearchGroups(p, context),
+                        ),
+                      }
+                    : {}),
+                }
               : {}),
           };
         }).pipe(

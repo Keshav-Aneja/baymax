@@ -23,8 +23,16 @@ export function personalizedDiscovery(
   userId: string,
   input: PersonalizedRequest,
   run: DiscoveryRun,
+  targeted = false,
 ) {
   return Effect.gen(function* () {
+    if (input.maxQueries === 0) {
+      run.errors.push({
+        stage: "query-budget",
+        code: "deferred-no-query-budget",
+      });
+      return;
+    }
     const learner = yield* LearnerReader;
     const adviser = yield* QueryAdvisor;
     const planner = yield* LearningPlanner;
@@ -93,7 +101,10 @@ export function personalizedDiscovery(
       {
         planId: plan.id,
         hypothesisIds: hypotheses.map((h) => h.id),
-        maxQueries: input.maxQueries - reserve,
+        maxQueries: Math.max(
+          1,
+          input.maxQueries - reserve - (targeted && reserve > 0 ? 1 : 0),
+        ),
         maxCandidatesPerIntent: 5,
       },
       { advice },
@@ -114,7 +125,9 @@ export function personalizedDiscovery(
       )) {
         if (
           run.metrics.externalQueries >= reserve ||
-          run.metrics.queries + targets.size >= input.maxQueries
+          (targeted
+            ? run.metrics.queries + run.metrics.externalQueries
+            : run.metrics.queries + targets.size) >= input.maxQueries
         )
           break;
         const intent = plan.intents.find(
@@ -141,7 +154,17 @@ export function personalizedDiscovery(
                     s.source.toLowerCase().includes(provider),
                 ),
             )
-            .slice(0, reserve - run.metrics.externalQueries);
+            .slice(
+              0,
+              Math.min(
+                reserve - run.metrics.externalQueries,
+                targeted
+                  ? input.maxQueries -
+                      run.metrics.queries -
+                      run.metrics.externalQueries
+                  : reserve,
+              ),
+            );
           if (!providers.length) continue;
           // A failure or deferral consumes the planned branch allocation even if no outbound request was made.
           run.metrics.externalQueries += providers.length;
@@ -214,7 +237,12 @@ export function personalizedDiscovery(
         {
           planId: plan.id,
           hypothesisIds: [],
-          maxQueries: input.maxQueries - run.metrics.queries,
+          maxQueries: Math.max(
+            0,
+            input.maxQueries -
+              run.metrics.queries -
+              (targeted ? run.metrics.externalQueries : 0),
+          ),
           maxCandidatesPerIntent: 5,
         },
         { intentIds: targets },

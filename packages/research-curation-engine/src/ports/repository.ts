@@ -1,4 +1,7 @@
-import type { ObjectivePlan } from "@baymax/contracts/knowledge-opportunities";
+import type {
+  ObjectivePlan,
+  SearchGroup,
+} from "@baymax/contracts/knowledge-opportunities";
 import type { OrchestrationRepository } from "./orchestration.repository.ts";
 import type { MemoryRepository } from "./memory.repository.ts";
 import type { CurationRepository } from "./curation.repository.ts";
@@ -8,6 +11,7 @@ import type { EvidenceRepository } from "./evidence.repository.ts";
 import type { InvestigationRepository } from "./investigation.repository.ts";
 import { Context } from "effect";
 import type {
+  CriterionAction,
   RankingBatch,
   RankingResult,
   ResearchRun,
@@ -40,6 +44,18 @@ export interface ResearchRepository
     userId: string,
     runId: string,
   ): Promise<ObjectivePlan | undefined>;
+  searchGroups(userId: string, runId: string): Promise<SearchGroup[]>;
+  saveSearchGroups(
+    userId: string,
+    runId: string,
+    groups: readonly SearchGroup[],
+  ): Promise<void>;
+  criterionActions(userId: string, runId: string): Promise<CriterionAction[]>;
+  saveCriterionAction(
+    userId: string,
+    runId: string,
+    action: CriterionAction,
+  ): Promise<void>;
   updateRun(run: ResearchRun, expected: ResearchStatus): Promise<boolean>;
 }
 export class ResearchStore extends Context.Tag("@baymax/ResearchStore")<

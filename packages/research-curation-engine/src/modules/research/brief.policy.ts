@@ -3,6 +3,10 @@ import type {
   ResearchPlan,
   ResearchRun,
 } from "@baymax/contracts/research-curation";
+import type {
+  ObjectivePlan,
+  SearchGroup,
+} from "@baymax/contracts/knowledge-opportunities";
 import type { LearnerContext } from "@baymax/contracts/user-preference-engine";
 
 export function validPlan(plan: ResearchPlan): boolean {
@@ -99,5 +103,68 @@ export function buildBrief(
     plan,
     planner: "deterministic",
     createdAt: at,
+  };
+}
+
+/** Every group is pinned to its original criterion IDs. The display question
+ * is bounded, but completion checks use the entire private group. */
+export function targetedBrief(
+  run: ResearchRun,
+  context: LearnerContext,
+  at: string,
+  objective: ObjectivePlan,
+  groups: readonly SearchGroup[],
+): ResearchBrief {
+  const base = buildBrief(run, context, at);
+  if (!groups.length) return base;
+  const criteria = objective.facets.flatMap((f) => f.criteria);
+  const parent = objective.clauses.map((c) => c.text).join("; ");
+  const specific = groups.map((g) => ({
+    id: g.id,
+    question:
+      criteria.find((c) => g.criterionIds.includes(c.id))?.requirement ??
+      "Find evidence for the pinned criterion",
+    query: g.primary,
+    dependsOn: g.dependsOn,
+  }));
+  // Preserve the 02 initial allowance as a bounded context control when a
+  // scoped session has only one or two groups. These context lookups are
+  // not additional learner promises, and never close a criterion by themselves.
+  const contextQuestions = base.plan.questions
+    .filter(
+      (q) =>
+        q.dependsOn.length === 0 && !specific.some((g) => g.query === q.query),
+    )
+    .slice(0, Math.max(1, 3 - specific.length));
+  return {
+    ...base,
+    objective: parent.length <= 1500 ? parent : base.objective,
+    targetConceptIds: [
+      ...new Set([
+        ...base.targetConceptIds,
+        ...objective.facets.flatMap((f) => f.targetConceptIds),
+      ]),
+    ],
+    plan: {
+      questions:
+        specific.length >= 3
+          ? [
+              ...specific.slice(0, 1),
+              ...contextQuestions,
+              ...specific.slice(1),
+            ].slice(0, 8)
+          : [...specific, ...contextQuestions],
+      completionCriteria:
+        objective.planningState === "needs-clarification"
+          ? [
+              "Provisional local discovery only; preserve unresolved learner scope.",
+            ]
+          : groups.map(
+              (g) =>
+                "Satisfy the original required criteria of " +
+                g.id +
+                " using admissible evidence; preserve missing answers.",
+            ),
+    },
   };
 }

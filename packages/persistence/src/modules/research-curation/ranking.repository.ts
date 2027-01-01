@@ -1,5 +1,10 @@
+import * as criterion from "./criterion-gaps.repository.ts";
+import type { CriterionAction } from "@baymax/contracts/research-curation";
 import * as objective from "./objective-binding.repository.ts";
-import type { ObjectivePlan } from "@baymax/contracts/knowledge-opportunities";
+import type {
+  ObjectivePlan,
+  SearchGroup,
+} from "@baymax/contracts/knowledge-opportunities";
 import * as investigated from "./investigated-versions.repository.ts";
 import type { InvestigatedVersion } from "@baymax/contracts/research-curation";
 import * as cycleStorage from "./orchestration.repository.ts";
@@ -145,6 +150,23 @@ export class PostgresResearchRepository implements ResearchRepository {
   runObjective(userId: string, runId: string) {
     return objective.runObjective(this.db, userId, runId);
   }
+  searchGroups(userId: string, runId: string) {
+    return criterion.searchGroups(this.db, userId, runId);
+  }
+  saveSearchGroups(
+    userId: string,
+    runId: string,
+    groups: readonly SearchGroup[],
+  ) {
+    return criterion.saveSearchGroups(this.db, userId, runId, groups);
+  }
+  criterionActions(userId: string, runId: string) {
+    return criterion.criterionActions(this.db, userId, runId);
+  }
+  saveCriterionAction(userId: string, runId: string, action: CriterionAction) {
+    return criterion.saveCriterionAction(this.db, userId, runId, action);
+  }
+
   async saveBatch(batch: RankingBatch, runs: ResearchRun[]) {
     const { decisions, ...metadata } = batch;
     await this.db.execute(

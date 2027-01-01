@@ -11,7 +11,7 @@ export const PersonalizedRequest = z
   .object({
     mode: z.literal("personalized"),
     maxMinutes: z.number().int().min(1).max(180).default(15),
-    maxQueries: z.number().int().min(1).max(20).default(10),
+    maxQueries: z.number().int().min(0).max(20).default(10),
     maxExternalQueries: z.number().int().min(0).max(5).default(0),
     useModel: z.boolean().default(false),
     externalProviders: z

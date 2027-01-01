@@ -33,6 +33,15 @@ export type CandidateDecision = {
     readonly score: number;
   };
   readonly vectorScore?: number;
+  readonly answerability?: {
+    readonly potential: number;
+    readonly subject: number;
+    readonly relation: number;
+    readonly requestedRole: number;
+    readonly levelFit: number;
+    readonly sourceFit: number;
+    readonly baseScore: number;
+  };
   readonly origin?: "search" | "memory" | "seed";
 };
 

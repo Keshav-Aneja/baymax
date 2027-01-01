@@ -35,6 +35,7 @@ const makeLearningPlanner = Effect.gen(function* () {
               await store.prerequisites(userId),
               at,
               candidate,
+              learningFeatures(treatment).targeted,
             );
             if (!candidate) return store.saveLearningPlan(planned);
             const snapshots = planned.intents.map((intent) =>

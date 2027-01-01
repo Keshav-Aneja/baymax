@@ -12,6 +12,7 @@ import {
 } from "./objective-identity.policy.ts";
 
 import { objectiveClauses, parseFacet } from "./objective-clause.policy.ts";
+import { facetMinutes } from "./objective-cost.policy.ts";
 import { objectiveConcepts } from "./objective-concepts.policy.ts";
 
 const policyVersion = "objective-plan-v2";
@@ -125,8 +126,7 @@ export function buildObjectivePlan(
   const sessionFacetIds: string[] = [];
   let minutes = intent.estimatedMinutes;
   for (const facet of facets) {
-    const cost =
-      (facet.role === "definition" || facet.role === "example" ? 2 : 3) + 1;
+    const cost = facetMinutes(facet.role);
     if (
       cost > minutes ||
       facet.clauseIds.every((id) => pending.has(id)) ||

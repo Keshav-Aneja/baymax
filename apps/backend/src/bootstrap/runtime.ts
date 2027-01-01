@@ -99,7 +99,9 @@ export function createRuntime(
       Layer.provide(discovery),
       Layer.provide(Layer.succeed(KnowledgeLearningTreatment, policy)),
     ),
-    Orchestration.layer,
+    Orchestration.layer.pipe(
+      Layer.provide(Layer.succeed(KnowledgeLearningTreatment, policy)),
+    ),
   ).pipe(
     Layer.provide(repositories),
     Layer.provideMerge(learnerReaderLayer),

@@ -17,6 +17,8 @@ import { vectorSchema } from "../modules/knowledge-opportunities/embedding.migra
 // Preserve existing immutable profile and document versions and all original keys.
 // JSON snapshots are JSONB; PostgreSQL owns constraints, indexes and vector storage.
 
+import { criterionGapsSchema } from "../modules/research-curation/criterion-gaps.migration.ts";
+
 const migrations = [
   { version: 1, sql: learnerSchema },
   { version: 2, sql: corpusSchema },
@@ -32,6 +34,7 @@ const migrations = [
   { version: 12, sql: gatewaySchema },
   { version: 13, sql: investigatedVersionsSchema },
   { version: 14, sql: objectivesSchema },
+  { version: 15, sql: criterionGapsSchema },
 ] as const;
 
 export async function migratePostgres(

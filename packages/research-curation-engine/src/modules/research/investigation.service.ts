@@ -13,7 +13,7 @@ import {
 } from "../../shared/treatment.service.ts";
 import { attempt, now } from "../../shared/operation.ts";
 import { reserveQuestionBatch } from "./question-reservation.handler.ts";
-import { buildBrief, validPlan } from "./brief.policy.ts";
+import { buildBrief, validPlan, targetedBrief } from "./brief.policy.ts";
 import { currentOpportunity } from "./investigation.policy.ts";
 import {
   conflict,
@@ -27,7 +27,7 @@ import {
 
 const makeInvestigation = Effect.gen(function* () {
   const treatment = yield* configuredTreatment;
-  const { uniqueSlots } = learningFeatures(treatment);
+  const { uniqueSlots, targeted } = learningFeatures(treatment);
   const repository = yield* ResearchStore,
     inputs = yield* ResearchInputs,
     planner = yield* ResearchPlanner,
@@ -85,6 +85,17 @@ const makeInvestigation = Effect.gen(function* () {
             );
             return yield* inspect(userId, runId);
           }
+          const objective = targeted
+            ? yield* attempt("research.bound-objective", () =>
+                repository.runObjective(userId, runId),
+              )
+            : undefined;
+          const groups =
+            targeted && objective
+              ? yield* attempt("research.bound-groups", () =>
+                  repository.searchGroups(userId, runId),
+                )
+              : [];
           let brief = initial.brief;
           if (!brief) {
             const planning = yield* attempt("research.planning", () =>
@@ -97,10 +108,19 @@ const makeInvestigation = Effect.gen(function* () {
                 ),
               ),
             );
-            brief = buildBrief(planning, input.context, checkAt);
+            brief =
+              objective && groups.length
+                ? targetedBrief(
+                    planning,
+                    input.context,
+                    checkAt,
+                    objective,
+                    groups,
+                  )
+                : buildBrief(planning, input.context, checkAt);
             // A charged but interrupted planner is never automatically reissued.
             const reserve =
-              request.useModel && planning.usage.maxTokens === 0
+              !targeted && request.useModel && planning.usage.maxTokens === 0
                 ? planner.reserve(brief, planning.budget)
                 : undefined;
             if (
@@ -144,7 +164,7 @@ const makeInvestigation = Effect.gen(function* () {
                 proposed._tag === "Right" && validPlan(proposed.right)
                   ? { ...brief, plan: proposed.right, planner: "model" }
                   : { ...brief, planner: "fallback" };
-            } else if (request.useModel)
+            } else if (request.useModel && !targeted)
               brief = { ...brief, planner: "fallback" };
             const finalBrief = brief;
             const at = yield* now;
@@ -196,8 +216,9 @@ const makeInvestigation = Effect.gen(function* () {
             }
             const outcomes = yield* Effect.forEach(
               pending,
-              (item) =>
-                retrieval
+              (item) => {
+                const group = groups.find((g) => g.id === item.question.id);
+                return retrieval
                   .retrieve(
                     userId,
                     context.context,
@@ -205,9 +226,17 @@ const makeInvestigation = Effect.gen(function* () {
                     item.question.query,
                     item.result.documentLimit,
                     undefined,
-                    uniqueSlots ? { returnPool: true } : undefined,
+                    uniqueSlots
+                      ? {
+                          returnPool: true,
+                          ...(group && objective
+                            ? { groupContext: { group, plan: objective } }
+                            : {}),
+                        }
+                      : undefined,
                   )
-                  .pipe(Effect.either),
+                  .pipe(Effect.either);
+              },
               { concurrency: 2 },
             );
             const finishedAt = yield* now;

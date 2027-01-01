@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { Context, Effect, Layer } from "effect";
+import { Context, Effect, Layer, Option } from "effect";
 import type {
   DiscoveryRun,
   DiscoveryRunRequest,
@@ -10,10 +10,17 @@ import { attempt, now } from "../../shared/operation.ts";
 import { OpportunityError } from "../../shared/errors.ts";
 import { emptyMetrics, evaluateDiscovery } from "./orchestration.policy.ts";
 import { monitorSources } from "./monitoring.handler.ts";
+import { learningFeatures } from "@baymax/contracts/learning-engine/treatment";
+import { KnowledgeLearningTreatment } from "../../ports/learning-treatment.ts";
 import { personalizedDiscovery } from "./personalized.handler.ts";
 
 const makeOrchestration = Effect.gen(function* () {
   const store = yield* KnowledgeStore;
+  const treatment = Option.getOrElse(
+    yield* Effect.serviceOption(KnowledgeLearningTreatment),
+    () => "legacy" as const,
+  );
+  const { targeted } = learningFeatures(treatment);
   return {
     run: (userId: string, input: DiscoveryRunRequest) =>
       Effect.gen(function* () {
@@ -39,7 +46,9 @@ const makeOrchestration = Effect.gen(function* () {
           const outcome =
             input.mode === "continuous"
               ? yield* Effect.either(monitorSources(userId, input, run))
-              : yield* Effect.either(personalizedDiscovery(userId, input, run));
+              : yield* Effect.either(
+                  personalizedDiscovery(userId, input, run, targeted),
+                );
           const finishedAt = yield* now;
           if (outcome._tag === "Left")
             run.errors.push({

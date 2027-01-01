@@ -37,6 +37,7 @@ export function identifyGaps(
   synthesis: CanonicalSynthesis,
   input: ResearchInput,
   at: string,
+  preserveBlockers = false,
 ): ResearchGap[] {
   const seeds: GapSeed[] = [];
   const target = relevanceTarget(run, brief, input.context.topics);
@@ -211,6 +212,8 @@ export function identifyGaps(
       blocking: false,
       retrievable: true,
     });
+  if (preserveBlockers && seeds.filter((s) => s.blocking).length > 40)
+    throw new Error("Blocking gap capacity exceeded");
   return seeds
     .map((seed, index): ResearchGap => ({
       ...seed,
@@ -226,7 +229,12 @@ export function identifyGaps(
       documentLimit: 0,
       updatedAt: at,
     }))
-    .sort((a, b) => b.priority - a.priority || a.id.localeCompare(b.id))
+    .sort(
+      (a, b) =>
+        (preserveBlockers ? Number(b.blocking) - Number(a.blocking) : 0) ||
+        b.priority - a.priority ||
+        a.id.localeCompare(b.id),
+    )
     .slice(0, 40);
 }
 export function resolveGap(

@@ -3,9 +3,19 @@ import type { LearnerContext } from "@baymax/contracts/user-preference-engine";
 import type {
   Document,
   KnowledgeOpportunity,
+  ObjectivePlan,
+  SearchGroup,
 } from "@baymax/contracts/knowledge-opportunities";
-import type { RetrievedDocument } from "@baymax/contracts/research-curation";
+import type {
+  InvestigatedVersion,
+  RetrievedDocument,
+} from "@baymax/contracts/research-curation";
 import type { ResearchError } from "../shared/errors.ts";
+export type GroupSearchContext = {
+  group: SearchGroup;
+  plan: ObjectivePlan;
+  priorVersions?: readonly InvestigatedVersion[];
+};
 export class ResearchRetrieval extends Context.Tag("@baymax/ResearchRetrieval")<
   ResearchRetrieval,
   {
@@ -26,7 +36,7 @@ export class ResearchRetrieval extends Context.Tag("@baymax/ResearchRetrieval")<
       query: string,
       limit: number,
       excludeDocumentIds?: readonly string[],
-      options?: { returnPool?: boolean },
+      options?: { returnPool?: boolean; groupContext?: GroupSearchContext },
     ): Effect.Effect<RetrievedDocument[], ResearchError>;
   }
 >() {}

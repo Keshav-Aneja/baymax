@@ -21,6 +21,14 @@ import {
 } from "../../ports/repository.ts";
 import { LearnerReader } from "../../ports/learner-context.ts";
 import { Discovery } from "../discovery/discovery.service.ts";
+import { planSearchGroups } from "../discovery/query-plan.policy.ts";
+import { normalizeSearch } from "../discovery/query-terms.policy.ts";
+import {
+  potentialCovered,
+  candidateReference,
+  selectTargetedCandidates,
+  type TargetedCandidate,
+} from "./targeted-candidates.policy.ts";
 import { OpportunityError } from "../../shared/errors.ts";
 import { attempt, now } from "../../shared/operation.ts";
 import {
@@ -115,6 +123,14 @@ const makeOpportunityBank = Effect.gen(function* () {
               message: "Regenerate the plan for the current learner profile",
             }),
           );
+        const objectivePlans = features.targeted
+          ? yield* attempt("opportunities.objectives", () =>
+              store.objectivePlans(
+                userId,
+                plan.intents.map((i) => i.id),
+              ),
+            )
+          : [];
         const records: KnowledgeOpportunity[] = [];
         let queries = 0;
         for (const [index, intent] of plan.intents.entries()) {
@@ -123,6 +139,15 @@ const makeOpportunityBank = Effect.gen(function* () {
             !allowedTopics(context, intent.topicIds)
           )
             continue;
+          const remainingIntents = features.targeted
+            ? plan.intents
+                .slice(index + 1)
+                .filter(
+                  (i) =>
+                    (!options?.intentIds || options.intentIds.has(i.id)) &&
+                    allowedTopics(context, i.topicIds),
+                ).length
+            : 0;
           let candidates: CandidateDocument[] = [];
           if (queries < input.maxQueries) {
             const hits = yield* searchCandidates(userId, context, {
@@ -147,7 +172,7 @@ const makeOpportunityBank = Effect.gen(function* () {
             !candidates.length &&
             alternate &&
             alternate !== intent.query &&
-            queries < input.maxQueries
+            queries + remainingIntents < input.maxQueries
           ) {
             const hits = yield* searchCandidates(userId, context, {
               query: alternate,
@@ -165,6 +190,71 @@ const makeOpportunityBank = Effect.gen(function* () {
                 features.knowledgeEvidence,
               ),
             );
+          }
+          const objective = objectivePlans.find(
+            (p) => p.intentId === intent.id,
+          );
+          if (objective && queries + remainingIntents < input.maxQueries) {
+            const groups = planSearchGroups(objective, context);
+            const hydrate = (refs: readonly CandidateDocument[]) =>
+              attempt("opportunities.targeted-current-versions", async () => {
+                const pool: TargetedCandidate[] = [];
+                for (const ref of refs) {
+                  const document = await currentDocument(
+                    store,
+                    userId,
+                    ref.documentId,
+                  );
+                  if (document?.version === ref.documentVersion)
+                    pool.push({ ...ref, document });
+                }
+                return pool;
+              });
+            let pool = yield* hydrate(candidates);
+            const attempted = new Set([
+              normalizeSearch(intent.query),
+              ...(alternate ? [normalizeSearch(alternate)] : []),
+            ]);
+            for (const group of groups) {
+              if (queries + remainingIntents >= input.maxQueries) break;
+              if (potentialCovered(pool, group, objective, context)) continue;
+              const query = [group.primary, group.alternate].find(
+                (q) => q && !attempted.has(normalizeSearch(q)),
+              );
+              if (!query) continue;
+              attempted.add(normalizeSearch(query));
+              const hits = yield* searchCandidates(userId, context, {
+                query,
+                limit: Math.min(50, input.maxCandidatesPerIntent * 5),
+              });
+              queries++;
+              const extra = yield* attempt("opportunities.qualify-group", () =>
+                qualifyMatches(
+                  store,
+                  context,
+                  hits,
+                  intent.topicIds,
+                  input.maxCandidatesPerIntent,
+                  observe,
+                  features.knowledgeEvidence,
+                ),
+              );
+              pool = [...pool, ...(yield* hydrate(extra))];
+            }
+            if (groups.length && features.answerability)
+              candidates = selectTargetedCandidates(
+                pool,
+                groups,
+                objective,
+                context,
+                input.maxCandidatesPerIntent,
+              );
+            else if (groups.length)
+              candidates = [
+                ...new Map(
+                  pool.map((ref) => [ref.documentId, candidateReference(ref)]),
+                ).values(),
+              ].slice(0, input.maxCandidatesPerIntent);
           }
           records.push(fromIntent(context, intent, candidates, at, index));
         }

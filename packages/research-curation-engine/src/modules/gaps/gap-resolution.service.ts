@@ -4,16 +4,11 @@ import type {
   GapReport,
   GapResolutionRequest,
   ResearchGap,
-  ResearchRun,
 } from "@baymax/contracts/research-curation";
-import {
-  ResearchStore,
-  type ResearchRepository,
-} from "../../ports/repository.ts";
+import { ResearchStore } from "../../ports/repository.ts";
 import { ResearchInputs } from "../../ports/research-input.ts";
 import { ResearchRetrieval } from "../../ports/research-retrieval.ts";
 import { learningFeatures } from "@baymax/contracts/learning-engine/treatment";
-import { retrievedVersion } from "../research/document-allocation.policy.ts";
 import {
   configuredTreatment,
   requireTreatment,
@@ -29,27 +24,20 @@ import { evidenceCurrent } from "../evidence/freshness.service.ts";
 import { extractPassages } from "../evidence/passages.policy.ts";
 import { extractClaims } from "../evidence/extraction.policy.ts";
 import { buildEvidence } from "../evidence/evidence-build.policy.ts";
-import { identifyGaps, resolveGap, makeGapReport } from "./gap.policy.ts";
+import {
+  initialCriterionGaps,
+  criterionFor,
+  criterionEvidence,
+} from "./criterion-repair.policy.ts";
+import { gradeCoverage } from "../curation/coverage.policy.ts";
+import { identifyGaps, makeGapReport } from "./gap.policy.ts";
+import { guardGapRun } from "./gap-state.service.ts";
+import { reserveGap } from "./gap-reservation.handler.ts";
+import { checkpointGap } from "./gap-settlement.handler.ts";
 
-async function guard(
-  store: ResearchRepository,
-  userId: string,
-  runId: string,
-  leaseId: string,
-  at: string,
-) {
-  const run = await store.findRun(userId, runId);
-  if (!run) throw missing();
-  if (
-    run.status !== "checking_gaps" ||
-    !(await store.ownsLease(userId, runId, leaseId, at))
-  )
-    throw conflict("Gap resolution stopped or lease expired");
-  return run;
-}
 const makeGapResolution = Effect.gen(function* () {
   const treatment = yield* configuredTreatment;
-  const { uniqueSlots } = learningFeatures(treatment);
+  const { uniqueSlots, criterionRepair } = learningFeatures(treatment);
   const repository = yield* ResearchStore,
     inputs = yield* ResearchInputs,
     retrieval = yield* ResearchRetrieval;
@@ -99,7 +87,7 @@ const makeGapResolution = Effect.gen(function* () {
               repository.transaction(async (store) =>
                 move(
                   store,
-                  await guard(store, userId, runId, leaseId, at),
+                  await guardGapRun(store, userId, runId, leaseId, at),
                   "blocked",
                   at,
                 ),
@@ -131,6 +119,20 @@ const makeGapResolution = Effect.gen(function* () {
                 return yield* Effect.fail(
                   conflict("Research inputs incomplete"),
                 );
+              const objective = criterionRepair
+                ? yield* attempt("gaps.bound-objective", () =>
+                    repository.runObjective(userId, runId),
+                  )
+                : undefined;
+              const groups = objective
+                ? yield* attempt("gaps.bound-groups", () =>
+                    repository.searchGroups(userId, runId),
+                  )
+                : [];
+              const repairPlan =
+                objective?.planningState === "assessable" && groups.length
+                  ? objective
+                  : undefined;
               const initial = yield* inputs.read(userId);
               const fresh = yield* evidenceCurrent(
                 userId,
@@ -142,9 +144,9 @@ const makeGapResolution = Effect.gen(function* () {
               const at = yield* now;
               yield* attempt("gaps.detect", () =>
                 repository.transaction(async (store) => {
-                  await guard(store, userId, runId, leaseId, at);
-                  if (!(await store.gaps(userId, runId)).length)
-                    for (const gap of identifyGaps(
+                  await guardGapRun(store, userId, runId, leaseId, at);
+                  if (!(await store.gaps(userId, runId)).length) {
+                    const ordinary = identifyGaps(
                       run,
                       brief,
                       results,
@@ -152,96 +154,69 @@ const makeGapResolution = Effect.gen(function* () {
                       synthesis,
                       initial,
                       at,
-                    ))
+                      Boolean(repairPlan),
+                    );
+                    const specific = repairPlan
+                      ? initialCriterionGaps(
+                          run,
+                          repairPlan,
+                          groups,
+                          evidence,
+                          initial.context,
+                          at,
+                        )
+                      : [];
+                    const ordered = repairPlan
+                      ? [
+                          ...ordinary.filter((g) => g.blocking),
+                          ...specific,
+                          ...ordinary.filter((g) => !g.blocking),
+                        ]
+                      : ordinary;
+                    for (const gap of ordered.slice(0, 40))
                       await store.saveGap(gap);
+                  }
                 }),
               );
               let stop: GapReport["stopReason"] =
                 request.maxFollowups === 0
                   ? "bounded-research-limit"
                   : "no-high-value-resolvable-gaps";
+              let stopDetail: string | undefined;
               for (let index = 0; index < request.maxFollowups; index++) {
                 const context = yield* inputs.read(userId);
                 if (!currentOpportunity(context, run)) return yield* block();
                 const checkedAt = yield* now;
                 const reservation = yield* attempt("gaps.reserve", () =>
-                  repository.transaction(async (store) => {
-                    const current = await guard(
-                      store,
+                  repository.transaction((store) =>
+                    reserveGap(store, {
                       userId,
                       runId,
                       leaseId,
                       checkedAt,
-                    );
-                    const gaps = await store.gaps(userId, runId);
-                    const next =
-                      gaps.find((gap) => gap.status === "investigating") ??
-                      gaps.find(
-                        (gap) =>
-                          gap.status === "open" &&
-                          gap.retrievable &&
-                          gap.priority >= request.minimumPriority,
-                      );
-                    if (!next) return { kind: "none" as const };
-                    if (next.status === "investigating")
-                      return {
-                        kind: "reserved" as const,
-                        gap: next,
-                        current,
-                        gaps,
-                      };
-                    const attempted = gaps.filter(
-                      (item) => item.documentLimit > 0,
-                    ).length;
-                    const perRepair = uniqueSlots
-                      ? current.depth === "deep"
-                        ? attempted === 0
-                          ? 2
-                          : 1
-                        : 2
-                      : 3;
-                    const limit = Math.min(
-                      perRepair,
-                      current.budget.maxDocuments - current.usage.maxDocuments,
-                    );
-                    if (
-                      limit <= 0 ||
-                      current.usage.maxIterations >=
-                        current.budget.maxIterations
-                    )
-                      return { kind: "budget" as const };
-                    const reserved: ResearchGap = {
-                      ...next,
-                      status: "investigating",
-                      documentLimit: limit,
-                      updatedAt: checkedAt,
-                    };
-                    await store.saveGap(reserved);
-                    const updated: ResearchRun = {
-                      ...current,
-                      usage: {
-                        ...current.usage,
-                        maxDocuments: current.usage.maxDocuments + limit,
-                        maxIterations: current.usage.maxIterations + 1,
-                      },
-                      updatedAt: checkedAt,
-                    };
-                    if (!(await store.updateRun(updated, current.status)))
-                      throw conflict("Run changed");
-                    return {
-                      kind: "reserved" as const,
-                      gap: reserved,
-                      current: updated,
-                      gaps,
-                    };
-                  }),
+                      request,
+                      uniqueSlots,
+                      repairPlan,
+                      groups,
+                      evidence,
+                      context: context.context,
+                    }),
+                  ),
                 );
-                if (reservation.kind === "none") break;
+                if (reservation.kind === "none") {
+                  stopDetail =
+                    "detail" in reservation ? reservation.detail : undefined;
+                  break;
+                }
+                if (reservation.kind === "cap") {
+                  stop = "bounded-research-limit";
+                  break;
+                }
                 if (reservation.kind === "budget") {
                   stop = "research-budget-exhausted";
                   break;
                 }
-                const { gap, current, gaps } = reservation;
+                const { gap, current, gaps, action } = reservation;
                 const chargedVersions = uniqueSlots
                   ? yield* attempt("gaps.investigated", () =>
                       repository.investigatedVersions(userId, runId),
@@ -256,6 +231,16 @@ const makeGapResolution = Effect.gen(function* () {
                     ].map((p) => p.documentId),
                   ),
                 ];
+                const group =
+                  action && groups.find((g) => g.id === action.groupId);
+                const required =
+                  repairPlan && action
+                    ? criterionFor(repairPlan, action.criterionId)
+                    : undefined;
+                if (action && (!group || !required || !repairPlan))
+                  return yield* Effect.fail(
+                    conflict("Reserved criterion action lost its pinned scope"),
+                  );
                 const result = yield* Effect.either(
                   retrieval.retrieve(
                     userId,
@@ -264,6 +249,15 @@ const makeGapResolution = Effect.gen(function* () {
                     gap.query,
                     gap.documentLimit,
                     exclude,
+                    group && repairPlan
+                      ? {
+                          groupContext: {
+                            group,
+                            plan: repairPlan,
+                            priorVersions: chargedVersions,
+                          },
+                        }
+                      : undefined,
                   ),
                 );
                 const docs =
@@ -279,7 +273,16 @@ const makeGapResolution = Effect.gen(function* () {
                   passages,
                   extractClaims(passages),
                   "deterministic",
-                  [],
+                  required?.facet.confirmedPrerequisiteConceptIds ??
+                    (repairPlan
+                      ? initial.prerequisites
+                          .filter((p) =>
+                            run.opportunity.topicIds.includes(
+                              p.targetConceptId,
+                            ),
+                          )
+                          .map((p) => p.prerequisiteConceptId)
+                      : []),
                   finishedAt,
                 );
                 const bundle = { ...supplemental, runId };
@@ -289,61 +292,30 @@ const makeGapResolution = Effect.gen(function* () {
                   bundle,
                 ).pipe(Effect.provideService(ResearchRetrieval, retrieval));
                 if (!freshFollowup) return yield* block();
-                const resolved = resolveGap(
-                  gap,
-                  evidence,
-                  bundle,
-                  finishedAt,
-                  docs,
-                );
+                if (repairPlan) {
+                  const latestContext = yield* inputs.read(userId);
+                  if (!currentOpportunity(latestContext, run))
+                    return yield* block();
+                }
                 yield* attempt("gaps.checkpoint", () =>
-                  repository.transaction(async (store) => {
-                    const active = await guard(
-                      store,
+                  repository.transaction((store) =>
+                    checkpointGap(store, {
                       userId,
                       runId,
                       leaseId,
                       finishedAt,
-                    );
-                    await store.saveGap(
-                      result._tag === "Left"
-                        ? {
-                            ...resolved,
-                            status: "unresolvable",
-                            resolution:
-                              "Follow-up retrieval failed; uncertainty retained",
-                          }
-                        : resolved,
-                    );
-                    let charged = docs.length;
-                    if (uniqueSlots) {
-                      charged = 0;
-                      for (const doc of docs)
-                        if (
-                          await store.recordInvestigatedVersion(
-                            userId,
-                            runId,
-                            retrievedVersion(doc),
-                          )
-                        )
-                          charged++;
-                    }
-                    const next = {
-                      ...active,
-                      usage: {
-                        ...active.usage,
-                        maxDocuments: Math.max(
-                          0,
-                          active.usage.maxDocuments -
-                            gap.documentLimit +
-                            charged,
-                        ),
-                      },
-                      updatedAt: finishedAt,
-                    };
-                    if (!(await store.updateRun(next, active.status)))
-                      throw conflict("Run changed");
-                  }),
+                      uniqueSlots,
+                      docs,
+                      gap,
+                      action,
+                      criterion: required?.criterion,
+                      evidence,
+                      gaps,
+                      bundle,
+                      retrievalFailed: result._tag === "Left",
+                      criterionAware: Boolean(repairPlan),
+                    }),
+                  ),
                 );
                 if (index === request.maxFollowups - 1)
                   stop = "bounded-research-limit";
@@ -376,7 +348,7 @@ const makeGapResolution = Effect.gen(function* () {
                 return yield* block();
               return yield* attempt("gaps.commit", () =>
                 repository.transaction(async (store) => {
-                  const current = await guard(
+                  const current = await guardGapRun(
                     store,
                     userId,
                     runId,
@@ -384,6 +356,24 @@ const makeGapResolution = Effect.gen(function* () {
                     finishedAt,
                   );
                   const remaining = await store.gaps(userId, runId);
+                  const coverage = repairPlan
+                    ? gradeCoverage(
+                        repairPlan,
+                        criterionEvidence(evidence, remaining),
+                        undefined,
+                      )
+                    : undefined;
+                  const promisedSupported =
+                    !repairPlan ||
+                    Boolean(
+                      repairPlan.sessionFacetIds.length &&
+                      repairPlan.sessionFacetIds.every(
+                        (id) =>
+                          coverage?.facets.find((f) => f.facetId === id)
+                            ?.state === "supported",
+                      ),
+                    );
+
                   const finalized = remaining.map((gap): ResearchGap => {
                     if (gap.status !== "open" && gap.status !== "investigating")
                       return gap;
@@ -403,11 +393,14 @@ const makeGapResolution = Effect.gen(function* () {
                     return {
                       ...gap,
                       status: "deferred",
-                      resolution: stop,
+                      resolution: stopDetail ?? stop,
                       updatedAt: finishedAt,
                     };
                   });
-                  if (finalized.every((gap) => gap.status === "resolved"))
+                  if (
+                    promisedSupported &&
+                    finalized.every((gap) => gap.status === "resolved")
+                  )
                     stop = "complete";
                   const report = makeGapReport(
                     current,

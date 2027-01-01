@@ -43,6 +43,18 @@ const entry = z
       .strict()
       .optional(),
     vectorScore: probability.optional(),
+    answerability: z
+      .object({
+        potential: probability,
+        subject: probability,
+        relation: probability,
+        requestedRole: probability,
+        levelFit: probability,
+        sourceFit: probability,
+        baseScore: probability,
+      })
+      .strict()
+      .optional(),
     origin: z.enum(["search", "memory", "seed"]).optional(),
   })
   .strict();

@@ -8,3 +8,4 @@ export * from "./orchestration";
 export * from "./research-gateway";
 
 export * from "./objectives";
+export * from "./search-groups";

@@ -29,7 +29,8 @@
     "./learning-treatment": "./src/ports/learning-treatment.ts",
     "./policies/document-allocation": "./src/modules/research/document-allocation.policy.ts",
     "./policies/criterion-support": "./src/modules/evidence/criterion-support.policy.ts",
-    "./policies/coverage": "./src/modules/curation/coverage.policy.ts"
+    "./policies/coverage": "./src/modules/curation/coverage.policy.ts",
+    "./policies/criterion-repair": "./src/modules/gaps/criterion-repair.policy.ts"
   },
   "scripts": {
     "build": "tsc --noEmit",

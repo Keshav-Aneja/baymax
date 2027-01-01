@@ -15,7 +15,10 @@ import {
   Discovery,
   Sources,
 } from "@baymax/knowledge-opportunity-engine/services";
-import { ResearchRetrieval } from "@baymax/research-curation-engine/retrieval";
+import {
+  ResearchRetrieval,
+  type GroupSearchContext,
+} from "@baymax/research-curation-engine/retrieval";
 import { ResearchError } from "@baymax/research-curation-engine/errors";
 import type { LearnerContext } from "@baymax/contracts/user-preference-engine";
 import type { KnowledgeOpportunity } from "@baymax/contracts/knowledge-opportunities";
@@ -71,7 +74,7 @@ export const researchRetrievalLayer = Layer.effect(
         query: string,
         limit: number,
         excludeDocumentIds?: readonly string[],
-        options?: { returnPool?: boolean },
+        options?: { returnPool?: boolean; groupContext?: GroupSearchContext },
       ) =>
         Effect.gen(function* () {
           const matches = features.researchEvidence
@@ -132,6 +135,9 @@ export const researchRetrievalLayer = Layer.effect(
               features.stableSelection,
               options?.returnPool === true,
               observe,
+              options?.groupContext,
+              features.answerability,
+              features.diversity,
             );
           const decisions: CandidateDecision[] = [];
           const record = (

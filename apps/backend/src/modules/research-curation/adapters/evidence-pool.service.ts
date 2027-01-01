@@ -1,4 +1,9 @@
 import { Effect } from "effect";
+import {
+  answerability,
+  rankForGroup,
+} from "@baymax/knowledge-opportunity-engine/policies/answerability";
+import type { GroupSearchContext } from "@baymax/research-curation-engine/retrieval";
 import type { LearnerContext } from "@baymax/contracts/user-preference-engine";
 import type { KnowledgeOpportunity } from "@baymax/contracts/knowledge-opportunities";
 import type { RetrievedDocument } from "@baymax/contracts/research-curation";
@@ -28,6 +33,9 @@ export function evidencePool(
   stable: boolean,
   returnPool: boolean,
   observe?: DecisionObserver,
+  groupContext?: GroupSearchContext,
+  scoreGroup = false,
+  diverse = false,
 ) {
   return Effect.gen(function* () {
     const maxPool = Math.min(100, 5 * limit + excluded.length);
@@ -36,6 +44,11 @@ export function evidencePool(
       context,
       { query, limit: maxPool },
       stable,
+    );
+    const excludedKeys = new Set(
+      groupContext?.priorVersions?.map(
+        (v) => v.documentId + ":" + v.documentVersion,
+      ) ?? [],
     );
     const proposals = new Map<
       string,
@@ -48,6 +61,7 @@ export function evidencePool(
     ) => {
       if (
         excluded.includes(item.document.id) ||
+        excludedKeys.has(key(item)) ||
         classifyEvidence(item.document, item.sourceIds, true).kind !==
           "candidate"
       ) {
@@ -61,9 +75,10 @@ export function evidencePool(
             hasDescription: Boolean(item.document.content.description),
             score: item.score,
             origin,
-            reason: excluded.includes(item.document.id)
-              ? "previously-retrieved"
-              : "evidence-ineligible",
+            reason:
+              excluded.includes(item.document.id) || excludedKeys.has(key(item))
+                ? "previously-retrieved"
+                : "evidence-ineligible",
           });
         return;
       }
@@ -96,27 +111,79 @@ export function evidencePool(
       );
       if (current) admit({ ...current, score: ref.score }, "seed");
     }
-    const ranked = [...proposals.values()].sort(
+    const baseRanked = [...proposals.values()].sort(
       (a, b) =>
         b.item.score - a.item.score ||
         (stable
           ? stableDocumentCompare(a.item.document, b.item.document)
           : compareId(a.item, b.item)),
     );
+    const computed =
+      scoreGroup && groupContext
+        ? rankForGroup(
+            baseRanked.map((p) => p.item),
+            groupContext.group,
+            groupContext.plan,
+            context,
+            diverse,
+            opportunity.topicIds,
+          )
+        : undefined;
+    const ranked = computed
+      ? computed.flatMap((row) => {
+          const proposal = proposals.get(key(row.item));
+          return proposal ? [proposal] : [];
+        })
+      : baseRanked;
+    const numericTrace = (item: RetrievedDocument) => {
+      if (!scoreGroup || !groupContext) return {};
+      const scored = answerability(
+        item.document,
+        item.score,
+        groupContext.group,
+        groupContext.plan,
+        context,
+        opportunity.topicIds,
+      );
+      return {
+        answerability: {
+          ...scored.features,
+          potential: Math.min(1, scored.potential),
+        },
+      };
+    };
     const cap = returnPool ? maxPool : limit;
     if (observe) {
       for (const [i, { item, origin }] of ranked.entries())
         decisions.push({
           documentId: item.document.id,
           version: item.document.version,
-          inputRank: i + 1,
+          inputRank: baseRanked.findIndex((p) => key(p.item) === key(item)) + 1,
           outputRank: i < cap ? i + 1 : null,
           discoveryOnly: item.document.content.discoveryOnly === true,
           hasDescription: Boolean(item.document.content.description),
           score: item.score,
+          ...numericTrace(item),
           origin,
           reason: i < cap ? "selected" : "rank-cutoff",
         });
+      if (computed) {
+        const selectedKeys = new Set(ranked.map((p) => key(p.item)));
+        for (const [index, p] of baseRanked.entries())
+          if (!selectedKeys.has(key(p.item)))
+            decisions.push({
+              documentId: p.item.document.id,
+              version: p.item.document.version,
+              inputRank: index + 1,
+              outputRank: null,
+              discoveryOnly: p.item.document.content.discoveryOnly === true,
+              hasDescription: Boolean(p.item.document.content.description),
+              score: p.item.score,
+              ...numericTrace(p.item),
+              origin: p.origin,
+              reason: "topic-mismatch",
+            });
+      }
       observe({
         stage: returnPool ? "research-pool" : "research-retrieval",
         limit: cap,
