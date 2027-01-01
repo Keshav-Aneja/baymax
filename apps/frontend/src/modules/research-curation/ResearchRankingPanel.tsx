@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { LearningMode } from "@baymax/contracts/knowledge-opportunities";
 import type {
+  CanonicalSynthesis,
   EvidenceBundle,
   Investigation,
   RankingBatch,
@@ -10,10 +11,12 @@ import {
   validateRankingResult,
   validateInvestigation,
   validateEvidenceBundle,
+  validateSynthesis,
   validateRankingBatches,
   validateResearchRuns,
 } from "./services/ranking.validators";
 
+import SynthesisView from "./SynthesisView";
 import EvidenceView from "./EvidenceView";
 import InvestigationView from "./InvestigationView";
 export default function ResearchRankingPanel({
@@ -23,6 +26,7 @@ export default function ResearchRankingPanel({
 }) {
   const [mode, setMode] = useState<LearningMode>("mastery");
   const [batch, setBatch] = useState<RankingBatch>();
+  const [synthesis, setSynthesis] = useState<CanonicalSynthesis | null>(null);
   const [evidence, setEvidence] = useState<EvidenceBundle | null>(null);
   const [investigation, setInvestigation] = useState<Investigation>();
   const [runs, setRuns] = useState<ResearchRun[]>([]);
@@ -209,6 +213,43 @@ export default function ResearchRankingPanel({
             >
               Inspect evidence
             </button>
+            {record.status === "synthesizing" && (
+              <button
+                disabled={busy}
+                onClick={() =>
+                  void run(async () => {
+                    setSynthesis(
+                      validateSynthesis(
+                        await request(
+                          "/research/runs/" + record.id + "/synthesis",
+                          { useModel: false },
+                        ),
+                      ),
+                    );
+                    await refresh();
+                  })
+                }
+              >
+                Build synthesis
+              </button>
+            )}
+            <button
+              className="quiet"
+              disabled={busy}
+              onClick={() =>
+                void run(async () =>
+                  setSynthesis(
+                    validateSynthesis(
+                      await request(
+                        "/research/runs/" + record.id + "/synthesis",
+                      ),
+                    ),
+                  ),
+                )
+              }
+            >
+              Inspect synthesis
+            </button>
             {[
               "pending",
               "planning",
@@ -216,6 +257,7 @@ export default function ResearchRankingPanel({
               "analyzing",
               "verifying",
               "synthesizing",
+              "checking_gaps",
             ].includes(record.status) && (
               <button
                 disabled={busy}
@@ -237,6 +279,7 @@ export default function ResearchRankingPanel({
       </ul>
       {investigation && <InvestigationView investigation={investigation} />}
       {evidence && <EvidenceView bundle={evidence} />}
+      {synthesis && <SynthesisView synthesis={synthesis} />}
     </section>
   );
 }

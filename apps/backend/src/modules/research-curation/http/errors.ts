@@ -5,6 +5,7 @@ import type {
   ResearchRuns,
   InvestigationEngine,
   EvidenceEngine,
+  SynthesisEngine,
 } from "@baymax/research-curation-engine/services";
 import type { AppRuntime } from "../../../bootstrap/runtime.ts";
 export const researchStatus: Record<ResearchError["kind"], number> = {
@@ -18,7 +19,11 @@ export async function runResearch<A>(
   effect: Effect.Effect<
     A,
     ResearchError,
-    CandidateRanking | ResearchRuns | InvestigationEngine | EvidenceEngine
+    | CandidateRanking
+    | ResearchRuns
+    | InvestigationEngine
+    | EvidenceEngine
+    | SynthesisEngine
   >,
 ): Promise<A> {
   const result = await runtime.runPromise(Effect.either(effect));

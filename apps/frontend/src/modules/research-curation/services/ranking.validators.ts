@@ -1,4 +1,5 @@
 import {
+  CanonicalSynthesis,
   EvidenceBundle,
   Investigation,
   RankingBatch,
@@ -17,3 +18,6 @@ export const validateInvestigation = (data: unknown) =>
 
 export const validateEvidenceBundle = (data: unknown) =>
   EvidenceBundle.nullable().parse(data);
+
+export const validateSynthesis = (data: unknown) =>
+  CanonicalSynthesis.nullable().parse(data);

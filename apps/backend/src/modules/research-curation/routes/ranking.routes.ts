@@ -5,12 +5,14 @@ import {
   ResearchRuns,
   InvestigationEngine,
   EvidenceEngine,
+  SynthesisEngine,
 } from "@baymax/research-curation-engine/services";
 import {
   validateRankRequest,
   validateRunParams,
   validateInvestigation,
   validateEvidence,
+  validateSynthesis,
 } from "../http/request.validators.ts";
 import { runResearch } from "../http/errors.ts";
 import type { AppRuntime } from "../../../bootstrap/runtime.ts";
@@ -94,6 +96,25 @@ export function registerResearchRanking(
       runtime,
       Effect.flatMap(EvidenceEngine, (service) =>
         service.evaluate(userId, id, input),
+      ),
+    );
+  });
+  app.get(base + "/runs/:id/synthesis", (req) => {
+    auth.actor(req);
+    const { id } = validateRunParams(req.params);
+    return runResearch(
+      runtime,
+      Effect.flatMap(SynthesisEngine, (service) => service.inspect(userId, id)),
+    );
+  });
+  app.post(base + "/runs/:id/synthesis", (req) => {
+    auth.owner(req);
+    const { id } = validateRunParams(req.params);
+    const input = validateSynthesis(req.body);
+    return runResearch(
+      runtime,
+      Effect.flatMap(SynthesisEngine, (service) =>
+        service.build(userId, id, input),
       ),
     );
   });

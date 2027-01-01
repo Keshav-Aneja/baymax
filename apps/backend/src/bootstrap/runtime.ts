@@ -15,7 +15,10 @@ import {
   ResearchRuns,
   InvestigationEngine,
   EvidenceEngine,
+  SynthesisEngine,
 } from "@baymax/research-curation-engine/services";
+import { synthesisAdvisorLayer } from "../modules/research-curation/adapters/synthesis-advisor.service.ts";
+import { noSynthesisAdvisor } from "@baymax/research-curation-engine/synthesis-advisor";
 import { claimExtractorLayer } from "../modules/research-curation/adapters/claim-extractor.service.ts";
 import { noClaimExtractor } from "@baymax/research-curation-engine/extractor";
 import { researchRetrievalLayer } from "../modules/research-curation/adapters/research-retrieval.service.ts";
@@ -77,10 +80,18 @@ export function createRuntime(
     ResearchRuns.layer,
     InvestigationEngine.layer,
     EvidenceEngine.layer,
+    SynthesisEngine.layer,
   ).pipe(
     Layer.provide(repositories),
     Layer.provide(researchInputLayer),
     Layer.provide(researchRetrievalLayer),
+    Layer.provide(
+      agent && model?.researchPricing
+        ? synthesisAdvisorLayer(model.researchPricing).pipe(
+            Layer.provide(agent),
+          )
+        : noSynthesisAdvisor,
+    ),
     Layer.provide(
       agent && model?.researchPricing
         ? claimExtractorLayer(model.researchPricing).pipe(Layer.provide(agent))

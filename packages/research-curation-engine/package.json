@@ -17,7 +17,10 @@
     "./extractor": "./src/ports/claim-extractor.ts",
     "./policies/evidence": "./src/modules/evidence/evidence-build.policy.ts",
     "./policies/passages": "./src/modules/evidence/passages.policy.ts",
-    "./policies/extraction": "./src/modules/evidence/extraction.policy.ts"
+    "./policies/extraction": "./src/modules/evidence/extraction.policy.ts",
+    "./synthesis-advisor": "./src/ports/synthesis-advisor.ts",
+    "./policies/synthesis": "./src/modules/synthesis/synthesis.policy.ts",
+    "./policies/alignment": "./src/modules/synthesis/alignment.policy.ts"
   },
   "scripts": {
     "build": "tsc --noEmit",

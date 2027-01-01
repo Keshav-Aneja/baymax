@@ -1,3 +1,5 @@
+import * as synthesis from "./synthesis.repository.ts";
+import type { CanonicalSynthesis } from "@baymax/contracts/research-curation";
 import * as evidence from "./evidence.repository.ts";
 import type { EvidenceBundle } from "@baymax/contracts/research-curation";
 import * as investigation from "./investigation.repository.ts";
@@ -207,5 +209,14 @@ export class PostgresResearchRepository implements ResearchRepository {
   }
   saveEvidenceBundle(bundle: EvidenceBundle) {
     return evidence.saveEvidenceBundle(this.db, bundle);
+  }
+  synthesis(userId: string, runId: string) {
+    return synthesis.synthesis(this.db, userId, runId);
+  }
+  saveSynthesis(artifact: CanonicalSynthesis) {
+    return synthesis.saveSynthesis(this.db, artifact);
+  }
+  claimSynthesisModel(userId: string, runId: string) {
+    return synthesis.claimSynthesisModel(this.db, userId, runId);
   }
 }

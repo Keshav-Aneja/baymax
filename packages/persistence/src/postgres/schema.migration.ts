@@ -1,3 +1,4 @@
+import { synthesisSchema } from "../modules/research-curation/synthesis.migration.ts";
 import { evidenceSchema } from "../modules/research-curation/evidence.migration.ts";
 import { investigationSchema } from "../modules/research-curation/investigation.migration.ts";
 import { researchSchema } from "../modules/research-curation/ranking.migration.ts";
@@ -16,6 +17,7 @@ const migrations = [
   { version: 4, sql: researchSchema },
   { version: 5, sql: investigationSchema },
   { version: 6, sql: evidenceSchema },
+  { version: 7, sql: synthesisSchema },
 ] as const;
 
 export async function migratePostgres(

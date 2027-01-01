@@ -3,6 +3,7 @@ import { Id } from "@baymax/contracts/user-preference-engine";
 import {
   InvestigationRequest,
   EvidenceRequest,
+  SynthesisRequest,
   RankRequest,
 } from "@baymax/contracts/research-curation";
 export const validateRankRequest = (input: unknown) => RankRequest.parse(input);
@@ -14,3 +15,6 @@ export const validateInvestigation = (input: unknown) =>
 
 export const validateEvidence = (input: unknown) =>
   EvidenceRequest.parse(input);
+
+export const validateSynthesis = (input: unknown) =>
+  SynthesisRequest.parse(input);

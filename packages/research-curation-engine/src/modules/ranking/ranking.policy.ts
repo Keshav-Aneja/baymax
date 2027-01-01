@@ -251,6 +251,12 @@ function aggregate(scores: ComponentScores, policy: RankingWeights) {
       )
     : 0;
 }
+export function aggregateRankingScores(
+  scores: ComponentScores,
+  request: RankRequest,
+) {
+  return aggregate(scores, request.weights ?? weights[request.mode]);
+}
 function compare(a: RankingDecision, b: RankingDecision) {
   return (
     b.overallScore - a.overallScore ||

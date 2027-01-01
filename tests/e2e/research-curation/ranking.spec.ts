@@ -115,7 +115,17 @@ test("rank, investigate and cancel a research run using the built browser UI", a
     .filter({ hasText: "synthesizing" })
     .first();
   await expect(verified).toContainText("synthesizing");
-  await verified.getByRole("button", { name: "Cancel research run" }).click();
+  await verified.getByRole("button", { name: "Build synthesis" }).click();
+  await expect(
+    panel.getByRole("heading", { name: "Cross-source synthesis" }),
+  ).toBeVisible();
+  const checking = panel
+    .locator("li")
+    .filter({ hasText: label })
+    .filter({ hasText: "checking_gaps" })
+    .first();
+  await expect(checking).toContainText("checking_gaps");
+  await checking.getByRole("button", { name: "Cancel research run" }).click();
   await expect(
     panel
       .locator("li")
