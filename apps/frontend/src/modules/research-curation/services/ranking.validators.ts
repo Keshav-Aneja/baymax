@@ -1,4 +1,5 @@
 import {
+  EvidenceBundle,
   Investigation,
   RankingBatch,
   RankingResult,
@@ -13,3 +14,6 @@ export const validateResearchRuns = (data: unknown) =>
 
 export const validateInvestigation = (data: unknown) =>
   Investigation.parse(data);
+
+export const validateEvidenceBundle = (data: unknown) =>
+  EvidenceBundle.nullable().parse(data);

@@ -15,6 +15,22 @@ export const researchRetrievalLayer = Layer.effect(
     const discovery = yield* Discovery;
     const sources = yield* Sources;
     return {
+      current: (
+        userId: string,
+        context: LearnerContext,
+        id: string,
+        version: number,
+      ) =>
+        discovery.allowedVersion(userId, context, id, version).pipe(
+          Effect.mapError(
+            (cause) =>
+              new ResearchError({
+                kind: "StorageFailure",
+                message: "Could not validate source version",
+                cause,
+              }),
+          ),
+        ),
       retrieve: (
         userId: string,
         context: LearnerContext,

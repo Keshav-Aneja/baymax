@@ -49,6 +49,7 @@ test("rank, investigate and cancel a research run using the built browser UI", a
             title: label + " evidence",
             canonicalUrl: "https://example.org/" + id,
             type: "research_paper",
+            description: "Consensus protocols coordinate replicated nodes.",
           },
         },
       })
@@ -99,7 +100,22 @@ test("rank, investigate and cancel a research run using the built browser UI", a
     .filter({ hasText: "analyzing" })
     .first();
   await expect(researched).toContainText("analyzing");
-  await researched.getByRole("button", { name: "Cancel research run" }).click();
+  await researched.getByRole("button", { name: "Evaluate evidence" }).click();
+  await expect(
+    panel.getByRole("heading", { name: "Evidence review" }),
+  ).toBeVisible();
+  await expect(
+    panel.getByText("Consensus protocols coordinate replicated nodes.", {
+      exact: true,
+    }),
+  ).toBeVisible();
+  const verified = panel
+    .locator("li")
+    .filter({ hasText: label })
+    .filter({ hasText: "synthesizing" })
+    .first();
+  await expect(verified).toContainText("synthesizing");
+  await verified.getByRole("button", { name: "Cancel research run" }).click();
   await expect(
     panel
       .locator("li")

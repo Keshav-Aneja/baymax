@@ -10,6 +10,7 @@ import {
   type PlannerReservation,
 } from "@baymax/research-curation-engine/planner";
 import { ResearchError } from "@baymax/research-curation-engine/errors";
+import { reserveModel } from "./research-model-budget.policy.ts";
 import { plannerMessages } from "./research-planner.mappers.ts";
 
 export function researchPlannerLayer(
@@ -22,23 +23,7 @@ export function researchPlannerLayer(
         brief: ResearchBrief,
         budget: ResearchBudget,
       ): PlannerReservation | undefined => {
-        // UTF-8 bytes plus framing is a conservative local token estimate, not provider billing.
-        const promptBound =
-          Buffer.byteLength(JSON.stringify(plannerMessages(brief)), "utf8") +
-          256;
-        const maxOutputTokens = Math.min(512, budget.maxTokens - promptBound);
-        if (maxOutputTokens < 64) return undefined;
-        const maxCostMicros = Math.ceil(
-          (promptBound * pricing.inputMicrosPerMillion +
-            maxOutputTokens * pricing.outputMicrosPerMillion) /
-            1_000_000,
-        );
-        if (maxCostMicros > budget.maxCostMicros) return undefined;
-        return {
-          maxTokens: promptBound + maxOutputTokens,
-          maxOutputTokens,
-          maxCostMicros,
-        };
+        return reserveModel(plannerMessages(brief), budget, pricing);
       },
       plan: (brief: ResearchBrief, reservation: PlannerReservation) =>
         client

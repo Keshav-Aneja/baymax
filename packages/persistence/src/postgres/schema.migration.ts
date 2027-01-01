@@ -1,3 +1,4 @@
+import { evidenceSchema } from "../modules/research-curation/evidence.migration.ts";
 import { investigationSchema } from "../modules/research-curation/investigation.migration.ts";
 import { researchSchema } from "../modules/research-curation/ranking.migration.ts";
 import type { PostgresDatabase } from "./database.service.ts";
@@ -14,6 +15,7 @@ const migrations = [
   { version: 3, sql: vectorSchema },
   { version: 4, sql: researchSchema },
   { version: 5, sql: investigationSchema },
+  { version: 6, sql: evidenceSchema },
 ] as const;
 
 export async function migratePostgres(

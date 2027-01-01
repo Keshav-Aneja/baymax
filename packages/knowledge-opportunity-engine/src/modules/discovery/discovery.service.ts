@@ -85,6 +85,28 @@ const makeDiscovery = Effect.gen(function* () {
     });
   return {
     search,
+    allowedVersion: (
+      userId: string,
+      context: LearnerContext,
+      documentId: string,
+      documentVersion: number,
+    ) =>
+      attempt("discovery.allowed-version", async () => {
+        const latest = (await store.documentVersions(userId, documentId)).at(
+          -1,
+        );
+        if (
+          !latest ||
+          latest.version !== documentVersion ||
+          !documentAllowed(
+            context,
+            latest,
+            await store.sourceNames(userId, documentId),
+          )
+        )
+          return undefined;
+        return latest;
+      }),
     searchAllowed: (
       userId: string,
       context: LearnerContext,

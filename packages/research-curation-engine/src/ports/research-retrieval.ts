@@ -1,11 +1,20 @@
 import { Context, type Effect } from "effect";
 import type { LearnerContext } from "@baymax/contracts/user-preference-engine";
-import type { KnowledgeOpportunity } from "@baymax/contracts/knowledge-opportunities";
+import type {
+  Document,
+  KnowledgeOpportunity,
+} from "@baymax/contracts/knowledge-opportunities";
 import type { RetrievedDocument } from "@baymax/contracts/research-curation";
 import type { ResearchError } from "../shared/errors.ts";
 export class ResearchRetrieval extends Context.Tag("@baymax/ResearchRetrieval")<
   ResearchRetrieval,
   {
+    current(
+      userId: string,
+      context: LearnerContext,
+      documentId: string,
+      documentVersion: number,
+    ): Effect.Effect<Document | undefined, ResearchError>;
     retrieve(
       userId: string,
       context: LearnerContext,
