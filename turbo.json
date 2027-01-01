@@ -29,7 +29,10 @@
         "BAYMAX_AGENT_TOKEN",
         "BAYMAX_USER_ID",
         "BAYMAX_DB_PATH",
-        "PORT"
+        "PORT",
+        "BAYMAX_MODEL_URL",
+        "BAYMAX_MODEL_NAME",
+        "BAYMAX_MODEL_KEY"
       ]
     },
     "@baymax/backend#build": {

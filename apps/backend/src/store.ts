@@ -42,7 +42,7 @@ export class IntelligenceStore implements ContextBuilder {
     catch(error){this.db.exec('ROLLBACK');throw error;}
   }
   private ensureUser(userId:string) {
-    const initial:LearnerProfile={userId,version:0,updatedAt:now(),preferences:[],goals:[],knowledge:[],behaviour:[],context:[],exploration:[]};
+    const initial:LearnerProfile={userId,version:0,updatedAt:now(),preferences:[],goals:[],sourcePreferences:[],contentPreferences:{},knowledge:[],behaviour:[],context:[],exploration:[]};
     this.db.prepare('INSERT OR IGNORE INTO profile_versions(user_id,version,snapshot) VALUES(?,?,?)').run(userId,0,JSON.stringify(initial));
   }
   profile(userId:string,version?:number):LearnerProfile {
@@ -61,7 +61,9 @@ export class IntelligenceStore implements ContextBuilder {
     return row?parse<Topic>(row.definition):undefined;
   }
   addTopic(topic:Topic):Topic {
-    return this.transaction(()=>{
+    return this.transaction(()=>this.insertTopic(topic));
+  }
+  private insertTopic(topic:Topic):Topic {
       const existing=this.db.prepare('SELECT definition FROM topics WHERE id=?').get(topic.id);
       if(existing){
         if(canonical(parse(existing.definition))===canonical(topic))return topic;
@@ -73,7 +75,44 @@ export class IntelligenceStore implements ContextBuilder {
       this.db.prepare('INSERT INTO topics(id,definition,parent_id) VALUES(?,?,?)').run(topic.id,JSON.stringify(topic),topic.parentId??null);
       for(const name of names)this.db.prepare('INSERT INTO topic_names(name,topic_id) VALUES(?,?)').run(name,topic.id);
       return topic;
-    });
+  }
+  private reviewTopic(name:string,create:boolean):Topic {
+    const existing=this.resolve(name);if(existing)return existing;
+    if(!create)throw new DomainError(404,'Unknown topic: '+name);
+    const slug=norm(name).normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,80).replace(/-$/,'');
+    const id=(slug||'topic')+'-'+createHash('sha256').update(norm(name)).digest('hex').slice(0,10);
+    return this.insertTopic({id,kind:'topic',label:name,aliases:[]});
+  }
+  private applyReview(profile:LearnerProfile,event:Extract<IntelligenceEvent,{type:'preferences.reviewed'}>){
+    if(profile.version!==event.expectedVersion)throw new DomainError(409,'Profile changed. Review against the latest version before saving.');
+    const provenance={evidenceIds:[event.id],updatedAt:now()};
+    for(const c of event.changes){
+      if(c.kind==='interest'||c.kind==='interest-status'){
+        const topic=this.reviewTopic(c.topic,c.kind==='interest');
+        const existing=profile.preferences.find(p=>p.topicId===topic.id);
+        if(c.kind==='interest-status'){
+          if(!existing)throw new DomainError(404,'No interest exists for '+topic.label);
+          profile.preferences=profile.preferences.filter(p=>p.topicId!==topic.id);
+          profile.preferences.push({...existing,origin:'explicit',confidence:1,status:c.status,...provenance});
+          // Paused/removed interests must not stay active through their linked goals.
+          if(c.status!=='active')profile.goals=profile.goals.map(g=>g.topicId===topic.id?{...g,status:c.status,...provenance}:g);
+        }else{
+          profile.preferences=profile.preferences.filter(p=>p.topicId!==topic.id);
+          profile.preferences.push({topicId:topic.id,value:c.value,origin:'explicit',confidence:1,status:'active',priority:c.priority,mode:c.mode,...provenance});
+        }
+      }else if(c.kind==='goal'){
+        const topic=this.reviewTopic(c.topic,c.status==='active');
+        profile.goals=profile.goals.filter(g=>g.topicId!==topic.id||g.mode!==c.mode);
+        profile.goals.push({topicId:topic.id,mode:c.mode,objective:c.objective,status:c.status,...provenance});
+      }else if(c.kind==='source'){
+        profile.sourcePreferences=profile.sourcePreferences.filter(p=>p.sourceKind!==c.sourceKind||norm(p.source)!==norm(c.source));
+        profile.sourcePreferences.push({source:c.source,sourceKind:c.sourceKind,value:c.value,...provenance});
+      }else if(c.kind==='depth')profile.contentPreferences.depth={value:c.value,...provenance};
+      else if(c.kind==='formats')profile.contentPreferences.formats={value:[...new Set(c.value)],...provenance};
+      else if(c.kind==='styles')profile.contentPreferences.styles={value:[...new Set(c.value)],...provenance};
+    }
+    profile.preferences.sort((a,b)=>a.topicId.localeCompare(b.topicId));
+    return profile;
   }
   evidence(userId:string,limit=100):Evidence[]{
     return this.db.prepare('SELECT * FROM evidence WHERE user_id=? ORDER BY recorded_at DESC,rowid DESC LIMIT ?').all(userId,limit).map(r=>this.mapEvidence(r));
@@ -95,13 +134,13 @@ export class IntelligenceStore implements ContextBuilder {
         if(existing.fingerprint!==fingerprint)throw new DomainError(409,'Event ID already used with different content');
         return {eventId:event.id,outcome:existing.outcome as EventResult['outcome'],profileVersion:Number(existing.profile_version),duplicate:true};
       }
-      if(!this.db.prepare('SELECT id FROM topics WHERE id=?').get(event.topicId))throw new DomainError(400,'Unknown canonical topic');
+      if(event.type!=='preferences.reviewed'&&!this.db.prepare('SELECT id FROM topics WHERE id=?').get(event.topicId))throw new DomainError(400,'Unknown canonical topic');
       const profile=this.profile(userId);
       let outcome:EventResult['outcome']='recorded';
       let nextVersion=profile.version;
       if(event.type==='preference.inferred'){
         const items=event.evidenceIds.map(id=>this.findEvidence(userId,id));
-        if(items.some(e=>!e||e.event.topicId!==event.topicId||!['reading.recorded','feedback.recorded','assessment.recorded'].includes(e.event.type)))throw new DomainError(400,'Inferred preference requires existing same-topic interaction evidence');
+        if(items.some(e=>!e||!('topicId' in e.event)||e.event.topicId!==event.topicId||!['reading.recorded','feedback.recorded','assessment.recorded'].includes(e.event.type)))throw new DomainError(400,'Inferred preference requires existing same-topic interaction evidence');
       }
       if(event.type==='preference.declared'||event.type==='preference.inferred'){
         const existingPreference=profile.preferences.find(p=>p.topicId===event.topicId);
@@ -109,13 +148,19 @@ export class IntelligenceStore implements ContextBuilder {
         else {
           const declared=event.type==='preference.declared';
           profile.preferences=profile.preferences.filter(p=>p.topicId!==event.topicId);
-          profile.preferences.push({topicId:event.topicId,value:event.value,origin:declared?'explicit':'inferred',confidence:declared?1:event.confidence,evidenceIds:declared?[event.id]:[event.id,...new Set(event.evidenceIds)],updatedAt:now()});
+          profile.preferences.push({topicId:event.topicId,value:event.value,origin:declared?'explicit':'inferred',confidence:declared?1:event.confidence,evidenceIds:declared?[event.id]:[event.id,...new Set(event.evidenceIds)],updatedAt:now(),status:'active',priority:existingPreference?.priority??'normal',mode:existingPreference?.mode??'learn'});
           profile.preferences.sort((a,b)=>a.topicId.localeCompare(b.topicId));
           nextVersion=profile.version+1;
           profile.version=nextVersion;profile.updatedAt=now();
           this.db.prepare('INSERT INTO profile_versions(user_id,version,snapshot,event_id) VALUES(?,?,?,?)').run(userId,nextVersion,JSON.stringify(profile),event.id);
           outcome='applied';
         }
+      }
+      if(event.type==='preferences.reviewed'){
+        this.applyReview(profile,event);
+        nextVersion=profile.version+1;profile.version=nextVersion;profile.updatedAt=now();
+        this.db.prepare('INSERT INTO profile_versions(user_id,version,snapshot,event_id) VALUES(?,?,?,?)').run(userId,nextVersion,JSON.stringify(profile),event.id);
+        outcome='applied';
       }
       this.db.prepare('INSERT INTO evidence(user_id,id,actor,fingerprint,event,recorded_at,outcome,profile_version) VALUES(?,?,?,?,?,?,?,?)').run(userId,event.id,actor,fingerprint,JSON.stringify(event),now(),outcome,nextVersion);
       return {eventId:event.id,outcome,profileVersion:nextVersion,duplicate:false};
@@ -126,10 +171,16 @@ export class IntelligenceStore implements ContextBuilder {
     // Registry is append-only. Include only referenced topics and their immutable ancestors.
     const registry=new Map(this.topics().map(t=>[t.id,t]));
     const selected=new Map<string,Topic>();
-    for(const preference of profile.preferences){
+    for(const preference of [...profile.preferences,...profile.goals]){
       let topic=registry.get(preference.topicId);
       while(topic&&!selected.has(topic.id)){selected.set(topic.id,topic);topic=topic.parentId?registry.get(topic.parentId):undefined;}
     }
-    return {contractVersion,profile,topics:[...selected.values()].sort((a,b)=>a.id.localeCompare(b.id)),evidenceIds:[...new Set(profile.preferences.flatMap(p=>p.evidenceIds))]};
+    const active=profile.preferences.filter(p=>p.status==='active');
+    const exclusions=active.filter(p=>p.value==='excluded').map(p=>p.topicId);
+    // Explicit exclusions also suppress goals within descendant topics.
+    const blocked=(id:string)=>{let t=registry.get(id);while(t){if(exclusions.includes(t.id))return true;t=t.parentId?registry.get(t.parentId):undefined;}return false;};
+    const effective={interests:active.filter(p=>p.value==='interested'&&!blocked(p.topicId)),exclusions,goals:profile.goals.filter(g=>g.status==='active'&&!blocked(g.topicId)),sources:profile.sourcePreferences.filter(p=>p.value!=='neutral'),content:profile.contentPreferences};
+    const evidenceIds=[...new Set([...profile.preferences,...profile.goals,...profile.sourcePreferences,...Object.values(profile.contentPreferences)].flatMap(p=>p.evidenceIds))];
+    return {contractVersion,profile,topics:[...selected.values()].sort((a,b)=>a.id.localeCompare(b.id)),evidenceIds,effective};
   }
 }

@@ -1,10 +1,11 @@
 import Fastify, {type FastifyRequest} from 'fastify';
 import { timingSafeEqual } from 'node:crypto';
 import { z, ZodError } from 'zod';
-import { EventInput, TopicInput, Id, type Actor } from '@baymax/contracts';
+import { EventInput, TopicInput, Id, contractVersion, type Actor } from '@baymax/contracts';
+import { RuleInterpreter, TopicResolver, type PreferenceInterpreter } from './preferences.ts';
 import { DomainError, IntelligenceStore } from './store.ts';
 
-export interface ServerConfig { userId:string; userToken:string; agentToken?:string }
+export interface ServerConfig { userId:string; userToken:string; agentToken?:string; modelInterpreter?:PreferenceInterpreter }
 const equal=(a:string,b:string)=>Buffer.byteLength(a)===Buffer.byteLength(b)&&timingSafeEqual(Buffer.from(a),Buffer.from(b));
 export function createServer(store:IntelligenceStore,config:ServerConfig){
   if(config.userToken.length<24||config.agentToken&&config.agentToken.length<24||config.agentToken&&equal(config.userToken,config.agentToken))throw new Error('Configure distinct tokens of at least 24 characters');
@@ -25,10 +26,22 @@ export function createServer(store:IntelligenceStore,config:ServerConfig){
     if(status&&status>=400&&status<500)return res.code(status).send({error:'Invalid HTTP request'});
     app.log.error(error);return res.code(500).send({error:'Internal server error'});
   });
-  app.get('/api/health',()=>({status:'ok',contractVersion:1}));
+  app.get('/api/health',()=>({status:'ok',contractVersion}));
   app.get('/api/v1/topics',(req)=>{actor(req);return store.topics();});
   app.post('/api/v1/topics',(req,res)=>{owner(req);return res.code(201).send(store.addTopic(TopicInput.parse(req.body)));});
   app.get('/api/v1/topics/resolve',(req)=>{actor(req);const {q}=z.object({q:z.string().min(1).max(1000)}).parse(req.query);const t=store.resolve(q);if(!t)throw new DomainError(404,'Topic not found');return t;});
+  app.get('/api/v1/preferences/capabilities',(req)=>{owner(req);return {modelAvailable:Boolean(config.modelInterpreter)};});
+  app.post('/api/v1/preferences/interpret',async(req)=>{
+    owner(req);
+    const {input,useModel}=z.object({input:z.string().trim().min(1).max(4000),useModel:z.boolean().default(false)}).strict().parse(req.body);
+    const baseVersion=store.profile(config.userId).version;
+    const interpreter=useModel?config.modelInterpreter:new RuleInterpreter();
+    if(!interpreter)throw new DomainError(400,'No preference model is configured');
+    try{
+      const parsed=new TopicResolver(store).resolve(await interpreter.interpret(input));
+      return {...parsed,input,baseVersion,interpreter:useModel?'model':'rules'};
+    }catch(error){if(error instanceof DomainError)throw error;throw new DomainError(422,'Could not interpret preferences. Use a simpler instruction or manual changes.');}
+  });
   app.post('/api/v1/events',(req,res)=>{
     const result=store.record(config.userId,actor(req),EventInput.parse(req.body));
     return res.code(result.duplicate?200:201).send(result);

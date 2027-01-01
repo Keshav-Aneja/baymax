@@ -10,3 +10,5 @@ dist/
 *.db-*
 data/
 coverage/
+playwright-report/
+test-results/
