@@ -30,14 +30,18 @@ export function defineSource(
   const definition =
     input.kind === "rss"
       ? { ...input, endpoint: canonicalUrl(input.endpoint) }
-      : input;
+      : input.kind === "crossref" && input.targeted
+        ? { ...input, access: "private" as const }
+        : input;
   const scope = definition.access === "public" ? "public" : userScope(userId);
   const identity =
     definition.kind === "rss"
       ? definition.endpoint
       : definition.kind === "manual"
         ? definition.name
-        : definition.query;
+        : definition.kind === "crossref" && definition.targeted
+          ? "targeted:" + definition.query
+          : definition.query;
   return {
     id:
       "source-" +

@@ -7,6 +7,7 @@ import {
   canTransitionOpportunity,
   mergeDiscovery,
   expired,
+  feedbackPriority,
 } from "@baymax/knowledge-opportunity-engine/policies/opportunities";
 const at = "2027-01-01T00:00:00Z";
 const context = LearnerContext.parse({
@@ -99,4 +100,23 @@ test("bank preserves qualified evidence, terminal records and edition budget", (
     original,
   );
   assert.equal(expired({ ...original, expiresAt: at }, at), true);
+});
+
+test("source feedback changes only the learner's bounded discovery priority", () => {
+  const feedback = {
+    userId: "u",
+    opportunityId: "past",
+    rating: "useful" as const,
+    recordedAt: at,
+    sourceIds: ["source"],
+  };
+  assert.ok(feedbackPriority(original, [feedback]) > original.priority);
+  assert.ok(
+    feedbackPriority(original, [{ ...feedback, rating: "not-useful" }]) <
+      original.priority,
+  );
+  assert.equal(
+    feedbackPriority(original, [{ ...feedback, sourceIds: ["other"] }]),
+    original.priority,
+  );
 });

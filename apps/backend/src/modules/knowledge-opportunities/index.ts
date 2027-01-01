@@ -22,6 +22,8 @@ import { registerExploration } from "./http/exploration.routes.ts";
 
 import { registerOpportunityBank } from "./http/opportunities.routes.ts";
 
+import { registerOrchestration } from "./http/orchestration.routes.ts";
+
 export function registerKnowledgeOpportunities(
   app: FastifyInstance,
   { runtime, auth, userId }: RouteContext,
@@ -30,6 +32,7 @@ export function registerKnowledgeOpportunities(
   registerLearningPlanner(app, { runtime, auth, userId });
   registerExploration(app, { runtime, auth, userId });
   registerOpportunityBank(app, { runtime, auth, userId });
+  registerOrchestration(app, { runtime, auth, userId });
   const base = "/api/v1/knowledge";
   app.get(base + "/connectors", (req) => {
     auth.actor(req);

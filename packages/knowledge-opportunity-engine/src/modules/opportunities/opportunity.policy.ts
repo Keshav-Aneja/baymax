@@ -7,6 +7,7 @@ import type {
   LearningIntent,
   ExplorationHypothesis,
   OpportunityStatus,
+  OpportunityFeedback,
 } from "@baymax/contracts/knowledge-opportunities";
 import { blockedTopic } from "../learning-planner/learning-graph.policy.ts";
 import { includesPhrase } from "../../shared/eligibility.policy.ts";
@@ -193,4 +194,24 @@ export function canAllocate(
       item.estimatedMinutes <=
       Math.floor((budget * percent) / 100)
   );
+}
+
+export function feedbackPriority(
+  item: KnowledgeOpportunity,
+  feedback: readonly OpportunityFeedback[],
+): number {
+  const sourceIds = new Set(
+    item.candidates.flatMap((candidate) => candidate.sourceIds),
+  );
+  const relevant = feedback.filter((entry) =>
+    entry.sourceIds.some((id) => sourceIds.has(id)),
+  );
+  if (!relevant.length) return item.priority;
+  const signal =
+    relevant.reduce(
+      (sum, entry) => sum + (entry.rating === "useful" ? 1 : -1),
+      0,
+    ) /
+    (relevant.length + 2);
+  return Math.max(0, Math.min(1, item.priority + 0.1 * signal));
 }

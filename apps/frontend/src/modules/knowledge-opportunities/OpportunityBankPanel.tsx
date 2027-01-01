@@ -58,6 +58,15 @@ export default function OpportunityBankPanel({
       await refresh();
     });
   }
+  function rate(id: string, rating: "useful" | "not-useful") {
+    void run(async () => {
+      await request("/knowledge/orchestration/feedback", {
+        opportunityId: id,
+        rating,
+      });
+      setStatus("Learning feedback recorded.");
+    });
+  }
   return (
     <section className="panel">
       <h2>Knowledge opportunity bank</h2>
@@ -102,6 +111,19 @@ export default function OpportunityBankPanel({
               >
                 Defer opportunity
               </button>
+            )}
+            {(item.status === "selected" || item.status === "consumed") && (
+              <>
+                <button disabled={busy} onClick={() => rate(item.id, "useful")}>
+                  Useful
+                </button>
+                <button
+                  disabled={busy}
+                  onClick={() => rate(item.id, "not-useful")}
+                >
+                  Not useful
+                </button>
+              </>
             )}
             {item.status === "selected" && (
               <button

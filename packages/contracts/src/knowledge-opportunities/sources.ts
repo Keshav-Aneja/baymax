@@ -45,6 +45,7 @@ export const SourceInput = z.discriminatedUnion("kind", [
     .object({
       ...sourceBase,
       kind: z.literal("crossref"),
+      targeted: z.literal(true).optional(),
       query: z.string().trim().min(1).max(300),
     })
     .strict(),

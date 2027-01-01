@@ -1,3 +1,4 @@
+import type { OrchestrationRepository } from "./orchestration.repository.ts";
 import type { OpportunityRepository } from "./opportunities.repository.ts";
 import { Context } from "effect";
 import type {
@@ -16,7 +17,8 @@ export interface KnowledgeRepository
     SourceIntelligenceRepository,
     LearningRepository,
     ExplorationRepository,
-    OpportunityRepository {
+    OpportunityRepository,
+    OrchestrationRepository {
   transaction<A>(work: () => A extends PromiseLike<unknown> ? never : A): A;
   registerSource(userId: string, source: Source): Source;
   listSources(userId: string): Source[];

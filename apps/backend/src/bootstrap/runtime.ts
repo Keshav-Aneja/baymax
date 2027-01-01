@@ -1,3 +1,5 @@
+import { queryAdvisorLayer } from "../modules/knowledge-opportunities/adapters/query-advisor.service.ts";
+import { noQueryAdvisor } from "@baymax/knowledge-opportunity-engine/query-advisor";
 import { learnerReaderLayer } from "../modules/knowledge-opportunities/adapters/learner-context.service.ts";
 import {
   Sources,
@@ -6,6 +8,7 @@ import {
   LearningPlanner,
   Exploration,
   OpportunityBank,
+  Orchestration,
 } from "@baymax/knowledge-opportunity-engine/services";
 import { knowledgeSqliteLayer } from "@baymax/persistence/knowledge-opportunities";
 import { PublicHttpClient, publicHttpLayer } from "@baymax/clients/http";
@@ -27,20 +30,18 @@ export function createRuntime(
   transport?: typeof fetch,
   publicNetwork: Layer.Layer<PublicHttpClient> = publicHttpLayer(),
 ) {
-  const layer =
+  const agent =
     model === undefined
+      ? undefined
+      : agentClientLayer(model).pipe(Layer.provide(httpClientLayer(transport)));
+  const layer =
+    agent === undefined
       ? servicesLayer()
       : Layer.unwrapEffect(
           Effect.map(AgentClient, (client) =>
             servicesLayer(createModelInterpreter(client)),
           ),
-        ).pipe(
-          Layer.provide(
-            agentClientLayer(model).pipe(
-              Layer.provide(httpClientLayer(transport)),
-            ),
-          ),
-        );
+        ).pipe(Layer.provide(agent));
   const learner = layer.pipe(Layer.provide(sqliteLayer(path)));
   const knowledge = Layer.mergeAll(
     Sources.layer,
@@ -49,9 +50,13 @@ export function createRuntime(
     LearningPlanner.layer,
     Exploration.layer,
     OpportunityBank.layer.pipe(Layer.provide(Discovery.layer)),
+    Orchestration.layer,
   ).pipe(
     Layer.provide(knowledgeSqliteLayer(path)),
-    Layer.provide(learnerReaderLayer),
+    Layer.provideMerge(learnerReaderLayer),
+    Layer.provideMerge(
+      agent ? queryAdvisorLayer.pipe(Layer.provide(agent)) : noQueryAdvisor,
+    ),
     Layer.provide(learner),
     Layer.provide(connectorsLayer.pipe(Layer.provide(publicNetwork))),
   );

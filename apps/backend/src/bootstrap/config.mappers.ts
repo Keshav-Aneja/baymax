@@ -15,6 +15,8 @@ export function toRuntimeConfig(
     dbPath: resolve(baseDirectory, env.BAYMAX_DB_PATH),
     port: env.PORT,
     interval: env.BAYMAX_CONSOLIDATION_INTERVAL_MINUTES,
+    discoveryInterval: env.BAYMAX_DISCOVERY_INTERVAL_MINUTES,
+    planningInterval: env.BAYMAX_PLANNING_INTERVAL_MINUTES,
     model:
       env.BAYMAX_MODEL_URL && env.BAYMAX_MODEL_NAME
         ? {

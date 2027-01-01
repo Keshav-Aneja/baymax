@@ -95,7 +95,31 @@ const makeSources = Effect.gen(function* () {
           unchanged: 0,
         };
         yield* attempt("ingestion.claim", () => store.claimRun(run));
-        const batch = yield* Effect.either(connector.sync(source));
+        const batch = yield* Effect.either(
+          connector.sync(source).pipe(
+            Effect.onInterrupt(() =>
+              Effect.flatMap(now, (finishedAt) =>
+                attempt("ingestion.interrupted", () =>
+                  store.transaction(() => {
+                    store.finishRun({
+                      ...run,
+                      status: "failed",
+                      finishedAt,
+                      error: "interrupted",
+                    });
+                    store.updateSource({
+                      ...source,
+                      lastError: "interrupted",
+                      nextSyncAt: new Date(
+                        Date.parse(finishedAt) + 60_000,
+                      ).toISOString(),
+                    });
+                  }),
+                ).pipe(Effect.ignore),
+              ),
+            ),
+          ),
+        );
         const finishedAt = yield* now;
         if (batch._tag === "Left") {
           return yield* attempt("ingestion.failure", () =>
@@ -107,11 +131,22 @@ const makeSources = Effect.gen(function* () {
                 error: batch.left.kind,
               };
               store.finishRun(failed);
+              const recent = store.runs(userId, id);
+              const firstSuccess = recent.findIndex(
+                (item) => item.status === "succeeded",
+              );
+              const failures = (
+                firstSuccess < 0 ? recent : recent.slice(0, firstSuccess)
+              ).filter((item) => item.status === "failed").length;
+              const delay = Math.min(
+                3600_000,
+                60_000 * 2 ** Math.min(6, Math.max(0, failures - 1)),
+              );
               store.updateSource({
                 ...source,
                 lastError: batch.left.kind,
                 nextSyncAt: new Date(
-                  Date.parse(finishedAt) + 60_000,
+                  Date.parse(finishedAt) + delay,
                 ).toISOString(),
               });
               return failed;

@@ -17,6 +17,8 @@ async function start() {
       BAYMAX_USER_TOKEN: token,
       BAYMAX_DB_PATH: join(dir, "db.sqlite"),
       BAYMAX_CONSOLIDATION_INTERVAL_MINUTES: "60",
+      BAYMAX_DISCOVERY_INTERVAL_MINUTES: "60",
+      BAYMAX_PLANNING_INTERVAL_MINUTES: "60",
     },
     stdio: "inherit",
   });
@@ -29,14 +31,29 @@ async function start() {
       );
       if (response.ok) {
         const context = await response.json();
-        if (context.profile.consolidation) return context.profile.version;
+        const discoveryResponse = await fetch(
+          "http://127.0.0.1:" + port + "/api/v1/knowledge/orchestration/runs",
+          { headers: { authorization: "Bearer " + token } },
+        );
+        if (discoveryResponse.ok) {
+          const runs = await discoveryResponse.json();
+          if (
+            context.profile.consolidation &&
+            ["continuous", "personalized"].every((mode) =>
+              runs.some(
+                (run) => run.mode === mode && run.status === "succeeded",
+              ),
+            )
+          )
+            return context.profile.version;
+        }
       }
     } catch (error) {
       if (!(error instanceof TypeError)) throw error;
     }
     await delay(100);
   }
-  throw Error("Timed out waiting for scheduled consolidation");
+  throw Error("Timed out waiting for scheduled consolidation and discovery");
 }
 async function stop() {
   if (!child || child.exitCode !== null) return;

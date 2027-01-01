@@ -1,3 +1,4 @@
+import OrchestrationPanel from "../knowledge-opportunities/OrchestrationPanel";
 import OpportunityBankPanel from "../knowledge-opportunities/OpportunityBankPanel";
 import ExplorationPanel from "../knowledge-opportunities/ExplorationPanel";
 import LearningPlannerPanel from "../knowledge-opportunities/LearningPlannerPanel";
@@ -64,6 +65,7 @@ export default function PreferenceEnginePage(){
   {token&&<LearningPlannerPanel request={(path,body)=>request(token,path,body)}/>}
   {token&&<ExplorationPanel request={(path,body)=>request(token,path,body)}/>}
   {token&&<OpportunityBankPanel request={(path,body)=>request(token,path,body)}/>}
+  {token&&<OrchestrationPanel request={(path,body)=>request(token,path,body)}/>}
   <footer>Local development workspace · no AI providers connected · no real data seeded.</footer>
  </main>
 }

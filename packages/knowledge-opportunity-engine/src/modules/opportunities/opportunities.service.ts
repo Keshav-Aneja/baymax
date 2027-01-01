@@ -21,6 +21,7 @@ import {
   fromHypothesis,
   mergeDiscovery,
   opportunityId,
+  feedbackPriority,
 } from "./opportunity.policy.ts";
 import {
   currentDocument,
@@ -47,7 +48,14 @@ const makeOpportunityBank = Effect.gen(function* () {
     return next;
   }
   return {
-    build: (userId: string, input: BuildOpportunityRequest) =>
+    build: (
+      userId: string,
+      input: BuildOpportunityRequest,
+      options?: {
+        intentIds?: ReadonlySet<string>;
+        advice?: ReadonlyMap<string, string>;
+      },
+    ) =>
       Effect.gen(function* () {
         const context = yield* learner.read(userId);
         const at = yield* now;
@@ -66,7 +74,11 @@ const makeOpportunityBank = Effect.gen(function* () {
         const records: KnowledgeOpportunity[] = [];
         let queries = 0;
         for (const [index, intent] of plan.intents.entries()) {
-          if (!allowedTopics(context, intent.topicIds)) continue;
+          if (
+            (options?.intentIds && !options.intentIds.has(intent.id)) ||
+            !allowedTopics(context, intent.topicIds)
+          )
+            continue;
           let candidates: CandidateDocument[] = [];
           if (queries < input.maxQueries) {
             const hits = yield* discovery.search(userId, {
@@ -75,6 +87,28 @@ const makeOpportunityBank = Effect.gen(function* () {
             });
             queries++;
             candidates = yield* attempt("opportunities.qualify", () =>
+              qualifyMatches(
+                store,
+                context,
+                hits,
+                intent.topicIds,
+                input.maxCandidatesPerIntent,
+              ),
+            );
+          }
+          const alternate = options?.advice?.get(intent.id);
+          if (
+            !candidates.length &&
+            alternate &&
+            alternate !== intent.query &&
+            queries < input.maxQueries
+          ) {
+            const hits = yield* discovery.search(userId, {
+              query: alternate,
+              limit: Math.min(50, input.maxCandidatesPerIntent * 5),
+            });
+            queries++;
+            candidates = yield* attempt("opportunities.qualify-advice", () =>
               qualifyMatches(
                 store,
                 context,
@@ -226,8 +260,9 @@ const makeOpportunityBank = Effect.gen(function* () {
       Effect.gen(function* () {
         const context = yield* learner.read(userId);
         const at = yield* now;
-        return yield* attempt("opportunities.qualified", () =>
-          store
+        return yield* attempt("opportunities.qualified", () => {
+          const feedback = store.opportunityFeedback(userId);
+          return store
             .opportunities(userId)
             .filter(
               (item) =>
@@ -235,9 +270,11 @@ const makeOpportunityBank = Effect.gen(function* () {
                 isEligible(store, context, item, at),
             )
             .sort(
-              (a, b) => b.priority - a.priority || a.id.localeCompare(b.id),
-            ),
-        );
+              (a, b) =>
+                feedbackPriority(b, feedback) - feedbackPriority(a, feedback) ||
+                a.id.localeCompare(b.id),
+            );
+        });
       }),
     transition: (userId: string, input: OpportunityTransition) =>
       Effect.gen(function* () {

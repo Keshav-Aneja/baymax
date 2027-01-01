@@ -1,3 +1,4 @@
+import { discoverySchedule } from "@baymax/knowledge-opportunity-engine/scheduler";
 import { Effect, Fiber } from "effect";
 import { consolidationSchedule } from "@baymax/user-preference-engine/scheduler";
 import { readConfig } from "./bootstrap/config.ts";
@@ -27,13 +28,37 @@ await Effect.runPromise(
 const schedule = runtime.runFork(
   consolidationSchedule(config.userId, config.interval),
 );
+const monitoring = runtime.runFork(
+  discoverySchedule(config.userId, config.discoveryInterval, {
+    mode: "continuous",
+    maxSources: 10,
+  }),
+);
+const planning = runtime.runFork(
+  discoverySchedule(config.userId, config.planningInterval, {
+    mode: "personalized",
+    maxMinutes: 15,
+    maxQueries: 10,
+    maxExternalQueries: 0,
+    useModel: false,
+  }),
+);
 let stopping = false;
 for (const signal of ["SIGINT", "SIGTERM"]) {
   process.once(signal, () => {
     if (stopping) return;
     stopping = true;
     void (async () => {
-      await Effect.runPromise(Fiber.interrupt(schedule));
+      await Effect.runPromise(
+        Effect.all(
+          [
+            Fiber.interrupt(schedule),
+            Fiber.interrupt(monitoring),
+            Fiber.interrupt(planning),
+          ],
+          { concurrency: "unbounded" },
+        ),
+      );
       await app.close();
       await runtime.dispose();
     })().catch((error) => {

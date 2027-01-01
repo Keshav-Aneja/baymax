@@ -10,6 +10,18 @@ const environment = z
     BAYMAX_MODEL_NAME: z.string().min(1).optional(),
     BAYMAX_MODEL_KEY: z.string().optional(),
     PORT: z.coerce.number().int().min(1).max(65535).default(3001),
+    BAYMAX_DISCOVERY_INTERVAL_MINUTES: z.coerce
+      .number()
+      .int()
+      .min(0)
+      .max(1440)
+      .default(0),
+    BAYMAX_PLANNING_INTERVAL_MINUTES: z.coerce
+      .number()
+      .int()
+      .min(0)
+      .max(1440)
+      .default(0),
     BAYMAX_CONSOLIDATION_INTERVAL_MINUTES: z.coerce
       .number()
       .min(0)

@@ -1,3 +1,5 @@
+import type { LearnerReader } from "@baymax/knowledge-opportunity-engine/learner-context";
+import type { QueryAdvisor } from "@baymax/knowledge-opportunity-engine/query-advisor";
 import { Effect, Either } from "effect";
 import type { OpportunityError } from "@baymax/knowledge-opportunity-engine/errors";
 import type {
@@ -7,6 +9,7 @@ import type {
   LearningPlanner,
   Exploration,
   OpportunityBank,
+  Orchestration,
 } from "@baymax/knowledge-opportunity-engine/services";
 import type { AppRuntime } from "../../../bootstrap/runtime.ts";
 
@@ -28,6 +31,9 @@ export function runKnowledge<A>(
     | LearningPlanner
     | Exploration
     | OpportunityBank
+    | Orchestration
+    | LearnerReader
+    | QueryAdvisor
   >,
 ): Promise<A> {
   return runtime.runPromise(Effect.either(program)).then((result) => {

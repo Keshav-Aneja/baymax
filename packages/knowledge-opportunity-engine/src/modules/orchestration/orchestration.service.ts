@@ -1,0 +1,133 @@
+import { randomUUID } from "node:crypto";
+import { Context, Effect, Layer } from "effect";
+import type {
+  DiscoveryRun,
+  DiscoveryRunRequest,
+  OpportunityFeedbackInput,
+} from "@baymax/contracts/knowledge-opportunities";
+import { KnowledgeStore } from "../../ports/repository.ts";
+import { attempt, now } from "../../shared/operation.ts";
+import { OpportunityError } from "../../shared/errors.ts";
+import { emptyMetrics, evaluateDiscovery } from "./orchestration.policy.ts";
+import { monitorSources } from "./monitoring.handler.ts";
+import { personalizedDiscovery } from "./personalized.handler.ts";
+
+const makeOrchestration = Effect.gen(function* () {
+  const store = yield* KnowledgeStore;
+  return {
+    run: (userId: string, input: DiscoveryRunRequest) =>
+      Effect.gen(function* () {
+        const startedAt = yield* now;
+        const run: DiscoveryRun = {
+          id: randomUUID(),
+          userId,
+          mode: input.mode,
+          request: input,
+          status: "running",
+          startedAt,
+          metrics: emptyMetrics(),
+          sourceRunIds: [],
+          opportunityIds: [],
+          qualifiedOpportunityIds: [],
+          errors: [],
+        };
+        yield* attempt("discovery.claim", () =>
+          store.transaction(() => store.claimDiscoveryRun(run)),
+        );
+        let finished = false;
+        const work = Effect.gen(function* () {
+          const outcome =
+            input.mode === "continuous"
+              ? yield* Effect.either(monitorSources(userId, input, run))
+              : yield* Effect.either(personalizedDiscovery(userId, input, run));
+          const finishedAt = yield* now;
+          if (outcome._tag === "Left")
+            run.errors.push({
+              stage: "orchestration",
+              code: outcome.left.kind,
+            });
+          const result: DiscoveryRun = {
+            ...run,
+            finishedAt,
+            status:
+              outcome._tag === "Left"
+                ? "failed"
+                : run.errors.length
+                  ? "partial"
+                  : "succeeded",
+          };
+          yield* attempt("discovery.finish", () =>
+            store.transaction(() => store.finishDiscoveryRun(result)),
+          );
+          finished = true;
+          return result;
+        });
+        return yield* work.pipe(
+          Effect.ensuring(
+            Effect.suspend(() =>
+              finished
+                ? Effect.void
+                : Effect.flatMap(now, (finishedAt) =>
+                    attempt("discovery.interrupted", () =>
+                      store.transaction(() =>
+                        store.finishDiscoveryRun({
+                          ...run,
+                          status: "failed",
+                          finishedAt,
+                          errors: [
+                            ...run.errors,
+                            { stage: "orchestration", code: "interrupted" },
+                          ],
+                        }),
+                      ),
+                    ).pipe(Effect.ignore),
+                  ),
+            ),
+          ),
+        );
+      }),
+    runs: (userId: string) =>
+      attempt("discovery.runs", () => store.discoveryRuns(userId)),
+    feedback: (userId: string, input: OpportunityFeedbackInput) =>
+      Effect.gen(function* () {
+        const recordedAt = yield* now;
+        return yield* attempt("discovery.feedback", () =>
+          store.transaction(() => {
+            const item = store.findOpportunity(userId, input.opportunityId);
+            if (!item)
+              throw new OpportunityError({
+                kind: "NotFound",
+                message: "Opportunity not found",
+              });
+            if (item.status !== "selected" && item.status !== "consumed")
+              throw new OpportunityError({
+                kind: "InvalidInput",
+                message: "Feedback requires selected or consumed opportunity",
+              });
+            const feedback = {
+              ...input,
+              userId,
+              recordedAt,
+              sourceIds: [
+                ...new Set(item.candidates.flatMap((c) => c.sourceIds)),
+              ],
+            };
+            store.saveOpportunityFeedback(feedback);
+            return feedback;
+          }),
+        );
+      }),
+    evaluation: (userId: string) =>
+      attempt("discovery.evaluation", () =>
+        evaluateDiscovery(
+          store.opportunities(userId),
+          store.opportunityFeedback(userId),
+        ),
+      ),
+  };
+});
+export class Orchestration extends Context.Tag(
+  "@baymax/KnowledgeOrchestration",
+)<Orchestration, Effect.Effect.Success<typeof makeOrchestration>>() {
+  static readonly layer = Layer.effect(this, makeOrchestration);
+}
