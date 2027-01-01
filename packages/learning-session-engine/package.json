@@ -1,0 +1,22 @@
+{
+  "name": "@baymax/learning-session-engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./services": "./src/composition/services.ts",
+    "./ports": "./src/ports/repository.ts",
+    "./authority": "./src/ports/authority.ts",
+    "./errors": "./src/shared/errors.ts",
+    "./policies/material": "./src/modules/materials/material.policy.ts",
+    "./policies/recommendation": "./src/modules/sessions/recommendation.policy.ts"
+  },
+  "scripts": {
+    "build": "tsc --noEmit",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@baymax/contracts": "*",
+    "effect": "^3.22.6"
+  }
+}

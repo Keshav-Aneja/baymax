@@ -353,7 +353,8 @@ export async function runLearningCase(
         )
       : { searchGroups: [], criterionActions: [] };
     const lessonContext =
-      trial.treatment === "phase05-shadow"
+      trial.treatment === "phase05-shadow" ||
+      trial.treatment === "phase06-shadow"
         ? LearnerContext.parse(await call("/context"))
         : context;
     const lessonHandoffs = learningFeatures(trial.treatment ?? "legacy")
@@ -380,7 +381,8 @@ export async function runLearningCase(
             }),
           ).pipe(Effect.provide(postgresRepositories(db.url))),
         )
-      : trial.treatment === "phase05-shadow"
+      : trial.treatment === "phase05-shadow" ||
+          trial.treatment === "phase06-shadow"
         ? await Effect.runPromise(
             Effect.gen(function* () {
               const store = yield* ResearchStore;
@@ -423,7 +425,7 @@ export async function runLearningCase(
             }).pipe(Effect.provide(postgresRepositories(db.url))),
           )
         : [];
-    if (trial.treatment === "phase05") {
+    if (learningFeatures(trial.treatment ?? "legacy").lessonSelection) {
       assert.ok(
         lessonHandoffs.every((h) => h.status === "blocked" && !("units" in h)),
         "Unreviewed material cannot yield learner units",

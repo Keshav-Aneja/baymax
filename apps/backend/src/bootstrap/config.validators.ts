@@ -22,6 +22,7 @@ const endpoint = z
   }, "Use an approved HTTPS or loopback search endpoint without credentials or parameters");
 const environment = z
   .object({
+    BAYMAX_LEARNING_TREATMENT: z.enum(["legacy", "phase06"]).default("legacy"),
     BAYMAX_USER_TOKEN: z.string().min(24).optional(),
     BAYMAX_AGENT_TOKEN: z.string().min(24).optional(),
     BAYMAX_USER_ID: Id.default("local-learner"),

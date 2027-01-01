@@ -68,7 +68,8 @@ function violation(from, specifier, to) {
   if (
     (source === "packages/user-preference-engine" ||
       source === "packages/knowledge-opportunity-engine" ||
-      source === "packages/research-curation-engine") &&
+      source === "packages/research-curation-engine" ||
+      source === "packages/learning-session-engine") &&
     target &&
     target !== source &&
     target !== "packages/contracts"
@@ -89,6 +90,7 @@ function violation(from, specifier, to) {
       from.includes("/modules/user-preference-engine/routes/") ||
       from.includes("/modules/knowledge-opportunities/") ||
       from.includes("/modules/research-curation/") ||
+      from.includes("/modules/learning-sessions/") ||
       from.includes("/modules/user-preference-engine/http/")) &&
     target === "packages/persistence"
   )
@@ -96,7 +98,8 @@ function violation(from, specifier, to) {
   if (
     (source === "packages/user-preference-engine" ||
       source === "packages/knowledge-opportunity-engine" ||
-      source === "packages/research-curation-engine") &&
+      source === "packages/research-curation-engine" ||
+      source === "packages/learning-session-engine") &&
     (from.endsWith(".policy.ts") ||
       ((from.endsWith(".validators.ts") || from.endsWith(".mappers.ts")) &&
         from.includes("/src/modules/"))) &&

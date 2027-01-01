@@ -15,12 +15,14 @@ import { objectiveClauses, parseFacet } from "./objective-clause.policy.ts";
 import { facetMinutes } from "./objective-cost.policy.ts";
 import { objectiveConcepts } from "./objective-concepts.policy.ts";
 
-const policyVersion = "objective-plan-v2";
-
 export function buildObjectivePlan(
   context: LearnerContext,
   intent: LearningIntent,
+  openCausalScope = false,
 ): { intent: LearningIntent; plan: ObjectivePlan } {
+  const policyVersion = openCausalScope
+    ? "objective-plan-v3"
+    : "objective-plan-v2";
   const topic =
     context.topics.find((t) => t.id === intent.topicIds[0])?.label ??
     intent.topicIds[0] ??
@@ -53,7 +55,7 @@ export function buildObjectivePlan(
     ]);
     if (clauses.has(id)) continue;
     clauses.set(id, { id, text, source });
-    const draft = parseFacet(command, topic);
+    const draft = parseFacet(command, topic, openCausalScope);
     const resolution = draft && objectiveConcepts(context, draft.criteria);
     if (
       !draft ||

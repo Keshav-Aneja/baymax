@@ -1,9 +1,17 @@
+import { Materials, Sessions } from "@baymax/learning-session-engine/services";
+import { LearningSessionMode } from "@baymax/learning-session-engine/authority";
+import { materialAuthorityLayer } from "../modules/learning-sessions/adapters/material-authority.service.ts";
+import { reviewedTeachingMaterialsLayer } from "../modules/learning-sessions/adapters/teaching-materials.service.ts";
+import { sessionAuthorityLayer } from "../modules/learning-sessions/adapters/session-authority.service.ts";
 import {
   searchRegistryLayer,
   type SearchConfiguration,
 } from "../modules/knowledge-opportunities/providers/research-gateway/registry.service.ts";
 import { queryAdvisorLayer } from "../modules/knowledge-opportunities/adapters/query-advisor.service.ts";
-import { LearningTreatment } from "@baymax/contracts/learning-engine/treatment";
+import {
+  LearningTreatment,
+  learningFeatures,
+} from "@baymax/contracts/learning-engine/treatment";
 import { KnowledgeLearningTreatment } from "@baymax/knowledge-opportunity-engine/learning-treatment";
 import { ResearchLearningTreatment } from "@baymax/research-curation-engine/learning-treatment";
 import type { DecisionObserver } from "@baymax/knowledge-opportunity-engine/decision-observer";
@@ -65,7 +73,7 @@ export function createRuntime(
   searchConfig: SearchConfiguration = {},
   decisionObserver?: DecisionObserver,
   treatment: LearningTreatment = "legacy",
-  teachingMaterials: Layer.Layer<TeachingMaterials> = noTeachingMaterials,
+  teachingMaterials?: Layer.Layer<TeachingMaterials>,
 ) {
   const policy = LearningTreatment.parse(treatment);
   const agent =
@@ -117,6 +125,21 @@ export function createRuntime(
     Layer.provide(learner),
     Layer.provide(connectors),
   );
+  const authoringAuthority = materialAuthorityLayer.pipe(
+    Layer.provide(Layer.mergeAll(repositories, knowledge, learner)),
+  );
+  const materials = Materials.layer.pipe(
+    Layer.provide(authoringAuthority),
+    Layer.provide(repositories),
+  );
+  const teaching =
+    teachingMaterials ??
+    (learningFeatures(policy).learningSessions
+      ? reviewedTeachingMaterialsLayer.pipe(
+          Layer.provide(materials),
+          Layer.provide(repositories),
+        )
+      : noTeachingMaterials);
   const lessonHandoff = LessonHandoffGate.layer.pipe(
     Layer.provide(ResearchMemory.layer),
     Layer.provide(Layer.succeed(ResearchLearningTreatment, policy)),
@@ -156,7 +179,7 @@ export function createRuntime(
     ),
   ).pipe(
     Layer.provide(repositories),
-    Layer.provide(teachingMaterials),
+    Layer.provide(teaching),
     Layer.provide(
       researchInputLayer.pipe(
         Layer.provide(Layer.succeed(ResearchLearningTreatment, policy)),
@@ -186,6 +209,22 @@ export function createRuntime(
     ),
     Layer.provide(Layer.merge(learner, knowledge)),
   );
-  return ManagedRuntime.make(Layer.mergeAll(learner, knowledge, research));
+  const sessionAuthority = sessionAuthorityLayer.pipe(
+    Layer.provide(Layer.mergeAll(materials, repositories, research)),
+  );
+  const sessions = Sessions.layer.pipe(
+    Layer.provide(sessionAuthority),
+    Layer.provide(authoringAuthority),
+    Layer.provide(repositories),
+    Layer.provide(
+      Layer.succeed(
+        LearningSessionMode,
+        learningFeatures(policy).learningSessions,
+      ),
+    ),
+  );
+  return ManagedRuntime.make(
+    Layer.mergeAll(learner, knowledge, research, materials, sessions),
+  );
 }
 export type AppRuntime = ReturnType<typeof createRuntime>;

@@ -21,6 +21,8 @@ import { criterionGapsSchema } from "../modules/research-curation/criterion-gaps
 
 import { lessonSchema } from "../modules/research-curation/lesson.migration.ts";
 
+import { learningSessionSchema } from "../modules/learning-sessions/session.migration.ts";
+
 const migrations = [
   { version: 1, sql: learnerSchema },
   { version: 2, sql: corpusSchema },
@@ -38,6 +40,7 @@ const migrations = [
   { version: 14, sql: objectivesSchema },
   { version: 15, sql: criterionGapsSchema },
   { version: 16, sql: lessonSchema },
+  { version: 17, sql: learningSessionSchema },
 ] as const;
 
 export async function migratePostgres(

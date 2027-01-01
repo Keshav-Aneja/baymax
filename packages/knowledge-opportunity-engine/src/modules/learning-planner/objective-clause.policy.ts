@@ -124,6 +124,7 @@ const base = (
 export function parseFacet(
   text: string,
   fallbackTopic: string,
+  openCausalScope = false,
 ): DraftFacet | undefined {
   const value = clean(text);
   if (/\b(?:their|its|such)\b/i.test(value)) return undefined;
@@ -242,6 +243,33 @@ export function parseFacet(
       role: "mechanism",
       criteria: [
         base(value, negative[1], "causes", "explanation", "not " + negative[2]),
+      ],
+    };
+  // When the learner names a concrete system and its observed effect,
+  // preserve the causal question without inventing the unknown trigger.
+  // An exact scoped explanation or reviewed relationship must provide it.
+  const effect = openCausalScope
+    ? value.match(
+        /^(?:(?:explain|describe)\s+)?why\s+(?:(?:this|that|the|a|an)\s+)?(.+?)\s+([a-z]+s)\s+(.+)$/i,
+      )
+    : undefined;
+  if (
+    effect?.[1] &&
+    effect[2] &&
+    effect[3] &&
+    effect[1].trim().toLowerCase() === fallbackTopic.trim().toLowerCase() &&
+    (effect[2] + " " + effect[3]).length <= 160
+  )
+    return {
+      role: "mechanism",
+      criteria: [
+        base(
+          value,
+          effect[1],
+          "causes",
+          "explanation",
+          effect[2] + " " + effect[3],
+        ),
       ],
     };
   const example = value.match(

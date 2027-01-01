@@ -270,6 +270,9 @@ export class PostgresKnowledgeRepository implements KnowledgeRepository {
   async objectivePlans(userId: string, intentIds: readonly string[]) {
     return objectives.objectivePlans(this.db, userId, intentIds);
   }
+  async objectivePlanByVersion(userId: string, planVersion: string) {
+    return objectives.objectivePlanByVersion(this.db, userId, planVersion);
+  }
   async saveObjectivePlan(
     userId: string,
     learningPlanId: string,

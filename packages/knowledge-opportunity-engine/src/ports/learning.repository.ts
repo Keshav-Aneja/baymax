@@ -14,6 +14,10 @@ export interface LearningRepository {
     userId: string,
     intentIds: readonly string[],
   ): Promise<ObjectivePlan[]>;
+  objectivePlanByVersion(
+    userId: string,
+    planVersion: string,
+  ): Promise<ObjectivePlan | undefined>;
   learningPlans(userId: string): Promise<LearningPlan[]>;
   findLearningPlan(
     userId: string,

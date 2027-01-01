@@ -5,6 +5,7 @@ import { LearningPlanner } from "@baymax/knowledge-opportunity-engine/services";
 import { runKnowledge } from "./errors.ts";
 import {
   validatePlanRequest,
+  validateObjectiveRequest,
   validatePrerequisiteInput,
 } from "./learning.validators.ts";
 
@@ -19,6 +20,16 @@ export function registerLearningPlanner(
     return runKnowledge(
       runtime,
       Effect.flatMap(LearningPlanner, (s) => s.generate(userId, input)),
+    );
+  });
+  app.post(base + "/objective", (req) => {
+    auth.owner(req);
+    const { planId, intentId } = validateObjectiveRequest(req.body);
+    return runKnowledge(
+      runtime,
+      Effect.flatMap(LearningPlanner, (s) =>
+        s.objectiveForIntent(userId, planId, intentId),
+      ),
     );
   });
   app.get(base + "/plans", (req) => {

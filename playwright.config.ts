@@ -1,7 +1,10 @@
 import { defineConfig } from "@playwright/test";
 
 const db = process.env.BAYMAX_DATABASE_URL;
-if (!db) throw new Error("Use npm run test:e2e to provision an isolated test database");
+if (!db)
+  throw new Error(
+    "Use npm run test:e2e to provision an isolated test database",
+  );
 const executablePath = process.env.BAYMAX_BROWSER_EXECUTABLE;
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -33,6 +36,28 @@ export default defineConfig({
     },
   ],
   webServer: [
+    {
+      command: "npm run start -w @baymax/backend",
+      url: "http://127.0.0.1:3002/api/health",
+      reuseExistingServer: false,
+      timeout: 90000,
+      env: {
+        PORT: "3002",
+        BAYMAX_USER_ID: "learning-browser-user",
+        BAYMAX_USER_TOKEN: "synthetic-learning-browser-token-0000",
+        BAYMAX_DATABASE_URL: db,
+        BAYMAX_CONSOLIDATION_INTERVAL_MINUTES: "0",
+        BAYMAX_LEARNING_TREATMENT: "phase06",
+      },
+    },
+    {
+      command:
+        "npm run preview -w @baymax/frontend -- --host 127.0.0.1 --port 5174 --strictPort",
+      url: "http://127.0.0.1:5174",
+      reuseExistingServer: false,
+      timeout: 90000,
+      env: { BAYMAX_API_PORT: "3002" },
+    },
     {
       command: "npm run start -w @baymax/backend",
       url: "http://127.0.0.1:3001/api/health",

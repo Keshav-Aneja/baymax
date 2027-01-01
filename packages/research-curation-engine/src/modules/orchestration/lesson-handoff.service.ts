@@ -166,18 +166,33 @@ const makeLessonHandoff = Effect.gen(function* () {
         return blockedLesson(runId, at, "unassessed", objective, decisions);
       return publicLesson(runId, at, objective, result.decisions);
     });
-  const projectV1 = (value: KnowledgePackage, runId: string) =>
+  const binaryReady = (value: KnowledgePackage, runId: string) =>
     Effect.gen(function* () {
       const candidate = yield* attempt("lesson.v1-policy", () =>
         isLessonPackage(store, value),
       );
-      if (!candidate) return value;
+      if (!candidate) return true;
+      // Binary clients can never receive a stored blocked/partial artifact.
+      // The full independent validator is needed before any positive response.
+      const stored = yield* Effect.either(
+        attempt("lesson.v1-decisions", () =>
+          store.lessonDecisions(value.userId, runId),
+        ),
+      );
+      if (
+        stored._tag === "Left" ||
+        stored.right.length !== value.researchRunIds.length ||
+        stored.right.some((d) => d.verdict.status !== "ready")
+      )
+        return false;
       const result = yield* Effect.either(validate(value.userId, runId));
-      return result._tag === "Right" && result.right.status === "ready"
-        ? value
-        : blockedProjection(value);
+      return result._tag === "Right" && result.right.status === "ready";
     });
-  return { validate, projectV1 };
+  const projectV1 = (value: KnowledgePackage, runId: string) =>
+    Effect.map(binaryReady(value, runId), (ready) =>
+      ready ? value : blockedProjection(value),
+    );
+  return { validate, projectV1, binaryReady };
 });
 export class LessonHandoffGate extends Context.Tag("@baymax/LessonHandoffGate")<
   LessonHandoffGate,

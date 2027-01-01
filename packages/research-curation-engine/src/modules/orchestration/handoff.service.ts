@@ -10,10 +10,7 @@ import {
 } from "../../shared/treatment.service.ts";
 import { attempt, now } from "../../shared/operation.ts";
 import { missing } from "../research/investigation-state.service.ts";
-import {
-  LessonHandoffGate,
-  isLessonPackage,
-} from "./lesson-handoff.service.ts";
+import { LessonHandoffGate } from "./lesson-handoff.service.ts";
 import { critiquePackage } from "./critic.policy.ts";
 const makeHandoff = Effect.gen(function* () {
   const treatment = yield* configuredTreatment;
@@ -30,6 +27,17 @@ const makeHandoff = Effect.gen(function* () {
         if (!value) return yield* Effect.fail(missing());
         const at = yield* now;
         const freshness = yield* memory.checkPackage(userId, runId);
+        if (!(yield* lessonGate.binaryReady(value, runId)))
+          return {
+            contractVersion: 1 as const,
+            runId,
+            ready: false,
+            quality: "blocked" as const,
+            freshness,
+            reasons: ["Reviewed learning session is not ready"],
+            checkedAt: at,
+          };
+
         const data = yield* attempt("handoff.artifacts", async () => {
           const runs = await Promise.all(
             value.researchRunIds.map((id) => store.findRun(userId, id)),
@@ -93,16 +101,6 @@ const makeHandoff = Effect.gen(function* () {
           )
         )
           reasons.push("Run ownership or completion invalid");
-        const lessonCandidate = yield* attempt("handoff.lesson-policy", () =>
-          isLessonPackage(store, value),
-        );
-        if (lessonCandidate) {
-          const lesson = yield* Effect.either(
-            lessonGate.validate(userId, runId),
-          );
-          if (lesson._tag !== "Right" || lesson.right.status !== "ready")
-            reasons.push("Reviewed learning session is not ready");
-        }
         if (!value.sequence.some((item) => item.runId === runId))
           reasons.push("Requested run did not contribute selected knowledge");
         const ready = freshness.status === "current" && reasons.length === 0;

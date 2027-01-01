@@ -1,3 +1,4 @@
+import LearningSessionView from "../learning-sessions/LearningSessionView";
 import ResearchRankingPanel from "../research-curation/ResearchRankingPanel";
 import OrchestrationPanel from "../knowledge-opportunities/OrchestrationPanel";
 import OpportunityBankPanel from "../knowledge-opportunities/OpportunityBankPanel";
@@ -41,6 +42,7 @@ export default function PreferenceEnginePage(){
   {error&&<p role="alert" className="error">{error}</p>}{status&&<p role="status" className="status">{status}</p>}
   {!token?<section className="panel connect"><h2>Connect to your local instance</h2><p>Paste the user access token printed when the API starts. It is held in this tab’s memory, not stored in the browser.</p><form onSubmit={connect}><label htmlFor="token">Access token</label><input id="token" type="password" value={key} onChange={e=>setKey(e.target.value)} required autoComplete="off"/><button disabled={busy}>{busy?'Connecting…':'Connect'}</button></form></section>:ctx&&<>
   <div className="stats"><div><span>Profile version</span><strong>{ctx.profile.version}</strong></div><div><span>Canonical topics</span><strong>{topics.length}</strong></div><div><span>Recent evidence</span><strong>{evidence.length}</strong></div><div><span>Explicit preferences</span><strong>{ctx.profile.preferences.filter(p=>p.origin==='explicit').length}</strong></div></div>
+  <LearningSessionView key={token} token={token} profileVersion={ctx.profile.version} refresh={()=>refresh(token)}/>
   <PreferenceStudio context={ctx} topics={topics} request={(path,body)=>request(token,path,body)} refresh={()=>refresh(token)}/>
   <IntelligenceLab context={ctx} topics={topics} request={(path,body)=>request(token,path,body)} refresh={()=>refresh(token)}/>
   <KnowledgeLab context={ctx} topics={topics} request={(path,body)=>request(token,path,body)} refresh={()=>refresh(token)}/>

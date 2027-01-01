@@ -1,3 +1,5 @@
+import { LearningSessionStore } from "@baymax/learning-session-engine/ports";
+import { PostgresLearningSessionRepository } from "../modules/learning-sessions/session.repository.ts";
 import { ToolLedger } from "@baymax/knowledge-opportunity-engine/research-gateway";
 import { PostgresGatewayLedger } from "../modules/research-gateway/ledger.repository.ts";
 import { ResearchStore } from "@baymax/research-curation-engine/ports";
@@ -37,6 +39,13 @@ export function postgresRepositories(connectionString: string) {
     ),
   );
   return Layer.mergeAll(
+    Layer.effect(
+      LearningSessionStore,
+      Effect.map(
+        Database,
+        (db) => new PostgresLearningSessionRepository(db.session, db),
+      ),
+    ),
     Layer.effect(
       ToolLedger,
       Effect.map(Database, (db) => new PostgresGatewayLedger(db)),

@@ -26,7 +26,8 @@
     "./learning-treatment": "./src/ports/learning-treatment.ts",
     "./policies/objective": "./src/modules/learning-planner/objective.policy.ts",
     "./policies/query-plan": "./src/modules/discovery/query-plan.policy.ts",
-    "./policies/answerability": "./src/modules/discovery/answerability.policy.ts"
+    "./policies/answerability": "./src/modules/discovery/answerability.policy.ts",
+    "./policies/query-terms": "./src/modules/discovery/query-terms.policy.ts"
   },
   "scripts": {
     "build": "tsc --noEmit",

@@ -13,6 +13,8 @@ const runtime = createRuntime(
   undefined,
   undefined,
   config.search,
+  undefined,
+  config.treatment,
 );
 const app = createServer(runtime, config);
 try {

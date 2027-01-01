@@ -19,7 +19,8 @@
     "effect": "^3.22.6",
     "pg": "8.23.1",
     "zod": "^3.25.0",
-    "@baymax/research-curation-engine": "*"
+    "@baymax/research-curation-engine": "*",
+    "@baymax/learning-session-engine": "*"
   },
   "devDependencies": {
     "@types/pg": "8.23.1"

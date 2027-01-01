@@ -18,6 +18,7 @@
       "persistent": true,
       "passThroughEnv": [
         "BAYMAX_USER_TOKEN",
+        "BAYMAX_LEARNING_TREATMENT",
         "BAYMAX_AGENT_TOKEN",
         "BAYMAX_USER_ID",
         "BAYMAX_DATABASE_URL",
@@ -29,6 +30,10 @@
         "BAYMAX_RESEARCH_OUTPUT_MICROS_PER_MILLION",
         "BAYMAX_CONSOLIDATION_INTERVAL_MINUTES"
       ]
+    },
+    "@baymax/learning-session-engine#build": {
+      "dependsOn": ["^build"],
+      "outputs": []
     },
     "@baymax/contracts#build": {
       "outputs": []

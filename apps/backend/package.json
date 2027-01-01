@@ -20,6 +20,7 @@
     "fast-xml-parser": "^5.12.2",
     "fastify": "^5.3.0",
     "zod": "^3.25.0",
-    "@baymax/research-curation-engine": "*"
+    "@baymax/research-curation-engine": "*",
+    "@baymax/learning-session-engine": "*"
   }
 }

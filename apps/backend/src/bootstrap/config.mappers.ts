@@ -4,6 +4,7 @@ export function toRuntimeConfig(
   userToken: string,
 ) {
   return {
+    treatment: env.BAYMAX_LEARNING_TREATMENT,
     userId: env.BAYMAX_USER_ID,
     userToken: userToken,
     ...(env.BAYMAX_AGENT_TOKEN === undefined

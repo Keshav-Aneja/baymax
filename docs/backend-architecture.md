@@ -41,3 +41,6 @@ Tests live outside production source under the root `tests/` directory. Unit tes
 The public API and logical schema remain compatible; a new additive evidence index limits historical interaction reads to the relevant window. Assessment learning still reads a user's assessment history to preserve recall semantics. Incremental projections, production auth, and physically measured throughput are follow-up engineering projects, not claims of this migration. Existing frontend typography and layout are unchanged.
 
 Production backend code is linted with strict TypeScript rules; historical integration tests are typechecked and run but are not covered by typed production lint. No model provider is contacted during test runs.
+
+## Reviewed learning sessions (candidate)
+`packages/learning-session-engine` owns material review and session orchestration as separate services. Interfaces in `ports/` connect through backend adapters, not other core implementations. Contracts, persistence, backend HTTP, frontend and tests have matching `learning-sessions/` modules. The composition root is responsible for the research handoff and learner evidence adapters. See ADR 0029. Legacy remains the default.

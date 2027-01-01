@@ -56,3 +56,24 @@ export async function saveObjectivePlan(
     });
   return saved;
 }
+
+export async function objectivePlanByVersion(
+  db: PgSession,
+  userId: string,
+  planVersion: string,
+) {
+  const rows = objectiveRow
+    .array()
+    .parse(
+      await db.rows(
+        "SELECT intent_id,plan_version,profile_version,definition FROM knowledge_objective_plans WHERE user_id=$1 AND plan_version=$2",
+        [userId, planVersion],
+      ),
+    );
+  if (rows.length > 1)
+    throw new OpportunityError({
+      kind: "Conflict",
+      message: "Objective revision is ambiguous",
+    });
+  return rows[0]?.definition;
+}

@@ -1,3 +1,6 @@
+import { LearningSessionError } from "@baymax/learning-session-engine/errors";
+import { learningStatus } from "./modules/learning-sessions/http/errors.ts";
+import { registerLearningSessions } from "./modules/learning-sessions/routes/sessions.routes.ts";
 import { ResearchError } from "@baymax/research-curation-engine/errors";
 import { researchStatus } from "./modules/research-curation/http/errors.ts";
 import { registerResearchRanking } from "./modules/research-curation/routes/ranking.routes.ts";
@@ -31,6 +34,10 @@ export function createServer(runtime: AppRuntime, config: ServerConfig) {
       return res.code(400).send(toInvalidRequest(error));
     if (error instanceof DomainError)
       return res.code(statusByKind[error.kind]).send({ error: error.message });
+    if (error instanceof LearningSessionError)
+      return res
+        .code(learningStatus[error.kind])
+        .send({ error: error.message });
     if (error instanceof ResearchError)
       return res
         .code(researchStatus[error.kind])
@@ -56,5 +63,6 @@ export function createServer(runtime: AppRuntime, config: ServerConfig) {
   registerUserPreferenceEngine(app, context);
   registerKnowledgeOpportunities(app, context);
   registerResearchRanking(app, context);
+  registerLearningSessions(app, context);
   return app;
 }

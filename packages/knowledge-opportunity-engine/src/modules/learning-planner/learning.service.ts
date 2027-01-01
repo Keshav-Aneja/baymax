@@ -39,7 +39,11 @@ const makeLearningPlanner = Effect.gen(function* () {
             );
             if (!candidate) return store.saveLearningPlan(planned);
             const snapshots = planned.intents.map((intent) =>
-              buildObjectivePlan(context, intent),
+              buildObjectivePlan(
+                context,
+                intent,
+                learningFeatures(treatment).openCausalScope,
+              ),
             );
             const value = {
               ...planned,
@@ -59,9 +63,34 @@ const makeLearningPlanner = Effect.gen(function* () {
           }),
         );
       }),
+    objectiveForIntent: (userId: string, planId: string, intentId: string) =>
+      attempt("learning.objective-for-intent", async () => {
+        const plan = (await store.learningPlans(userId)).find(
+          (p) => p.id === planId,
+        );
+        if (!plan?.intents.some((i) => i.id === intentId))
+          throw new OpportunityError({
+            kind: "NotFound",
+            message: "Learning intent not found",
+          });
+        const objective = (await store.objectivePlans(userId, [intentId])).find(
+          (p) =>
+            p.intentId === intentId && p.profileVersion === plan.profileVersion,
+        );
+        if (!objective)
+          throw new OpportunityError({
+            kind: "NotFound",
+            message: "Objective snapshot not found",
+          });
+        return objective;
+      }),
     objectivePlans: (userId: string, intentIds: readonly string[]) =>
       attempt("learning.objective-plans", () =>
         store.objectivePlans(userId, intentIds),
+      ),
+    objectivePlanByVersion: (userId: string, planVersion: string) =>
+      attempt("learning.objective-by-version", () =>
+        store.objectivePlanByVersion(userId, planVersion),
       ),
     plans: (userId: string) =>
       attempt("learning.plans", () => store.learningPlans(userId)),
