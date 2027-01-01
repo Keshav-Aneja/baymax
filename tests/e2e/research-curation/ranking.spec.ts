@@ -92,4 +92,17 @@ test("rank and cancel a research run using the built browser UI", async ({
       .filter({ hasText: "cancelled" })
       .first(),
   ).toContainText("cancelled");
+  expect(
+    (
+      await request.post("/api/v1/events", {
+        headers,
+        data: {
+          id: "clear-" + id,
+          type: "context.cleared",
+          key: "research-test-focus",
+          occurredAt: new Date().toISOString(),
+        },
+      })
+    ).ok(),
+  ).toBeTruthy();
 });
