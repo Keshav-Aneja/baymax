@@ -1,4 +1,7 @@
-import type { AgentProviderConfig } from "./agent.validators.ts";
+import type {
+  AgentProviderConfig,
+  DecisionChoice,
+} from "./agent.validators.ts";
 import type { JsonRequest } from "../http/http.service.ts";
 
 export type AgentMessage = {
@@ -16,9 +19,10 @@ export function toCompletionRequest(
   return {
     url,
     method: "POST",
-    ...(config.apiKey
-      ? { headers: { Authorization: "Bearer " + config.apiKey } }
-      : {}),
+    headers: {
+      ...(config.apiKey ? { Authorization: "Bearer " + config.apiKey } : {}),
+      ...(config.userAgent ? { "User-Agent": config.userAgent } : {}),
+    },
     timeoutMs: config.timeoutMs ?? 20_000,
     body: {
       model: config.model,
@@ -34,5 +38,24 @@ export function toCompletionRequest(
           : { max_completion_tokens: maxOutputTokens }),
       messages,
     },
+  };
+}
+
+export function toDecisionRequest(
+  config: AgentProviderConfig,
+  state: string,
+  questions: Readonly<Record<string, DecisionChoice>>,
+): JsonRequest {
+  const url = new URL(config.baseUrl);
+  url.pathname = url.pathname.replace(/\/$/, "") + "/systemone";
+  return {
+    url,
+    method: "POST",
+    headers: {
+      ...(config.apiKey ? { Authorization: "Bearer " + config.apiKey } : {}),
+      ...(config.userAgent ? { "User-Agent": config.userAgent } : {}),
+    },
+    timeoutMs: config.timeoutMs ?? 20_000,
+    body: { model: config.model, state, questions },
   };
 }

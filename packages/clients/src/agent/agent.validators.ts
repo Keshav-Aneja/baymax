@@ -4,6 +4,10 @@ export const AgentProviderConfig = z.object({
   baseUrl: z.string().url(),
   model: z.string().min(1),
   apiKey: z.string().optional(),
+  userAgent: z
+    .string()
+    .regex(/^[A-Za-z0-9._/-]{1,128}$/)
+    .optional(),
   protocol: z.enum(["openai", "deepseek"]).optional(),
   timeoutMs: z.number().int().min(1).max(120_000).optional(),
   researchPricing: z
@@ -31,6 +35,31 @@ export function validateStructuredResponse<A>(
   const json: unknown = JSON.parse(parsed.choices[0].message.content);
   return schema.parse(json);
 }
+
+export const DecisionChoice = z
+  .object({
+    type: z.literal("choice"),
+    instructions: z.string().min(1).max(6000),
+    criteria: z.record(z.string().min(1).max(1000)),
+  })
+  .strict()
+  .refine(
+    (q) =>
+      Object.keys(q.criteria).length >= 2 &&
+      Object.keys(q.criteria).length <= 10,
+  );
+export type DecisionChoice = z.infer<typeof DecisionChoice>;
+export const DecisionInput = z
+  .object({
+    state: z.string().min(1).max(32000),
+    questions: z.record(DecisionChoice),
+  })
+  .strict()
+  .refine(
+    (v) =>
+      Object.keys(v.questions).length >= 1 &&
+      Object.keys(v.questions).length <= 64,
+  );
 
 export const validateOutputLimit = (input: unknown) =>
   z.number().int().min(1).max(100000).optional().parse(input);

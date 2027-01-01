@@ -10,7 +10,10 @@ import {
   type CaseScore,
 } from "../../support/research-evaluation/benchmark.scoring.ts";
 import { createSemanticJudge } from "../../support/research-evaluation/semantic.service.ts";
-import { z } from "zod";
+import {
+  mockGoUsage,
+  mockDecisionResponse,
+} from "../../support/research-evaluation/semantic.fixture.ts";
 import { buildReport } from "../../support/research-evaluation/benchmark.report.ts";
 
 test("Phase 0: all twenty fixed cases exercise the real discovery and research pipeline", async (t) => {
@@ -19,50 +22,10 @@ test("Phase 0: all twenty fixed cases exercise the real discovery and research p
   const judge = createSemanticJudge(
     "fake-integration-key",
     async (_url, init) => {
-      const request = z
-        .object({
-          messages: z.array(
-            z.object({ role: z.string(), content: z.string() }),
-          ),
-        })
-        .parse(JSON.parse(String(init?.body)));
-      const data = z
-        .object({
-          findings: z.array(z.object({ id: z.string() })),
-          deliveredClaims: z.array(z.object({ id: z.string() })),
-        })
-        .parse(
-          JSON.parse(
-            request.messages.find((m) => m.role === "user")?.content ?? "",
-          ),
-        );
-      return Response.json({
-        choices: [
-          {
-            message: {
-              content: JSON.stringify({
-                findings: data.findings.map(({ id }) => ({
-                  id,
-                  verdict: "uncertain",
-                  reason: "Mock transport, not a semantic judgment",
-                })),
-                claims: data.deliveredClaims.map(({ id }) => ({
-                  id,
-                  evidence: "uncertain",
-                  relevance: "uncertain",
-                  reason: "Mock transport, not a semantic judgment",
-                })),
-              }),
-            },
-          },
-        ],
-        usage: {
-          prompt_tokens: 100,
-          completion_tokens: 50,
-          cost: 0.00001,
-          opencode: { billing_source: "balance" },
-        },
-      });
+      if (init?.method === "GET") return mockGoUsage();
+      return Response.json(
+        mockDecisionResponse(JSON.parse(String(init?.body))),
+      );
     },
   );
   for (const scenario of benchmarkCases) {
@@ -132,7 +95,7 @@ test("Phase 0: all twenty fixed cases exercise the real discovery and research p
   const report = buildReport(benchmarkCases, scores);
   assert.equal(report.cases, 20);
   assert.equal(judge.usage().attempts, 20);
-  assert.ok(judge.usage().reservedPeakCostMicros <= 150000);
+  assert.ok(judge.usage().reservedAllowanceMicros <= 25000);
   assert.equal(report.safetyViolations, 0);
   assert.ok(report.qualifiedPackages > 0);
 });

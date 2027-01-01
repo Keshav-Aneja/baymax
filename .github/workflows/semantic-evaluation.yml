@@ -31,7 +31,7 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
-      - name: Evaluate synthetic fixtures with DeepSeek
+      - name: Evaluate synthetic fixtures with OpenCode Go
         env:
           BAYMAX_MODEL_KEY: ${{ secrets.BAYMAX_MODEL_KEY }}
         run: npm run eval:research -- --semantic --baseline docs/evaluations/phase-0-baseline.json --output data/research-evaluation/semantic.json

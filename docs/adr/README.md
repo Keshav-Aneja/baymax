@@ -24,7 +24,8 @@ These records are the authoritative architectural decisions for Baymax. The [eng
 | [0018](0018-research-memory.md) | Scoped cumulative research memory and freshness | Accepted |
 | [0019](0019-research-orchestration-and-handoff.md) | Durable research cycles and qualified Layer 4 handoff | Accepted |
 | [0020](0020-research-evaluation-baseline.md) | Independent reproducible research evaluation baseline and zero-cost fixture policy | Accepted |
-| [0021](0021-opt-in-semantic-evaluation.md) | Independent opt-in semantic judgment with bounded provider use | Accepted |
+| [0021](0021-opt-in-semantic-evaluation.md) | Independent opt-in semantic judgment with bounded provider use | Provider choice superseded by 0022 |
+| [0022](0022-opencode-go-decision-judge.md) | OpenCode Go decision model, entitlement preflight and allowance limits | Accepted |
 
 ## How to use these records
 

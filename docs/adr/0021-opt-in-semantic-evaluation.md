@@ -1,6 +1,6 @@
 # ADR 0021 — Opt-in semantic research evaluation
 
-- **Status:** Accepted
+- **Status:** Accepted; provider choice superseded by ADR 0022
 - **Date:** 2027-01-01
 
 ## Context

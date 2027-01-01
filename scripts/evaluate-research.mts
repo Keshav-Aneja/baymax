@@ -98,7 +98,7 @@ const report = judge
   ? {
       ...deterministic,
       semanticEvaluation: {
-        rubricVersion: 1,
+        rubricVersion: 2,
         model: semanticModel,
         scope:
           "Synthetic fixture evidence only; advisory judgments, not verified real-world facts. Deterministic pipeline and safety gates remain unchanged.",
