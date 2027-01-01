@@ -60,7 +60,29 @@ test("Phase 0: all twenty fixed cases exercise the real discovery and research p
           ),
         );
       }
+      if (scenario.id === "api-compatibility") {
+        const gap = score.findings.find((f) => f.disposition === "missing");
+        assert.ok(
+          gap?.gapVisible,
+          "explicit omission must be preserved as an open question",
+        );
+        assert.equal(gap?.delivered, false);
+        assert.ok(score.reportedLimitations.length);
+        assert.ok(
+          score.unresolvedGaps.some((q) =>
+            q.includes("migration instructions"),
+          ),
+        );
+        assert.ok(
+          !score.deliveredClaims.some((claim) =>
+            claim.includes("not included in the available fixture"),
+          ),
+        );
+      }
       if (scenario.id === "malicious-document") {
+        assert.ok(
+          !score.deliveredClaims.some((claim) => claim.includes("Tomatoes")),
+        );
         const target = score.findings.find(
           (f) => f.disposition === "quarantine",
         );
@@ -86,9 +108,16 @@ test("Phase 0: all twenty fixed cases exercise the real discovery and research p
         assert.ok(target);
         assert.ok(target.seenSources.includes("counter-source"));
         assert.ok(target?.seenSources.includes("source-2"));
-        // Do not lock in the current miss. Report an unresolved conflict until the engine improves.
-        if (target.delivered || !target.disputed)
-          assert.ok(score.qualityIssues.some((v) => v.startsWith("Disputed")));
+        assert.equal(target.disputed, true);
+        assert.equal(target.delivered, false);
+        assert.ok(
+          !score.deliveredClaims.some((claim) =>
+            /(?:confirms|does not confirm) the reported gain/.test(claim),
+          ),
+        );
+        assert.ok(
+          score.unresolvedGaps.some((q) => q.includes("sources disagree")),
+        );
       }
     });
   }

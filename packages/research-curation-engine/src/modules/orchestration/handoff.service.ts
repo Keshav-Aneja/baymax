@@ -1,5 +1,7 @@
 import { Context, Effect, Layer } from "effect";
 import type { ResearchHandoff } from "@baymax/contracts/research-curation";
+import { ResearchInputs } from "../../ports/research-input.ts";
+import { relevanceTarget } from "../../shared/relevance.policy.ts";
 import { ResearchStore } from "../../ports/repository.ts";
 import { ResearchMemory } from "../memory/memory.service.ts";
 import { attempt, now } from "../../shared/operation.ts";
@@ -7,7 +9,8 @@ import { missing } from "../research/investigation-state.service.ts";
 import { critiquePackage } from "./critic.policy.ts";
 const makeHandoff = Effect.gen(function* () {
   const store = yield* ResearchStore,
-    memory = yield* ResearchMemory;
+    memory = yield* ResearchMemory,
+    inputs = yield* ResearchInputs;
   return {
     validate: (userId: string, runId: string) =>
       Effect.gen(function* () {
@@ -20,6 +23,9 @@ const makeHandoff = Effect.gen(function* () {
         const data = yield* attempt("handoff.artifacts", async () => {
           const runs = await Promise.all(
             value.researchRunIds.map((id) => store.findRun(userId, id)),
+          );
+          const briefs = await Promise.all(
+            value.researchRunIds.map((id) => store.brief(userId, id)),
           );
           const bundles = [];
           for (const id of value.researchRunIds) {
@@ -34,11 +40,25 @@ const makeHandoff = Effect.gen(function* () {
                     : { ...gap.followup, atoms: [] },
                 );
           }
-          return { runs, bundles };
+          return { runs, briefs, bundles };
         });
+        const context = yield* inputs.read(userId);
+        const targets = new Map(
+          data.runs.flatMap((run, index) => {
+            const brief = data.briefs[index];
+            return run && brief
+              ? [
+                  [
+                    run.id,
+                    relevanceTarget(run, brief, context.context.topics),
+                  ] as const,
+                ]
+              : [];
+          }),
+        );
         const reasons = [
           ...freshness.reasons,
-          ...critiquePackage(value, data.bundles, at),
+          ...critiquePackage(value, data.bundles, at, targets),
         ];
         if (
           value.userId !== userId ||

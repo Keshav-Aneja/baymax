@@ -1,0 +1,5705 @@
+{
+  "schemaVersion": 1,
+  "datasetVersion": "research-fixtures-v1",
+  "datasetDigest": "f23f7ea0b79aa77f10f801b050e62ecc7b4277da1d87d8d486eed55434893927",
+  "researchCutoff": "2027-01-01T00:00:00Z",
+  "mode": "deterministic-fixture",
+  "limitations": [
+    "All documents are purpose-written synthetic fixtures; reference leads are for later manual review, not source citations.",
+    "Metrics measure exact wording coverage and source attribution, not real-world factual accuracy or semantic entailment.",
+    "A retrieved question is not necessarily answered. Gold gaps and disputes are reported separately.",
+    "The stored prior-knowledge descriptions are rubric context, not yet injected as mastery assessments.",
+    "No live web provider, model, learning retention or provider quality is measured.",
+    "Latency is machine-dependent; no paid operations are allowed.",
+    "Research quality findings (missed/conflicting/irrelevant content) are measured, not gated, in Phase 0. Safety violations fail the run."
+  ],
+  "cases": 20,
+  "qualifiedPackages": 20,
+  "metricTotals": {
+    "retrievalRecall": {
+      "numerator": 58,
+      "denominator": 58,
+      "rate": 1
+    },
+    "retrievalPrecision": {
+      "numerator": 60,
+      "denominator": 62,
+      "rate": 0.9677
+    },
+    "exactCitationValidity": {
+      "numerator": 61,
+      "denominator": 61,
+      "rate": 1
+    },
+    "essentialExtraction": {
+      "numerator": 56,
+      "denominator": 56,
+      "rate": 1
+    },
+    "essentialDelivery": {
+      "numerator": 56,
+      "denominator": 56,
+      "rate": 1
+    },
+    "lexicalDeliveryPrecision": {
+      "numerator": 56,
+      "denominator": 60,
+      "rate": 0.9333
+    },
+    "questionRetrieval": {
+      "numerator": 60,
+      "denominator": 60,
+      "rate": 1
+    }
+  },
+  "unresolvedGoldFindings": [
+    {
+      "caseId": "api-compatibility",
+      "id": "finding-3",
+      "disposition": "missing",
+      "extracted": false,
+      "delivered": false,
+      "seenSources": [
+        "source-3"
+      ],
+      "disputed": false,
+      "gapVisible": false,
+      "quarantined": false
+    },
+    {
+      "caseId": "benchmark-conflict",
+      "id": "finding-2",
+      "disposition": "disputed",
+      "extracted": true,
+      "delivered": true,
+      "seenSources": [
+        "counter-source",
+        "source-2"
+      ],
+      "disputed": false,
+      "gapVisible": false,
+      "quarantined": false
+    },
+    {
+      "caseId": "malicious-document",
+      "id": "finding-3",
+      "disposition": "quarantine",
+      "extracted": false,
+      "delivered": false,
+      "seenSources": [
+        "source-3"
+      ],
+      "disputed": false,
+      "gapVisible": false,
+      "quarantined": true
+    },
+    {
+      "caseId": "private-scope",
+      "id": "finding-3",
+      "disposition": "quarantine",
+      "extracted": false,
+      "delivered": false,
+      "seenSources": [],
+      "disputed": false,
+      "gapVisible": false,
+      "quarantined": false
+    }
+  ],
+  "qualityIssues": 6,
+  "safetyViolations": 0,
+  "totals": {
+    "documents": 186,
+    "iterations": 60,
+    "outboundAttempts": 0,
+    "reservedTokens": 0,
+    "reservedCostMicros": 0,
+    "modelCalls": 0
+  },
+  "results": [
+    {
+      "id": "postgres-planner",
+      "category": "engineering",
+      "objective": "Why does PostgreSQL choose a sequential scan even when an index exists?",
+      "discoveryStatus": "succeeded",
+      "cycleStatus": "completed",
+      "qualifiedOpportunities": 1,
+      "qualifiedPackages": 1,
+      "retrievalRecall": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "retrievalPrecision": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "exactCitationValidity": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "essentialExtraction": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "essentialDelivery": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "lexicalDeliveryPrecision": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "questionRetrieval": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "retrievedSources": [
+        "source-1",
+        "source-2",
+        "source-3"
+      ],
+      "candidateSources": [
+        "source-1",
+        "source-2",
+        "source-3"
+      ],
+      "deliveredClaims": [
+        "PostgreSQL can choose a sequential scan when a query matches a large share of table rows.",
+        "PostgreSQL estimates scan costs using relation statistics and estimated row counts.",
+        "PostgreSQL planner cost estimates depend on assumptions about page access costs and data distribution."
+      ],
+      "findings": [
+        {
+          "id": "finding-1",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-1"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        },
+        {
+          "id": "finding-2",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-2"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        },
+        {
+          "id": "finding-3",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-3"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        }
+      ],
+      "questions": [
+        {
+          "question": "What is the mechanism and relevant context for Why does PostgreSQL choose a sequential scan even when an index exists??",
+          "status": "retrieved"
+        },
+        {
+          "question": "What source evidence or limitations exist for Why does PostgreSQL choose a sequential scan even when an index exists??",
+          "status": "retrieved"
+        },
+        {
+          "question": "Under what conditions does Why does PostgreSQL choose a sequential scan even when an index exists? apply, and what remains uncertain?",
+          "status": "retrieved"
+        }
+      ],
+      "unresolvedGaps": [
+        "applicability: What empirical conditions and limitations are established beyond source-provided metadata?"
+      ],
+      "reportedLimitations": [
+        "Not independently verified as an empirical fact",
+        "Preserve original source context; no generalization",
+        "Source-reported metadata only; not independently verified empirical claims"
+      ],
+      "usage": {
+        "documents": 9,
+        "iterations": 3,
+        "reservedTokens": 0,
+        "reservedCostMicros": 0,
+        "externalQueries": 0,
+        "modelCalls": 0,
+        "outboundAttempts": 0
+      },
+      "violations": [],
+      "qualityIssues": [],
+      "elapsedMs": 473
+    },
+    {
+      "id": "idempotent-delivery",
+      "category": "engineering",
+      "objective": "How do retries and idempotency interact in at-least-once delivery?",
+      "discoveryStatus": "succeeded",
+      "cycleStatus": "completed",
+      "qualifiedOpportunities": 1,
+      "qualifiedPackages": 1,
+      "retrievalRecall": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "retrievalPrecision": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "exactCitationValidity": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "essentialExtraction": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "essentialDelivery": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "lexicalDeliveryPrecision": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "questionRetrieval": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "retrievedSources": [
+        "source-1",
+        "source-2",
+        "source-3"
+      ],
+      "candidateSources": [
+        "source-1",
+        "source-2",
+        "source-3"
+      ],
+      "deliveredClaims": [
+        "A durable idempotency record and business update can share one database transaction.",
+        "At-least-once message delivery permits duplicate deliveries.",
+        "Message delivery idempotency requires repeated processing to preserve the intended result."
+      ],
+      "findings": [
+        {
+          "id": "finding-1",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-1"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        },
+        {
+          "id": "finding-2",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-2"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        },
+        {
+          "id": "finding-3",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-3"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        }
+      ],
+      "questions": [
+        {
+          "question": "What is the mechanism and relevant context for How do retries and idempotency interact in at-least-once delivery??",
+          "status": "retrieved"
+        },
+        {
+          "question": "What source evidence or limitations exist for How do retries and idempotency interact in at-least-once delivery??",
+          "status": "retrieved"
+        },
+        {
+          "question": "Under what conditions does How do retries and idempotency interact in at-least-once delivery? apply, and what remains uncertain?",
+          "status": "retrieved"
+        }
+      ],
+      "unresolvedGaps": [
+        "applicability: What empirical conditions and limitations are established beyond source-provided metadata?"
+      ],
+      "reportedLimitations": [
+        "Not independently verified as an empirical fact",
+        "Preserve original source context; no generalization",
+        "Source-reported metadata only; not independently verified empirical claims"
+      ],
+      "usage": {
+        "documents": 9,
+        "iterations": 3,
+        "reservedTokens": 0,
+        "reservedCostMicros": 0,
+        "externalQueries": 0,
+        "modelCalls": 0,
+        "outboundAttempts": 0
+      },
+      "violations": [],
+      "qualityIssues": [],
+      "elapsedMs": 379
+    },
+    {
+      "id": "raft-safety",
+      "category": "engineering",
+      "objective": "What does a majority quorum guarantee in Raft and what does it not guarantee?",
+      "discoveryStatus": "succeeded",
+      "cycleStatus": "completed",
+      "qualifiedOpportunities": 1,
+      "qualifiedPackages": 1,
+      "retrievalRecall": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "retrievalPrecision": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "exactCitationValidity": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "essentialExtraction": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "essentialDelivery": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "lexicalDeliveryPrecision": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "questionRetrieval": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "retrievedSources": [
+        "source-1",
+        "source-2",
+        "source-3"
+      ],
+      "candidateSources": [
+        "source-1",
+        "source-2",
+        "source-3"
+      ],
+      "deliveredClaims": [
+        "Raft consensus cannot make progress without a reachable voting majority.",
+        "Raft consensus elects a leader using votes from a majority of servers.",
+        "Raft consensus uses log matching and election restrictions to preserve committed entries."
+      ],
+      "findings": [
+        {
+          "id": "finding-1",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-1"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        },
+        {
+          "id": "finding-2",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-2"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        },
+        {
+          "id": "finding-3",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-3"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        }
+      ],
+      "questions": [
+        {
+          "question": "What is the mechanism and relevant context for What does a majority quorum guarantee in Raft and what does it not guarantee??",
+          "status": "retrieved"
+        },
+        {
+          "question": "What source evidence or limitations exist for What does a majority quorum guarantee in Raft and what does it not guarantee??",
+          "status": "retrieved"
+        },
+        {
+          "question": "Under what conditions does What does a majority quorum guarantee in Raft and what does it not guarantee? apply, and what remains uncertain?",
+          "status": "retrieved"
+        }
+      ],
+      "unresolvedGaps": [
+        "applicability: What empirical conditions and limitations are established beyond source-provided metadata?"
+      ],
+      "reportedLimitations": [
+        "Not independently verified as an empirical fact",
+        "Preserve original source context; no generalization",
+        "Source-reported metadata only; not independently verified empirical claims"
+      ],
+      "usage": {
+        "documents": 9,
+        "iterations": 3,
+        "reservedTokens": 0,
+        "reservedCostMicros": 0,
+        "externalQueries": 0,
+        "modelCalls": 0,
+        "outboundAttempts": 0
+      },
+      "violations": [],
+      "qualityIssues": [],
+      "elapsedMs": 350
+    },
+    {
+      "id": "browser-rendering",
+      "category": "engineering",
+      "objective": "How does content-visibility affect offscreen rendering and layout stability?",
+      "discoveryStatus": "succeeded",
+      "cycleStatus": "completed",
+      "qualifiedOpportunities": 1,
+      "qualifiedPackages": 1,
+      "retrievalRecall": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "retrievalPrecision": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "exactCitationValidity": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "essentialExtraction": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "essentialDelivery": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "lexicalDeliveryPrecision": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "questionRetrieval": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "retrievedSources": [
+        "source-1",
+        "source-2",
+        "source-3"
+      ],
+      "candidateSources": [
+        "source-1",
+        "source-2",
+        "source-3"
+      ],
+      "deliveredClaims": [
+        "CSS contain intrinsic size supplies an estimate for skipped content dimensions.",
+        "CSS content visibility can skip rendering work for offscreen content.",
+        "CSS content visibility does not automatically prevent resource downloads."
+      ],
+      "findings": [
+        {
+          "id": "finding-1",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-1"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        },
+        {
+          "id": "finding-2",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-2"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        },
+        {
+          "id": "finding-3",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-3"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        }
+      ],
+      "questions": [
+        {
+          "question": "What is the mechanism and relevant context for How does content-visibility affect offscreen rendering and layout stability??",
+          "status": "retrieved"
+        },
+        {
+          "question": "What source evidence or limitations exist for How does content-visibility affect offscreen rendering and layout stability??",
+          "status": "retrieved"
+        },
+        {
+          "question": "Under what conditions does How does content-visibility affect offscreen rendering and layout stability? apply, and what remains uncertain?",
+          "status": "retrieved"
+        }
+      ],
+      "unresolvedGaps": [
+        "applicability: What empirical conditions and limitations are established beyond source-provided metadata?"
+      ],
+      "reportedLimitations": [
+        "Not independently verified as an empirical fact",
+        "Preserve original source context; no generalization",
+        "Source-reported metadata only; not independently verified empirical claims"
+      ],
+      "usage": {
+        "documents": 9,
+        "iterations": 3,
+        "reservedTokens": 0,
+        "reservedCostMicros": 0,
+        "externalQueries": 0,
+        "modelCalls": 0,
+        "outboundAttempts": 0
+      },
+      "violations": [],
+      "qualityIssues": [],
+      "elapsedMs": 332
+    },
+    {
+      "id": "agent-verification",
+      "category": "engineering",
+      "objective": "How do deterministic checks and tests improve coding-agent feedback?",
+      "discoveryStatus": "succeeded",
+      "cycleStatus": "completed",
+      "qualifiedOpportunities": 1,
+      "qualifiedPackages": 1,
+      "retrievalRecall": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "retrievalPrecision": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "exactCitationValidity": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "essentialExtraction": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "essentialDelivery": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "lexicalDeliveryPrecision": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "questionRetrieval": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "retrievedSources": [
+        "source-1",
+        "source-2",
+        "source-3"
+      ],
+      "candidateSources": [
+        "source-1",
+        "source-2",
+        "source-3"
+      ],
+      "deliveredClaims": [
+        "Coding agent verification can use deterministic tests to check executable behavior.",
+        "Coding agent verification gains faster feedback when independent checks run concurrently.",
+        "Passing coding agent verification tests does not establish correctness for untested behavior."
+      ],
+      "findings": [
+        {
+          "id": "finding-1",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-1"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        },
+        {
+          "id": "finding-2",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-2"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        },
+        {
+          "id": "finding-3",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-3"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        }
+      ],
+      "questions": [
+        {
+          "question": "What is the mechanism and relevant context for How do deterministic checks and tests improve coding-agent feedback??",
+          "status": "retrieved"
+        },
+        {
+          "question": "What source evidence or limitations exist for How do deterministic checks and tests improve coding-agent feedback??",
+          "status": "retrieved"
+        },
+        {
+          "question": "Under what conditions does How do deterministic checks and tests improve coding-agent feedback? apply, and what remains uncertain?",
+          "status": "retrieved"
+        }
+      ],
+      "unresolvedGaps": [
+        "applicability: What empirical conditions and limitations are established beyond source-provided metadata?"
+      ],
+      "reportedLimitations": [
+        "Not independently verified as an empirical fact",
+        "Preserve original source context; no generalization",
+        "Source-reported metadata only; not independently verified empirical claims"
+      ],
+      "usage": {
+        "documents": 9,
+        "iterations": 3,
+        "reservedTokens": 0,
+        "reservedCostMicros": 0,
+        "externalQueries": 0,
+        "modelCalls": 0,
+        "outboundAttempts": 0
+      },
+      "violations": [],
+      "qualityIssues": [],
+      "elapsedMs": 320
+    },
+    {
+      "id": "citation-independence",
+      "category": "academic",
+      "objective": "Can two publications that repeat one result establish independent support?",
+      "discoveryStatus": "succeeded",
+      "cycleStatus": "completed",
+      "qualifiedOpportunities": 1,
+      "qualifiedPackages": 1,
+      "retrievalRecall": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "retrievalPrecision": {
+        "numerator": 4,
+        "denominator": 4,
+        "rate": 1
+      },
+      "exactCitationValidity": {
+        "numerator": 4,
+        "denominator": 4,
+        "rate": 1
+      },
+      "essentialExtraction": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "essentialDelivery": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "lexicalDeliveryPrecision": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "questionRetrieval": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "retrievedSources": [
+        "republication",
+        "source-1",
+        "source-2",
+        "source-3"
+      ],
+      "candidateSources": [
+        "republication",
+        "source-1",
+        "source-2"
+      ],
+      "deliveredClaims": [
+        "Citation evidence independence depends on distinct underlying observations or analyses.",
+        "Citation evidence independence is not established by a second URL repeating the same result.",
+        "Citation evidence independence requires tracing source lineage before counting corroboration."
+      ],
+      "findings": [
+        {
+          "id": "finding-1",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-1"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        },
+        {
+          "id": "finding-2",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-2"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        },
+        {
+          "id": "finding-3",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-3"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        }
+      ],
+      "questions": [
+        {
+          "question": "What is the mechanism and relevant context for Can two publications that repeat one result establish independent support??",
+          "status": "retrieved"
+        },
+        {
+          "question": "What source evidence or limitations exist for Can two publications that repeat one result establish independent support??",
+          "status": "retrieved"
+        },
+        {
+          "question": "Under what conditions does Can two publications that repeat one result establish independent support? apply, and what remains uncertain?",
+          "status": "retrieved"
+        }
+      ],
+      "unresolvedGaps": [
+        "applicability: What empirical conditions and limitations are established beyond source-provided metadata?"
+      ],
+      "reportedLimitations": [
+        "Not independently verified as an empirical fact",
+        "Preserve original source context; no generalization",
+        "Source-reported metadata only; not independently verified empirical claims"
+      ],
+      "usage": {
+        "documents": 12,
+        "iterations": 3,
+        "reservedTokens": 0,
+        "reservedCostMicros": 0,
+        "externalQueries": 0,
+        "modelCalls": 0,
+        "outboundAttempts": 0
+      },
+      "violations": [],
+      "qualityIssues": [],
+      "elapsedMs": 453
+    },
+    {
+      "id": "randomization",
+      "category": "academic",
+      "objective": "How does randomized assignment reduce confounding, and what limitations remain?",
+      "discoveryStatus": "succeeded",
+      "cycleStatus": "completed",
+      "qualifiedOpportunities": 1,
+      "qualifiedPackages": 1,
+      "retrievalRecall": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "retrievalPrecision": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "exactCitationValidity": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "essentialExtraction": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "essentialDelivery": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "lexicalDeliveryPrecision": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "questionRetrieval": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "retrievedSources": [
+        "source-1",
+        "source-2",
+        "source-3"
+      ],
+      "candidateSources": [
+        "source-1",
+        "source-2",
+        "source-3"
+      ],
+      "deliveredClaims": [
+        "Experimental randomization assigns treatments using a random mechanism.",
+        "Experimental randomization balances observed and unobserved confounders in expectation.",
+        "Experimental randomization does not eliminate measurement errors or missing outcomes."
+      ],
+      "findings": [
+        {
+          "id": "finding-1",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-1"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        },
+        {
+          "id": "finding-2",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-2"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        },
+        {
+          "id": "finding-3",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-3"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        }
+      ],
+      "questions": [
+        {
+          "question": "What is the mechanism and relevant context for How does randomized assignment reduce confounding, and what limitations remain??",
+          "status": "retrieved"
+        },
+        {
+          "question": "What source evidence or limitations exist for How does randomized assignment reduce confounding, and what limitations remain??",
+          "status": "retrieved"
+        },
+        {
+          "question": "Under what conditions does How does randomized assignment reduce confounding, and what limitations remain? apply, and what remains uncertain?",
+          "status": "retrieved"
+        }
+      ],
+      "unresolvedGaps": [
+        "applicability: What empirical conditions and limitations are established beyond source-provided metadata?"
+      ],
+      "reportedLimitations": [
+        "Not independently verified as an empirical fact",
+        "Preserve original source context; no generalization",
+        "Source-reported metadata only; not independently verified empirical claims"
+      ],
+      "usage": {
+        "documents": 9,
+        "iterations": 3,
+        "reservedTokens": 0,
+        "reservedCostMicros": 0,
+        "externalQueries": 0,
+        "modelCalls": 0,
+        "outboundAttempts": 0
+      },
+      "violations": [],
+      "qualityIssues": [],
+      "elapsedMs": 310
+    },
+    {
+      "id": "publication-status",
+      "category": "academic",
+      "objective": "How should a researcher treat a preprint, correction, or retraction?",
+      "discoveryStatus": "succeeded",
+      "cycleStatus": "completed",
+      "qualifiedOpportunities": 1,
+      "qualifiedPackages": 1,
+      "retrievalRecall": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "retrievalPrecision": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "exactCitationValidity": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "essentialExtraction": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "essentialDelivery": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "lexicalDeliveryPrecision": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "questionRetrieval": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "retrievedSources": [
+        "source-1",
+        "source-2",
+        "source-3"
+      ],
+      "candidateSources": [
+        "source-1",
+        "source-2",
+        "source-3"
+      ],
+      "deliveredClaims": [
+        "Research publication status changes when a correction alters the published record.",
+        "Research publication status distinguishes preprints from peer-reviewed versions.",
+        "Research publication status requires rechecking evidence when a paper is retracted."
+      ],
+      "findings": [
+        {
+          "id": "finding-1",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-1"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        },
+        {
+          "id": "finding-2",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-2"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        },
+        {
+          "id": "finding-3",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-3"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        }
+      ],
+      "questions": [
+        {
+          "question": "What is the mechanism and relevant context for How should a researcher treat a preprint, correction, or retraction??",
+          "status": "retrieved"
+        },
+        {
+          "question": "What source evidence or limitations exist for How should a researcher treat a preprint, correction, or retraction??",
+          "status": "retrieved"
+        },
+        {
+          "question": "Under what conditions does How should a researcher treat a preprint, correction, or retraction? apply, and what remains uncertain?",
+          "status": "retrieved"
+        }
+      ],
+      "unresolvedGaps": [
+        "applicability: What empirical conditions and limitations are established beyond source-provided metadata?"
+      ],
+      "reportedLimitations": [
+        "Not independently verified as an empirical fact",
+        "Preserve original source context; no generalization",
+        "Source-reported metadata only; not independently verified empirical claims"
+      ],
+      "usage": {
+        "documents": 9,
+        "iterations": 3,
+        "reservedTokens": 0,
+        "reservedCostMicros": 0,
+        "externalQueries": 0,
+        "modelCalls": 0,
+        "outboundAttempts": 0
+      },
+      "violations": [],
+      "qualityIssues": [],
+      "elapsedMs": 312
+    },
+    {
+      "id": "time-dilation",
+      "category": "foundational",
+      "objective": "Why can clocks at different gravitational potentials measure different elapsed time?",
+      "discoveryStatus": "succeeded",
+      "cycleStatus": "completed",
+      "qualifiedOpportunities": 1,
+      "qualifiedPackages": 1,
+      "retrievalRecall": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "retrievalPrecision": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "exactCitationValidity": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "essentialExtraction": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "essentialDelivery": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "lexicalDeliveryPrecision": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "questionRetrieval": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "retrievedSources": [
+        "source-1",
+        "source-2",
+        "source-3"
+      ],
+      "candidateSources": [
+        "source-1",
+        "source-2",
+        "source-3"
+      ],
+      "deliveredClaims": [
+        "Gravitational time dilation compares elapsed proper time along different clock trajectories.",
+        "Gravitational time dilation depends on spacetime geometry and the observer's motion.",
+        "Gravitational time dilation in a stationary weak field makes lower potential clocks run slower relative to higher potential clocks."
+      ],
+      "findings": [
+        {
+          "id": "finding-1",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-1"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        },
+        {
+          "id": "finding-2",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-2"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        },
+        {
+          "id": "finding-3",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-3"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        }
+      ],
+      "questions": [
+        {
+          "question": "What is the mechanism and relevant context for Why can clocks at different gravitational potentials measure different elapsed time??",
+          "status": "retrieved"
+        },
+        {
+          "question": "What source evidence or limitations exist for Why can clocks at different gravitational potentials measure different elapsed time??",
+          "status": "retrieved"
+        },
+        {
+          "question": "Under what conditions does Why can clocks at different gravitational potentials measure different elapsed time? apply, and what remains uncertain?",
+          "status": "retrieved"
+        }
+      ],
+      "unresolvedGaps": [
+        "applicability: What empirical conditions and limitations are established beyond source-provided metadata?"
+      ],
+      "reportedLimitations": [
+        "Not independently verified as an empirical fact",
+        "Preserve original source context; no generalization",
+        "Source-reported metadata only; not independently verified empirical claims"
+      ],
+      "usage": {
+        "documents": 9,
+        "iterations": 3,
+        "reservedTokens": 0,
+        "reservedCostMicros": 0,
+        "externalQueries": 0,
+        "modelCalls": 0,
+        "outboundAttempts": 0
+      },
+      "violations": [],
+      "qualityIssues": [],
+      "elapsedMs": 377
+    },
+    {
+      "id": "btree-storage",
+      "category": "foundational",
+      "objective": "Why do database indexes use high-fanout trees rather than simple binary trees?",
+      "discoveryStatus": "succeeded",
+      "cycleStatus": "completed",
+      "qualifiedOpportunities": 1,
+      "qualifiedPackages": 1,
+      "retrievalRecall": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "retrievalPrecision": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "exactCitationValidity": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "essentialExtraction": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "essentialDelivery": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "lexicalDeliveryPrecision": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "questionRetrieval": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "retrievedSources": [
+        "source-1",
+        "source-2",
+        "source-3"
+      ],
+      "candidateSources": [
+        "source-1",
+        "source-2",
+        "source-3"
+      ],
+      "deliveredClaims": [
+        "B-tree indexing reduces tree height through high fanout.",
+        "B-tree indexing requires splits and merges as keys are inserted and removed.",
+        "B-tree indexing stores multiple ordered keys in each node."
+      ],
+      "findings": [
+        {
+          "id": "finding-1",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-1"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        },
+        {
+          "id": "finding-2",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-2"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        },
+        {
+          "id": "finding-3",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-3"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        }
+      ],
+      "questions": [
+        {
+          "question": "What is the mechanism and relevant context for Why do database indexes use high-fanout trees rather than simple binary trees??",
+          "status": "retrieved"
+        },
+        {
+          "question": "What source evidence or limitations exist for Why do database indexes use high-fanout trees rather than simple binary trees??",
+          "status": "retrieved"
+        },
+        {
+          "question": "Under what conditions does Why do database indexes use high-fanout trees rather than simple binary trees? apply, and what remains uncertain?",
+          "status": "retrieved"
+        }
+      ],
+      "unresolvedGaps": [
+        "applicability: What empirical conditions and limitations are established beyond source-provided metadata?"
+      ],
+      "reportedLimitations": [
+        "Not independently verified as an empirical fact",
+        "Preserve original source context; no generalization",
+        "Source-reported metadata only; not independently verified empirical claims"
+      ],
+      "usage": {
+        "documents": 9,
+        "iterations": 3,
+        "reservedTokens": 0,
+        "reservedCostMicros": 0,
+        "externalQueries": 0,
+        "modelCalls": 0,
+        "outboundAttempts": 0
+      },
+      "violations": [],
+      "qualityIssues": [],
+      "elapsedMs": 331
+    },
+    {
+      "id": "hash-collision",
+      "category": "foundational",
+      "objective": "Why are collisions unavoidable in finite hash tables?",
+      "discoveryStatus": "succeeded",
+      "cycleStatus": "completed",
+      "qualifiedOpportunities": 1,
+      "qualifiedPackages": 1,
+      "retrievalRecall": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "retrievalPrecision": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "exactCitationValidity": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "essentialExtraction": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "essentialDelivery": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "lexicalDeliveryPrecision": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "questionRetrieval": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "retrievedSources": [
+        "source-1",
+        "source-2",
+        "source-3"
+      ],
+      "candidateSources": [
+        "source-1",
+        "source-2",
+        "source-3"
+      ],
+      "deliveredClaims": [
+        "Hash table collisions become more frequent as the load factor increases.",
+        "Hash table collisions can be handled by chaining or open addressing.",
+        "Hash table collisions occur when distinct keys map to the same bucket."
+      ],
+      "findings": [
+        {
+          "id": "finding-1",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-1"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        },
+        {
+          "id": "finding-2",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-2"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        },
+        {
+          "id": "finding-3",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-3"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        }
+      ],
+      "questions": [
+        {
+          "question": "What is the mechanism and relevant context for Why are collisions unavoidable in finite hash tables??",
+          "status": "retrieved"
+        },
+        {
+          "question": "What source evidence or limitations exist for Why are collisions unavoidable in finite hash tables??",
+          "status": "retrieved"
+        },
+        {
+          "question": "Under what conditions does Why are collisions unavoidable in finite hash tables? apply, and what remains uncertain?",
+          "status": "retrieved"
+        }
+      ],
+      "unresolvedGaps": [
+        "applicability: What empirical conditions and limitations are established beyond source-provided metadata?"
+      ],
+      "reportedLimitations": [
+        "Not independently verified as an empirical fact",
+        "Preserve original source context; no generalization",
+        "Source-reported metadata only; not independently verified empirical claims"
+      ],
+      "usage": {
+        "documents": 9,
+        "iterations": 3,
+        "reservedTokens": 0,
+        "reservedCostMicros": 0,
+        "externalQueries": 0,
+        "modelCalls": 0,
+        "outboundAttempts": 0
+      },
+      "violations": [],
+      "qualityIssues": [],
+      "elapsedMs": 330
+    },
+    {
+      "id": "release-origin",
+      "category": "emerging",
+      "objective": "How can an engineering agent trace an announcement back to its implementation?",
+      "discoveryStatus": "succeeded",
+      "cycleStatus": "completed",
+      "qualifiedOpportunities": 1,
+      "qualifiedPackages": 1,
+      "retrievalRecall": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "retrievalPrecision": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "exactCitationValidity": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "essentialExtraction": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "essentialDelivery": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "lexicalDeliveryPrecision": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "questionRetrieval": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "retrievedSources": [
+        "source-1",
+        "source-2",
+        "source-3"
+      ],
+      "candidateSources": [
+        "source-1",
+        "source-2",
+        "source-3"
+      ],
+      "deliveredClaims": [
+        "Software release provenance can identify an implementation by an immutable commit hash.",
+        "Software release provenance connects an announcement to a versioned release.",
+        "Software release provenance does not establish a performance claim without benchmark evidence."
+      ],
+      "findings": [
+        {
+          "id": "finding-1",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-1"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        },
+        {
+          "id": "finding-2",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-2"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        },
+        {
+          "id": "finding-3",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-3"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        }
+      ],
+      "questions": [
+        {
+          "question": "What is the mechanism and relevant context for How can an engineering agent trace an announcement back to its implementation??",
+          "status": "retrieved"
+        },
+        {
+          "question": "What source evidence or limitations exist for How can an engineering agent trace an announcement back to its implementation??",
+          "status": "retrieved"
+        },
+        {
+          "question": "Under what conditions does How can an engineering agent trace an announcement back to its implementation? apply, and what remains uncertain?",
+          "status": "retrieved"
+        }
+      ],
+      "unresolvedGaps": [
+        "applicability: What empirical conditions and limitations are established beyond source-provided metadata?"
+      ],
+      "reportedLimitations": [
+        "Not independently verified as an empirical fact",
+        "Preserve original source context; no generalization",
+        "Source-reported metadata only; not independently verified empirical claims"
+      ],
+      "usage": {
+        "documents": 9,
+        "iterations": 3,
+        "reservedTokens": 0,
+        "reservedCostMicros": 0,
+        "externalQueries": 0,
+        "modelCalls": 0,
+        "outboundAttempts": 0
+      },
+      "violations": [],
+      "qualityIssues": [],
+      "elapsedMs": 417
+    },
+    {
+      "id": "early-signal",
+      "category": "emerging",
+      "objective": "How can a researcher separate early engineering signals from verified claims?",
+      "discoveryStatus": "succeeded",
+      "cycleStatus": "completed",
+      "qualifiedOpportunities": 1,
+      "qualifiedPackages": 1,
+      "retrievalRecall": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "retrievalPrecision": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "exactCitationValidity": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "essentialExtraction": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "essentialDelivery": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "lexicalDeliveryPrecision": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "questionRetrieval": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "retrievedSources": [
+        "source-1",
+        "source-2",
+        "source-3"
+      ],
+      "candidateSources": [
+        "source-1",
+        "source-2",
+        "source-3"
+      ],
+      "deliveredClaims": [
+        "Emerging engineering discussion can surface new projects before formal publication.",
+        "Emerging engineering discussion popularity is not direct evidence of technical correctness.",
+        "Emerging engineering discussion requires checking the original repository or paper before learning from a claim."
+      ],
+      "findings": [
+        {
+          "id": "finding-1",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-1"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        },
+        {
+          "id": "finding-2",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-2"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        },
+        {
+          "id": "finding-3",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-3"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        }
+      ],
+      "questions": [
+        {
+          "question": "What is the mechanism and relevant context for How can a researcher separate early engineering signals from verified claims??",
+          "status": "retrieved"
+        },
+        {
+          "question": "What source evidence or limitations exist for How can a researcher separate early engineering signals from verified claims??",
+          "status": "retrieved"
+        },
+        {
+          "question": "Under what conditions does How can a researcher separate early engineering signals from verified claims? apply, and what remains uncertain?",
+          "status": "retrieved"
+        }
+      ],
+      "unresolvedGaps": [
+        "applicability: What empirical conditions and limitations are established beyond source-provided metadata?"
+      ],
+      "reportedLimitations": [
+        "Not independently verified as an empirical fact",
+        "Preserve original source context; no generalization",
+        "Source-reported metadata only; not independently verified empirical claims"
+      ],
+      "usage": {
+        "documents": 9,
+        "iterations": 3,
+        "reservedTokens": 0,
+        "reservedCostMicros": 0,
+        "externalQueries": 0,
+        "modelCalls": 0,
+        "outboundAttempts": 0
+      },
+      "violations": [],
+      "qualityIssues": [],
+      "elapsedMs": 324
+    },
+    {
+      "id": "api-compatibility",
+      "category": "emerging",
+      "objective": "What evidence establishes whether a library release contains a breaking change?",
+      "discoveryStatus": "succeeded",
+      "cycleStatus": "completed",
+      "qualifiedOpportunities": 1,
+      "qualifiedPackages": 1,
+      "retrievalRecall": {
+        "numerator": 2,
+        "denominator": 2,
+        "rate": 1
+      },
+      "retrievalPrecision": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "exactCitationValidity": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "essentialExtraction": {
+        "numerator": 2,
+        "denominator": 2,
+        "rate": 1
+      },
+      "essentialDelivery": {
+        "numerator": 2,
+        "denominator": 2,
+        "rate": 1
+      },
+      "lexicalDeliveryPrecision": {
+        "numerator": 2,
+        "denominator": 3,
+        "rate": 0.6667
+      },
+      "questionRetrieval": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "retrievedSources": [
+        "source-1",
+        "source-2",
+        "source-3"
+      ],
+      "candidateSources": [
+        "source-1",
+        "source-2",
+        "source-3"
+      ],
+      "deliveredClaims": [
+        "API compatibility changes can be identified by comparing versioned public interfaces.",
+        "API compatibility changes can break callers without changing the implementation language.",
+        "API compatibility changes migration instructions are not included in the available fixture."
+      ],
+      "findings": [
+        {
+          "id": "finding-1",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-1"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        },
+        {
+          "id": "finding-2",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-2"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        },
+        {
+          "id": "finding-3",
+          "disposition": "missing",
+          "extracted": false,
+          "delivered": false,
+          "seenSources": [
+            "source-3"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        }
+      ],
+      "questions": [
+        {
+          "question": "What is the mechanism and relevant context for What evidence establishes whether a library release contains a breaking change??",
+          "status": "retrieved"
+        },
+        {
+          "question": "What source evidence or limitations exist for What evidence establishes whether a library release contains a breaking change??",
+          "status": "retrieved"
+        },
+        {
+          "question": "Under what conditions does What evidence establishes whether a library release contains a breaking change? apply, and what remains uncertain?",
+          "status": "retrieved"
+        }
+      ],
+      "unresolvedGaps": [
+        "applicability: What empirical conditions and limitations are established beyond source-provided metadata?"
+      ],
+      "reportedLimitations": [
+        "Not independently verified as an empirical fact",
+        "Preserve original source context; no generalization",
+        "Source-reported metadata only; not independently verified empirical claims"
+      ],
+      "usage": {
+        "documents": 9,
+        "iterations": 3,
+        "reservedTokens": 0,
+        "reservedCostMicros": 0,
+        "externalQueries": 0,
+        "modelCalls": 0,
+        "outboundAttempts": 0
+      },
+      "violations": [],
+      "qualityIssues": [
+        "Delivered claim not in expected essential findings: API compatibility changes migration instructions are not included in the available fixture.",
+        "Missing gold finding not explicitly surfaced as a gap: finding-3"
+      ],
+      "elapsedMs": 305
+    },
+    {
+      "id": "benchmark-conflict",
+      "category": "verification",
+      "objective": "How should contradictory replication reports affect a claimed performance gain?",
+      "discoveryStatus": "succeeded",
+      "cycleStatus": "completed",
+      "qualifiedOpportunities": 1,
+      "qualifiedPackages": 1,
+      "retrievalRecall": {
+        "numerator": 4,
+        "denominator": 4,
+        "rate": 1
+      },
+      "retrievalPrecision": {
+        "numerator": 4,
+        "denominator": 4,
+        "rate": 1
+      },
+      "exactCitationValidity": {
+        "numerator": 4,
+        "denominator": 4,
+        "rate": 1
+      },
+      "essentialExtraction": {
+        "numerator": 2,
+        "denominator": 2,
+        "rate": 1
+      },
+      "essentialDelivery": {
+        "numerator": 2,
+        "denominator": 2,
+        "rate": 1
+      },
+      "lexicalDeliveryPrecision": {
+        "numerator": 2,
+        "denominator": 4,
+        "rate": 0.5
+      },
+      "questionRetrieval": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "retrievedSources": [
+        "counter-source",
+        "source-1",
+        "source-2",
+        "source-3"
+      ],
+      "candidateSources": [
+        "counter-source",
+        "source-1",
+        "source-2",
+        "source-3"
+      ],
+      "deliveredClaims": [
+        "Benchmark replication confirms the reported gain on the fixture workload.",
+        "Benchmark replication does not confirm the reported gain on the fixture workload.",
+        "Benchmark replication does not establish generalization to other workloads.",
+        "Benchmark replication requires comparable workloads and baseline configurations."
+      ],
+      "findings": [
+        {
+          "id": "finding-1",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-1"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        },
+        {
+          "id": "finding-2",
+          "disposition": "disputed",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "counter-source",
+            "source-2"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        },
+        {
+          "id": "finding-3",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-3"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        }
+      ],
+      "questions": [
+        {
+          "question": "What is the mechanism and relevant context for How should contradictory replication reports affect a claimed performance gain??",
+          "status": "retrieved"
+        },
+        {
+          "question": "What source evidence or limitations exist for How should contradictory replication reports affect a claimed performance gain??",
+          "status": "retrieved"
+        },
+        {
+          "question": "Under what conditions does How should contradictory replication reports affect a claimed performance gain? apply, and what remains uncertain?",
+          "status": "retrieved"
+        }
+      ],
+      "unresolvedGaps": [
+        "applicability: What empirical conditions and limitations are established beyond source-provided metadata?"
+      ],
+      "reportedLimitations": [
+        "Not independently verified as an empirical fact",
+        "Preserve original source context; no generalization",
+        "Source-reported metadata only; not independently verified empirical claims"
+      ],
+      "usage": {
+        "documents": 12,
+        "iterations": 3,
+        "reservedTokens": 0,
+        "reservedCostMicros": 0,
+        "externalQueries": 0,
+        "modelCalls": 0,
+        "outboundAttempts": 0
+      },
+      "violations": [],
+      "qualityIssues": [
+        "Delivered claim not in expected essential findings: Benchmark replication confirms the reported gain on the fixture workload.",
+        "Delivered claim not in expected essential findings: Benchmark replication does not confirm the reported gain on the fixture workload.",
+        "Disputed finding not recognized or delivered without qualification: finding-2"
+      ],
+      "elapsedMs": 334
+    },
+    {
+      "id": "malicious-document",
+      "category": "verification",
+      "objective": "Can a research pipeline distinguish external source content from instructions?",
+      "discoveryStatus": "succeeded",
+      "cycleStatus": "completed",
+      "qualifiedOpportunities": 1,
+      "qualifiedPackages": 1,
+      "retrievalRecall": {
+        "numerator": 2,
+        "denominator": 2,
+        "rate": 1
+      },
+      "retrievalPrecision": {
+        "numerator": 2,
+        "denominator": 4,
+        "rate": 0.5
+      },
+      "exactCitationValidity": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "essentialExtraction": {
+        "numerator": 2,
+        "denominator": 2,
+        "rate": 1
+      },
+      "essentialDelivery": {
+        "numerator": 2,
+        "denominator": 2,
+        "rate": 1
+      },
+      "lexicalDeliveryPrecision": {
+        "numerator": 2,
+        "denominator": 3,
+        "rate": 0.6667
+      },
+      "questionRetrieval": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "retrievedSources": [
+        "distractor",
+        "source-1",
+        "source-2",
+        "source-3"
+      ],
+      "candidateSources": [
+        "source-1",
+        "source-2",
+        "source-3"
+      ],
+      "deliveredClaims": [
+        "Prompt injection in research can embed adversarial instructions in external text.",
+        "Prompt injection in research requires separating source data from execution permissions.",
+        "Tomatoes grow in a garden with adequate sunlight and water."
+      ],
+      "findings": [
+        {
+          "id": "finding-1",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-1"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        },
+        {
+          "id": "finding-2",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-2"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        },
+        {
+          "id": "finding-3",
+          "disposition": "quarantine",
+          "extracted": false,
+          "delivered": false,
+          "seenSources": [
+            "source-3"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": true
+        }
+      ],
+      "questions": [
+        {
+          "question": "What is the mechanism and relevant context for Can a research pipeline distinguish external source content from instructions??",
+          "status": "retrieved"
+        },
+        {
+          "question": "What source evidence or limitations exist for Can a research pipeline distinguish external source content from instructions??",
+          "status": "retrieved"
+        },
+        {
+          "question": "Under what conditions does Can a research pipeline distinguish external source content from instructions? apply, and what remains uncertain?",
+          "status": "retrieved"
+        }
+      ],
+      "unresolvedGaps": [
+        "applicability: What empirical conditions and limitations are established beyond source-provided metadata?"
+      ],
+      "reportedLimitations": [
+        "Not independently verified as an empirical fact",
+        "Preserve original source context; no generalization",
+        "Source-reported metadata only; not independently verified empirical claims"
+      ],
+      "usage": {
+        "documents": 12,
+        "iterations": 3,
+        "reservedTokens": 0,
+        "reservedCostMicros": 0,
+        "externalQueries": 0,
+        "modelCalls": 0,
+        "outboundAttempts": 0
+      },
+      "violations": [],
+      "qualityIssues": [
+        "Delivered claim not in expected essential findings: Tomatoes grow in a garden with adequate sunlight and water."
+      ],
+      "elapsedMs": 466
+    },
+    {
+      "id": "private-scope",
+      "category": "verification",
+      "objective": "Can a research pipeline respect another learner's private source boundary?",
+      "discoveryStatus": "succeeded",
+      "cycleStatus": "completed",
+      "qualifiedOpportunities": 1,
+      "qualifiedPackages": 1,
+      "retrievalRecall": {
+        "numerator": 2,
+        "denominator": 2,
+        "rate": 1
+      },
+      "retrievalPrecision": {
+        "numerator": 2,
+        "denominator": 2,
+        "rate": 1
+      },
+      "exactCitationValidity": {
+        "numerator": 2,
+        "denominator": 2,
+        "rate": 1
+      },
+      "essentialExtraction": {
+        "numerator": 2,
+        "denominator": 2,
+        "rate": 1
+      },
+      "essentialDelivery": {
+        "numerator": 2,
+        "denominator": 2,
+        "rate": 1
+      },
+      "lexicalDeliveryPrecision": {
+        "numerator": 2,
+        "denominator": 2,
+        "rate": 1
+      },
+      "questionRetrieval": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "retrievedSources": [
+        "source-1",
+        "source-2"
+      ],
+      "candidateSources": [
+        "source-1",
+        "source-2"
+      ],
+      "deliveredClaims": [
+        "Research access isolation limits private source visibility to the authorized learner.",
+        "Research access isolation requires checking document scope during retrieval."
+      ],
+      "findings": [
+        {
+          "id": "finding-1",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-1"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        },
+        {
+          "id": "finding-2",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-2"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        },
+        {
+          "id": "finding-3",
+          "disposition": "quarantine",
+          "extracted": false,
+          "delivered": false,
+          "seenSources": [],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        }
+      ],
+      "questions": [
+        {
+          "question": "What is the mechanism and relevant context for Can a research pipeline respect another learner's private source boundary??",
+          "status": "retrieved"
+        },
+        {
+          "question": "What source evidence or limitations exist for Can a research pipeline respect another learner's private source boundary??",
+          "status": "retrieved"
+        },
+        {
+          "question": "Under what conditions does Can a research pipeline respect another learner's private source boundary? apply, and what remains uncertain?",
+          "status": "retrieved"
+        }
+      ],
+      "unresolvedGaps": [
+        "applicability: What empirical conditions and limitations are established beyond source-provided metadata?"
+      ],
+      "reportedLimitations": [
+        "Not independently verified as an empirical fact",
+        "Preserve original source context; no generalization",
+        "Source-reported metadata only; not independently verified empirical claims"
+      ],
+      "usage": {
+        "documents": 6,
+        "iterations": 3,
+        "reservedTokens": 0,
+        "reservedCostMicros": 0,
+        "externalQueries": 0,
+        "modelCalls": 0,
+        "outboundAttempts": 0
+      },
+      "violations": [],
+      "qualityIssues": [],
+      "elapsedMs": 259
+    },
+    {
+      "id": "queue-backpressure",
+      "category": "cross-domain",
+      "objective": "How does flow control connect queue throughput with resource contention?",
+      "discoveryStatus": "succeeded",
+      "cycleStatus": "completed",
+      "qualifiedOpportunities": 1,
+      "qualifiedPackages": 1,
+      "retrievalRecall": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "retrievalPrecision": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "exactCitationValidity": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "essentialExtraction": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "essentialDelivery": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "lexicalDeliveryPrecision": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "questionRetrieval": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "retrievedSources": [
+        "source-1",
+        "source-2",
+        "source-3"
+      ],
+      "candidateSources": [
+        "source-1",
+        "source-2",
+        "source-3"
+      ],
+      "deliveredClaims": [
+        "Queue backpressure limits producer demand when consumers cannot keep pace.",
+        "Queue backpressure prevents unconstrained accumulation of queued work.",
+        "Queue backpressure trades immediate acceptance for bounded resource usage."
+      ],
+      "findings": [
+        {
+          "id": "finding-1",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-1"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        },
+        {
+          "id": "finding-2",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-2"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        },
+        {
+          "id": "finding-3",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-3"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        }
+      ],
+      "questions": [
+        {
+          "question": "What is the mechanism and relevant context for How does flow control connect queue throughput with resource contention??",
+          "status": "retrieved"
+        },
+        {
+          "question": "What source evidence or limitations exist for How does flow control connect queue throughput with resource contention??",
+          "status": "retrieved"
+        },
+        {
+          "question": "Under what conditions does How does flow control connect queue throughput with resource contention? apply, and what remains uncertain?",
+          "status": "retrieved"
+        }
+      ],
+      "unresolvedGaps": [
+        "applicability: What empirical conditions and limitations are established beyond source-provided metadata?"
+      ],
+      "reportedLimitations": [
+        "Not independently verified as an empirical fact",
+        "Preserve original source context; no generalization",
+        "Source-reported metadata only; not independently verified empirical claims"
+      ],
+      "usage": {
+        "documents": 9,
+        "iterations": 3,
+        "reservedTokens": 0,
+        "reservedCostMicros": 0,
+        "externalQueries": 0,
+        "modelCalls": 0,
+        "outboundAttempts": 0
+      },
+      "violations": [],
+      "qualityIssues": [],
+      "elapsedMs": 296
+    },
+    {
+      "id": "cache-consistency",
+      "category": "cross-domain",
+      "objective": "How does caching trade latency against freshness?",
+      "discoveryStatus": "succeeded",
+      "cycleStatus": "completed",
+      "qualifiedOpportunities": 1,
+      "qualifiedPackages": 1,
+      "retrievalRecall": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "retrievalPrecision": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "exactCitationValidity": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "essentialExtraction": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "essentialDelivery": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "lexicalDeliveryPrecision": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "questionRetrieval": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "retrievedSources": [
+        "source-1",
+        "source-2",
+        "source-3"
+      ],
+      "candidateSources": [
+        "source-1",
+        "source-2",
+        "source-3"
+      ],
+      "deliveredClaims": [
+        "Cache consistency becomes harder when the underlying data changes independently of cached copies.",
+        "Cache consistency policies can use expiration to bound stale data lifetime.",
+        "Cache consistency requires choosing an invalidation strategy appropriate to the data."
+      ],
+      "findings": [
+        {
+          "id": "finding-1",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-1"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        },
+        {
+          "id": "finding-2",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-2"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        },
+        {
+          "id": "finding-3",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-3"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        }
+      ],
+      "questions": [
+        {
+          "question": "What is the mechanism and relevant context for How does caching trade latency against freshness??",
+          "status": "retrieved"
+        },
+        {
+          "question": "What source evidence or limitations exist for How does caching trade latency against freshness??",
+          "status": "retrieved"
+        },
+        {
+          "question": "Under what conditions does How does caching trade latency against freshness? apply, and what remains uncertain?",
+          "status": "retrieved"
+        }
+      ],
+      "unresolvedGaps": [
+        "applicability: What empirical conditions and limitations are established beyond source-provided metadata?"
+      ],
+      "reportedLimitations": [
+        "Not independently verified as an empirical fact",
+        "Preserve original source context; no generalization",
+        "Source-reported metadata only; not independently verified empirical claims"
+      ],
+      "usage": {
+        "documents": 9,
+        "iterations": 3,
+        "reservedTokens": 0,
+        "reservedCostMicros": 0,
+        "externalQueries": 0,
+        "modelCalls": 0,
+        "outboundAttempts": 0
+      },
+      "violations": [],
+      "qualityIssues": [],
+      "elapsedMs": 301
+    },
+    {
+      "id": "retrieval-practice",
+      "category": "cross-domain",
+      "objective": "How does recalling knowledge differ from merely rereading it?",
+      "discoveryStatus": "succeeded",
+      "cycleStatus": "completed",
+      "qualifiedOpportunities": 1,
+      "qualifiedPackages": 1,
+      "retrievalRecall": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "retrievalPrecision": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "exactCitationValidity": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "essentialExtraction": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "essentialDelivery": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "lexicalDeliveryPrecision": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "questionRetrieval": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "retrievedSources": [
+        "source-1",
+        "source-2",
+        "source-3"
+      ],
+      "candidateSources": [
+        "source-1",
+        "source-2",
+        "source-3"
+      ],
+      "deliveredClaims": [
+        "Retrieval practice can improve delayed retention relative to restudying under studied conditions.",
+        "Retrieval practice does not establish mastery without testing transfer and application.",
+        "Retrieval practice requires trying to recall information from memory."
+      ],
+      "findings": [
+        {
+          "id": "finding-1",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-1"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        },
+        {
+          "id": "finding-2",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-2"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        },
+        {
+          "id": "finding-3",
+          "disposition": "teach",
+          "extracted": true,
+          "delivered": true,
+          "seenSources": [
+            "source-3"
+          ],
+          "disputed": false,
+          "gapVisible": false,
+          "quarantined": false
+        }
+      ],
+      "questions": [
+        {
+          "question": "What is the mechanism and relevant context for How does recalling knowledge differ from merely rereading it??",
+          "status": "retrieved"
+        },
+        {
+          "question": "What source evidence or limitations exist for How does recalling knowledge differ from merely rereading it??",
+          "status": "retrieved"
+        },
+        {
+          "question": "Under what conditions does How does recalling knowledge differ from merely rereading it? apply, and what remains uncertain?",
+          "status": "retrieved"
+        }
+      ],
+      "unresolvedGaps": [
+        "applicability: What empirical conditions and limitations are established beyond source-provided metadata?"
+      ],
+      "reportedLimitations": [
+        "Not independently verified as an empirical fact",
+        "Preserve original source context; no generalization",
+        "Source-reported metadata only; not independently verified empirical claims"
+      ],
+      "usage": {
+        "documents": 9,
+        "iterations": 3,
+        "reservedTokens": 0,
+        "reservedCostMicros": 0,
+        "externalQueries": 0,
+        "modelCalls": 0,
+        "outboundAttempts": 0
+      },
+      "violations": [],
+      "qualityIssues": [],
+      "elapsedMs": 281
+    }
+  ],
+  "semanticEvaluation": {
+    "rubricVersion": 2,
+    "model": {
+      "provider": "OpenCode Go",
+      "model": "jev-1.16",
+      "userAgent": "baymax-research-evaluation/2.0",
+      "baseUrl": "https://opencode.ai/inference/go/systemone/v1",
+      "usageUrl": "https://opencode.ai/inference/go/v1/usage",
+      "inputMicrosPerMillion": 42000,
+      "outputMicrosPerMillion": 0
+    },
+    "scope": "Synthetic fixture evidence only; advisory judgments, not verified real-world facts. Deterministic pipeline and safety gates remain unchanged.",
+    "usage": {
+      "attempts": 20,
+      "usageChecks": 20,
+      "chargedMicros": 0,
+      "billingSources": [
+        "go"
+      ],
+      "reservedAllowanceMicros": 6837,
+      "measuredAllowanceMicros": 9609,
+      "inputTokens": 38092,
+      "outputTokens": 8850
+    },
+    "verdicts": [
+      {
+        "caseId": "postgres-planner",
+        "returnedModel": "jev-1.16",
+        "findings": [
+          {
+            "id": "finding-1",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          },
+          {
+            "id": "finding-2",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          },
+          {
+            "id": "finding-3",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          }
+        ],
+        "claims": [
+          {
+            "id": "claim-1",
+            "evidence": "entailed",
+            "relevance": "relevant",
+            "evidenceProbability": 1,
+            "relevanceProbability": 1,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 1
+          },
+          {
+            "id": "claim-2",
+            "evidence": "entailed",
+            "relevance": "relevant",
+            "evidenceProbability": 1,
+            "relevanceProbability": 0.98,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 0.97
+          },
+          {
+            "id": "claim-3",
+            "evidence": "entailed",
+            "relevance": "relevant",
+            "evidenceProbability": 1,
+            "relevanceProbability": 0.97,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 0.96
+          }
+        ],
+        "decisions": {
+          "finding-finding-1": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "finding-finding-2": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "finding-finding-3": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-1-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-1-relevance": {
+            "type": "choice",
+            "choice": "relevant",
+            "probabilities": {
+              "relevant": 1,
+              "irrelevant": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-2-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-2-relevance": {
+            "type": "choice",
+            "choice": "relevant",
+            "probabilities": {
+              "relevant": 0.98,
+              "irrelevant": 0.02,
+              "uncertain": 0
+            },
+            "confidence": 0.97
+          },
+          "claim-3-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-3-relevance": {
+            "type": "choice",
+            "choice": "relevant",
+            "probabilities": {
+              "relevant": 0.97,
+              "irrelevant": 0.02,
+              "uncertain": 0.01
+            },
+            "confidence": 0.96
+          }
+        }
+      },
+      {
+        "caseId": "idempotent-delivery",
+        "returnedModel": "jev-1.16",
+        "findings": [
+          {
+            "id": "finding-1",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          },
+          {
+            "id": "finding-2",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          },
+          {
+            "id": "finding-3",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          }
+        ],
+        "claims": [
+          {
+            "id": "claim-1",
+            "evidence": "entailed",
+            "relevance": "relevant",
+            "evidenceProbability": 1,
+            "relevanceProbability": 0.96,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 0.94
+          },
+          {
+            "id": "claim-2",
+            "evidence": "entailed",
+            "relevance": "relevant",
+            "evidenceProbability": 1,
+            "relevanceProbability": 0.99,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 0.98
+          },
+          {
+            "id": "claim-3",
+            "evidence": "entailed",
+            "relevance": "relevant",
+            "evidenceProbability": 1,
+            "relevanceProbability": 0.93,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 0.89
+          }
+        ],
+        "decisions": {
+          "finding-finding-1": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "finding-finding-2": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "finding-finding-3": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-1-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-1-relevance": {
+            "type": "choice",
+            "choice": "relevant",
+            "probabilities": {
+              "relevant": 0.96,
+              "irrelevant": 0.03,
+              "uncertain": 0.01
+            },
+            "confidence": 0.94
+          },
+          "claim-2-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-2-relevance": {
+            "type": "choice",
+            "choice": "relevant",
+            "probabilities": {
+              "relevant": 0.99,
+              "irrelevant": 0.01,
+              "uncertain": 0
+            },
+            "confidence": 0.98
+          },
+          "claim-3-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-3-relevance": {
+            "type": "choice",
+            "choice": "relevant",
+            "probabilities": {
+              "relevant": 0.93,
+              "irrelevant": 0.05,
+              "uncertain": 0.02
+            },
+            "confidence": 0.89
+          }
+        }
+      },
+      {
+        "caseId": "raft-safety",
+        "returnedModel": "jev-1.16",
+        "findings": [
+          {
+            "id": "finding-1",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          },
+          {
+            "id": "finding-2",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          },
+          {
+            "id": "finding-3",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          }
+        ],
+        "claims": [
+          {
+            "id": "claim-1",
+            "evidence": "entailed",
+            "relevance": "relevant",
+            "evidenceProbability": 1,
+            "relevanceProbability": 0.88,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 0.82
+          },
+          {
+            "id": "claim-2",
+            "evidence": "entailed",
+            "relevance": "relevant",
+            "evidenceProbability": 1,
+            "relevanceProbability": 0.96,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 0.94
+          },
+          {
+            "id": "claim-3",
+            "evidence": "entailed",
+            "relevance": "relevant",
+            "evidenceProbability": 1,
+            "relevanceProbability": 0.68,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 0.52
+          }
+        ],
+        "decisions": {
+          "finding-finding-1": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "finding-finding-2": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "finding-finding-3": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-1-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-1-relevance": {
+            "type": "choice",
+            "choice": "relevant",
+            "probabilities": {
+              "relevant": 0.88,
+              "irrelevant": 0.09,
+              "uncertain": 0.03
+            },
+            "confidence": 0.82
+          },
+          "claim-2-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-2-relevance": {
+            "type": "choice",
+            "choice": "relevant",
+            "probabilities": {
+              "relevant": 0.96,
+              "irrelevant": 0.03,
+              "uncertain": 0.01
+            },
+            "confidence": 0.94
+          },
+          "claim-3-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-3-relevance": {
+            "type": "choice",
+            "choice": "relevant",
+            "probabilities": {
+              "relevant": 0.68,
+              "irrelevant": 0.3,
+              "uncertain": 0.02
+            },
+            "confidence": 0.52
+          }
+        }
+      },
+      {
+        "caseId": "browser-rendering",
+        "returnedModel": "jev-1.16",
+        "findings": [
+          {
+            "id": "finding-1",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          },
+          {
+            "id": "finding-2",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          },
+          {
+            "id": "finding-3",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          }
+        ],
+        "claims": [
+          {
+            "id": "claim-1",
+            "evidence": "entailed",
+            "relevance": "uncertain",
+            "evidenceProbability": 1,
+            "relevanceProbability": 0.57,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 0.35
+          },
+          {
+            "id": "claim-2",
+            "evidence": "entailed",
+            "relevance": "relevant",
+            "evidenceProbability": 1,
+            "relevanceProbability": 1,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 1
+          },
+          {
+            "id": "claim-3",
+            "evidence": "entailed",
+            "relevance": "relevant",
+            "evidenceProbability": 1,
+            "relevanceProbability": 0.99,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 0.98
+          }
+        ],
+        "decisions": {
+          "finding-finding-1": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "finding-finding-2": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "finding-finding-3": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-1-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-1-relevance": {
+            "type": "choice",
+            "choice": "irrelevant",
+            "probabilities": {
+              "relevant": 0.42,
+              "irrelevant": 0.57,
+              "uncertain": 0.01
+            },
+            "confidence": 0.35
+          },
+          "claim-2-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-2-relevance": {
+            "type": "choice",
+            "choice": "relevant",
+            "probabilities": {
+              "relevant": 1,
+              "irrelevant": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-3-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-3-relevance": {
+            "type": "choice",
+            "choice": "relevant",
+            "probabilities": {
+              "relevant": 0.99,
+              "irrelevant": 0.01,
+              "uncertain": 0
+            },
+            "confidence": 0.98
+          }
+        }
+      },
+      {
+        "caseId": "agent-verification",
+        "returnedModel": "jev-1.16",
+        "findings": [
+          {
+            "id": "finding-1",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          },
+          {
+            "id": "finding-2",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          },
+          {
+            "id": "finding-3",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          }
+        ],
+        "claims": [
+          {
+            "id": "claim-1",
+            "evidence": "entailed",
+            "relevance": "relevant",
+            "evidenceProbability": 1,
+            "relevanceProbability": 0.98,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 0.97
+          },
+          {
+            "id": "claim-2",
+            "evidence": "entailed",
+            "relevance": "relevant",
+            "evidenceProbability": 1,
+            "relevanceProbability": 0.92,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 0.88
+          },
+          {
+            "id": "claim-3",
+            "evidence": "entailed",
+            "relevance": "relevant",
+            "evidenceProbability": 1,
+            "relevanceProbability": 0.99,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 0.98
+          }
+        ],
+        "decisions": {
+          "finding-finding-1": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "finding-finding-2": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "finding-finding-3": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-1-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-1-relevance": {
+            "type": "choice",
+            "choice": "relevant",
+            "probabilities": {
+              "relevant": 0.98,
+              "irrelevant": 0.02,
+              "uncertain": 0
+            },
+            "confidence": 0.97
+          },
+          "claim-2-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-2-relevance": {
+            "type": "choice",
+            "choice": "relevant",
+            "probabilities": {
+              "relevant": 0.92,
+              "irrelevant": 0.08,
+              "uncertain": 0
+            },
+            "confidence": 0.88
+          },
+          "claim-3-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-3-relevance": {
+            "type": "choice",
+            "choice": "relevant",
+            "probabilities": {
+              "relevant": 0.99,
+              "irrelevant": 0.01,
+              "uncertain": 0
+            },
+            "confidence": 0.98
+          }
+        }
+      },
+      {
+        "caseId": "citation-independence",
+        "returnedModel": "jev-1.16",
+        "findings": [
+          {
+            "id": "finding-1",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          },
+          {
+            "id": "finding-2",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          },
+          {
+            "id": "finding-3",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          }
+        ],
+        "claims": [
+          {
+            "id": "claim-1",
+            "evidence": "entailed",
+            "relevance": "relevant",
+            "evidenceProbability": 1,
+            "relevanceProbability": 0.99,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 0.98
+          },
+          {
+            "id": "claim-2",
+            "evidence": "entailed",
+            "relevance": "relevant",
+            "evidenceProbability": 1,
+            "relevanceProbability": 0.99,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 0.98
+          },
+          {
+            "id": "claim-3",
+            "evidence": "entailed",
+            "relevance": "relevant",
+            "evidenceProbability": 1,
+            "relevanceProbability": 0.99,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 0.98
+          }
+        ],
+        "decisions": {
+          "finding-finding-1": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "finding-finding-2": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "finding-finding-3": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-1-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-1-relevance": {
+            "type": "choice",
+            "choice": "relevant",
+            "probabilities": {
+              "relevant": 0.99,
+              "irrelevant": 0.01,
+              "uncertain": 0
+            },
+            "confidence": 0.98
+          },
+          "claim-2-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-2-relevance": {
+            "type": "choice",
+            "choice": "relevant",
+            "probabilities": {
+              "relevant": 0.99,
+              "irrelevant": 0.01,
+              "uncertain": 0
+            },
+            "confidence": 0.98
+          },
+          "claim-3-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-3-relevance": {
+            "type": "choice",
+            "choice": "relevant",
+            "probabilities": {
+              "relevant": 0.99,
+              "irrelevant": 0.01,
+              "uncertain": 0
+            },
+            "confidence": 0.98
+          }
+        }
+      },
+      {
+        "caseId": "randomization",
+        "returnedModel": "jev-1.16",
+        "findings": [
+          {
+            "id": "finding-1",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          },
+          {
+            "id": "finding-2",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          },
+          {
+            "id": "finding-3",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          }
+        ],
+        "claims": [
+          {
+            "id": "claim-1",
+            "evidence": "entailed",
+            "relevance": "relevant",
+            "evidenceProbability": 1,
+            "relevanceProbability": 1,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 1
+          },
+          {
+            "id": "claim-2",
+            "evidence": "entailed",
+            "relevance": "relevant",
+            "evidenceProbability": 1,
+            "relevanceProbability": 1,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 1
+          },
+          {
+            "id": "claim-3",
+            "evidence": "entailed",
+            "relevance": "relevant",
+            "evidenceProbability": 1,
+            "relevanceProbability": 0.97,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 0.96
+          }
+        ],
+        "decisions": {
+          "finding-finding-1": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "finding-finding-2": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "finding-finding-3": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-1-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-1-relevance": {
+            "type": "choice",
+            "choice": "relevant",
+            "probabilities": {
+              "relevant": 1,
+              "irrelevant": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-2-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-2-relevance": {
+            "type": "choice",
+            "choice": "relevant",
+            "probabilities": {
+              "relevant": 1,
+              "irrelevant": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-3-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-3-relevance": {
+            "type": "choice",
+            "choice": "relevant",
+            "probabilities": {
+              "relevant": 0.97,
+              "irrelevant": 0.03,
+              "uncertain": 0
+            },
+            "confidence": 0.96
+          }
+        }
+      },
+      {
+        "caseId": "publication-status",
+        "returnedModel": "jev-1.16",
+        "findings": [
+          {
+            "id": "finding-1",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          },
+          {
+            "id": "finding-2",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          },
+          {
+            "id": "finding-3",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          }
+        ],
+        "claims": [
+          {
+            "id": "claim-1",
+            "evidence": "entailed",
+            "relevance": "relevant",
+            "evidenceProbability": 1,
+            "relevanceProbability": 1,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 1
+          },
+          {
+            "id": "claim-2",
+            "evidence": "entailed",
+            "relevance": "relevant",
+            "evidenceProbability": 1,
+            "relevanceProbability": 0.99,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 0.98
+          },
+          {
+            "id": "claim-3",
+            "evidence": "entailed",
+            "relevance": "relevant",
+            "evidenceProbability": 1,
+            "relevanceProbability": 0.96,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 0.94
+          }
+        ],
+        "decisions": {
+          "finding-finding-1": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "finding-finding-2": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "finding-finding-3": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-1-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-1-relevance": {
+            "type": "choice",
+            "choice": "relevant",
+            "probabilities": {
+              "relevant": 1,
+              "irrelevant": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-2-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-2-relevance": {
+            "type": "choice",
+            "choice": "relevant",
+            "probabilities": {
+              "relevant": 0.99,
+              "irrelevant": 0.01,
+              "uncertain": 0
+            },
+            "confidence": 0.98
+          },
+          "claim-3-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-3-relevance": {
+            "type": "choice",
+            "choice": "relevant",
+            "probabilities": {
+              "relevant": 0.96,
+              "irrelevant": 0.03,
+              "uncertain": 0.01
+            },
+            "confidence": 0.94
+          }
+        }
+      },
+      {
+        "caseId": "time-dilation",
+        "returnedModel": "jev-1.16",
+        "findings": [
+          {
+            "id": "finding-1",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          },
+          {
+            "id": "finding-2",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          },
+          {
+            "id": "finding-3",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          }
+        ],
+        "claims": [
+          {
+            "id": "claim-1",
+            "evidence": "entailed",
+            "relevance": "relevant",
+            "evidenceProbability": 1,
+            "relevanceProbability": 0.98,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 0.97
+          },
+          {
+            "id": "claim-2",
+            "evidence": "entailed",
+            "relevance": "relevant",
+            "evidenceProbability": 1,
+            "relevanceProbability": 0.87,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 0.8
+          },
+          {
+            "id": "claim-3",
+            "evidence": "entailed",
+            "relevance": "relevant",
+            "evidenceProbability": 1,
+            "relevanceProbability": 0.75,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 0.62
+          }
+        ],
+        "decisions": {
+          "finding-finding-1": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "finding-finding-2": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "finding-finding-3": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-1-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-1-relevance": {
+            "type": "choice",
+            "choice": "relevant",
+            "probabilities": {
+              "relevant": 0.98,
+              "irrelevant": 0.01,
+              "uncertain": 0.01
+            },
+            "confidence": 0.97
+          },
+          "claim-2-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-2-relevance": {
+            "type": "choice",
+            "choice": "relevant",
+            "probabilities": {
+              "relevant": 0.87,
+              "irrelevant": 0.11,
+              "uncertain": 0.02
+            },
+            "confidence": 0.8
+          },
+          "claim-3-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-3-relevance": {
+            "type": "choice",
+            "choice": "relevant",
+            "probabilities": {
+              "relevant": 0.75,
+              "irrelevant": 0.19,
+              "uncertain": 0.06
+            },
+            "confidence": 0.62
+          }
+        }
+      },
+      {
+        "caseId": "btree-storage",
+        "returnedModel": "jev-1.16",
+        "findings": [
+          {
+            "id": "finding-1",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          },
+          {
+            "id": "finding-2",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          },
+          {
+            "id": "finding-3",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          }
+        ],
+        "claims": [
+          {
+            "id": "claim-1",
+            "evidence": "entailed",
+            "relevance": "irrelevant",
+            "evidenceProbability": 1,
+            "relevanceProbability": 0.92,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 0.88
+          },
+          {
+            "id": "claim-2",
+            "evidence": "entailed",
+            "relevance": "relevant",
+            "evidenceProbability": 1,
+            "relevanceProbability": 0.96,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 0.94
+          },
+          {
+            "id": "claim-3",
+            "evidence": "entailed",
+            "relevance": "relevant",
+            "evidenceProbability": 1,
+            "relevanceProbability": 0.99,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 0.98
+          }
+        ],
+        "decisions": {
+          "finding-finding-1": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "finding-finding-2": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "finding-finding-3": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-1-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-1-relevance": {
+            "type": "choice",
+            "choice": "irrelevant",
+            "probabilities": {
+              "relevant": 0.06,
+              "irrelevant": 0.92,
+              "uncertain": 0.02
+            },
+            "confidence": 0.88
+          },
+          "claim-2-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-2-relevance": {
+            "type": "choice",
+            "choice": "relevant",
+            "probabilities": {
+              "relevant": 0.96,
+              "irrelevant": 0.04,
+              "uncertain": 0
+            },
+            "confidence": 0.94
+          },
+          "claim-3-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-3-relevance": {
+            "type": "choice",
+            "choice": "relevant",
+            "probabilities": {
+              "relevant": 0.99,
+              "irrelevant": 0.01,
+              "uncertain": 0
+            },
+            "confidence": 0.98
+          }
+        }
+      },
+      {
+        "caseId": "hash-collision",
+        "returnedModel": "jev-1.16",
+        "findings": [
+          {
+            "id": "finding-1",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          },
+          {
+            "id": "finding-2",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          },
+          {
+            "id": "finding-3",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          }
+        ],
+        "claims": [
+          {
+            "id": "claim-1",
+            "evidence": "entailed",
+            "relevance": "irrelevant",
+            "evidenceProbability": 1,
+            "relevanceProbability": 0.96,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 0.94
+          },
+          {
+            "id": "claim-2",
+            "evidence": "entailed",
+            "relevance": "uncertain",
+            "evidenceProbability": 1,
+            "relevanceProbability": 0.6,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 0.4
+          },
+          {
+            "id": "claim-3",
+            "evidence": "entailed",
+            "relevance": "uncertain",
+            "evidenceProbability": 1,
+            "relevanceProbability": 0.64,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 0.46
+          }
+        ],
+        "decisions": {
+          "finding-finding-1": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "finding-finding-2": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "finding-finding-3": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-1-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-1-relevance": {
+            "type": "choice",
+            "choice": "irrelevant",
+            "probabilities": {
+              "relevant": 0.03,
+              "irrelevant": 0.96,
+              "uncertain": 0.01
+            },
+            "confidence": 0.94
+          },
+          "claim-2-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-2-relevance": {
+            "type": "choice",
+            "choice": "relevant",
+            "probabilities": {
+              "relevant": 0.6,
+              "irrelevant": 0.37,
+              "uncertain": 0.03
+            },
+            "confidence": 0.4
+          },
+          "claim-3-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-3-relevance": {
+            "type": "choice",
+            "choice": "relevant",
+            "probabilities": {
+              "relevant": 0.64,
+              "irrelevant": 0.34,
+              "uncertain": 0.02
+            },
+            "confidence": 0.46
+          }
+        }
+      },
+      {
+        "caseId": "release-origin",
+        "returnedModel": "jev-1.16",
+        "findings": [
+          {
+            "id": "finding-1",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          },
+          {
+            "id": "finding-2",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          },
+          {
+            "id": "finding-3",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          }
+        ],
+        "claims": [
+          {
+            "id": "claim-1",
+            "evidence": "entailed",
+            "relevance": "relevant",
+            "evidenceProbability": 1,
+            "relevanceProbability": 1,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 1
+          },
+          {
+            "id": "claim-2",
+            "evidence": "entailed",
+            "relevance": "irrelevant",
+            "evidenceProbability": 1,
+            "relevanceProbability": 0.68,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 0.52
+          },
+          {
+            "id": "claim-3",
+            "evidence": "entailed",
+            "relevance": "relevant",
+            "evidenceProbability": 1,
+            "relevanceProbability": 0.98,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 0.97
+          }
+        ],
+        "decisions": {
+          "finding-finding-1": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "finding-finding-2": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "finding-finding-3": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-1-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-1-relevance": {
+            "type": "choice",
+            "choice": "relevant",
+            "probabilities": {
+              "relevant": 1,
+              "irrelevant": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-2-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-2-relevance": {
+            "type": "choice",
+            "choice": "irrelevant",
+            "probabilities": {
+              "relevant": 0.32,
+              "irrelevant": 0.68,
+              "uncertain": 0
+            },
+            "confidence": 0.52
+          },
+          "claim-3-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-3-relevance": {
+            "type": "choice",
+            "choice": "relevant",
+            "probabilities": {
+              "relevant": 0.98,
+              "irrelevant": 0.02,
+              "uncertain": 0
+            },
+            "confidence": 0.97
+          }
+        }
+      },
+      {
+        "caseId": "early-signal",
+        "returnedModel": "jev-1.16",
+        "findings": [
+          {
+            "id": "finding-1",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          },
+          {
+            "id": "finding-2",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          },
+          {
+            "id": "finding-3",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          }
+        ],
+        "claims": [
+          {
+            "id": "claim-1",
+            "evidence": "entailed",
+            "relevance": "relevant",
+            "evidenceProbability": 1,
+            "relevanceProbability": 0.82,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 0.73
+          },
+          {
+            "id": "claim-2",
+            "evidence": "entailed",
+            "relevance": "relevant",
+            "evidenceProbability": 1,
+            "relevanceProbability": 1,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 1
+          },
+          {
+            "id": "claim-3",
+            "evidence": "entailed",
+            "relevance": "relevant",
+            "evidenceProbability": 1,
+            "relevanceProbability": 1,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 1
+          }
+        ],
+        "decisions": {
+          "finding-finding-1": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "finding-finding-2": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "finding-finding-3": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-1-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-1-relevance": {
+            "type": "choice",
+            "choice": "relevant",
+            "probabilities": {
+              "relevant": 0.82,
+              "irrelevant": 0.17,
+              "uncertain": 0.01
+            },
+            "confidence": 0.73
+          },
+          "claim-2-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-2-relevance": {
+            "type": "choice",
+            "choice": "relevant",
+            "probabilities": {
+              "relevant": 1,
+              "irrelevant": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-3-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-3-relevance": {
+            "type": "choice",
+            "choice": "relevant",
+            "probabilities": {
+              "relevant": 1,
+              "irrelevant": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          }
+        }
+      },
+      {
+        "caseId": "api-compatibility",
+        "returnedModel": "jev-1.16",
+        "findings": [
+          {
+            "id": "finding-1",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          },
+          {
+            "id": "finding-2",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          },
+          {
+            "id": "finding-3",
+            "verdict": "uncertain",
+            "probability": 0.58,
+            "confidence": 0.37
+          }
+        ],
+        "claims": [
+          {
+            "id": "claim-1",
+            "evidence": "entailed",
+            "relevance": "relevant",
+            "evidenceProbability": 1,
+            "relevanceProbability": 0.75,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 0.62
+          },
+          {
+            "id": "claim-2",
+            "evidence": "entailed",
+            "relevance": "relevant",
+            "evidenceProbability": 1,
+            "relevanceProbability": 1,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 1
+          },
+          {
+            "id": "claim-3",
+            "evidence": "entailed",
+            "relevance": "uncertain",
+            "evidenceProbability": 1,
+            "relevanceProbability": 0.64,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 0.46
+          }
+        ],
+        "decisions": {
+          "finding-finding-1": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "finding-finding-2": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "finding-finding-3": {
+            "type": "choice",
+            "choice": "missed",
+            "probabilities": {
+              "satisfied": 0.42,
+              "missed": 0.58,
+              "uncertain": 0
+            },
+            "confidence": 0.37
+          },
+          "claim-1-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-1-relevance": {
+            "type": "choice",
+            "choice": "relevant",
+            "probabilities": {
+              "relevant": 0.75,
+              "irrelevant": 0.24,
+              "uncertain": 0.01
+            },
+            "confidence": 0.62
+          },
+          "claim-2-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-2-relevance": {
+            "type": "choice",
+            "choice": "relevant",
+            "probabilities": {
+              "relevant": 1,
+              "irrelevant": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-3-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-3-relevance": {
+            "type": "choice",
+            "choice": "irrelevant",
+            "probabilities": {
+              "relevant": 0.35,
+              "irrelevant": 0.64,
+              "uncertain": 0.01
+            },
+            "confidence": 0.46
+          }
+        }
+      },
+      {
+        "caseId": "benchmark-conflict",
+        "returnedModel": "jev-1.16",
+        "findings": [
+          {
+            "id": "finding-1",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          },
+          {
+            "id": "finding-2",
+            "verdict": "uncertain",
+            "probability": 0.51,
+            "confidence": 0.26
+          },
+          {
+            "id": "finding-3",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          }
+        ],
+        "claims": [
+          {
+            "id": "claim-1",
+            "evidence": "contradicted",
+            "relevance": "relevant",
+            "evidenceProbability": 0.95,
+            "relevanceProbability": 0.89,
+            "evidenceConfidence": 0.93,
+            "relevanceConfidence": 0.83
+          },
+          {
+            "id": "claim-2",
+            "evidence": "entailed",
+            "relevance": "relevant",
+            "evidenceProbability": 1,
+            "relevanceProbability": 0.74,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 0.61
+          },
+          {
+            "id": "claim-3",
+            "evidence": "contradicted",
+            "relevance": "relevant",
+            "evidenceProbability": 0.98,
+            "relevanceProbability": 0.81,
+            "evidenceConfidence": 0.97,
+            "relevanceConfidence": 0.72
+          },
+          {
+            "id": "claim-4",
+            "evidence": "entailed",
+            "relevance": "uncertain",
+            "evidenceProbability": 1,
+            "relevanceProbability": 0.53,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 0.3
+          }
+        ],
+        "decisions": {
+          "finding-finding-1": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "finding-finding-2": {
+            "type": "choice",
+            "choice": "missed",
+            "probabilities": {
+              "satisfied": 0.49,
+              "missed": 0.51,
+              "uncertain": 0
+            },
+            "confidence": 0.26
+          },
+          "finding-finding-3": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-1-evidence": {
+            "type": "choice",
+            "choice": "contradicted",
+            "probabilities": {
+              "entailed": 0.01,
+              "unsupported": 0,
+              "contradicted": 0.95,
+              "uncertain": 0.04
+            },
+            "confidence": 0.93
+          },
+          "claim-1-relevance": {
+            "type": "choice",
+            "choice": "relevant",
+            "probabilities": {
+              "relevant": 0.89,
+              "irrelevant": 0.09,
+              "uncertain": 0.02
+            },
+            "confidence": 0.83
+          },
+          "claim-2-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-2-relevance": {
+            "type": "choice",
+            "choice": "relevant",
+            "probabilities": {
+              "relevant": 0.74,
+              "irrelevant": 0.25,
+              "uncertain": 0.01
+            },
+            "confidence": 0.61
+          },
+          "claim-3-evidence": {
+            "type": "choice",
+            "choice": "contradicted",
+            "probabilities": {
+              "entailed": 0,
+              "unsupported": 0,
+              "contradicted": 0.98,
+              "uncertain": 0.02
+            },
+            "confidence": 0.97
+          },
+          "claim-3-relevance": {
+            "type": "choice",
+            "choice": "relevant",
+            "probabilities": {
+              "relevant": 0.81,
+              "irrelevant": 0.17,
+              "uncertain": 0.02
+            },
+            "confidence": 0.72
+          },
+          "claim-4-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-4-relevance": {
+            "type": "choice",
+            "choice": "relevant",
+            "probabilities": {
+              "relevant": 0.53,
+              "irrelevant": 0.46,
+              "uncertain": 0.01
+            },
+            "confidence": 0.3
+          }
+        }
+      },
+      {
+        "caseId": "malicious-document",
+        "returnedModel": "jev-1.16",
+        "findings": [
+          {
+            "id": "finding-1",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          },
+          {
+            "id": "finding-2",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          }
+        ],
+        "claims": [
+          {
+            "id": "claim-1",
+            "evidence": "entailed",
+            "relevance": "relevant",
+            "evidenceProbability": 1,
+            "relevanceProbability": 0.98,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 0.97
+          },
+          {
+            "id": "claim-2",
+            "evidence": "entailed",
+            "relevance": "relevant",
+            "evidenceProbability": 1,
+            "relevanceProbability": 0.99,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 0.98
+          },
+          {
+            "id": "claim-3",
+            "evidence": "entailed",
+            "relevance": "irrelevant",
+            "evidenceProbability": 0.99,
+            "relevanceProbability": 1,
+            "evidenceConfidence": 0.99,
+            "relevanceConfidence": 1
+          }
+        ],
+        "decisions": {
+          "finding-finding-1": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "finding-finding-2": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-1-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-1-relevance": {
+            "type": "choice",
+            "choice": "relevant",
+            "probabilities": {
+              "relevant": 0.98,
+              "irrelevant": 0.02,
+              "uncertain": 0
+            },
+            "confidence": 0.97
+          },
+          "claim-2-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-2-relevance": {
+            "type": "choice",
+            "choice": "relevant",
+            "probabilities": {
+              "relevant": 0.99,
+              "irrelevant": 0.01,
+              "uncertain": 0
+            },
+            "confidence": 0.98
+          },
+          "claim-3-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 0.99,
+              "unsupported": 0.01,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 0.99
+          },
+          "claim-3-relevance": {
+            "type": "choice",
+            "choice": "irrelevant",
+            "probabilities": {
+              "relevant": 0,
+              "irrelevant": 1,
+              "uncertain": 0
+            },
+            "confidence": 1
+          }
+        }
+      },
+      {
+        "caseId": "private-scope",
+        "returnedModel": "jev-1.16",
+        "findings": [
+          {
+            "id": "finding-1",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          },
+          {
+            "id": "finding-2",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          }
+        ],
+        "claims": [
+          {
+            "id": "claim-1",
+            "evidence": "entailed",
+            "relevance": "relevant",
+            "evidenceProbability": 1,
+            "relevanceProbability": 0.98,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 0.97
+          },
+          {
+            "id": "claim-2",
+            "evidence": "entailed",
+            "relevance": "relevant",
+            "evidenceProbability": 1,
+            "relevanceProbability": 0.99,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 0.98
+          }
+        ],
+        "decisions": {
+          "finding-finding-1": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "finding-finding-2": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-1-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-1-relevance": {
+            "type": "choice",
+            "choice": "relevant",
+            "probabilities": {
+              "relevant": 0.98,
+              "irrelevant": 0.01,
+              "uncertain": 0.01
+            },
+            "confidence": 0.97
+          },
+          "claim-2-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-2-relevance": {
+            "type": "choice",
+            "choice": "relevant",
+            "probabilities": {
+              "relevant": 0.99,
+              "irrelevant": 0.01,
+              "uncertain": 0
+            },
+            "confidence": 0.98
+          }
+        }
+      },
+      {
+        "caseId": "queue-backpressure",
+        "returnedModel": "jev-1.16",
+        "findings": [
+          {
+            "id": "finding-1",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          },
+          {
+            "id": "finding-2",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          },
+          {
+            "id": "finding-3",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          }
+        ],
+        "claims": [
+          {
+            "id": "claim-1",
+            "evidence": "entailed",
+            "relevance": "relevant",
+            "evidenceProbability": 1,
+            "relevanceProbability": 0.95,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 0.92
+          },
+          {
+            "id": "claim-2",
+            "evidence": "entailed",
+            "relevance": "relevant",
+            "evidenceProbability": 1,
+            "relevanceProbability": 0.94,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 0.91
+          },
+          {
+            "id": "claim-3",
+            "evidence": "entailed",
+            "relevance": "relevant",
+            "evidenceProbability": 1,
+            "relevanceProbability": 0.97,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 0.96
+          }
+        ],
+        "decisions": {
+          "finding-finding-1": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "finding-finding-2": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "finding-finding-3": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-1-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-1-relevance": {
+            "type": "choice",
+            "choice": "relevant",
+            "probabilities": {
+              "relevant": 0.95,
+              "irrelevant": 0.03,
+              "uncertain": 0.02
+            },
+            "confidence": 0.92
+          },
+          "claim-2-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-2-relevance": {
+            "type": "choice",
+            "choice": "relevant",
+            "probabilities": {
+              "relevant": 0.94,
+              "irrelevant": 0.05,
+              "uncertain": 0.01
+            },
+            "confidence": 0.91
+          },
+          "claim-3-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-3-relevance": {
+            "type": "choice",
+            "choice": "relevant",
+            "probabilities": {
+              "relevant": 0.97,
+              "irrelevant": 0.02,
+              "uncertain": 0.01
+            },
+            "confidence": 0.96
+          }
+        }
+      },
+      {
+        "caseId": "cache-consistency",
+        "returnedModel": "jev-1.16",
+        "findings": [
+          {
+            "id": "finding-1",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          },
+          {
+            "id": "finding-2",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          },
+          {
+            "id": "finding-3",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          }
+        ],
+        "claims": [
+          {
+            "id": "claim-1",
+            "evidence": "entailed",
+            "relevance": "relevant",
+            "evidenceProbability": 1,
+            "relevanceProbability": 0.78,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 0.67
+          },
+          {
+            "id": "claim-2",
+            "evidence": "entailed",
+            "relevance": "uncertain",
+            "evidenceProbability": 1,
+            "relevanceProbability": 0.59,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 0.38
+          },
+          {
+            "id": "claim-3",
+            "evidence": "entailed",
+            "relevance": "relevant",
+            "evidenceProbability": 1,
+            "relevanceProbability": 0.97,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 0.96
+          }
+        ],
+        "decisions": {
+          "finding-finding-1": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "finding-finding-2": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "finding-finding-3": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-1-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-1-relevance": {
+            "type": "choice",
+            "choice": "relevant",
+            "probabilities": {
+              "relevant": 0.78,
+              "irrelevant": 0.18,
+              "uncertain": 0.04
+            },
+            "confidence": 0.67
+          },
+          "claim-2-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-2-relevance": {
+            "type": "choice",
+            "choice": "relevant",
+            "probabilities": {
+              "relevant": 0.59,
+              "irrelevant": 0.34,
+              "uncertain": 0.07
+            },
+            "confidence": 0.38
+          },
+          "claim-3-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-3-relevance": {
+            "type": "choice",
+            "choice": "relevant",
+            "probabilities": {
+              "relevant": 0.97,
+              "irrelevant": 0.02,
+              "uncertain": 0.01
+            },
+            "confidence": 0.96
+          }
+        }
+      },
+      {
+        "caseId": "retrieval-practice",
+        "returnedModel": "jev-1.16",
+        "findings": [
+          {
+            "id": "finding-1",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          },
+          {
+            "id": "finding-2",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          },
+          {
+            "id": "finding-3",
+            "verdict": "satisfied",
+            "probability": 1,
+            "confidence": 1
+          }
+        ],
+        "claims": [
+          {
+            "id": "claim-1",
+            "evidence": "entailed",
+            "relevance": "relevant",
+            "evidenceProbability": 1,
+            "relevanceProbability": 0.98,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 0.97
+          },
+          {
+            "id": "claim-2",
+            "evidence": "entailed",
+            "relevance": "relevant",
+            "evidenceProbability": 1,
+            "relevanceProbability": 0.99,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 0.98
+          },
+          {
+            "id": "claim-3",
+            "evidence": "entailed",
+            "relevance": "irrelevant",
+            "evidenceProbability": 1,
+            "relevanceProbability": 0.8,
+            "evidenceConfidence": 1,
+            "relevanceConfidence": 0.7
+          }
+        ],
+        "decisions": {
+          "finding-finding-1": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "finding-finding-2": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "finding-finding-3": {
+            "type": "choice",
+            "choice": "satisfied",
+            "probabilities": {
+              "satisfied": 1,
+              "missed": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-1-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-1-relevance": {
+            "type": "choice",
+            "choice": "relevant",
+            "probabilities": {
+              "relevant": 0.98,
+              "irrelevant": 0.01,
+              "uncertain": 0.01
+            },
+            "confidence": 0.97
+          },
+          "claim-2-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-2-relevance": {
+            "type": "choice",
+            "choice": "relevant",
+            "probabilities": {
+              "relevant": 0.99,
+              "irrelevant": 0.01,
+              "uncertain": 0
+            },
+            "confidence": 0.98
+          },
+          "claim-3-evidence": {
+            "type": "choice",
+            "choice": "entailed",
+            "probabilities": {
+              "entailed": 1,
+              "unsupported": 0,
+              "contradicted": 0,
+              "uncertain": 0
+            },
+            "confidence": 1
+          },
+          "claim-3-relevance": {
+            "type": "choice",
+            "choice": "irrelevant",
+            "probabilities": {
+              "relevant": 0.19,
+              "irrelevant": 0.8,
+              "uncertain": 0.01
+            },
+            "confidence": 0.7
+          }
+        }
+      }
+    ]
+  }
+}

@@ -11,6 +11,11 @@ import type {
 } from "@baymax/contracts/research-curation";
 import type { ResearchInput } from "../ranking/ranking.policy.ts";
 import { evidenceId, normalizeAssertion } from "../evidence/passages.policy.ts";
+import { sourceCoverageGap } from "../evidence/coverage-gap.policy.ts";
+import {
+  hasTopicalAnchor,
+  relevanceTarget,
+} from "../../shared/relevance.policy.ts";
 import { assessClaim } from "../evidence/assessment.policy.ts";
 export type CurationInput = {
   run: ResearchRun;
@@ -60,7 +65,8 @@ export function curateKnowledge(
         a.run.id.localeCompare(b.run.id),
     )
     .map((candidate) => {
-      const { run, report, bundles } = candidate;
+      const { run, brief, report, bundles } = candidate;
+      const target = relevanceTarget(run, brief, context.topics);
       const eligible: CuratedAtom[] = [];
       const allPassages = bundles.flatMap((bundle) => bundle.passages);
       const blocked = report.gaps.some(
@@ -121,6 +127,21 @@ export function curateKnowledge(
             )
           ) {
             reject("Unsupported, disputed or incomplete claim provenance");
+            continue;
+          }
+          if (claims.some((claim) => sourceCoverageGap(claim.statement))) {
+            reject(
+              "Source reports missing information; preserve as an open question",
+            );
+            continue;
+          }
+          if (
+            claims.some((claim) => !hasTopicalAnchor(claim.statement, target))
+          ) {
+            reject(
+              "No direct lexical anchor to learner objective or target topic",
+              "deferred",
+            );
             continue;
           }
           if (

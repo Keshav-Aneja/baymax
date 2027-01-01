@@ -5,6 +5,7 @@ import type {
   ResearchClaim,
   ResearchRun,
 } from "@baymax/contracts/research-curation";
+import { sourceCoverageGap } from "./coverage-gap.policy.ts";
 import { evidenceId } from "./passages.policy.ts";
 function atomType(statement: string): KnowledgeAtom["type"] {
   if (/\b(?:trade.?off|however|cost|exchange)\b/i.test(statement))
@@ -26,7 +27,11 @@ export function atomFor(
   prerequisiteConceptIds: string[],
   at: string,
 ): KnowledgeAtom | undefined {
-  if (assessment.status !== "supported" || claim.kind !== "factual")
+  if (
+    assessment.status !== "supported" ||
+    claim.kind !== "factual" ||
+    sourceCoverageGap(claim.statement)
+  )
     return undefined;
   const support = references.filter((ref) => ref.relationship === "supports");
   if (!support.length) return undefined;

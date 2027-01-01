@@ -26,6 +26,7 @@ These records are the authoritative architectural decisions for Baymax. The [eng
 | [0020](0020-research-evaluation-baseline.md) | Independent reproducible research evaluation baseline and zero-cost fixture policy | Accepted |
 | [0021](0021-opt-in-semantic-evaluation.md) | Independent opt-in semantic judgment with bounded provider use | Provider choice superseded by 0022 |
 | [0022](0022-opencode-go-decision-judge.md) | OpenCode Go decision model, entitlement preflight and allowance limits | Accepted |
+| [0023](0023-research-quality-remediation.md) | Scoped conflict, claim relevance, source omission and benchmark auditability | Accepted |
 
 ## How to use these records
 

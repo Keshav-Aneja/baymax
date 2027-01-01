@@ -321,3 +321,41 @@ test("critic rejects fabricated claim provenance and over-budget packages", () =
     ),
   );
 });
+
+test("curation independently checks claim-level topic relevance even when a document has the correct title", () => {
+  const mixedDoc = normalizeDocument(
+    "u",
+    source,
+    DocumentInput.parse({
+      title: "Cache",
+      canonicalUrl: "https://example.org/mixed",
+      type: "research_paper",
+      description:
+        "Caching can reduce latency. Tomatoes grow with sunlight. Cache measurements are not provided in the available source.",
+    }),
+    at,
+  );
+  const all = extractPassages([
+    { document: mixedDoc, sourceIds: [source.id], score: 0.9 },
+  ]);
+  const evidence = buildEvidence(
+    run,
+    all,
+    extractClaims(all),
+    "deterministic",
+    [],
+    at,
+  );
+  const value = curateKnowledge(
+    "pkg",
+    [{ ...candidate, bundles: [evidence] }],
+    input,
+    { runIds: [run.id], maxMinutes: 30, mode: "mastery" },
+    at,
+  );
+  assert.equal(value.sequence.length, 1);
+  assert.ok(value.sequence[0]?.claims[0]?.statement.includes("reduce latency"));
+  assert.ok(
+    value.decisions.some((d) => d.reason.includes("No direct lexical anchor")),
+  );
+});

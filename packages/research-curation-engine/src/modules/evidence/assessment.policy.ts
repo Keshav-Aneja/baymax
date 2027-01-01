@@ -7,20 +7,8 @@ import type {
 } from "@baymax/contracts/research-curation";
 import { evidenceId, normalizeAssertion } from "./passages.policy.ts";
 
-function polarity(value: string) {
-  const text = normalizeAssertion(value);
-  const negative =
-    /\b(?:cannot|can not|does not|do not|is not|are not|will not|never)\b/.test(
-      text,
-    );
-  const root = text
-    .replace(/\bcannot\b/g, "can")
-    .replace(/\b(can|does|do|is|are|will) not\b/g, "$1")
-    .replace(/\bnever\b/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
-  return { root, negative };
-}
+import { explicitOpposition } from "./polarity.policy.ts";
+
 function relation(
   statement: string,
   passage: EvidencePassage,
@@ -30,9 +18,7 @@ function relation(
   const claim = normalizeAssertion(statement),
     text = normalizeAssertion(passage.text);
   if (claim === text) return "supports";
-  const a = polarity(claim),
-    b = polarity(text);
-  if (a.root === b.root && a.negative !== b.negative) return "contradicts";
+  if (explicitOpposition(claim, text)) return "contradicts";
   if (requested === "qualifies" && text.includes(claim)) return "qualifies";
   return "contextualizes";
 }

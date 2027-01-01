@@ -53,7 +53,8 @@ export function createSemanticJudge(
       throw new Error("Unexpected provider request");
     const inputBytes = Buffer.byteLength(init.body);
     const reservation = Math.ceil(
-      ((inputBytes + 1024) * semanticModel.inputMicrosPerMillion) / 1_000_000,
+      (3 * (inputBytes + 1024) * semanticModel.inputMicrosPerMillion) /
+        1_000_000,
     );
     if (
       inputBytes > maxInputBytes ||
@@ -110,16 +111,18 @@ export function createSemanticJudge(
       measuredInput += usage.input_tokens;
       measuredOutput += usage.output_tokens;
       chargedMicros += Math.ceil(usage.cost * 1_000_000);
-      allowanceMicros += Math.ceil(
+      const chargedAllowance = Math.ceil(
         (usage.opencode.allowance ??
           (usage.input_tokens * semanticModel.inputMicrosPerMillion) /
             1_000_000_000_000) * 1_000_000,
       );
+      allowanceMicros += chargedAllowance;
       billingSources.add(usage.opencode.billing_source);
       if (
         !["go", "go-plus"].includes(usage.opencode.billing_source) ||
         usage.cost !== 0 ||
-        allowanceMicros > maxAllowanceMicros
+        allowanceMicros > maxAllowanceMicros ||
+        allowanceMicros > reservedMicros
       )
         throw new Error(
           "Unexpected billable usage or allowance overrun; stopping without retry",

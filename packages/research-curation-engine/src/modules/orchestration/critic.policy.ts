@@ -3,12 +3,18 @@ import type {
   EvidenceBundle,
 } from "@baymax/contracts/research-curation";
 import { normalizeAssertion } from "../evidence/passages.policy.ts";
+import {
+  hasTopicalAnchor,
+  type relevanceTarget,
+} from "../../shared/relevance.policy.ts";
+import { sourceCoverageGap } from "../evidence/coverage-gap.policy.ts";
 import { assessClaim } from "../evidence/assessment.policy.ts";
 
 export function critiquePackage(
   value: KnowledgePackage,
   bundles: EvidenceBundle[],
   at: string,
+  targets?: ReadonlyMap<string, ReturnType<typeof relevanceTarget>>,
 ): string[] {
   const reasons = new Set<string>();
   if (value.quality !== "qualified" || !value.sequence.length)
@@ -46,8 +52,14 @@ export function critiquePackage(
     )
       reasons.add("Unsupported epistemic status or missing references");
     for (const claim of item.claims) {
+      const target = targets?.get(item.runId);
+      if (targets && (!target || !hasTopicalAnchor(claim.statement, target)))
+        reasons.add(
+          "Selected claim lacks a topical anchor to the learning objective",
+        );
       if (
         claim.kind !== "factual" ||
+        sourceCoverageGap(claim.statement) ||
         claim.scope !== "source-reported" ||
         !item.atom.claimIds.includes(claim.id) ||
         !matching.claims.some(

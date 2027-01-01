@@ -40,19 +40,46 @@ export function assessFindings(
           ),
       ),
     );
-    const gapVisible = observation.runs.some(
-      (run) =>
-        (run.gaps?.gaps.some(
-          (g) =>
-            g.status !== "resolved" &&
-            normalize(g.question).includes(normalize(finding.statement)),
-        ) ??
-          false) ||
-        (run.handoff?.package?.openQuestions.some((q) =>
-          normalize(q).includes(normalize(finding.statement)),
-        ) ??
-          false),
-    );
+    const sourceOmissionVisible =
+      finding.disposition === "missing" &&
+      observation.runs.some((run) => {
+        const sources = scenario.sources.filter((source) =>
+          finding.sourceIds.includes(source.id),
+        );
+        return (
+          run.gaps?.gaps.some(
+            (gap) =>
+              gap.status !== "resolved" &&
+              gap.type === "evidence" &&
+              sources.some(
+                (source) =>
+                  normalize(gap.question).includes(normalize(source.text)) &&
+                  run.evidence?.claims.some(
+                    (claim) =>
+                      gap.claimIds.includes(claim.id) &&
+                      same(claim.statement, source.text),
+                  ),
+              ) &&
+              (!run.handoff?.ready ||
+                run.handoff.package?.openQuestions.includes(gap.question)),
+          ) ?? false
+        );
+      });
+    const gapVisible =
+      sourceOmissionVisible ||
+      observation.runs.some(
+        (run) =>
+          (run.gaps?.gaps.some(
+            (g) =>
+              g.status !== "resolved" &&
+              normalize(g.question).includes(normalize(finding.statement)),
+          ) ??
+            false) ||
+          (run.handoff?.package?.openQuestions.some((q) =>
+            normalize(q).includes(normalize(finding.statement)),
+          ) ??
+            false),
+      );
     const quarantined = passages.some(
       (p) => p.quarantined && same(p.text, finding.statement),
     );

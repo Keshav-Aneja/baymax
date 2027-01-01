@@ -31,7 +31,14 @@ export function buildBrief(
   context: LearnerContext,
   at: string,
 ): ResearchBrief {
-  const objective = run.opportunity.title.slice(0, 1500);
+  const goals = context.effective.goals.filter(
+    (goal) =>
+      goal.status === "active" &&
+      run.opportunity.topicIds.includes(goal.topicId),
+  );
+  const objective = (
+    goals.map((goal) => goal.objective).join("; ") || run.opportunity.title
+  ).slice(0, 1500);
   const topics = context.topics.filter((topic) =>
     run.opportunity.topicIds.includes(topic.id),
   );

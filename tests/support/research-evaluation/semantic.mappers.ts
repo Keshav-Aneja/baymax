@@ -104,6 +104,10 @@ export function semanticInput(
     state: JSON.stringify(data),
     questions,
     findingIds: findings.map((f) => f.id),
+    findingStatements: Object.fromEntries(
+      findings.map((f) => [f.id, f.statement]),
+    ),
+    claimStatements: Object.fromEntries(claims.map((c) => [c.id, c.statement])),
     claimIds: claims.map((c) => c.id),
   };
 }
@@ -128,6 +132,7 @@ export function mapDecisionVerdicts(
       const result = judgment("finding-" + id);
       return {
         id,
+        expectedFinding: input.findingStatements[id],
         verdict: result.choice,
         probability: result.probability,
         confidence: result.confidence,
@@ -138,6 +143,7 @@ export function mapDecisionVerdicts(
         relevance = judgment(id + "-relevance");
       return {
         id,
+        statement: input.claimStatements[id],
         evidence: evidence.choice,
         relevance: relevance.choice,
         evidenceProbability: evidence.probability,

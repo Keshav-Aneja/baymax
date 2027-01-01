@@ -9,6 +9,11 @@ import type {
   RetrievedDocument,
 } from "@baymax/contracts/research-curation";
 import type { ResearchInput } from "../ranking/ranking.policy.ts";
+import {
+  hasTopicalAnchor,
+  relevanceTarget,
+} from "../../shared/relevance.policy.ts";
+import { sourceCoverageGap } from "../evidence/coverage-gap.policy.ts";
 import { evidenceId, normalizeAssertion } from "../evidence/passages.policy.ts";
 
 export function gapPriority(importance: number, gain: number, cost: number) {
@@ -34,9 +39,29 @@ export function identifyGaps(
   at: string,
 ): ResearchGap[] {
   const seeds: GapSeed[] = [];
+  const target = relevanceTarget(run, brief, input.context.topics);
+  const supported = bundle.claims.filter(
+    (claim) =>
+      claim.kind === "factual" &&
+      !sourceCoverageGap(claim.statement) &&
+      hasTopicalAnchor(claim.statement, target) &&
+      bundle.assessments.some(
+        (a) => a.claimId === claim.id && a.status === "supported",
+      ),
+  );
+  const supportedIds = new Set(supported.map((claim) => claim.id));
   for (const question of brief.plan.questions) {
     const result = results.find((item) => item.questionId === question.id);
-    if (result?.status === "retrieved") continue;
+    const retrievedIds = new Set(
+      result?.documents.map((item) => item.document.id),
+    );
+    const attributable = bundle.references.some(
+      (ref) =>
+        ref.relationship === "supports" &&
+        supportedIds.has(ref.claimId) &&
+        retrievedIds.has(ref.documentId),
+    );
+    if (result?.status === "retrieved" && attributable) continue;
     const mechanism = question.id === "mechanism";
     seeds.push({
       type: mechanism
@@ -51,8 +76,31 @@ export function identifyGaps(
       importance: mechanism ? 1 : 0.8,
       estimatedInformationGain: 0.8,
       estimatedCost: 1,
-      blocking: mechanism && !bundle.atoms.length,
+      blocking: mechanism && !supported.length,
       retrievable: true,
+    });
+  }
+  // Explicit source-coverage omissions are evidence of a gap, not teaching atoms.
+  for (const claim of bundle.claims.filter((c) =>
+    sourceCoverageGap(c.statement),
+  )) {
+    if (
+      !bundle.assessments.some(
+        (a) => a.claimId === claim.id && a.status === "supported",
+      )
+    )
+      continue;
+    seeds.push({
+      type: "evidence",
+      question: "Missing source information: " + claim.statement.slice(0, 900),
+      query: claim.statement.slice(0, 300),
+      claimIds: [claim.id],
+      importance: 0.95,
+      estimatedInformationGain: 0.75,
+      estimatedCost: 1,
+      blocking: false,
+      // Current metadata retrieval cannot establish the absent information merely by finding more text.
+      retrievable: false,
     });
   }
   for (const id of synthesis.unresolvedClaimIds) {
@@ -216,6 +264,7 @@ export function resolveGap(
   const resolved =
     fresh &&
     gap.type !== "contradiction" &&
+    gap.retrievable &&
     followup.atoms.length > 0 &&
     (gap.claimIds.length === 0 || exact);
   return {

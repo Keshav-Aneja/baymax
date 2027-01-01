@@ -153,3 +153,102 @@ test("sentence passages keep decimal measurements intact", () => {
   );
   assert.ok(!passages.some((p) => p.text.startsWith("5 ms")));
 });
+
+test("explicit do-support and contractions expose same-scope opposition without inventing new contradictions", async () => {
+  const { explicitOpposition } =
+    await import("../../../packages/research-curation-engine/src/modules/evidence/polarity.policy.ts");
+  assert.equal(
+    explicitOpposition(
+      "Replication confirms the gain.",
+      "Replication does not confirm the gain.",
+    ),
+    true,
+  );
+  assert.equal(
+    explicitOpposition(
+      "Replication doesn't confirm the gain.",
+      "Replication confirms the gain.",
+    ),
+    true,
+  );
+  assert.equal(
+    explicitOpposition(
+      "This method satisfies the invariant.",
+      "This method does not satisfy the invariant.",
+    ),
+    true,
+  );
+  assert.equal(
+    explicitOpposition("Workers do not share a lock.", "Workers share a lock."),
+    true,
+  );
+  assert.equal(
+    explicitOpposition(
+      "Replication confirms the gain on workload A.",
+      "Replication does not confirm the gain on workload B.",
+    ),
+    false,
+  );
+  assert.equal(
+    explicitOpposition(
+      "Replication confirms the gain.",
+      "Replication does not necessarily confirm the gain.",
+    ),
+    false,
+  );
+  const passages = extractPassages([
+    doc("positive", "Replication confirms the gain."),
+    doc("negative", "Replication does not confirm the gain."),
+  ]);
+  const bundle = buildEvidence(
+    run,
+    passages,
+    extractClaims(passages),
+    "deterministic",
+    [],
+    at,
+  );
+  assert.equal(bundle.atoms.length, 0);
+  assert.equal(
+    bundle.assessments.filter((a) => a.status === "disputed").length,
+    2,
+  );
+});
+
+test("explicit source-coverage omissions remain inspectable but do not form teaching atoms", async () => {
+  const { sourceCoverageGap } =
+    await import("../../../packages/research-curation-engine/src/modules/evidence/coverage-gap.policy.ts");
+  assert.equal(
+    sourceCoverageGap(
+      "Migration instructions are not included in the available documentation.",
+    ),
+    true,
+  );
+  assert.equal(
+    sourceCoverageGap(
+      "The performance gain does not establish generalization.",
+    ),
+    false,
+  );
+  assert.equal(
+    sourceCoverageGap("Caching is not available in this version."),
+    false,
+  );
+  const passages = extractPassages([
+    doc(
+      "gap",
+      "Cache migration instructions are not provided in the available source. Caching can reduce latency.",
+    ),
+  ]);
+  const bundle = buildEvidence(
+    run,
+    passages,
+    extractClaims(passages),
+    "deterministic",
+    [],
+    at,
+  );
+  assert.equal(bundle.claims.length, 2);
+  assert.equal(bundle.atoms.length, 1);
+  assert.ok(bundle.atoms[0]?.canonicalExplanation.includes("reduce latency"));
+});
