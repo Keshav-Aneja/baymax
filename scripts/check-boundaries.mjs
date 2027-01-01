@@ -45,6 +45,20 @@ function violation(from, specifier, to) {
     !from.endsWith(".test.ts")
   )
     return "SQLite is infrastructure-only";
+  if (
+    source === "apps/backend" &&
+    from.includes("/routes/") &&
+    specifier === "zod"
+  )
+    return "Route schemas must live in boundary validators";
+  if (
+    (specifier === "openai" ||
+      specifier === "@anthropic-ai/sdk" ||
+      specifier === "ai" ||
+      specifier.startsWith("@ai-sdk/")) &&
+    source !== "packages/clients"
+  )
+    return "Provider SDKs belong in the shared agent client";
   if (specifier === "fastify" && source !== "apps/backend")
     return "Fastify is transport-only";
   if (source === "packages/contracts" && target && target !== source)
@@ -74,10 +88,14 @@ function violation(from, specifier, to) {
     return "HTTP routes must call application services";
   if (
     source === "packages/user-preference-engine" &&
-    from.endsWith(".policy.ts") &&
+    (from.endsWith(".policy.ts") ||
+      ((from.endsWith(".validators.ts") || from.endsWith(".mappers.ts")) &&
+        from.includes("/src/modules/"))) &&
     target === source &&
     to !== "packages/user-preference-engine/src/shared/canonical.ts" &&
-    !to?.endsWith(".policy.ts")
+    !to?.endsWith(".policy.ts") &&
+    !to?.endsWith(".validators.ts") &&
+    !to?.endsWith(".mappers.ts")
   )
     return "Domain policy may not depend on application or persistence";
   if (to?.startsWith("tests/"))
@@ -113,6 +131,20 @@ assert.equal(
     "packages/contracts/src/user-preference-engine/index.ts",
   ),
   undefined,
+);
+assert.equal(
+  violation(
+    "apps/backend/src/modules/user-preference-engine/routes/preferences.ts",
+    "zod",
+  ),
+  "Route schemas must live in boundary validators",
+);
+assert.equal(
+  violation(
+    "apps/backend/src/modules/user-preference-engine/routes/preferences.ts",
+    "openai",
+  ),
+  "Provider SDKs belong in the shared agent client",
 );
 const graph = new Map();
 const failures = [];
@@ -165,6 +197,29 @@ for (const workspace of workspaces) {
       if (issue) failures.push(path + ": " + issue + " (" + specifier + ")");
       if (!typeOnly && target && /\.tsx?$/.test(target)) edges.push(target);
     };
+    function checkNetwork(node) {
+      if (ts.isCallExpression(node)) {
+        const expression = node.expression;
+        const directFetch =
+          ts.isIdentifier(expression) && expression.text === "fetch";
+        const globalFetch =
+          ts.isPropertyAccessExpression(expression) &&
+          ts.isIdentifier(expression.expression) &&
+          expression.expression.text === "globalThis" &&
+          expression.name.text === "fetch";
+        if (
+          (directFetch || globalFetch) &&
+          path !== "packages/clients/src/http/http.service.ts" &&
+          path !==
+            "apps/frontend/src/modules/user-preference-engine/services/api.service.ts"
+        )
+          failures.push(
+            path + ": direct network calls belong in the client service",
+          );
+      }
+      ts.forEachChild(node, checkNetwork);
+    }
+    checkNetwork(source);
     for (const statement of source.statements) {
       if (
         (ts.isImportDeclaration(statement) ||

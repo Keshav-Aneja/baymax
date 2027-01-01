@@ -2,6 +2,8 @@
 
 Baymax keeps its Fastify HTTP contract (v7), SQLite storage and React frontend. Effect v3 is used for application workflows and resource ownership, not as a new wrapper around the former all-in-one store.
 
+See the authoritative [architecture decision records](adr/README.md) before changing these boundaries.
+
 ## Layers
 
 - **Presentation** (`apps/backend/src/modules/user-preference-engine`): feature routes, request parsing, token authority, HTTP error mapping. No raw SQL. Bootstrap parses environment variables and creates the runtime; provider HTTP adapter stays out of the domain.
@@ -20,6 +22,10 @@ The user preference engine is one independently scoped workspace package, not th
 - `packages/contracts/src/user-preference-engine/` is the browser-safe engine contract; import `@baymax/contracts/user-preference-engine` or the relevant explicit feature subpath.
 - `packages/persistence/src/modules/user-preference-engine/` is the SQLite adapter and schema. It implements the engine's ports and is exported under `@baymax/persistence/user-preference-engine`.
 - `apps/frontend/src/modules/user-preference-engine/` owns the page, components and styles. The frontend root only mounts the feature page.
+
+## Outbound services and boundary data
+
+The shared `packages/clients` workspace provides an Effect HTTP service and the reusable structured `AgentClient`. The preference adapter only supplies its feature prompt and schema. A configured provider is optional. HTTP, agent, bootstrap, SQLite and frontend API code each own their boundary validators and mappers; canonical Zod schemas remain in contracts. The core is independent of these network adapters. See ADR 0006 and ADR 0007.
 
 ## Engineering sources
 

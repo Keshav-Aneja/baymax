@@ -1,7 +1,5 @@
-import {
-  Interpretation,
-  type Interpretation as Parsed,
-} from "@baymax/contracts/user-preference-engine";
+import { validateInterpretation } from "../preferences/preferences.validators.ts";
+import { type Interpretation as Parsed } from "@baymax/contracts/user-preference-engine";
 import type { TopicRegistry } from "../../ports/repository.ts";
 export class TopicResolver {
   constructor(private store: Pick<TopicRegistry, "resolve">) {}
@@ -19,6 +17,6 @@ export class TopicResolver {
         );
       return c;
     });
-    return Interpretation.parse({ changes, warnings: warnings.slice(0, 30) });
+    return validateInterpretation({ changes, warnings: warnings.slice(0, 30) });
   }
 }

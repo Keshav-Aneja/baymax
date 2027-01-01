@@ -15,7 +15,8 @@
     "./policies/behaviour": "./src/modules/behaviour/behaviour.policy.ts",
     "./policies/exploration": "./src/modules/exploration/exploration.policy.ts",
     "./policies/topic-name": "./src/modules/topics/topic-name.policy.ts",
-    "./policies/canonical": "./src/shared/canonical.ts"
+    "./policies/canonical": "./src/shared/canonical.ts",
+    "./ports/preference-interpreter": "./src/ports/preference-interpreter.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

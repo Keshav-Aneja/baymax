@@ -11,3 +11,4 @@ export * from "./knowledge";
 export * from "./temporal";
 export * from "./exploration";
 export * from "./consolidation";
+export * from "./responses";

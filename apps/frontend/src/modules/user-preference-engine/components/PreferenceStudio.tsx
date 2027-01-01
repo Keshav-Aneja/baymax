@@ -1,5 +1,6 @@
+import {validateProposal,validateEventResult,validateCapabilities} from "../services/api.validators";
 import {useState, type FormEvent} from 'react';
-import {Change, Proposal, EventResult, Priority, LearningMode, PreferenceValue, PreferenceStatus, SourceKind, SourceValue, Depth, Format, Style, type LearnerContext, type Topic} from '@baymax/contracts/user-preference-engine';
+import {Change, type Proposal, Priority, LearningMode, PreferenceValue, PreferenceStatus, SourceKind, SourceValue, Depth, Format, Style, type LearnerContext, type Topic} from '@baymax/contracts/user-preference-engine';
 
 type Props={context:LearnerContext;topics:Topic[];request:(path:string,body?:unknown)=>Promise<unknown>;refresh:()=>Promise<void>};
 type ChangeItem=Change;
@@ -40,7 +41,7 @@ export default function PreferenceStudio({context,topics,request,refresh}:Props)
  const display=(id:string)=>topics.find(t=>t.id===id)?.label||id;
  const clear=()=>{setProposal(null);setChanges([]);setPending(null);setNote('');setError('');};
  async function run(fn:()=>Promise<void>){setBusy(true);setError('');setNote('');try{await fn();}catch(e){setError(e instanceof Error?e.message:'Could not complete request');}finally{setBusy(false);}}
- function interpret(e:FormEvent){e.preventDefault();void run(async()=>{const result=Proposal.parse(await request('/preferences/interpret',{input,useModel}));setProposal(result);setChanges(result.changes);setPending(null);setNote('Review the suggested changes before applying. Nothing has been saved.');});}
+ function interpret(e:FormEvent){e.preventDefault();void run(async()=>{const result=validateProposal(await request('/preferences/interpret',{input,useModel}));setProposal(result);setChanges(result.changes);setPending(null);setNote('Review the suggested changes before applying. Nothing has been saved.');});}
  function edit(change:ChangeItem){if(proposal){setChanges(prev=>[...prev,change]);}else {setProposal({input:'',baseVersion:context.profile.version,changes:[],warnings:[],interpreter:'rules'});setChanges([change]);}setPending(null);setError('');setNote('');}
  function apply(e:FormEvent){e.preventDefault();void run(async()=>{
   if(!proposal)return;
@@ -49,7 +50,7 @@ export default function PreferenceStudio({context,topics,request,refresh}:Props)
   const fingerprint=JSON.stringify(payload);
   const attempt=pending?.fingerprint===fingerprint?pending:{id:crypto.randomUUID(),occurredAt:new Date().toISOString(),fingerprint};
   setPending(attempt);
-  const result=EventResult.parse(await request('/events',{...payload,id:attempt.id,occurredAt:attempt.occurredAt}));
+  const result=validateEventResult(await request('/events',{...payload,id:attempt.id,occurredAt:attempt.occurredAt}));
   // The save is confirmed by the server, regardless of whether a refresh succeeds.
   setProposal(null);setChanges([]);setPending(null);
   setNote('Preferences saved in version '+result.profileVersion+'.');
@@ -63,7 +64,7 @@ export default function PreferenceStudio({context,topics,request,refresh}:Props)
   <label htmlFor="preference-input">Learning preferences</label>
   <textarea id="preference-input" rows={4} maxLength={4000} required value={input} onChange={e=>setInput(e.target.value)} placeholder={example}/>
   <div className="studio-actions"><button type="submit" disabled={busy||!input.trim()}>Interpret preferences</button><button type="button" className="quiet" onClick={()=>setInput(example)} disabled={busy}>Try example</button>
-  {!checkedModel?<button type="button" className="quiet" disabled={busy} onClick={()=>void run(async()=>{const result=await request('/preferences/capabilities') as {modelAvailable:boolean};setModelAvailable(result.modelAvailable);setCheckedModel(true);if(!result.modelAvailable)setNote('No model configured; the local interpreter is available.');})}>Check model option</button>:modelAvailable&&<label className="model-toggle"><input type="checkbox" checked={useModel} onChange={e=>setUseModel(e.target.checked)}/>Use configured AI model (sends this instruction to the configured provider)</label>}</div>
+  {!checkedModel?<button type="button" className="quiet" disabled={busy} onClick={()=>void run(async()=>{const result=validateCapabilities(await request('/preferences/capabilities'));setModelAvailable(result.modelAvailable);setCheckedModel(true);if(!result.modelAvailable)setNote('No model configured; the local interpreter is available.');})}>Check model option</button>:modelAvailable&&<label className="model-toggle"><input type="checkbox" checked={useModel} onChange={e=>setUseModel(e.target.checked)}/>Use configured AI model (sends this instruction to the configured provider)</label>}</div>
  </form>
  {note&&<p role="status" className="status">{note}</p>}{error&&<p role="alert" className="error">{error}</p>}
  {proposal&&<form className="review" onSubmit={apply}>

@@ -1,5 +1,6 @@
+import {validateEventResult} from "../services/api.validators";
 import {useState,type FormEvent} from 'react';
-import {EventResult,InteractionAction,Format,SourceKind,type IntelligenceEvent,type LearnerContext,type Topic} from '@baymax/contracts/user-preference-engine';
+import {InteractionAction,Format,SourceKind,type IntelligenceEvent,type LearnerContext,type Topic} from '@baymax/contracts/user-preference-engine';
 export type LabProps={context:LearnerContext;topics:Topic[];request:(path:string,body?:unknown)=>Promise<unknown>;refresh:()=>Promise<void>};
 export function useLab({request,refresh}:LabProps){
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[note,setNote]=useState('');
@@ -9,7 +10,7 @@ export function useLab({request,refresh}:LabProps){
   const fingerprint=JSON.stringify(payload);
   const attempt=pending?.payload===fingerprint?pending:{payload:fingerprint,id:crypto.randomUUID(),occurredAt:new Date().toISOString()};
   setPending(attempt);
-  try{const result=EventResult.parse(await request('/events',{...payload,id:attempt.id,occurredAt:attempt.occurredAt}));
+  try{const result=validateEventResult(await request('/events',{...payload,id:attempt.id,occurredAt:attempt.occurredAt}));
    setPending(null);setNote('Recorded · profile v'+result.profileVersion+' · '+result.outcome+'.');
    try{await refresh();}catch{setError('Saved, but refresh failed. Reload to see the latest profile.');}
   }catch(e){setError(e instanceof Error?e.message:'Request failed');}

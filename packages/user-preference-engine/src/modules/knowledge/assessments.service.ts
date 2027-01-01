@@ -1,3 +1,7 @@
+import {
+  toPublicQuestion,
+  toAssessmentAnswerResponse,
+} from "./assessments.mappers.ts";
 import { Context, Effect, Layer } from "effect";
 import { Repository } from "../../ports/repository.ts";
 import type {
@@ -21,14 +25,7 @@ const makeAssessments = Effect.gen(function* () {
       ),
     list: (userId: string) =>
       attempt("assessments.list", () =>
-        repository
-          .questions(userId)
-          .map(({ id, conceptId, prompt, options }) => ({
-            id,
-            conceptId,
-            prompt,
-            options,
-          })),
+        repository.questions(userId).map(toPublicQuestion),
       ),
     answer: (
       userId: string,
@@ -41,10 +38,10 @@ const makeAssessments = Effect.gen(function* () {
           event.questionId,
           event.choiceIndex,
         );
-        return {
-          ...recordEvent(repository, { userId, actor: "user", event, at }),
+        return toAssessmentAnswerResponse(
+          recordEvent(repository, { userId, actor: "user", event, at }),
           feedback,
-        };
+        );
       }),
   };
 });

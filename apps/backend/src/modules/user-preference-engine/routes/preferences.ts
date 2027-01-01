@@ -1,5 +1,6 @@
+import { toPreferenceCapabilities } from "../http/request.mappers.ts";
+import { validateInterpretBody } from "../http/request.validators.ts";
 import type { FastifyInstance } from "fastify";
-import { z } from "zod";
 import { Effect } from "effect";
 import { Preferences } from "@baymax/user-preference-engine/services";
 import { run } from "../http/errors.ts";
@@ -13,18 +14,14 @@ export function registerPreferences(
     auth.owner(req);
     return run(
       runtime,
-      Effect.map(Preferences, (s) => ({ modelAvailable: s.modelAvailable })),
+      Effect.map(Preferences, (s) =>
+        toPreferenceCapabilities(s.modelAvailable),
+      ),
     );
   });
   app.post("/api/v1/preferences/interpret", (req) => {
     auth.owner(req);
-    const { input, useModel } = z
-      .object({
-        input: z.string().trim().min(1).max(4000),
-        useModel: z.boolean().default(false),
-      })
-      .strict()
-      .parse(req.body);
+    const { input, useModel } = validateInterpretBody(req.body);
     return run(
       runtime,
       Effect.flatMap(Preferences, (s) => s.interpret(userId, input, useModel)),

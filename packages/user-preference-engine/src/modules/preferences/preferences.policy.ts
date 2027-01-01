@@ -1,9 +1,11 @@
 import {
-  Interpretation,
-  SourceKind,
-  Depth,
-  Format,
-  Style,
+  validateInterpretation,
+  validateSourceKind,
+  validateDepth,
+  validateFormat,
+  validateStyle,
+} from "./preferences.validators.ts";
+import {
   type Change,
   type Interpretation as Parsed,
 } from "@baymax/contracts/user-preference-engine";
@@ -56,10 +58,7 @@ const modeFor = (verb: string) =>
           ? "practical"
           : "learn";
 
-export interface PreferenceInterpreter {
-  interpret(input: string, signal?: AbortSignal): Promise<Parsed>;
-}
-export class RuleInterpreter implements PreferenceInterpreter {
+export class RuleInterpreter {
   async interpret(input: string): Promise<Parsed> {
     const changes: Change[] = [],
       warnings: string[] = [];
@@ -102,7 +101,7 @@ export class RuleInterpreter implements PreferenceInterpreter {
           changes.push({
             kind: "source",
             source,
-            sourceKind: SourceKind.parse(
+            sourceKind: validateSourceKind(
               src[2].toLowerCase().replace(/s$/, ""),
             ),
             value: /avoid|exclude|stop|don't|do not/i.test(src[1])
@@ -129,7 +128,7 @@ export class RuleInterpreter implements PreferenceInterpreter {
             continue;
           }
           if (d.length === 1)
-            changes.push({ kind: "depth", value: Depth.parse(d[0]) });
+            changes.push({ kind: "depth", value: validateDepth(d[0]) });
           else if (d.length > 1)
             warnings.push(
               'Multiple depth levels in "' + raw + '"; choose one.',
@@ -137,12 +136,12 @@ export class RuleInterpreter implements PreferenceInterpreter {
           if (f.length && changes.length < 30)
             changes.push({
               kind: "formats",
-              value: f.map((value) => Format.parse(value)),
+              value: f.map((value) => validateFormat(value)),
             });
           if (s.length && changes.length < 30)
             changes.push({
               kind: "styles",
-              value: s.map((value) => Style.parse(value)),
+              value: s.map((value) => validateStyle(value)),
             });
           continue;
         }
@@ -256,6 +255,6 @@ export class RuleInterpreter implements PreferenceInterpreter {
     }
     if (changes.length > 30)
       throw new Error("Please split the instruction into smaller requests");
-    return Interpretation.parse({ changes, warnings: warnings.slice(0, 30) });
+    return validateInterpretation({ changes, warnings: warnings.slice(0, 30) });
   }
 }

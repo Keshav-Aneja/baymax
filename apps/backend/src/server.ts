@@ -1,6 +1,7 @@
 import Fastify from "fastify";
 import { registerUserPreferenceEngine } from "./modules/user-preference-engine/index.ts";
 import { ZodError } from "zod";
+import { toInvalidRequest } from "./modules/user-preference-engine/http/request.mappers.ts";
 import { contractVersion } from "@baymax/contracts/user-preference-engine";
 import { DomainError } from "@baymax/user-preference-engine/errors";
 import type { AppRuntime } from "./bootstrap/runtime.ts";
@@ -21,13 +22,7 @@ export function createServer(runtime: AppRuntime, config: ServerConfig) {
   });
   app.setErrorHandler((error, req, res) => {
     if (error instanceof ZodError)
-      return res.code(400).send({
-        error: "Invalid request",
-        issues: error.issues.map((i) => ({
-          path: i.path,
-          message: i.message,
-        })),
-      });
+      return res.code(400).send(toInvalidRequest(error));
     if (error instanceof DomainError)
       return res.code(statusByKind[error.kind]).send({ error: error.message });
     const status =

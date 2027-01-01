@@ -1,11 +1,13 @@
-import type { FastifyInstance } from "fastify";
-import { z } from "zod";
-import { Effect } from "effect";
 import {
-  AssessmentQuestion,
-  Id,
-  IsoTime,
-} from "@baymax/contracts/user-preference-engine";
+  toAssessmentAnswerEvent,
+  toQuestionCreated,
+} from "../http/request.mappers.ts";
+import {
+  validateAssessmentQuestionBody,
+  validateAssessmentAnswerBody,
+} from "../http/request.validators.ts";
+import type { FastifyInstance } from "fastify";
+import { Effect } from "effect";
 import { Assessments } from "@baymax/user-preference-engine/services";
 import { run } from "../http/errors.ts";
 import type { RouteContext } from "../route-context.ts";
@@ -16,12 +18,12 @@ export function registerAssessments(
 ): void {
   app.post("/api/v1/assessments/questions", async (req, res) => {
     auth.owner(req);
-    const input = AssessmentQuestion.parse(req.body);
-    const { id, conceptId } = await run(
+    const input = validateAssessmentQuestionBody(req.body);
+    const question = await run(
       runtime,
       Effect.flatMap(Assessments, (s) => s.add(userId, input)),
     );
-    return res.code(201).send({ id, conceptId });
+    return res.code(201).send(toQuestionCreated(question));
   });
   app.get("/api/v1/assessments/questions", (req) => {
     auth.owner(req);
@@ -32,19 +34,11 @@ export function registerAssessments(
   });
   app.post("/api/v1/assessments/answer", async (req, res) => {
     auth.owner(req);
-    const body = z
-      .object({
-        id: Id,
-        occurredAt: IsoTime,
-        questionId: Id,
-        choiceIndex: z.number().int().min(0).max(5),
-      })
-      .strict()
-      .parse(req.body);
+    const body = validateAssessmentAnswerBody(req.body);
     const result = await run(
       runtime,
       Effect.flatMap(Assessments, (s) =>
-        s.answer(userId, { ...body, type: "assessment.answered" }),
+        s.answer(userId, toAssessmentAnswerEvent(body)),
       ),
     );
     return res.code(result.duplicate ? 200 : 201).send(result);

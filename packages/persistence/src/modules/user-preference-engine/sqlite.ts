@@ -2,10 +2,9 @@ import { DatabaseSync } from "node:sqlite";
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { Effect, Layer } from "effect";
-import { z } from "zod";
 import {
   type AssessmentQuestion,
-  LearnerProfile,
+  type LearnerProfile,
   type IntelligenceEvent,
   type Topic,
 } from "@baymax/contracts/user-preference-engine";
@@ -22,13 +21,16 @@ import { canonical } from "@baymax/user-preference-engine/policies/canonical";
 import { migration } from "./migration.ts";
 
 import {
-  json,
+  profileRow,
   topicRow,
   questionRow,
   evidenceRow,
   fingerprintRow,
-  versionRow,
-  historyRow,
+  versionRows,
+  historyRows,
+  questionRows,
+  topicRows,
+  evidenceRows,
 } from "./row-codecs.ts";
 export class SqliteRepository implements IntelligenceRepository {
   private readonly db: DatabaseSync;
@@ -104,19 +106,17 @@ export class SqliteRepository implements IntelligenceRepository {
         kind: "NotFound",
         message: "Profile version not found",
       });
-    return LearnerProfile.parse(json(row.snapshot));
+    return profileRow.parse(row);
   }
   versions(userId: string, at: string) {
     this.ensureUser(userId, at);
-    return z
-      .array(versionRow)
-      .parse(
-        this.db
-          .prepare(
-            "SELECT version,event_id AS eventId FROM profile_versions WHERE user_id=? ORDER BY version DESC",
-          )
-          .all(userId),
-      );
+    return versionRows.parse(
+      this.db
+        .prepare(
+          "SELECT version,event_id AS eventId FROM profile_versions WHERE user_id=? ORDER BY version DESC",
+        )
+        .all(userId),
+    );
   }
   saveSnapshot(profile: LearnerProfile, eventId: string): void {
     this.db
@@ -126,11 +126,9 @@ export class SqliteRepository implements IntelligenceRepository {
       .run(profile.userId, profile.version, JSON.stringify(profile), eventId);
   }
   topics() {
-    return z
-      .array(topicRow)
-      .parse(
-        this.db.prepare("SELECT definition FROM topics ORDER BY id").all(),
-      );
+    return topicRows.parse(
+      this.db.prepare("SELECT definition FROM topics ORDER BY id").all(),
+    );
   }
   resolve(name: string) {
     const row = this.db
@@ -219,26 +217,22 @@ export class SqliteRepository implements IntelligenceRepository {
     return questionRow.parse(row);
   }
   questions(userId: string) {
-    return z
-      .array(questionRow)
-      .parse(
-        this.db
-          .prepare(
-            "SELECT definition FROM assessment_questions WHERE user_id=? ORDER BY id",
-          )
-          .all(userId),
-      );
+    return questionRows.parse(
+      this.db
+        .prepare(
+          "SELECT definition FROM assessment_questions WHERE user_id=? ORDER BY id",
+        )
+        .all(userId),
+    );
   }
   evidence(userId: string, limit: number) {
-    return z
-      .array(evidenceRow)
-      .parse(
-        this.db
-          .prepare(
-            "SELECT * FROM evidence WHERE user_id=? ORDER BY recorded_at DESC,rowid DESC LIMIT ?",
-          )
-          .all(userId, limit),
-      );
+    return evidenceRows.parse(
+      this.db
+        .prepare(
+          "SELECT * FROM evidence WHERE user_id=? ORDER BY recorded_at DESC,rowid DESC LIMIT ?",
+        )
+        .all(userId, limit),
+    );
   }
   findEvidence(userId: string, id: string) {
     const row = this.db
@@ -263,7 +257,7 @@ export class SqliteRepository implements IntelligenceRepository {
         : this.db
             .prepare(base + " AND recorded_at>=? ORDER BY rowid")
             .all(userId, type, since);
-    return z.array(historyRow).parse(rows);
+    return historyRows.parse(rows);
   }
   appendEvidence(
     input: Parameters<IntelligenceRepository["appendEvidence"]>[0],

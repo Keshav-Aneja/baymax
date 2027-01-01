@@ -1,5 +1,7 @@
+import {request} from "./services/api.service";
+import {validateContext,validateTopics,validateEvidence,validateEventResult,validateVersions} from "./services/api.validators";
 import { useState, type FormEvent } from 'react';
-import { LearnerContext, Evidence, TopicInput, EventResult, type Topic } from '@baymax/contracts/user-preference-engine';
+import { type LearnerContext, type Evidence, type Topic, type ProfileVersion } from '@baymax/contracts/user-preference-engine';
 import './styles.css';
 import ConsolidationLab from './components/ConsolidationLab';
 import ExplorationLab from './components/ExplorationLab';
@@ -8,30 +10,23 @@ import KnowledgeLab from './components/KnowledgeLab';
 import IntelligenceLab from './components/IntelligenceLab';
 import PreferenceStudio from './components/PreferenceStudio';
 
-type Context=ReturnType<typeof LearnerContext.parse>;
-type EvidenceRecord=ReturnType<typeof Evidence.parse>;
-type Version={version:number;eventId:string|null};
-const base='/api/v1';
-async function request(token:string,path:string,body?:unknown){
- const response=await fetch(base+path,{headers:{Authorization:'Bearer '+token,...(body===undefined?{}:{'Content-Type':'application/json'})},...(body===undefined?{}:{method:'POST',body:JSON.stringify(body)})});
- const result=await response.json();
- if(!response.ok)throw new Error(result.error||'Request failed');
- return result;
-}
+type Context=LearnerContext;
+type EvidenceRecord=Evidence;
+type Version=ProfileVersion;
 export default function PreferenceEnginePage(){
  const [key,setKey]=useState(''),[token,setToken]=useState(''),[ctx,setCtx]=useState<Context|null>(null),[topics,setTopics]=useState<Topic[]>([]),[evidence,setEvidence]=useState<EvidenceRecord[]>([]),[versions,setVersions]=useState<Version[]>([]);
  const [error,setError]=useState(''),[busy,setBusy]=useState(false),[status,setStatus]=useState(''),[label,setLabel]=useState(''),[topicKind,setTopicKind]=useState<'topic'|'concept'>('topic'),[parentId,setParentId]=useState(''),[topicId,setTopicId]=useState(''),[value,setValue]=useState<'interested'|'neutral'|'excluded'>('interested'),[historical,setHistorical]=useState<Context|null>(null);
  async function refresh(t:string){
    const [c,ts,es,vs]=await Promise.all([request(t,'/context'),request(t,'/topics'),request(t,'/evidence'),request(t,'/profile/versions')]);
-   const parsed=LearnerContext.parse(c),list=TopicInput.array().parse(ts);
-   setCtx(parsed);setTopics(list);setEvidence(Evidence.array().parse(es));setVersions(vs as Version[]);
+   const parsed=validateContext(c),list=validateTopics(ts);
+   setCtx(parsed);setTopics(list);setEvidence(validateEvidence(es));setVersions(validateVersions(vs));
    setTopicId(prev=>list.some(x=>x.id===prev)?prev:list[0]?.id||'');
  }
  async function execute(fn:()=>Promise<void>){setBusy(true);setError('');setStatus('');try{await fn();}catch(e){setError(e instanceof Error?e.message:'Unexpected error');}finally{setBusy(false);}}
  function connect(e:FormEvent){e.preventDefault();void execute(async()=>{await refresh(key);setToken(key);setKey('');setStatus('Connected to local learner profile.');});}
  function addTopic(e:FormEvent){e.preventDefault();void execute(async()=>{const id=label.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');if(!id)throw new Error('Use at least one letter or number');await request(token,'/topics',{id,label,kind:topicKind,aliases:[],parentId:parentId||undefined});await refresh(token);setTopicId(id);setLabel('');setStatus('Topic registered.');});}
- function declare(e:FormEvent){e.preventDefault();void execute(async()=>{const event={id:crypto.randomUUID(),occurredAt:new Date().toISOString(),type:'preference.declared',topicId,value};const result=EventResult.parse(await request(token,'/events',event));await refresh(token);setHistorical(null);setStatus('Preference recorded in version '+result.profileVersion+'.');});}
- function simulateReading(){void execute(async()=>{const result=EventResult.parse(await request(token,'/events',{id:crypto.randomUUID(),occurredAt:new Date().toISOString(),type:'reading.recorded',topicId,contentId:'demo-reading',action:'completed'}));await refresh(token);setStatus('Interaction recorded. Profile stays at version '+result.profileVersion+'.');});}
+ function declare(e:FormEvent){e.preventDefault();void execute(async()=>{const event={id:crypto.randomUUID(),occurredAt:new Date().toISOString(),type:'preference.declared',topicId,value};const result=validateEventResult(await request(token,'/events',event));await refresh(token);setHistorical(null);setStatus('Preference recorded in version '+result.profileVersion+'.');});}
+ function simulateReading(){void execute(async()=>{const result=validateEventResult(await request(token,'/events',{id:crypto.randomUUID(),occurredAt:new Date().toISOString(),type:'reading.recorded',topicId,contentId:'demo-reading',action:'completed'}));await refresh(token);setStatus('Interaction recorded. Profile stays at version '+result.profileVersion+'.');});}
  const shown=historical||ctx;
  return <main>
   <header><div className="mark" aria-hidden="true">● ━ ●</div><div><p className="eyebrow">BAYMAX / PHASE 07</p><h1>Learner intelligence</h1><p className="muted">Preference intelligence · evidence · provenance</p></div>{token&&<button className="quiet" disabled={busy} onClick={()=>{setToken('');setCtx(null);setTopics([]);setEvidence([]);setVersions([]);setHistorical(null);setStatus('');setError('');}}>Disconnect</button>}</header>
@@ -51,7 +46,7 @@ export default function PreferenceEnginePage(){
    <button className="quiet" disabled={busy||!topicId} onClick={simulateReading}>Record sample reading event</button>
   </section>
   <section className="panel"><h2>Versioned context</h2><p className="muted">The contract downstream engines will consume.</p>
-   <label htmlFor="version">Inspect version</label><select id="version" value={historical?.profile.version??''} disabled={busy} onChange={e=>{const v=e.target.value;if(!v){setHistorical(null);return;}void execute(async()=>setHistorical(LearnerContext.parse(await request(token,'/context?version='+v))));}}><option value="">Current (v{ctx.profile.version})</option>{versions.map(v=><option key={v.version} value={v.version}>Version {v.version}</option>)}</select>
+   <label htmlFor="version">Inspect version</label><select id="version" value={historical?.profile.version??''} disabled={busy} onChange={e=>{const v=e.target.value;if(!v){setHistorical(null);return;}void execute(async()=>setHistorical(validateContext(await request(token,'/context?version='+v))));}}><option value="">Current (v{ctx.profile.version})</option>{versions.map(v=><option key={v.version} value={v.version}>Version {v.version}</option>)}</select>
    {shown?.profile.preferences.length?<ul className="preferences">{shown.profile.preferences.map(p=><li key={p.topicId}><strong>{topics.find(t=>t.id===p.topicId)?.label||p.topicId}</strong><span className="badge">{p.origin} · {p.value}{p.status!=='active'?' · '+p.status:''}</span><small>Evidence: {p.evidenceIds.join(', ')}</small></li>)}</ul>:<p className="empty">No declared or inferred preferences yet.</p>}
    <details><summary>Inspect JSON context</summary><pre>{JSON.stringify(shown,null,2)}</pre></details>
   </section></div>

@@ -1,5 +1,5 @@
 import { Layer } from "effect";
-import type { PreferenceInterpreter } from "../modules/preferences/preferences.policy.ts";
+import type { PreferenceInterpreter } from "../ports/preference-interpreter.ts";
 import { Topics } from "../modules/topics/topics.service.ts";
 import { Profiles } from "../modules/profiles/profiles.service.ts";
 import { Events } from "../modules/events/events.service.ts";

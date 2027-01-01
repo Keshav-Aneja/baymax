@@ -1,15 +1,11 @@
 import { Effect, Fiber } from "effect";
 import { consolidationSchedule } from "@baymax/user-preference-engine/scheduler";
-import { ModelInterpreter } from "./modules/user-preference-engine/adapters/model-interpreter.ts";
 import { readConfig } from "./bootstrap/config.ts";
 import { createRuntime } from "./bootstrap/runtime.ts";
 import { createServer } from "./server.ts";
 
 const config = readConfig(process.env);
-const runtime = createRuntime(
-  config.dbPath,
-  config.model ? new ModelInterpreter(config.model) : undefined,
-);
+const runtime = createRuntime(config.dbPath, config.model);
 const app = createServer(runtime, config);
 try {
   await runtime.runtime();

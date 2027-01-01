@@ -1,13 +1,14 @@
 import { timingSafeEqual } from "node:crypto";
 import type { FastifyRequest } from "fastify";
-import { Id, type Actor } from "@baymax/contracts/user-preference-engine";
+import type { Actor } from "@baymax/contracts/user-preference-engine";
 import { DomainError } from "@baymax/user-preference-engine/errors";
 
-export interface ServerConfig {
-  userId: string;
-  userToken: string;
-  agentToken?: string;
-}
+import {
+  validateServerConfig,
+  extractBearerToken,
+  type ServerConfig,
+} from "./auth.validators.ts";
+export type { ServerConfig };
 function equal(a: string, b: string): boolean {
   return (
     Buffer.byteLength(a) === Buffer.byteLength(b) &&
@@ -15,16 +16,9 @@ function equal(a: string, b: string): boolean {
   );
 }
 export function createAuth(config: ServerConfig) {
-  Id.parse(config.userId);
-  if (
-    config.userToken.length < 24 ||
-    (config.agentToken !== undefined &&
-      (config.agentToken.length < 24 ||
-        equal(config.userToken, config.agentToken)))
-  )
-    throw new Error("Configure distinct tokens of at least 24 characters");
+  validateServerConfig(config);
   function actor(req: FastifyRequest): Actor {
-    const token = req.headers.authorization?.match(/^Bearer (.+)$/)?.[1] ?? "";
+    const token = extractBearerToken(req.headers.authorization);
     if (equal(token, config.userToken)) return "user";
     if (config.agentToken && equal(token, config.agentToken)) return "agent";
     throw new DomainError({

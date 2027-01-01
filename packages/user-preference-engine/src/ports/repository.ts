@@ -6,10 +6,11 @@ import type {
   IntelligenceEvent,
   LearnerProfile,
   Topic,
+  ProfileVersion,
 } from "@baymax/contracts/user-preference-engine";
 import { Context } from "effect";
 
-export type ProfileVersion = { version: number; eventId: string | null };
+export type { ProfileVersion };
 export type StoredEvent = Pick<Evidence, "recordedAt" | "event">;
 export type EventOf<K extends IntelligenceEvent["type"]> = Extract<
   IntelligenceEvent,

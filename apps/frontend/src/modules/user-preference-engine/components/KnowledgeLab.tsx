@@ -1,14 +1,14 @@
+import {validateQuestions,validateAnswer} from "../services/api.validators";
 import {useEffect,useState,type FormEvent} from 'react';
 import {LabStatus,TopicSelect,type LabProps} from './IntelligenceLab';
-type PublicQuestion={id:string;conceptId:string;prompt:string;options:string[]};
-type Feedback={correct:boolean;explanation:string;misconception:string|null};
+import type {PublicAssessmentQuestion as PublicQuestion,AssessmentFeedback as Feedback} from '@baymax/contracts/user-preference-engine';
 export default function KnowledgeLab({context,topics,request,refresh}:LabProps){
  const [concept,setConcept]=useState(''),[prompt,setPrompt]=useState(''),[answerA,setAnswerA]=useState(''),[answerB,setAnswerB]=useState(''),[correct,setCorrect]=useState('0'),[explanation,setExplanation]=useState(''),[misconception,setMisconception]=useState('');
  const [questions,setQuestions]=useState<PublicQuestion[]>([]),[selected,setSelected]=useState(''),[choice,setChoice]=useState(''),[feedback,setFeedback]=useState<Feedback|null>(null);
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[note,setNote]=useState('');
  const [pending,setPending]=useState<{key:string;id:string;occurredAt:string}|null>(null);
  const topicName=(id:string)=>topics.find(t=>t.id===id)?.label||id;
- async function refreshQuestions(){const rows=await request('/assessments/questions') as PublicQuestion[];setQuestions(rows);}
+ async function refreshQuestions(){const rows=validateQuestions(await request('/assessments/questions'));setQuestions(rows);}
  useEffect(()=>{let active=true;request('/assessments/questions').then(rows=>{if(active)setQuestions(rows as PublicQuestion[]);}).catch(e=>{if(active)setError(String(e));});return()=>{active=false;};},[]);
  async function run(fn:()=>Promise<void>){setBusy(true);setError('');setNote('');try{await fn();}catch(e){setError(e instanceof Error?e.message:String(e));}finally{setBusy(false);}}
  function create(e:FormEvent){e.preventDefault();void run(async()=>{
@@ -18,7 +18,7 @@ export default function KnowledgeLab({context,topics,request,refresh}:LabProps){
  });}
  function submit(e:FormEvent){e.preventDefault();void run(async()=>{
    const key=selected+':'+choice,attempt=pending?.key===key?pending:{key,id:crypto.randomUUID(),occurredAt:new Date().toISOString()};setPending(attempt);
-   const result=await request('/assessments/answer',{id:attempt.id,occurredAt:attempt.occurredAt,questionId:selected,choiceIndex:Number(choice)}) as {feedback:Feedback;profileVersion:number};setPending(null);setFeedback(result.feedback);setNote('Assessment recorded · profile v'+result.profileVersion+'.');await refresh();
+   const result=validateAnswer(await request('/assessments/answer',{id:attempt.id,occurredAt:attempt.occurredAt,questionId:selected,choiceIndex:Number(choice)}));setPending(null);setFeedback(result.feedback);setNote('Assessment recorded · profile v'+result.profileVersion+'.');await refresh();
  });}
  const question=questions.find(q=>q.id===selected);
  return <section className="panel intelligence-lab" aria-label="Knowledge intelligence"><p className="eyebrow">PHASE 04 / KNOWLEDGE</p><h2>Assess understanding</h2><p className="muted">Reading is not mastery. Answer scored concept questions; distinct questions and delayed recall support stronger estimates.</p>

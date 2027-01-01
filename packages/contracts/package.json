@@ -16,7 +16,8 @@
     "./user-preference-engine/knowledge": "./src/user-preference-engine/knowledge.ts",
     "./user-preference-engine/temporal": "./src/user-preference-engine/temporal.ts",
     "./user-preference-engine/exploration": "./src/user-preference-engine/exploration.ts",
-    "./user-preference-engine/consolidation": "./src/user-preference-engine/consolidation.ts"
+    "./user-preference-engine/consolidation": "./src/user-preference-engine/consolidation.ts",
+    "./user-preference-engine/responses": "./src/user-preference-engine/responses.ts"
   },
   "scripts": {
     "build": "tsc --noEmit",

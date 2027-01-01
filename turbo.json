@@ -64,6 +64,12 @@
       "dependsOn": [
         "^build"
       ]
+    },
+    "@baymax/clients#build": {
+      "dependsOn": [
+        "^build"
+      ],
+      "outputs": []
     }
   }
 }

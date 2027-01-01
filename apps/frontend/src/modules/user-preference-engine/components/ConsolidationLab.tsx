@@ -1,12 +1,13 @@
+import {validateCompactContext} from "../services/api.validators";
 import {useState} from 'react';
-import {CompactContext,type CompactContext as Compact} from '@baymax/contracts/user-preference-engine';
+import {type CompactContext as Compact} from '@baymax/contracts/user-preference-engine';
 import {LabStatus,useLab,type LabProps} from './IntelligenceLab';
 export default function ConsolidationLab(props:LabProps){
  const {context,topics,request}=props,{busy,error,note,record}=useLab(props);
  const [compact,setCompact]=useState<Compact|null>(null),[compactError,setCompactError]=useState(''),[limit,setLimit]=useState('10');
  const report=context.profile.consolidation;
  const name=(id:string)=>topics.find(t=>t.id===id)?.label||id;
- async function loadCompact(){try{setCompactError('');setCompact(CompactContext.parse(await request('/context/compact?limit='+Number(limit))));}catch(e){setCompactError(e instanceof Error?e.message:String(e));}}
+ async function loadCompact(){try{setCompactError('');setCompact(validateCompactContext(await request('/context/compact?limit='+Number(limit))));}catch(e){setCompactError(e instanceof Error?e.message:String(e));}}
  return <section className="panel intelligence-lab" aria-label="Profile consolidation"><p className="eyebrow">PHASE 07 / CONSOLIDATION</p><h2>Review the living learner profile</h2><p className="muted">Reconcile recent evidence, prune expired inferred signals and surface disagreements. Explicit choices are never overwritten. A daily local scheduler runs when the API is running.</p>
  <button disabled={busy} onClick={()=>void record({type:'profile.consolidate',mode:'manual'})}>Consolidate profile now</button>
  <LabStatus error={error} note={note}/>
