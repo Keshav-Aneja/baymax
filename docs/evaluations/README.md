@@ -9,12 +9,12 @@ Use a disposable PostgreSQL 17 + pgvector database, for example the repository's
 ```sh
 export BAYMAX_TEST_DATABASE_URL=postgresql://baymax:baymax-test@localhost:5432/baymax_test
 npm run eval:research
-npm run eval:research -- --case postgres-planner --output test-results/research-evaluation/postgres.json
-npm run eval:research -- --case cold-start-empty --output test-results/research-evaluation/cold-start.json
-npm run eval:research -- --baseline docs/evaluations/phase-0-baseline.json --output test-results/research-evaluation/candidate.json
+npm run eval:research -- --case postgres-planner --output data/research-evaluation/postgres.json
+npm run eval:research -- --case cold-start-empty --output data/research-evaluation/cold-start.json
+npm run eval:research -- --baseline docs/evaluations/phase-0-baseline.json --output data/research-evaluation/candidate.json
 ```
 
-The default runs all twenty benchmark tasks sequentially. The cold-start empty-corpus control is additionally exercised by integration tests. Each case gets a disposable database schema and the real authenticated HTTP/Effect service pipeline. No production store, network or LLM provider is used. Output is JSON, including each source selection, delivered claim, expected-finding disposition, unanswered gap and measured wall time. The comparison refuses mismatched benchmark IDs/digests and metric sets; percentage-point deltas with no denominator are null. The existing root unit and integration suites run the evaluation regression tests; manual report generation is intentionally separate from the deployed backend.
+The default runs all twenty benchmark tasks sequentially. The cold-start empty-corpus control is additionally exercised by integration tests. Each case gets a disposable database schema and the real authenticated HTTP/Effect service pipeline. No production store, network or LLM provider is used. Each default invocation writes a timestamped JSON report under ignored `data/research-evaluation/`, outside Playwright’s disposable output directory. Existing output files are not overwritten. Reports include each source selection, delivered claim, expected-finding disposition, unanswered gap and measured wall time. The comparison refuses mismatched benchmark IDs/digests and metric sets; percentage-point deltas with no denominator are null. The existing root unit and integration suites run the evaluation regression tests; manual report generation is intentionally separate from the deployed backend.
 
 ## Benchmark and rubric
 

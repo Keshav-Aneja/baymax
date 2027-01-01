@@ -14,7 +14,10 @@ const { values } = parseArgs({
   options: {
     output: {
       type: "string",
-      default: "test-results/research-evaluation/latest.json",
+      default:
+        "data/research-evaluation/" +
+        new Date().toISOString().replaceAll(":", "-") +
+        ".json",
     },
     case: { type: "string", multiple: true },
     baseline: { type: "string" },
@@ -51,7 +54,7 @@ for (const scenario of selected) {
 }
 const report = buildReport(selected, scores);
 await mkdir(dirname(path), { recursive: true });
-await writeFile(path, JSON.stringify(report, null, 2) + "\n", { flag: "w" });
+await writeFile(path, JSON.stringify(report, null, 2) + "\n", { flag: "wx" });
 console.log(
   JSON.stringify(
     {
