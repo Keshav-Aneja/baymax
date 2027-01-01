@@ -1,5 +1,5 @@
 # ADR 0008: Knowledge corpus and secure source acquisition
-**Status:** Accepted
+**Status:** Accepted; SQLite storage clause superseded by ADR 0011
 
 **Date:** 2027-01-01
 

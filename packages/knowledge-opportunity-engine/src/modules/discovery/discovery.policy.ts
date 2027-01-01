@@ -12,8 +12,8 @@ export function tokens(value: string): string[] {
 }
 export function ftsExpression(value: string): string {
   return tokens(value)
-    .map((token) => '"' + token + '"*')
-    .join(" OR ");
+    .map((token) => token + ":*")
+    .join(" | ");
 }
 function grams(value: string): Set<string> {
   const text = value

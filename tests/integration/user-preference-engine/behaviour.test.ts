@@ -1,10 +1,11 @@
+import { isolatedDatabase } from "../../support/persistence/database.fixture.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { TestRepository } from "../../support/user-preference-engine/fixture.ts";
 import { createServer } from "../../support/user-preference-engine/fixture.ts";
 import { LearnerContext } from "@baymax/contracts/user-preference-engine";
-test("behaviour uses distinct evidence, weak signals do not infer, user corrections and exclusions win", async () => {
-  const store = new TestRepository(":memory:");
+test("behaviour uses distinct evidence, weak signals do not infer, user corrections and exclusions win", async (t) => {
+  const store = new TestRepository(await isolatedDatabase(t));
   const token = "behaviour-user-test-token-00000";
   const agent = "behaviour-agent-test-token-0000";
   const app = createServer(store, {

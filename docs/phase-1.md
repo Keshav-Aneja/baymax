@@ -1,5 +1,7 @@
 # Phase 1 — Foundation and contracts
 
+Historical implementation note: SQLite references describe the original release. The current runtime and tests use PostgreSQL; see [ADR 0011](adr/0011-postgres-migration.md).
+
 The user intelligence engine models preference, goal, knowledge, behaviour, temporary context and exploration independently. At this stage only preference representation and raw evidence ingestion are implemented; the other dimensions start empty, not guessed. Later engines consume a versioned context rather than query database tables.
 
 ## Data and invariants

@@ -15,7 +15,14 @@ export const CandidateDocument = z.object({
   sourceIds: z.array(Id).min(1),
   score: z.number().min(0).max(1),
   methods: z
-    .array(z.enum(["full-text", "lexical-similarity", "direct-reference"]))
+    .array(
+      z.enum([
+        "full-text",
+        "lexical-similarity",
+        "semantic-vector",
+        "direct-reference",
+      ]),
+    )
     .min(1),
 });
 export type CandidateDocument = z.infer<typeof CandidateDocument>;

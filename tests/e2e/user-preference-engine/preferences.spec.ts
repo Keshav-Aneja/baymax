@@ -150,7 +150,7 @@ test("interpret → inspect/edit → apply → context → pause/resume/remove �
       (p: { topicId: string }) => p.topicId === topicId,
     ),
   ).toBe(true);
-  // Confirm source text remains auditable from the actual SQLite-backed API.
+  // Confirm source text remains auditable from the actual PostgreSQL-backed API.
   const evidence = await request.get("/api/v1/evidence", {
     headers: { Authorization: "Bearer " + user },
   });

@@ -1,5 +1,7 @@
 # Phase 2 — Explicit preference intelligence
 
+Historical implementation note: SQLite references describe the original release. The current runtime and tests use PostgreSQL; see [ADR 0011](adr/0011-postgres-migration.md).
+
 Baymax now supports a user-controlled explicit preference workflow. The system does not infer unseen preferences or mastery, and no model can mutate the profile directly.
 
 ## Flow

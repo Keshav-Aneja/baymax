@@ -5,7 +5,7 @@ All tests live here, separated from production source. Add a new engine's direct
 ```text
 tests/
   unit/user-preference-engine/         # Pure policies and rule interpreter
-  integration/user-preference-engine/  # Effect services, SQLite, Fastify, adapter contracts
+  integration/user-preference-engine/  # Effect services, PostgreSQL + pgvector, Fastify, adapter contracts
   e2e/user-preference-engine/          # Playwright: built browser + API + database
   support/user-preference-engine/      # Shared fixtures and test harness
   tsconfig.json                        # Strict test typecheck
@@ -19,3 +19,5 @@ tests/
 - `npm run smoke`: bundled backend startup, daily job, clean shutdown and durable restart.
 
 Keep each test named after its behavior and feature; fixture data must be synthetic. Run all checks before publishing.
+
+Integration, smoke and browser tests require a disposable PostgreSQL URL in BAYMAX_TEST_DATABASE_URL. Each test suite creates and removes isolated schemas; never use a production database.

@@ -5,15 +5,22 @@ import type {
   MonitoringDecision,
 } from "@baymax/contracts/knowledge-opportunities";
 export interface SourceIntelligenceRepository {
-  candidates(userId: string): SourceCandidate[];
-  saveCandidate(candidate: SourceCandidate): void;
-  updateCandidate(candidate: SourceCandidate): void;
-  sourceDocuments(userId: string, sourceId: string, limit: number): Document[];
-  saveSourceEvaluation(userId: string, evaluation: SourceEvaluation): void;
-  sourceEvaluations(userId: string): SourceEvaluation[];
+  candidates(userId: string): Promise<SourceCandidate[]>;
+  saveCandidate(candidate: SourceCandidate): Promise<void>;
+  updateCandidate(candidate: SourceCandidate): Promise<void>;
+  sourceDocuments(
+    userId: string,
+    sourceId: string,
+    limit: number,
+  ): Promise<Document[]>;
+  saveSourceEvaluation(
+    userId: string,
+    evaluation: SourceEvaluation,
+  ): Promise<void>;
+  sourceEvaluations(userId: string): Promise<SourceEvaluation[]>;
   setMonitoring(
     userId: string,
     sourceId: string,
     status: MonitoringDecision["status"],
-  ): void;
+  ): Promise<void>;
 }

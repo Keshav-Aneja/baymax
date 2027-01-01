@@ -1,3 +1,4 @@
+import { isolatedDatabase } from "../../support/persistence/database.fixture.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Effect, Layer, Either } from "effect";
@@ -55,7 +56,7 @@ test("model adapter validates structured response and sends only the supplied in
   assert.equal(failure.left.kind, "InterpretationFailed");
 });
 
-test("real HTTP route invokes configured shared AI client only by explicit request and does not mutate learner profile", async () => {
+test("real HTTP route invokes configured shared AI client only by explicit request and does not mutate learner profile", async (t) => {
   let calls = 0;
   const transport: typeof fetch = async () => {
     calls++;
@@ -64,7 +65,7 @@ test("real HTTP route invokes configured shared AI client only by explicit reque
       warnings: [],
     });
   };
-  const runtime = createRuntime(":memory:", config, transport);
+  const runtime = createRuntime(await isolatedDatabase(t), config, transport);
   const token = "synthetic-token-for-model-tests-0000";
   const app = createServer(runtime, { userId: "learner", userToken: token });
   const api = (url: string, payload?: object) =>
@@ -103,14 +104,14 @@ test("real HTTP route invokes configured shared AI client only by explicit reque
   }
 });
 
-test("invalid model output maps to interpret failure without leaking provider payload", async () => {
+test("invalid model output maps to interpret failure without leaking provider payload", async (t) => {
   const token = "synthetic-model-failure-token-0000";
   const transport: typeof fetch = async () =>
     reply({
       changes: [{ kind: "depth", value: "secret-invalid-provider-value" }],
       warnings: [],
     });
-  const runtime = createRuntime(":memory:", config, transport);
+  const runtime = createRuntime(await isolatedDatabase(t), config, transport);
   const app = createServer(runtime, { userId: "learner", userToken: token });
   try {
     const response = await app.inject({

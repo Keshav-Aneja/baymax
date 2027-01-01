@@ -15,8 +15,11 @@ const makeProfiles = Effect.gen(function* () {
         buildContext(repository, userId, at, version),
       ),
     compact: (userId: string, limit: number, version?: number) =>
-      withTime("context.compact", (at) =>
-        compactContext(buildContext(repository, userId, at, version), limit),
+      withTime("context.compact", async (at) =>
+        compactContext(
+          await buildContext(repository, userId, at, version),
+          limit,
+        ),
       ),
   };
 });

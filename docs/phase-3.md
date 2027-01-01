@@ -1,5 +1,7 @@
 # Phase 3 — Behaviour intelligence
 
+Historical implementation note: SQLite references describe the original release. The current runtime and tests use PostgreSQL; see [ADR 0011](adr/0011-postgres-migration.md).
+
 The interaction.observed event captures a canonical topic, distinct content ID, reading/feedback action, and optional source and format. The user-authenticated UI records these observations and shows evidence, confidence and correction controls. This is the event contract for future content players; source ingestion and ranking are not yet implemented.
 
 The deterministic BehaviourAnalyzer aggregates independent content samples across topic, source, format and topic-specific depth. Opens and skips contribute no preference weight. Stronger meaningful observations for the same content supersede weaker ones. Confidence is a bounded heuristic (sample count times absolute average signal), not a calibrated probability. At least three distinct items and sufficient directional evidence are needed before an inferred signal becomes effective. Negative signals only deprioritize; they never create hard exclusions. Explicit user preferences and corrections always win. Topic signals can automatically propose an inferred interest; source, format and depth signals are exposed to downstream consumers without mutating explicit settings.

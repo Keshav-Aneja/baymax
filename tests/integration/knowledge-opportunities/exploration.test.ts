@@ -1,16 +1,13 @@
+import { isolatedDatabase } from "../../support/persistence/database.fixture.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { ExplorationHypothesis } from "@baymax/contracts/knowledge-opportunities";
 import { createRuntime } from "../../../apps/backend/src/bootstrap/runtime.ts";
 import { createServer } from "../../../apps/backend/src/server.ts";
 const token = "synthetic-exploration-token-00000000000",
   at = "2027-01-01T00:00:00Z";
-test("exploration proposals respect profile budget, persist feedback and stay separate from preferences", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "baymax-curiosity-")),
-    path = join(dir, "db.sqlite");
+test("exploration proposals respect profile budget, persist feedback and stay separate from preferences", async (t) => {
+  const path = await isolatedDatabase(t);
   const runtime = createRuntime(path),
     otherRuntime = createRuntime(path),
     app = createServer(runtime, { userId: "a", userToken: token }),
@@ -103,6 +100,5 @@ test("exploration proposals respect profile budget, persist feedback and stay se
     await other.close();
     await runtime.dispose();
     await otherRuntime.dispose();
-    rmSync(dir, { recursive: true, force: true });
   }
 });

@@ -15,8 +15,8 @@ const makeSources = Effect.gen(function* () {
   const store = yield* KnowledgeStore;
   const connectors = yield* Connectors;
   const sourceFor = (userId: string, id: string) =>
-    attempt("sources.get", () => {
-      const source = store.findSource(userId, id);
+    attempt("sources.get", async () => {
+      const source = await store.findSource(userId, id);
       if (!source)
         throw new OpportunityError({
           kind: "NotFound",
@@ -64,7 +64,7 @@ const makeSources = Effect.gen(function* () {
         const at = yield* now;
         const document = normalizeDocument(userId, source, input.document, at);
         return yield* attempt("documents.import", () =>
-          store.transaction(() => {
+          store.transaction(async (store) => {
             return store.saveDocument(document);
           }),
         );
@@ -100,14 +100,14 @@ const makeSources = Effect.gen(function* () {
             Effect.onInterrupt(() =>
               Effect.flatMap(now, (finishedAt) =>
                 attempt("ingestion.interrupted", () =>
-                  store.transaction(() => {
-                    store.finishRun({
+                  store.transaction(async (store) => {
+                    await store.finishRun({
                       ...run,
                       status: "failed",
                       finishedAt,
                       error: "interrupted",
                     });
-                    store.updateSource({
+                    await store.updateSource({
                       ...source,
                       lastError: "interrupted",
                       nextSyncAt: new Date(
@@ -123,15 +123,15 @@ const makeSources = Effect.gen(function* () {
         const finishedAt = yield* now;
         if (batch._tag === "Left") {
           return yield* attempt("ingestion.failure", () =>
-            store.transaction(() => {
+            store.transaction(async (store) => {
               const failed: IngestionRun = {
                 ...run,
                 status: "failed",
                 finishedAt,
                 error: batch.left.kind,
               };
-              store.finishRun(failed);
-              const recent = store.runs(userId, id);
+              await store.finishRun(failed);
+              const recent = await store.runs(userId, id);
               const firstSuccess = recent.findIndex(
                 (item) => item.status === "succeeded",
               );
@@ -142,7 +142,7 @@ const makeSources = Effect.gen(function* () {
                 3600_000,
                 60_000 * 2 ** Math.min(6, Math.max(0, failures - 1)),
               );
-              store.updateSource({
+              await store.updateSource({
                 ...source,
                 lastError: batch.left.kind,
                 nextSyncAt: new Date(
@@ -154,7 +154,7 @@ const makeSources = Effect.gen(function* () {
           );
         }
         return yield* attempt("ingestion.commit", () =>
-          store.transaction(() => {
+          store.transaction(async (store) => {
             const completed: IngestionRun = {
               ...run,
               status: "succeeded",
@@ -162,13 +162,15 @@ const makeSources = Effect.gen(function* () {
             };
             for (const item of batch.right.documents)
               completed[
-                store.saveDocument(
-                  normalizeDocument(userId, source, item, finishedAt),
+                (
+                  await store.saveDocument(
+                    normalizeDocument(userId, source, item, finishedAt),
+                  )
                 ).change
               ]++;
             const clean = { ...source };
             delete clean.lastError;
-            store.updateSource({
+            await store.updateSource({
               ...clean,
               lastSuccessfulSyncAt: finishedAt,
               nextSyncAt: new Date(
@@ -181,7 +183,7 @@ const makeSources = Effect.gen(function* () {
                 ? {}
                 : { etag: batch.right.etag }),
             });
-            store.finishRun(completed);
+            await store.finishRun(completed);
             return completed;
           }),
         );

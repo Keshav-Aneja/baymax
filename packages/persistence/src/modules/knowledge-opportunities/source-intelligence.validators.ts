@@ -3,10 +3,10 @@ import {
   SourceCandidate,
   SourceEvaluation,
 } from "@baymax/contracts/knowledge-opportunities";
-const row = z.object({ definition: z.string() });
+const row = z.object({ definition: z.unknown() });
 export const candidateRow = row.transform((value) =>
-  SourceCandidate.parse(JSON.parse(value.definition) as unknown),
+  SourceCandidate.parse(value.definition),
 );
 export const evaluationRow = row.transform((value) =>
-  SourceEvaluation.parse(JSON.parse(value.definition) as unknown),
+  SourceEvaluation.parse(value.definition),
 );

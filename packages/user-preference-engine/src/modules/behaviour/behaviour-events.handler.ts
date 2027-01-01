@@ -8,7 +8,7 @@ import type { IntelligenceRepository } from "../../ports/repository.ts";
 import { applyBehaviour } from "./behaviour.policy.ts";
 import { ActiveFocusAnalyzer } from "../temporal/temporal.policy.ts";
 
-export function applyObservation(
+export async function applyObservation(
   repository: IntelligenceRepository,
   profile: LearnerProfile,
   event: Extract<
@@ -16,7 +16,7 @@ export function applyObservation(
     { type: "interaction.observed" | "behaviour.corrected" }
   >,
   at: string,
-): void {
+): Promise<void> {
   if (event.type === "behaviour.corrected") {
     if (
       !profile.behaviour.some(
@@ -43,13 +43,13 @@ export function applyObservation(
       );
   }
   const since = new Date(Date.parse(at) - 30 * 86400000).toISOString();
-  const observations = repository
-    .history(profile.userId, "interaction.observed", since)
-    .flatMap((item) =>
-      item.event.type === "interaction.observed"
-        ? [{ event: item.event, recordedAt: item.recordedAt }]
-        : [],
-    );
+  const observations = (
+    await repository.history(profile.userId, "interaction.observed", since)
+  ).flatMap((item) =>
+    item.event.type === "interaction.observed"
+      ? [{ event: item.event, recordedAt: item.recordedAt }]
+      : [],
+  );
   if (event.type === "interaction.observed")
     observations.push({ event, recordedAt: at });
   applyBehaviour(

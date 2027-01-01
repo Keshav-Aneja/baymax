@@ -4,7 +4,7 @@ import {
 } from "@baymax/contracts/user-preference-engine";
 import { DomainError } from "../../shared/errors.ts";
 import type { IntelligenceRepository } from "../../ports/repository.ts";
-export function applyContext(
+export async function applyContext(
   repository: IntelligenceRepository,
   profile: LearnerProfile,
   event: Extract<
@@ -12,7 +12,7 @@ export function applyContext(
     { type: "context.set" | "context.cleared" }
   >,
   at: string,
-): void {
+): Promise<void> {
   if (event.type === "context.set") {
     const setting = event.setting;
     if (setting.kind === "focus" && !setting.topicId)
@@ -20,7 +20,7 @@ export function applyContext(
         kind: "InvalidInput",
         message: "Focus requires a canonical topic",
       });
-    if (setting.topicId && !repository.findTopic(setting.topicId))
+    if (setting.topicId && !(await repository.findTopic(setting.topicId)))
       throw new DomainError({
         kind: "InvalidInput",
         message: "Unknown context topic",

@@ -1,11 +1,9 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { once } from "node:events";
 import { setTimeout as delay } from "node:timers/promises";
-const dir = await mkdtemp(join(tmpdir(), "baymax-smoke-"));
+import { createTestDatabase } from "../tests/support/persistence/database.lifecycle.ts";
+const database = await createTestDatabase();
 const token = "synthetic-smoke-token-000000000000";
 const port = String(19001);
 let child;
@@ -15,7 +13,7 @@ async function start() {
       ...process.env,
       PORT: port,
       BAYMAX_USER_TOKEN: token,
-      BAYMAX_DB_PATH: join(dir, "db.sqlite"),
+      BAYMAX_DATABASE_URL: database.url,
       BAYMAX_CONSOLIDATION_INTERVAL_MINUTES: "60",
       BAYMAX_DISCOVERY_INTERVAL_MINUTES: "60",
       BAYMAX_PLANNING_INTERVAL_MINUTES: "60",
@@ -74,5 +72,5 @@ try {
   );
 } finally {
   if (child?.exitCode === null) child.kill("SIGKILL");
-  await rm(dir, { recursive: true, force: true });
+  await database.close();
 }

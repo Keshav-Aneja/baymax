@@ -19,27 +19,25 @@ const makeAssessments = Effect.gen(function* () {
   return {
     add: (userId: string, question: AssessmentQuestion) =>
       attempt("assessments.add", () =>
-        repository.transaction(() =>
-          registerQuestion(repository, userId, question),
-        ),
+        repository.transaction((tx) => registerQuestion(tx, userId, question)),
       ),
     list: (userId: string) =>
-      attempt("assessments.list", () =>
-        repository.questions(userId).map(toPublicQuestion),
+      attempt("assessments.list", async () =>
+        (await repository.questions(userId)).map(toPublicQuestion),
       ),
     answer: (
       userId: string,
       event: Extract<IntelligenceEvent, { type: "assessment.answered" }>,
     ) =>
-      withTime("assessments.answer", (at) => {
-        const feedback = assessmentFeedback(
+      withTime("assessments.answer", async (at) => {
+        const feedback = await assessmentFeedback(
           repository,
           userId,
           event.questionId,
           event.choiceIndex,
         );
         return toAssessmentAnswerResponse(
-          recordEvent(repository, { userId, actor: "user", event, at }),
+          await recordEvent(repository, { userId, actor: "user", event, at }),
           feedback,
         );
       }),

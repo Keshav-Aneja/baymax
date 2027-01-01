@@ -1,9 +1,7 @@
-import { resolve } from "node:path";
 import type { validateEnvironment } from "./config.validators.ts";
 export function toRuntimeConfig(
   env: ReturnType<typeof validateEnvironment>,
   userToken: string,
-  baseDirectory: string,
 ) {
   return {
     userId: env.BAYMAX_USER_ID,
@@ -12,7 +10,7 @@ export function toRuntimeConfig(
       ? {}
       : { agentToken: env.BAYMAX_AGENT_TOKEN }),
     generatedToken: env.BAYMAX_USER_TOKEN === undefined,
-    dbPath: resolve(baseDirectory, env.BAYMAX_DB_PATH),
+    databaseUrl: env.BAYMAX_DATABASE_URL,
     port: env.PORT,
     interval: env.BAYMAX_CONSOLIDATION_INTERVAL_MINUTES,
     discoveryInterval: env.BAYMAX_DISCOVERY_INTERVAL_MINUTES,

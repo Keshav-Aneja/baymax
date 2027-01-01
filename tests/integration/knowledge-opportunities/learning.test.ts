@@ -1,16 +1,13 @@
+import { isolatedDatabase } from "../../support/persistence/database.fixture.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { LearningPlan } from "@baymax/contracts/knowledge-opportunities";
 import { createRuntime } from "../../../apps/backend/src/bootstrap/runtime.ts";
 import { createServer } from "../../../apps/backend/src/server.ts";
 const token = "synthetic-learning-planner-token-000000000";
 const at = "2027-01-01T00:00:00Z";
-test("versioned Layer 1 goals feed a persistent ordered learning plan without modifying the profile", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "baymax-learn-")),
-    path = join(dir, "db.sqlite");
+test("versioned Layer 1 goals feed a persistent ordered learning plan without modifying the profile", async (t) => {
+  const path = await isolatedDatabase(t);
   const runtime = createRuntime(path),
     otherRuntime = createRuntime(path),
     app = createServer(runtime, { userId: "a", userToken: token }),
@@ -116,6 +113,5 @@ test("versioned Layer 1 goals feed a persistent ordered learning plan without mo
     await other.close();
     await runtime.dispose();
     await otherRuntime.dispose();
-    rmSync(dir, { recursive: true, force: true });
   }
 });

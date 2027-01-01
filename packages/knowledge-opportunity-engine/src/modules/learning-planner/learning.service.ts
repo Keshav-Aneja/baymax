@@ -19,9 +19,14 @@ const makeLearningPlanner = Effect.gen(function* () {
         const context = yield* learner.read(userId);
         const at = yield* now;
         return yield* attempt("learning.generate", () =>
-          store.transaction(() =>
+          store.transaction(async (store) =>
             store.saveLearningPlan(
-              planLearning(context, input, store.prerequisites(userId), at),
+              planLearning(
+                context,
+                input,
+                await store.prerequisites(userId),
+                at,
+              ),
             ),
           ),
         );
@@ -33,8 +38,8 @@ const makeLearningPlanner = Effect.gen(function* () {
         const context = yield* learner.read(userId);
         const at = yield* now;
         return yield* attempt("learning.prerequisite", () =>
-          store.transaction(() => {
-            const edges = store.prerequisites(userId);
+          store.transaction(async (store) => {
+            const edges = await store.prerequisites(userId);
             if (
               edges.length >= 200 ||
               !validatePrerequisite(context, edges, input)
@@ -51,7 +56,7 @@ const makeLearningPlanner = Effect.gen(function* () {
             );
             if (existing) return existing;
             const edge = { ...input, userId, confirmedAt: at };
-            store.savePrerequisite(edge);
+            await store.savePrerequisite(edge);
             return edge;
           }),
         );

@@ -1,0 +1,51 @@
+import { Context, Effect, Layer } from "effect";
+import { Repository } from "@baymax/user-preference-engine/ports";
+import { KnowledgeStore } from "@baymax/knowledge-opportunity-engine/ports";
+import { PersistenceError } from "@baymax/user-preference-engine/errors";
+import { PostgresDatabase } from "./database.service.ts";
+import { migratePostgres } from "./schema.migration.ts";
+import { PostgresIntelligenceRepository } from "../modules/user-preference-engine/postgres.ts";
+import { PostgresKnowledgeRepository } from "../modules/knowledge-opportunities/postgres.ts";
+
+class Database extends Context.Tag("@baymax/PostgresDatabase")<
+  Database,
+  PostgresDatabase
+>() {}
+
+export function postgresRepositories(connectionString: string) {
+  const database = Layer.scoped(
+    Database,
+    Effect.acquireRelease(
+      Effect.try({
+        try: () => new PostgresDatabase(connectionString),
+        catch: (cause) =>
+          new PersistenceError({ operation: "open PostgreSQL", cause }),
+      }),
+      (db) => Effect.promise(() => db.close()),
+    ).pipe(
+      Effect.tap((db) =>
+        Effect.tryPromise({
+          try: () => migratePostgres(db),
+          catch: (cause) =>
+            new PersistenceError({ operation: "migrate PostgreSQL", cause }),
+        }),
+      ),
+    ),
+  );
+  return Layer.merge(
+    Layer.effect(
+      Repository,
+      Effect.map(
+        Database,
+        (db) => new PostgresIntelligenceRepository(db.session, db),
+      ),
+    ),
+    Layer.effect(
+      KnowledgeStore,
+      Effect.map(
+        Database,
+        (db) => new PostgresKnowledgeRepository(db.session, db),
+      ),
+    ),
+  ).pipe(Layer.provide(database));
+}

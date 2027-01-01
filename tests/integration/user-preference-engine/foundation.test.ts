@@ -1,8 +1,6 @@
+import { isolatedDatabase } from "../../support/persistence/database.fixture.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import {
   LearnerContext,
   type IntelligenceEvent,
@@ -27,9 +25,8 @@ const interaction: IntelligenceEvent = {
   contentId: "article-1",
   action: "completed",
 };
-test("Phase 1 HTTP contract, authority, deduplication, traceability and durable restart", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "baymax-test-"));
-  const path = join(dir, "db.sqlite");
+test("Phase 1 HTTP contract, authority, deduplication, traceability and durable restart", async (t) => {
+  const path = await isolatedDatabase(t);
   let store = new TestRepository(path);
   const config = { userId: "learner", userToken, agentToken };
   let app = createServer(store, config);
@@ -175,8 +172,11 @@ test("Phase 1 HTTP contract, authority, deduplication, traceability and durable 
       ).statusCode,
       400,
     );
-    assert.equal(store.profile("another-user").preferences.length, 0);
-    assert.equal(store.findEvidence("another-user", "declared-1"), undefined);
+    assert.equal((await store.profile("another-user")).preferences.length, 0);
+    assert.equal(
+      await store.findEvidence("another-user", "declared-1"),
+      undefined,
+    );
     await app.close();
     await store.close();
     store = new TestRepository(path);
@@ -196,48 +196,49 @@ test("Phase 1 HTTP contract, authority, deduplication, traceability and durable 
   } finally {
     await app.close();
     await store.close();
-    rmSync(dir, { recursive: true, force: true });
   }
 });
-test("registry parent and aliases, atomic rejection, immutable profile history", async () => {
-  const store = new TestRepository(":memory:");
+test("registry parent and aliases, atomic rejection, immutable profile history", async (t) => {
+  const store = new TestRepository(await isolatedDatabase(t));
   try {
-    store.addTopic(topic);
-    store.addTopic({
+    await store.addTopic(topic);
+    await store.addTopic({
       id: "test-invariants",
       label: "Test invariants",
       kind: "concept",
       aliases: ["Invariants"],
       parentId: topic.id,
     });
-    assert.equal(store.resolve("  invariants ")?.id, "test-invariants");
-    assert.throws(() =>
-      store.addTopic({
-        id: "duplicate",
-        label: "Invariants",
-        kind: "topic",
-        aliases: [],
-      }),
+    assert.equal((await store.resolve("  invariants "))?.id, "test-invariants");
+    await assert.rejects(
+      async () =>
+        await store.addTopic({
+          id: "duplicate",
+          label: "Invariants",
+          kind: "topic",
+          aliases: [],
+        }),
     );
-    assert.equal(store.topics().length, 2);
-    assert.throws(() =>
-      store.addTopic({
-        id: "x",
-        label: "X",
-        kind: "concept",
-        aliases: [],
-        parentId: "y",
-      }),
+    assert.equal((await store.topics()).length, 2);
+    await assert.rejects(
+      async () =>
+        await store.addTopic({
+          id: "x",
+          label: "X",
+          kind: "concept",
+          aliases: [],
+          parentId: "y",
+        }),
     );
-    store.record("u", "user", {
+    await store.record("u", "user", {
       id: "e",
       occurredAt: time,
       type: "preference.declared",
       topicId: "test-invariants",
       value: "interested",
     });
-    assert.equal(store.build("u").topics.length, 2);
-    assert.deepEqual(store.build("u", 0).topics, []);
+    assert.equal((await store.build("u")).topics.length, 2);
+    assert.deepEqual((await store.build("u", 0)).topics, []);
   } finally {
     await store.close();
   }

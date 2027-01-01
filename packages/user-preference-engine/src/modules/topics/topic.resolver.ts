@@ -3,20 +3,27 @@ import { type Interpretation as Parsed } from "@baymax/contracts/user-preference
 import type { TopicRegistry } from "../../ports/repository.ts";
 export class TopicResolver {
   constructor(private store: Pick<TopicRegistry, "resolve">) {}
-  resolve(parsed: Parsed): Parsed {
+  async resolve(parsed: Parsed): Promise<Parsed> {
     const warnings = [...parsed.warnings];
-    const changes = parsed.changes.map((c) => {
-      if (!("topic" in c)) return c;
-      const topic = this.store.resolve(c.topic);
-      if (topic) return { ...c, topic: topic.id };
-      if (c.kind === "interest-status")
+    const changes: Parsed["changes"] = [];
+    for (const change of parsed.changes) {
+      if (!("topic" in change)) {
+        changes.push(change);
+        continue;
+      }
+      const topic = await this.store.resolve(change.topic);
+      if (topic) {
+        changes.push({ ...change, topic: topic.id });
+        continue;
+      }
+      if (change.kind === "interest-status")
         warnings.push(
           'No existing topic for "' +
-            c.topic +
+            change.topic +
             '". Confirm the name before applying.',
         );
-      return c;
-    });
+      changes.push(change);
+    }
     return validateInterpretation({ changes, warnings: warnings.slice(0, 30) });
   }
 }

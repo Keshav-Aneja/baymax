@@ -4,7 +4,7 @@ import {
   Document,
   IngestionRun,
 } from "@baymax/contracts/knowledge-opportunities";
-const json = z.string().transform((value): unknown => JSON.parse(value));
+const json = z.unknown();
 export const sourceRow = z.object({ definition: json.pipe(Source) });
 export const documentRow = z.object({ definition: json.pipe(Document) });
 export const runRow = z.object({ definition: json.pipe(IngestionRun) });

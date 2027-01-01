@@ -1,3 +1,4 @@
+import { isolatedDatabase } from "../../support/persistence/database.fixture.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { TestRepository } from "../../support/user-preference-engine/fixture.ts";
@@ -8,8 +9,8 @@ import {
   assessmentTime as date,
   question,
 } from "../../support/user-preference-engine/assessment-fixtures.ts";
-test("knowledge requires scored concept answers, distinct evidence and misconception correction", async () => {
-  const store = new TestRepository(":memory:"),
+test("knowledge requires scored concept answers, distinct evidence and misconception correction", async (t) => {
+  const store = new TestRepository(await isolatedDatabase(t)),
     app = createServer(store, {
       userId: "u",
       userToken: token,

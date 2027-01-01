@@ -1,9 +1,7 @@
 import { defineConfig } from "@playwright/test";
-import { mkdtempSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 
-const db = join(mkdtempSync(join(tmpdir(), "baymax-e2e-")), "baymax.sqlite");
+const db = process.env.BAYMAX_DATABASE_URL;
+if (!db) throw new Error("Use npm run test:e2e to provision an isolated test database");
 const executablePath = process.env.BAYMAX_BROWSER_EXECUTABLE;
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -43,7 +41,7 @@ export default defineConfig({
       env: {
         BAYMAX_USER_TOKEN: "synthetic-browser-user-token-000000000",
         BAYMAX_AGENT_TOKEN: "synthetic-browser-agent-token-00000000",
-        BAYMAX_DB_PATH: db,
+        BAYMAX_DATABASE_URL: db,
         BAYMAX_CONSOLIDATION_INTERVAL_MINUTES: "0",
       },
     },

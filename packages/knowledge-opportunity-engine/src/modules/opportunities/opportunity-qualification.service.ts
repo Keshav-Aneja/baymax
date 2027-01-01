@@ -9,19 +9,19 @@ import type {
 import type { KnowledgeRepository } from "../../ports/repository.ts";
 import { documentAllowed } from "../../shared/eligibility.policy.ts";
 import { allowedTopics, matchesTopic, expired } from "./opportunity.policy.ts";
-export function currentDocument(
+export async function currentDocument(
   store: KnowledgeRepository,
   userId: string,
   id: string,
-): Document | undefined {
-  return store.documentVersions(userId, id).at(-1);
+): Promise<Document | undefined> {
+  return (await store.documentVersions(userId, id)).at(-1);
 }
-export function directCandidate(
+export async function directCandidate(
   store: KnowledgeRepository,
   context: LearnerContext,
   reference: DocumentEvidence,
-): CandidateDocument | undefined {
-  const doc = currentDocument(
+): Promise<CandidateDocument | undefined> {
+  const doc = await currentDocument(
     store,
     context.profile.userId,
     reference.documentId,
@@ -32,11 +32,11 @@ export function directCandidate(
     !documentAllowed(
       context,
       doc,
-      store.sourceNames(context.profile.userId, doc.id),
+      await store.sourceNames(context.profile.userId, doc.id),
     )
   )
     return undefined;
-  const sourceIds = store.provenance(context.profile.userId, doc.id);
+  const sourceIds = await store.provenance(context.profile.userId, doc.id);
   return sourceIds.length
     ? {
         documentId: doc.id,
@@ -47,13 +47,13 @@ export function directCandidate(
       }
     : undefined;
 }
-export function qualifyMatches(
+export async function qualifyMatches(
   store: KnowledgeRepository,
   context: LearnerContext,
   hits: readonly DiscoveryMatch[],
   topicIds: readonly string[],
   limit: number,
-): CandidateDocument[] {
+): Promise<CandidateDocument[]> {
   const selected: CandidateDocument[] = [];
   const overlapping = new Set<string>();
   for (const hit of hits) {
@@ -65,7 +65,7 @@ export function qualifyMatches(
       !documentAllowed(
         context,
         hit.document,
-        store.sourceNames(context.profile.userId, hit.document.id),
+        await store.sourceNames(context.profile.userId, hit.document.id),
       )
     )
       continue;
@@ -81,12 +81,12 @@ export function qualifyMatches(
   }
   return selected;
 }
-export function isEligible(
+export async function isEligible(
   store: KnowledgeRepository,
   context: LearnerContext,
   item: KnowledgeOpportunity,
   at: string,
-): boolean {
+): Promise<boolean> {
   if (
     expired(item, at) ||
     !allowedTopics(context, item.topicIds) ||
@@ -94,7 +94,7 @@ export function isEligible(
   )
     return false;
   if (item.hypothesisId) {
-    const hypothesis = store.findHypothesis(
+    const hypothesis = await store.findHypothesis(
       context.profile.userId,
       item.hypothesisId,
     );
@@ -106,7 +106,7 @@ export function isEligible(
       return false;
   }
   // Preserve the exact checked version; revised or newly excluded evidence requires requalification.
-  return item.candidates.every(
-    (ref) => directCandidate(store, context, ref) !== undefined,
-  );
+  for (const ref of item.candidates)
+    if (!(await directCandidate(store, context, ref))) return false;
+  return true;
 }

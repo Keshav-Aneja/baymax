@@ -1,9 +1,7 @@
+import { isolatedDatabase } from "../../support/persistence/database.fixture.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { DatabaseSync } from "node:sqlite";
+import { PostgresDatabase } from "@baymax/persistence/postgres";
 import { Effect, Either, Layer, TestClock, TestContext } from "effect";
 import {
   Events,
@@ -11,12 +9,12 @@ import {
   Topics,
   servicesLayer,
 } from "@baymax/user-preference-engine/services";
-import { sqliteLayer } from "@baymax/persistence/user-preference-engine";
+import { postgresRepositories } from "@baymax/persistence/postgres";
 import { createRuntime } from "../../../apps/backend/src/bootstrap/runtime.ts";
 import { createServer } from "../../../apps/backend/src/server.ts";
 
-test("Effect programs are lazy and expected failures retain typed errors", async () => {
-  const runtime = createRuntime(":memory:");
+test("Effect programs are lazy and expected failures retain typed errors", async (t) => {
+  const runtime = createRuntime(await isolatedDatabase(t));
   try {
     const add = Effect.flatMap(Topics, (service) =>
       service.add({ id: "topic", label: "Topic", aliases: [], kind: "topic" }),
@@ -56,7 +54,7 @@ test("Effect programs are lazy and expected failures retain typed errors", async
   }
 });
 
-test("Effect TestClock deterministically controls timestamps without wall clock sleeps", async () => {
+test("Effect TestClock deterministically controls timestamps without wall clock sleeps", async (t) => {
   const at = "2027-01-01T12:30:00.000Z";
   const program = Effect.gen(function* () {
     yield* TestClock.setTime(Date.parse(at));
@@ -84,7 +82,9 @@ test("Effect TestClock deterministically controls timestamps without wall clock 
     program.pipe(
       Effect.provide(
         Layer.merge(
-          servicesLayer().pipe(Layer.provide(sqliteLayer(":memory:"))),
+          servicesLayer().pipe(
+            Layer.provide(postgresRepositories(await isolatedDatabase(t))),
+          ),
           TestContext.TestContext,
         ),
       ),
@@ -92,9 +92,8 @@ test("Effect TestClock deterministically controls timestamps without wall clock 
   );
 });
 
-test("corrupted persisted records are internal errors, not untrusted HTTP input errors", async () => {
-  const directory = mkdtempSync(join(tmpdir(), "baymax-corrupt-"));
-  const path = join(directory, "db.sqlite");
+test("corrupted persisted records are internal errors, not untrusted HTTP input errors", async (t) => {
+  const path = await isolatedDatabase(t);
   const runtime = createRuntime(path);
   const app = createServer(runtime, {
     userId: "user",
@@ -104,12 +103,12 @@ test("corrupted persisted records are internal errors, not untrusted HTTP input 
     await runtime.runPromise(
       Effect.flatMap(Profiles, (service) => service.get("user")),
     );
-    const db = new DatabaseSync(path);
-    db.prepare("UPDATE profile_versions SET snapshot=? WHERE user_id=?").run(
-      '{"invalid":true}',
-      "user",
+    const db = new PostgresDatabase(path);
+    await db.session.execute(
+      "UPDATE profile_versions SET snapshot=$1 WHERE user_id=$2",
+      ['{"invalid":true}', "user"],
     );
-    db.close();
+    await db.close();
     const response = await app.inject({
       url: "/api/v1/context",
       headers: { authorization: "Bearer synthetic-user-token-00000000000" },
@@ -119,6 +118,61 @@ test("corrupted persisted records are internal errors, not untrusted HTTP input 
   } finally {
     await app.close();
     await runtime.dispose();
-    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test("concurrent PostgreSQL runtimes atomically deduplicate writes and preserve every profile version", async (t) => {
+  const url = await isolatedDatabase(t);
+  const left = createRuntime(url);
+  const right = createRuntime(url);
+  try {
+    await left.runPromise(
+      Effect.flatMap(Topics, (topics) =>
+        topics.add({
+          id: "concurrent",
+          label: "Concurrent",
+          kind: "topic",
+          aliases: [],
+        }),
+      ),
+    );
+    const event = {
+      id: "same-event",
+      type: "preference.declared" as const,
+      topicId: "concurrent",
+      value: "interested" as const,
+      occurredAt: "2027-01-01T00:00:00.000Z",
+    };
+    const results = await Promise.all(
+      [left, right].map((runtime) =>
+        runtime.runPromise(
+          Effect.flatMap(Events, (events) => events.record("u", "user", event)),
+        ),
+      ),
+    );
+    assert.equal(results.filter((result) => result.duplicate).length, 1);
+    assert.ok(results.every((result) => result.profileVersion === 1));
+    await Promise.all(
+      [left, right].map((runtime, index) =>
+        runtime.runPromise(
+          Effect.flatMap(Events, (events) =>
+            events.record("u", "user", { ...event, id: "unique-" + index }),
+          ),
+        ),
+      ),
+    );
+    const profile = await left.runPromise(
+      Effect.flatMap(Profiles, (profiles) => profiles.get("u")),
+    );
+    assert.equal(profile.version, 3);
+    const history = await left.runPromise(
+      Effect.flatMap(Profiles, (profiles) => profiles.versions("u")),
+    );
+    assert.deepEqual(
+      history.map((version) => version.version),
+      [3, 2, 1, 0],
+    );
+  } finally {
+    await Promise.all([left.dispose(), right.dispose()]);
   }
 });

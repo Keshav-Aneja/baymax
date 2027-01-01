@@ -1,0 +1,37 @@
+import type { PostgresDatabase } from "./database.service.ts";
+import { learnerSchema } from "../modules/user-preference-engine/postgres.migration.ts";
+import { corpusSchema } from "../modules/knowledge-opportunities/postgres.migration.ts";
+import { vectorSchema } from "../modules/knowledge-opportunities/embedding.migration.ts";
+
+// Preserve existing immutable profile and document versions and all original keys.
+// JSON snapshots are JSONB; PostgreSQL owns constraints, indexes and vector storage.
+
+const migrations = [
+  { version: 1, sql: learnerSchema },
+  { version: 2, sql: corpusSchema },
+  { version: 3, sql: vectorSchema },
+] as const;
+
+export async function migratePostgres(
+  database: PostgresDatabase,
+): Promise<void> {
+  await database.transaction(async (tx) => {
+    // All app instances agree on the migration lock before creating anything.
+    await tx.execute("SELECT pg_advisory_xact_lock(642818730)");
+    await tx.execute(
+      "CREATE TABLE IF NOT EXISTS baymax_schema_migrations(version INTEGER PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT now())",
+    );
+    for (const migration of migrations) {
+      const existing = await tx.row(
+        "SELECT version FROM baymax_schema_migrations WHERE version = $1",
+        [migration.version],
+      );
+      if (existing !== undefined) continue;
+      await tx.execute(migration.sql);
+      await tx.execute(
+        "INSERT INTO baymax_schema_migrations(version) VALUES($1)",
+        [migration.version],
+      );
+    }
+  });
+}

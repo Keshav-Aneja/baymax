@@ -1,4 +1,4 @@
-import type { DatabaseSync } from "node:sqlite";
+import type { PgSession } from "../../postgres/database.service.ts";
 import { z } from "zod";
 import type { Document } from "@baymax/contracts/knowledge-opportunities";
 import {
@@ -10,17 +10,16 @@ import { OpportunityError } from "@baymax/knowledge-opportunity-engine/errors";
 import { decodeDocument, decodeDocuments } from "./row-codecs.ts";
 
 const sourceIds = z.array(z.object({ id: z.string() }));
-export function findIdentity(
-  db: DatabaseSync,
+export async function findIdentity(
+  db: PgSession,
   document: Document,
-): Document | undefined {
+): Promise<Document | undefined> {
   const hits = new Map<string, Document>();
   for (const identity of documentIdentities(document)) {
-    const row = db
-      .prepare(
-        "SELECT d.definition FROM knowledge_identity i JOIN knowledge_documents d ON d.id=i.document_id WHERE i.scope=? AND i.identity=?",
-      )
-      .get(document.scope, identity);
+    const row = await db.row(
+      "SELECT d.definition FROM knowledge_identity i JOIN knowledge_documents d ON d.id=i.document_id WHERE i.scope=$1 AND i.identity=$2",
+      [document.scope, identity],
+    );
     if (row) {
       const doc = decodeDocument.parse(row);
       hits.set(doc.id, doc);
@@ -33,55 +32,56 @@ export function findIdentity(
     });
   return hits.values().next().value;
 }
-export function linkIdentities(db: DatabaseSync, document: Document): void {
+export async function linkIdentities(
+  db: PgSession,
+  document: Document,
+): Promise<void> {
   for (const identity of documentIdentities(document))
-    db.prepare(
-      "INSERT OR IGNORE INTO knowledge_identity(scope,identity,document_id) VALUES(?,?,?)",
-    ).run(document.scope, identity, document.id);
+    await db.execute(
+      "INSERT INTO knowledge_identity(scope,identity,document_id) VALUES($1,$2,$3) ON CONFLICT DO NOTHING",
+      [document.scope, identity, document.id],
+    );
 }
-export function fullText(
-  db: DatabaseSync,
+export async function fullText(
+  db: PgSession,
   userId: string,
   expression: string,
   limit: number,
-): Document[] {
+): Promise<Document[]> {
   if (!expression) return [];
   return decodeDocuments.parse(
-    db
-      .prepare(
-        "SELECT d.definition FROM knowledge_fts f JOIN knowledge_documents d ON d.id=f.document_id WHERE knowledge_fts MATCH ? AND d.scope IN ('public',?) ORDER BY d.discovered_at DESC,d.id LIMIT ?",
-      )
-      .all(expression, userScope(userId), limit),
+    await db.rows(
+      "SELECT d.definition FROM knowledge_documents d WHERE d.search_document @@ to_tsquery('simple',$1) AND d.scope IN ('public',$2) ORDER BY d.discovered_at DESC,d.id LIMIT $3",
+      [expression, userScope(userId), limit],
+    ),
   );
 }
-export function provenance(
-  db: DatabaseSync,
+export async function provenance(
+  db: PgSession,
   userId: string,
   documentId: string,
-): string[] {
+): Promise<string[]> {
   return sourceIds
     .parse(
-      db
-        .prepare(
-          "SELECT s.id FROM knowledge_document_sources ds JOIN knowledge_sources s ON ds.source_id=s.id JOIN knowledge_documents d ON d.id=ds.document_id WHERE d.id=? AND d.scope IN ('public',?) AND s.scope IN ('public',?) ORDER BY s.id",
-        )
-        .all(documentId, userScope(userId), userScope(userId)),
+      await db.rows(
+        "SELECT s.id FROM knowledge_document_sources ds JOIN knowledge_sources s ON ds.source_id=s.id JOIN knowledge_documents d ON d.id=ds.document_id WHERE d.id=$1 AND d.scope IN ('public',$2) AND s.scope IN ('public',$3) ORDER BY s.id",
+        [documentId, userScope(userId), userScope(userId)],
+      ),
     )
     .map((row) => row.id);
 }
-export function relatedDocuments(
-  db: DatabaseSync,
+export async function relatedDocuments(
+  db: PgSession,
   userId: string,
   document: Document,
-): string[] {
+): Promise<string[]> {
   const ids = new Set<string>();
   for (const url of document.content.references) {
     const result = sourceIds.parse(
-      db
-        .prepare(
-          "SELECT document_id AS id FROM knowledge_identity WHERE identity=? AND scope IN ('public',?)",
-        )
-        .all("url:" + canonicalUrl(url), userScope(userId)),
+      await db.rows(
+        "SELECT document_id AS id FROM knowledge_identity WHERE identity=$1 AND scope IN ('public',$2)",
+        ["url:" + canonicalUrl(url), userScope(userId)],
+      ),
     );
     for (const entry of result) if (entry.id !== document.id) ids.add(entry.id);
   }

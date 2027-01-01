@@ -1,9 +1,7 @@
+import { isolatedDatabase } from "../../support/persistence/database.fixture.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { DatabaseSync } from "node:sqlite";
+import { PostgresDatabase } from "@baymax/persistence/postgres";
 import {
   LearnerContext,
   Proposal,
@@ -17,9 +15,8 @@ const time = "2027-01-01T00:00:00Z",
   agentToken = "test-agent-token-000000000000000000";
 const declaration =
   "I want to learn more about AI agents, particularly verification and reliability. Avoid generic AI news. Prefer technical content and practical examples.";
-test("Phase 2 natural-language interpretation to review to versioned context, including update policies", async () => {
-  const path = mkdtempSync(join(tmpdir(), "baymax-p2-")),
-    dbPath = join(path, "db.sqlite");
+test("Phase 2 natural-language interpretation to review to versioned context, including update policies", async (t) => {
+  const dbPath = await isolatedDatabase(t);
   let store = new TestRepository(dbPath);
   const config = { userId: "learner", userToken, agentToken };
   let app = createServer(store, config);
@@ -97,8 +94,8 @@ test("Phase 2 natural-language interpretation to review to versioned context, in
       ],
     );
     assert.equal((await getContext()).profile.version, 0);
-    assert.equal(store.topics().length, 1);
-    assert.equal(store.evidence("learner").length, 0);
+    assert.equal((await store.topics()).length, 1);
+    assert.equal((await store.evidence("learner")).length, 0);
     const first = review("review-1", proposal.changes, 0, proposal.input);
     assert.equal(
       (await call("POST", "/api/v1/events", first, agentToken)).statusCode,
@@ -197,7 +194,7 @@ test("Phase 2 natural-language interpretation to review to versioned context, in
       ).statusCode,
       409,
     );
-    assert.equal(store.resolve("stale topic"), undefined);
+    assert.equal(await store.resolve("stale topic"), undefined);
     assert.equal(
       (
         await call(
@@ -221,8 +218,8 @@ test("Phase 2 natural-language interpretation to review to versioned context, in
       ).statusCode,
       404,
     );
-    assert.equal(store.resolve("rollback topic"), undefined);
-    assert.equal(store.findEvidence("learner", "invalid"), undefined);
+    assert.equal(await store.resolve("rollback topic"), undefined);
+    assert.equal(await store.findEvidence("learner", "invalid"), undefined);
     // Lifecycle and authority: paused and removed interests are absent from effective context and cannot be silently restored by an agent.
     assert.equal(
       (
@@ -358,21 +355,20 @@ test("Phase 2 natural-language interpretation to review to versioned context, in
   } finally {
     await app.close();
     await store.close();
-    rmSync(path, { recursive: true, force: true });
   }
 });
-test("exclusion suppresses a descendant and goals in downstream effective context", async () => {
-  const store = new TestRepository(":memory:");
+test("exclusion suppresses a descendant and goals in downstream effective context", async (t) => {
+  const store = new TestRepository(await isolatedDatabase(t));
   try {
-    store.addTopic({ id: "ai", label: "AI", kind: "topic", aliases: [] });
-    store.addTopic({
+    await store.addTopic({ id: "ai", label: "AI", kind: "topic", aliases: [] });
+    await store.addTopic({
       id: "agents",
       label: "Agents",
       kind: "concept",
       aliases: [],
       parentId: "ai",
     });
-    store.record("u", "user", {
+    await store.record("u", "user", {
       id: "evt",
       occurredAt: time,
       type: "preferences.reviewed",
@@ -401,7 +397,7 @@ test("exclusion suppresses a descendant and goals in downstream effective contex
         },
       ],
     });
-    const ctx = store.build("u");
+    const ctx = await store.build("u");
     assert.deepEqual(ctx.effective.exclusions, ["ai"]);
     assert.deepEqual(ctx.effective.interests, []);
     assert.deepEqual(ctx.effective.goals, []);
@@ -410,38 +406,37 @@ test("exclusion suppresses a descendant and goals in downstream effective contex
     await store.close();
   }
 });
-test("Phase 1 on-disk snapshots load with Phase 2 defaults and remain version-addressable", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "baymax-legacy-"));
-  const path = join(dir, "db.sqlite");
+test("Phase 1 on-disk snapshots load with Phase 2 defaults and remain version-addressable", async (t) => {
+  const path = await isolatedDatabase(t);
   let store = new TestRepository(path);
-  store.profile("u");
+  await store.profile("u");
   await store.close();
-  const db = new DatabaseSync(path);
-  db.prepare(
-    "UPDATE profile_versions SET snapshot=? WHERE user_id=? AND version=0",
-  ).run(
-    JSON.stringify({
-      userId: "u",
-      version: 0,
-      updatedAt: time,
-      preferences: [],
-      goals: [],
-      knowledge: [],
-      behaviour: [],
-      context: [],
-      exploration: [],
-    }),
-    "u",
+  const db = new PostgresDatabase(path);
+  await db.session.execute(
+    "UPDATE profile_versions SET snapshot=$1 WHERE user_id=$2 AND version=0",
+    [
+      JSON.stringify({
+        userId: "u",
+        version: 0,
+        updatedAt: time,
+        preferences: [],
+        goals: [],
+        knowledge: [],
+        behaviour: [],
+        context: [],
+        exploration: [],
+      }),
+      "u",
+    ],
   );
-  db.close();
+  await db.close();
   store = new TestRepository(path);
   try {
-    const context = store.build("u", 0);
+    const context = await store.build("u", 0);
     assert.equal(context.contractVersion, 7);
     assert.deepEqual(context.profile.contentPreferences, {});
     assert.deepEqual(context.profile.sourcePreferences, []);
   } finally {
     await store.close();
-    rmSync(dir, { recursive: true, force: true });
   }
 });

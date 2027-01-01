@@ -1,3 +1,4 @@
+import { evidenceFor, profileEvidenceIds } from "./profile-evidence.service.ts";
 import {
   contractVersion,
   type LearnerContext,
@@ -8,15 +9,15 @@ import { activeContext, inferenceFresh } from "../temporal/temporal.policy.ts";
 import { knowledgeGaps } from "../knowledge/knowledge.policy.ts";
 import { effectiveBehaviour } from "../behaviour/behaviour.policy.ts";
 import type { IntelligenceRepository } from "../../ports/repository.ts";
-export function buildContext(
+export async function buildContext(
   repository: IntelligenceRepository,
   userId: string,
   at: string,
   version?: number,
-): LearnerContext {
-  const profile = repository.profile(userId, at, version);
+): Promise<LearnerContext> {
+  const profile = await repository.profile(userId, at, version);
   // Registry is append-only. Include only referenced topics and their immutable ancestors.
-  const registry = new Map(repository.topics().map((t) => [t.id, t]));
+  const registry = new Map((await repository.topics()).map((t) => [t.id, t]));
   const selected = new Map<string, Topic>();
   for (const id of [
     ...profile.preferences.map((p) => p.topicId),
@@ -40,10 +41,11 @@ export function buildContext(
     }
   }
   const asOf = version === undefined ? at : profile.updatedAt;
+  const evidence = await evidenceFor(profile, repository);
   const fresh = (ids: string[]) =>
     inferenceFresh(
       ids.flatMap((id) => {
-        const e = repository.findEvidence(userId, id);
+        const e = evidence.get(id);
         return e && e.profileVersion <= profile.version
           ? [Date.parse(e.recordedAt) > Date.parse(asOf) ? asOf : e.recordedAt]
           : [];
@@ -106,25 +108,7 @@ export function buildContext(
     focusPriorities: temporal.focusPriorities,
     learningBudgetMinutes: temporal.learningBudgetMinutes,
   };
-  const evidenceIds = [
-    ...new Set(
-      [
-        ...profile.preferences,
-        ...profile.goals,
-        ...profile.sourcePreferences,
-        ...Object.values(profile.contentPreferences),
-        ...profile.behaviour,
-        ...profile.behaviourCorrections,
-        ...profile.knowledge,
-        ...profile.context,
-        ...profile.exploration,
-        ...profile.explorationLinks,
-        ...profile.explorationCandidates,
-        profile.explorationBudget,
-        ...(profile.consolidation ? [profile.consolidation] : []),
-      ].flatMap((p) => p?.evidenceIds ?? []),
-    ),
-  ];
+  const evidenceIds = profileEvidenceIds(profile);
   return {
     contractVersion,
     profile,

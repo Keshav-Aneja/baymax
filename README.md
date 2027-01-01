@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:5173 and paste the user token printed by the backend. The API listens on loopback port 3001, the UI uses a development proxy, and data is stored in SQLite. Stop both services with Ctrl+C. Optional environment variables: `BAYMAX_USER_TOKEN` (24+ chars, for persistent access across restarts), `BAYMAX_AGENT_TOKEN` (different, 24+ chars, enables restricted agent access), `BAYMAX_USER_ID` (default local-learner), `BAYMAX_DB_PATH` (default backend data/baymax.sqlite). Don't commit tokens or the database.
+Open http://localhost:5173 and paste the user token printed by the backend. The API listens on loopback port 3001, the UI uses a development proxy, and data is stored in PostgreSQL with pgvector. Stop both services with Ctrl+C. Optional environment variables: `BAYMAX_USER_TOKEN` (24+ chars, for persistent access across restarts), `BAYMAX_AGENT_TOKEN` (different, 24+ chars, enables restricted agent access), `BAYMAX_USER_ID` (default local-learner), `BAYMAX_DATABASE_URL` (default local Docker Compose database). Don't commit tokens or database credentials. See [database migration](docs/database-migration.md).
 
 ```sh
 npm run check   # Turbo typecheck + tests + build
@@ -22,7 +22,7 @@ npm run test:e2e # desktop and mobile browser journeys
 
 ## Layout
 
-- `apps/backend` — Fastify REST API, SQLite transactional store, policy and context builder.
+- `apps/backend` — Fastify REST API, PostgreSQL transactional store, policy and context builder.
 - `apps/frontend` — React/Vite local workspace to register topics, capture evidence, set explicit preferences and inspect history.
 - `packages/contracts` — shared versioned Zod contracts and ContextBuilder interface.
 - `docs/phase-1.md` — architecture, trust boundary, API, acceptance criteria and future phases.

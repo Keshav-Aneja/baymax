@@ -1,6 +1,6 @@
 # ADR 0002: Effect runtime and transaction boundaries
 
-**Status:** Accepted
+**Status:** Accepted for Effect runtime; synchronous SQLite decision superseded by ADR 0011
 
 **Date:** 2027-01-01
 

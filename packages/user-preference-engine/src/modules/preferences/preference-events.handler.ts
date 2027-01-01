@@ -14,19 +14,21 @@ type PreferenceEvent = Extract<
   }
 >;
 
-export function applyPreference(
+export async function applyPreference(
   repository: IntelligenceRepository,
   profile: LearnerProfile,
   event: PreferenceEvent,
   at: string,
-): "applied" | "protected" {
+): Promise<"applied" | "protected"> {
   if (event.type === "preferences.reviewed") {
-    applyReview(repository, profile, event, at);
+    await applyReview(repository, profile, event, at);
     return "applied";
   }
   if (event.type === "preference.inferred") {
-    const evidence = event.evidenceIds.map((id) =>
-      repository.findEvidence(profile.userId, id),
+    const evidence = await Promise.all(
+      event.evidenceIds.map((id) =>
+        repository.findEvidence(profile.userId, id),
+      ),
     );
     if (
       evidence.some(

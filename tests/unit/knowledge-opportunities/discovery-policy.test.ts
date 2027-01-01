@@ -11,7 +11,7 @@ import {
 } from "@baymax/knowledge-opportunity-engine/policies/sources";
 
 test("FTS expression is built only from safe tokens and DOI identity is canonical", () => {
-  assert.equal(ftsExpression('Raft" OR * (foo)'), '"raft"* OR "or"* OR "foo"*');
+  assert.equal(ftsExpression('Raft" OR * (foo)'), "raft:* | or:* | foo:*");
   const at = "2027-01-01T00:00:00.000Z",
     source = defineSource(
       "u",

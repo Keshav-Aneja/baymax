@@ -1,8 +1,6 @@
+import { isolatedDatabase } from "../../support/persistence/database.fixture.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import {
   Source,
   SourceCandidate,
@@ -11,9 +9,8 @@ import {
 import { createRuntime } from "../../../apps/backend/src/bootstrap/runtime.ts";
 import { createServer } from "../../../apps/backend/src/server.ts";
 const token = "synthetic-source-intelligence-token-00000000";
-test("discover, evaluate, trial and pause; private source evidence stays isolated", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "baymax-source-eval-")),
-    path = join(dir, "db.sqlite");
+test("discover, evaluate, trial and pause; private source evidence stays isolated", async (t) => {
+  const path = await isolatedDatabase(t);
   const a = createRuntime(path),
     b = createRuntime(path),
     app = createServer(a, { userId: "a", userToken: token }),
@@ -141,6 +138,5 @@ test("discover, evaluate, trial and pause; private source evidence stays isolate
     await other.close();
     await a.dispose();
     await b.dispose();
-    rmSync(dir, { recursive: true, force: true });
   }
 });

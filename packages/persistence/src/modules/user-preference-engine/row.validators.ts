@@ -10,7 +10,7 @@ import {
   ProfileVersion,
 } from "@baymax/contracts/user-preference-engine";
 
-const json = z.string().transform((value): unknown => JSON.parse(value));
+const json = z.unknown();
 export const profileRowValidator = z.object({
   snapshot: json.pipe(LearnerProfile),
 });

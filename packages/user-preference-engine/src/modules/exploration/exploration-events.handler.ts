@@ -4,7 +4,7 @@ import {
 } from "@baymax/contracts/user-preference-engine";
 import { DomainError } from "../../shared/errors.ts";
 import type { IntelligenceRepository } from "../../ports/repository.ts";
-export function applyExploration(
+export async function applyExploration(
   repository: IntelligenceRepository,
   profile: LearnerProfile,
   event: Extract<
@@ -18,7 +18,7 @@ export function applyExploration(
     }
   >,
   at: string,
-): void {
+): Promise<void> {
   if (event.type === "exploration.budget")
     profile.explorationBudget = {
       percent: event.percent,
@@ -28,9 +28,8 @@ export function applyExploration(
   else if (event.type === "exploration.linked") {
     if (
       event.fromTopicId === event.toTopicId ||
-      ![event.fromTopicId, event.toTopicId].every((id) =>
-        repository.findTopic(id),
-      )
+      !(await repository.findTopic(event.fromTopicId)) ||
+      !(await repository.findTopic(event.toTopicId))
     )
       throw new DomainError({
         kind: "InvalidInput",

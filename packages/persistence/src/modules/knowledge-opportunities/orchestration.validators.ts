@@ -3,7 +3,7 @@ import {
   DiscoveryRun,
   OpportunityFeedback,
 } from "@baymax/contracts/knowledge-opportunities";
-const json = z.string().transform((value): unknown => JSON.parse(value));
+const json = z.unknown();
 export const discoveryRunRow = z.object({
   definition: json.pipe(DiscoveryRun),
 });

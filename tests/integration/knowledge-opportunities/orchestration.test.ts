@@ -1,3 +1,4 @@
+import { isolatedDatabase } from "../../support/persistence/database.fixture.ts";
 import { Orchestration } from "@baymax/knowledge-opportunity-engine/services";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -14,7 +15,7 @@ import { createServer } from "../../../apps/backend/src/server.ts";
 const token = "synthetic-orchestration-owner-00000000";
 const agent = "synthetic-orchestration-agent-00000000";
 const at = "2027-01-01T00:00:00Z";
-test("continuous monitoring isolates failure, skips future sources, and personalized retrieval qualifies private targeted evidence", async () => {
+test("continuous monitoring isolates failure, skips future sources, and personalized retrieval qualifies private targeted evidence", async (t) => {
   const requests: string[] = [];
   const network = Layer.succeed(PublicHttpClient, {
     get: (input) =>
@@ -46,7 +47,12 @@ test("continuous monitoring isolates failure, skips future sources, and personal
         });
       }),
   });
-  const runtime = createRuntime(":memory:", undefined, undefined, network);
+  const runtime = createRuntime(
+    await isolatedDatabase(t),
+    undefined,
+    undefined,
+    network,
+  );
   const app = createServer(runtime, {
     userId: "a",
     userToken: token,
@@ -186,7 +192,7 @@ test("continuous monitoring isolates failure, skips future sources, and personal
     await runtime.dispose();
   }
 });
-test("configured query advisor is opt-in and reuses the shared structured model client", async () => {
+test("configured query advisor is opt-in and reuses the shared structured model client", async (t) => {
   let calls = 0;
   const transport: typeof fetch = async (_url, init) => {
     calls++;
@@ -213,7 +219,7 @@ test("configured query advisor is opt-in and reuses the shared structured model 
     );
   };
   const runtime = createRuntime(
-      ":memory:",
+      await isolatedDatabase(t),
       { baseUrl: "https://model.example/v1", model: "fixture" },
       transport,
     ),
@@ -277,7 +283,7 @@ test("configured query advisor is opt-in and reuses the shared structured model 
   }
 });
 
-test("interrupted discovery closes both persistent run claims", async () => {
+test("interrupted discovery closes both persistent run claims", async (t) => {
   let notify = () => {};
   const started = new Promise<void>((resolve) => {
     notify = resolve;
@@ -285,7 +291,12 @@ test("interrupted discovery closes both persistent run claims", async () => {
   const network = Layer.succeed(PublicHttpClient, {
     get: () => Effect.sync(notify).pipe(Effect.flatMap(() => Effect.never)),
   });
-  const runtime = createRuntime(":memory:", undefined, undefined, network);
+  const runtime = createRuntime(
+    await isolatedDatabase(t),
+    undefined,
+    undefined,
+    network,
+  );
   const app = createServer(runtime, { userId: "cancel", userToken: token });
   const headers = { authorization: "Bearer " + token };
   try {

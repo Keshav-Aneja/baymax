@@ -1,4 +1,4 @@
-import type { DatabaseSync } from "node:sqlite";
+import type { PgSession } from "../../postgres/database.service.ts";
 import type {
   Document,
   SourceCandidate,
@@ -12,33 +12,32 @@ import {
   evaluationRow,
 } from "./source-intelligence.validators.ts";
 
-export function candidates(
-  db: DatabaseSync,
+export async function candidates(
+  db: PgSession,
   userId: string,
-): SourceCandidate[] {
+): Promise<SourceCandidate[]> {
   return candidateRow
     .array()
     .parse(
-      db
-        .prepare(
-          "SELECT definition FROM knowledge_source_candidates WHERE user_id=? ORDER BY id",
-        )
-        .all(userId),
+      await db.rows(
+        "SELECT definition FROM knowledge_source_candidates WHERE user_id=$1 ORDER BY id",
+        [userId],
+      ),
     );
 }
-export function saveCandidate(
-  db: DatabaseSync,
+export async function saveCandidate(
+  db: PgSession,
   candidate: SourceCandidate,
-): void {
-  const existing = db
-    .prepare(
-      "SELECT definition FROM knowledge_source_candidates WHERE user_id=? AND id=?",
-    )
-    .get(candidate.userId, candidate.id);
+): Promise<void> {
+  const existing = await db.row(
+    "SELECT definition FROM knowledge_source_candidates WHERE user_id=$1 AND id=$2",
+    [candidate.userId, candidate.id],
+  );
   if (!existing) {
-    db.prepare(
-      "INSERT INTO knowledge_source_candidates(user_id,id,definition) VALUES(?,?,?)",
-    ).run(candidate.userId, candidate.id, JSON.stringify(candidate));
+    await db.execute(
+      "INSERT INTO knowledge_source_candidates(user_id,id,definition) VALUES($1,$2,$3)",
+      [candidate.userId, candidate.id, JSON.stringify(candidate)],
+    );
     return;
   }
   const previous = candidateRow.parse(existing);
@@ -52,66 +51,67 @@ export function saveCandidate(
         ) === index,
     )
     .slice(0, 30);
-  updateCandidate(db, { ...previous, evidence });
+  await updateCandidate(db, { ...previous, evidence });
 }
-export function updateCandidate(
-  db: DatabaseSync,
+export async function updateCandidate(
+  db: PgSession,
   candidate: SourceCandidate,
-): void {
-  db.prepare(
-    "UPDATE knowledge_source_candidates SET definition=? WHERE user_id=? AND id=?",
-  ).run(JSON.stringify(candidate), candidate.userId, candidate.id);
+): Promise<void> {
+  await db.execute(
+    "UPDATE knowledge_source_candidates SET definition=$1 WHERE user_id=$2 AND id=$3",
+    [JSON.stringify(candidate), candidate.userId, candidate.id],
+  );
 }
-export function sourceDocuments(
-  db: DatabaseSync,
+export async function sourceDocuments(
+  db: PgSession,
   userId: string,
   sourceId: string,
   limit: number,
-): Document[] {
+): Promise<Document[]> {
   return decodeDocuments.parse(
-    db
-      .prepare(
-        "SELECT d.definition FROM knowledge_documents d JOIN knowledge_document_sources ds ON ds.document_id=d.id JOIN knowledge_subscriptions s ON s.source_id=ds.source_id WHERE s.user_id=? AND ds.source_id=? AND d.scope IN ('public',?) ORDER BY d.discovered_at DESC,d.id LIMIT ?",
-      )
-      .all(userId, sourceId, userScope(userId), limit),
+    await db.rows(
+      "SELECT d.definition FROM knowledge_documents d JOIN knowledge_document_sources ds ON ds.document_id=d.id JOIN knowledge_subscriptions s ON s.source_id=ds.source_id WHERE s.user_id=$1 AND ds.source_id=$2 AND d.scope IN ('public',$3) ORDER BY d.discovered_at DESC,d.id LIMIT $4",
+      [userId, sourceId, userScope(userId), limit],
+    ),
   );
 }
-export function saveSourceEvaluation(
-  db: DatabaseSync,
+export async function saveSourceEvaluation(
+  db: PgSession,
   userId: string,
   evaluation: SourceEvaluation,
-): void {
-  db.prepare(
-    "INSERT OR REPLACE INTO knowledge_source_evaluations(user_id,source_id,topic,evaluated_at,definition) VALUES(?,?,?,?,?)",
-  ).run(
-    userId,
-    evaluation.sourceId,
-    evaluation.topic,
-    evaluation.evaluatedAt,
-    JSON.stringify(evaluation),
+): Promise<void> {
+  await db.execute(
+    "INSERT INTO knowledge_source_evaluations(user_id,source_id,topic,evaluated_at,definition) VALUES($1,$2,$3,$4,$5) ON CONFLICT(user_id,source_id,topic,evaluated_at) DO UPDATE SET definition=excluded.definition",
+    [
+      userId,
+      evaluation.sourceId,
+      evaluation.topic,
+      evaluation.evaluatedAt,
+      JSON.stringify(evaluation),
+    ],
   );
 }
-export function sourceEvaluations(
-  db: DatabaseSync,
+export async function sourceEvaluations(
+  db: PgSession,
   userId: string,
-): SourceEvaluation[] {
+): Promise<SourceEvaluation[]> {
   return evaluationRow
     .array()
     .parse(
-      db
-        .prepare(
-          "SELECT definition FROM knowledge_source_evaluations WHERE user_id=? ORDER BY evaluated_at DESC LIMIT 100",
-        )
-        .all(userId),
+      await db.rows(
+        "SELECT definition FROM knowledge_source_evaluations WHERE user_id=$1 ORDER BY evaluated_at DESC LIMIT 100",
+        [userId],
+      ),
     );
 }
-export function setMonitoring(
-  db: DatabaseSync,
+export async function setMonitoring(
+  db: PgSession,
   userId: string,
   sourceId: string,
   status: MonitoringDecision["status"],
-): void {
-  db.prepare(
-    "INSERT INTO knowledge_source_monitoring(user_id,source_id,status) VALUES(?,?,?) ON CONFLICT(user_id,source_id) DO UPDATE SET status=excluded.status",
-  ).run(userId, sourceId, status);
+): Promise<void> {
+  await db.execute(
+    "INSERT INTO knowledge_source_monitoring(user_id,source_id,status) VALUES($1,$2,$3) ON CONFLICT(user_id,source_id) DO UPDATE SET status=excluded.status",
+    [userId, sourceId, status],
+  );
 }

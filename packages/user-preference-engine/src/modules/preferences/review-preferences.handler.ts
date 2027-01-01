@@ -7,12 +7,12 @@ import type {
 import { DomainError } from "../../shared/errors.ts";
 import { normalizeTopicName as norm } from "../topics/topic-name.policy.ts";
 import type { TopicRegistry } from "../../ports/repository.ts";
-function reviewTopic(
+async function reviewTopic(
   registry: TopicRegistry,
   name: string,
   create: boolean,
-): Topic {
-  const existing = registry.resolve(name);
+): Promise<Topic> {
+  const existing = await registry.resolve(name);
   if (existing) return existing;
   if (!create)
     throw new DomainError({
@@ -31,7 +31,7 @@ function reviewTopic(
     createHash("sha256").update(norm(name)).digest("hex").slice(0, 10);
   return registry.insertTopic({ id, kind: "topic", label: name, aliases: [] });
 }
-export function applyReview(
+export async function applyReview(
   registry: TopicRegistry,
   profile: LearnerProfile,
   event: Extract<IntelligenceEvent, { type: "preferences.reviewed" }>,
@@ -46,7 +46,7 @@ export function applyReview(
   const provenance = { evidenceIds: [event.id], updatedAt: at };
   for (const c of event.changes) {
     if (c.kind === "interest" || c.kind === "interest-status") {
-      const topic = reviewTopic(registry, c.topic, c.kind === "interest");
+      const topic = await reviewTopic(registry, c.topic, c.kind === "interest");
       const existing = profile.preferences.find((p) => p.topicId === topic.id);
       if (c.kind === "interest-status") {
         if (!existing)
@@ -87,7 +87,7 @@ export function applyReview(
         });
       }
     } else if (c.kind === "goal") {
-      const topic = reviewTopic(registry, c.topic, c.status === "active");
+      const topic = await reviewTopic(registry, c.topic, c.status === "active");
       profile.goals = profile.goals.filter(
         (g) => g.topicId !== topic.id || g.mode !== c.mode,
       );

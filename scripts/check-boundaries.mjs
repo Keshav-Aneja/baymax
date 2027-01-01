@@ -40,11 +40,11 @@ function violation(from, specifier, to) {
   const source = owner(from),
     target = to && owner(to);
   if (
-    specifier === "node:sqlite" &&
+    (specifier === "node:sqlite" || specifier === "pg") &&
     source !== "packages/persistence" &&
     !from.endsWith(".test.ts")
   )
-    return "SQLite is infrastructure-only";
+    return "Database drivers are infrastructure-only";
   if (
     source === "apps/backend" &&
     from.includes("/routes/") &&
@@ -112,13 +112,13 @@ assert.equal(
   violation(
     "packages/user-preference-engine/src/modules/preferences/preferences.service.ts",
     "@baymax/persistence/user-preference-engine",
-    "packages/persistence/src/modules/user-preference-engine/sqlite.ts",
+    "packages/persistence/src/modules/user-preference-engine/postgres.ts",
   ),
   "Core must not depend on adapters",
 );
 assert.equal(
   violation("apps/backend/src/http/routes/topics.ts", "node:sqlite"),
-  "SQLite is infrastructure-only",
+  "Database drivers are infrastructure-only",
 );
 assert.equal(
   violation(

@@ -8,13 +8,13 @@ import type { IntelligenceRepository } from "../../ports/repository.ts";
 import { type AssessmentQuestion } from "@baymax/contracts/user-preference-engine";
 import { KnowledgeEvaluator, grade } from "./knowledge.policy.ts";
 
-export function assessmentFeedback(
+export async function assessmentFeedback(
   repository: IntelligenceRepository,
   userId: string,
   questionId: string,
   choiceIndex: number,
 ) {
-  const question = repository.question(userId, questionId);
+  const question = await repository.question(userId, questionId);
   if (choiceIndex >= question.options.length)
     throw new DomainError({
       kind: "InvalidInput",
@@ -22,12 +22,12 @@ export function assessmentFeedback(
     });
   return grade(question, choiceIndex);
 }
-export function registerQuestion(
+export async function registerQuestion(
   repository: IntelligenceRepository,
   userId: string,
   question: AssessmentQuestion,
-): AssessmentQuestion {
-  const topic = repository.findTopic(question.conceptId);
+): Promise<AssessmentQuestion> {
+  const topic = await repository.findTopic(question.conceptId);
   if (topic?.kind !== "concept")
     throw new DomainError({
       kind: "InvalidInput",
@@ -35,38 +35,46 @@ export function registerQuestion(
     });
   return repository.addQuestion(userId, question);
 }
-export function applyAssessment(
+export async function applyAssessment(
   repository: IntelligenceRepository,
   profile: LearnerProfile,
   event: Extract<IntelligenceEvent, { type: "assessment.answered" }>,
   at: string,
-): void {
-  assessmentFeedback(
+): Promise<void> {
+  await assessmentFeedback(
     repository,
     profile.userId,
     event.questionId,
     event.choiceIndex,
   );
   const questions = new Map(
-    repository
-      .questions(profile.userId)
-      .map((question) => [question.id, question]),
+    (await repository.questions(profile.userId)).map((question) => [
+      question.id,
+      question,
+    ]),
   );
-  const getQuestion = (id: string) =>
-    questions.get(id) ?? repository.question(profile.userId, id);
-  const records = repository
-    .history(profile.userId, "assessment.answered")
-    .flatMap((item) =>
-      item.event.type === "assessment.answered"
-        ? [
-            {
-              event: item.event,
-              question: getQuestion(item.event.questionId),
-              recordedAt: item.recordedAt,
-            },
-          ]
-        : [],
-    );
+  const getQuestion = (id: string) => {
+    const question = questions.get(id);
+    if (!question)
+      throw new DomainError({
+        kind: "NotFound",
+        message: "Assessment question not found",
+      });
+    return question;
+  };
+  const records = (
+    await repository.history(profile.userId, "assessment.answered")
+  ).flatMap((item) =>
+    item.event.type === "assessment.answered"
+      ? [
+          {
+            event: item.event,
+            question: getQuestion(item.event.questionId),
+            recordedAt: item.recordedAt,
+          },
+        ]
+      : [],
+  );
   records.push({
     event,
     question: getQuestion(event.questionId),

@@ -1,8 +1,6 @@
+import { isolatedDatabase } from "../../support/persistence/database.fixture.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { Effect, Layer } from "effect";
 import { PublicHttpClient, HttpClientError } from "@baymax/clients/http";
 import {
@@ -17,9 +15,8 @@ const token = "synthetic-layer2-test-user-0000000",
   agent = "synthetic-layer2-test-agent-000000";
 const feed = (title: string) =>
   `<?xml version="1.0"?><rss version="2.0"><channel><title>Fixture</title><item><title>${title}</title><link>https://example.org/story?utm_source=feed</link><guid>story</guid><description>Test metadata</description><pubDate>Fri, 01 Jan 2027 00:00:00 GMT</pubDate></item></channel></rss>`;
-test("source registry, real API/SQLite sync, deduplication, versions, isolated imports and failure audit", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "baymax-discovery-")),
-    path = join(dir, "db.sqlite");
+test("source registry, real API/PostgreSQL sync, deduplication, versions, isolated imports and failure audit", async (t) => {
+  const path = await isolatedDatabase(t);
   let title = "Synthetic story",
     fail = false,
     calls = 0;
@@ -141,11 +138,10 @@ test("source registry, real API/SQLite sync, deduplication, versions, isolated i
     await other.close();
     await runtime.dispose();
     await otherRuntime.dispose();
-    rmSync(dir, { recursive: true, force: true });
   }
 });
 
-test("scholarly providers ingest Crossref metadata and arXiv Atom; no X scraping connector", async () => {
+test("scholarly providers ingest Crossref metadata and arXiv Atom; no X scraping connector", async (t) => {
   const layer = Layer.succeed(PublicHttpClient, {
     get: (input) =>
       Effect.succeed(
@@ -171,7 +167,12 @@ test("scholarly providers ingest Crossref metadata and arXiv Atom; no X scraping
             },
       ),
   });
-  const runtime = createRuntime(":memory:", undefined, undefined, layer),
+  const runtime = createRuntime(
+      await isolatedDatabase(t),
+      undefined,
+      undefined,
+      layer,
+    ),
     app = createServer(runtime, { userId: "test", userToken: token });
   const call = (url: string, payload?: object) =>
     app.inject({

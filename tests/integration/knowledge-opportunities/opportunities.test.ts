@@ -1,8 +1,6 @@
+import { isolatedDatabase } from "../../support/persistence/database.fixture.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import {
   LearningPlan,
   OpportunityBuildResult,
@@ -13,9 +11,8 @@ import { createRuntime } from "../../../apps/backend/src/bootstrap/runtime.ts";
 import { createServer } from "../../../apps/backend/src/server.ts";
 const token = "synthetic-opportunity-bank-token-000000";
 const at = "2027-01-01T00:00:00Z";
-test("qualified opportunities persist, retain provenance, enforce current eligibility and edition lifecycle", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "baymax-bank-")),
-    path = join(dir, "db.sqlite");
+test("qualified opportunities persist, retain provenance, enforce current eligibility and edition lifecycle", async (t) => {
+  const path = await isolatedDatabase(t);
   const runtime = createRuntime(path),
     otherRuntime = createRuntime(path),
     app = createServer(runtime, { userId: "a", userToken: token }),
@@ -182,6 +179,5 @@ test("qualified opportunities persist, retain provenance, enforce current eligib
     await other.close();
     await runtime.dispose();
     await otherRuntime.dispose();
-    rmSync(dir, { recursive: true, force: true });
   }
 });

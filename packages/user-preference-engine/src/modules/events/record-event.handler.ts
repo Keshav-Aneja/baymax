@@ -1,3 +1,4 @@
+import { evidenceFor } from "../profiles/profile-evidence.service.ts";
 import { createHash } from "node:crypto";
 import type {
   Actor,
@@ -31,12 +32,12 @@ function checkAuthority(actor: Actor, event: IntelligenceEvent): void {
   }
 }
 
-function applyEvent(
+async function applyEvent(
   repository: IntelligenceRepository,
   profile: LearnerProfile,
   event: IntelligenceEvent,
   at: string,
-): EventResult["outcome"] {
+): Promise<EventResult["outcome"]> {
   switch (event.type) {
     case "preference.declared":
     case "preference.inferred":
@@ -44,23 +45,23 @@ function applyEvent(
       return applyPreference(repository, profile, event, at);
     case "context.set":
     case "context.cleared":
-      applyContext(repository, profile, event, at);
+      await applyContext(repository, profile, event, at);
       return "applied";
     case "interaction.observed":
     case "behaviour.corrected":
-      applyObservation(repository, profile, event, at);
+      await applyObservation(repository, profile, event, at);
       return "applied";
     case "assessment.answered":
-      applyAssessment(repository, profile, event, at);
+      await applyAssessment(repository, profile, event, at);
       return "applied";
     case "exploration.budget":
     case "exploration.linked":
     case "exploration.feedback":
     case "exploration.refresh":
-      applyExploration(repository, profile, event, at);
+      await applyExploration(repository, profile, event, at);
       return "applied";
     case "profile.consolidate":
-      consolidate(repository, profile, event, at);
+      await consolidate(repository, profile, event, at);
       return "applied";
     case "reading.recorded":
     case "feedback.recorded":
@@ -73,17 +74,17 @@ function applyEvent(
   }
 }
 
-export function recordEvent(
+export async function recordEvent(
   repository: IntelligenceRepository,
   input: { userId: string; actor: Actor; event: IntelligenceEvent; at: string },
-): EventResult {
+): Promise<EventResult> {
   const { userId, actor, event, at } = input;
   checkAuthority(actor, event);
   const fingerprint = createHash("sha256")
     .update(canonical({ actor, event }))
     .digest("hex");
-  return repository.transaction(() => {
-    const existing = repository.fingerprint(userId, event.id);
+  return repository.transaction(async (repository) => {
+    const existing = await repository.fingerprint(userId, event.id);
     if (existing) {
       if (existing.fingerprint !== fingerprint)
         throw new DomainError({
@@ -97,34 +98,35 @@ export function recordEvent(
         duplicate: true,
       };
     }
-    if ("topicId" in event && !repository.findTopic(event.topicId))
+    if ("topicId" in event && !(await repository.findTopic(event.topicId)))
       throw new DomainError({
         kind: "InvalidInput",
         message: "Unknown canonical topic",
       });
-    const profile = repository.profile(userId, at);
-    const outcome = applyEvent(repository, profile, event, at);
+    const profile = await repository.profile(userId, at);
+    const outcome = await applyEvent(repository, profile, event, at);
     if (outcome === "applied") {
       profile.version += 1;
       profile.updatedAt = at;
+      const evidence = await evidenceFor(profile, repository);
       const fresh = (ids: string[]) =>
         ids.includes(event.id) ||
         inferenceFresh(
           ids.flatMap((id) => {
-            const evidence = repository.findEvidence(userId, id);
-            return evidence ? [evidence.recordedAt] : [];
+            const item = evidence.get(id);
+            return item ? [item.recordedAt] : [];
           }),
           at,
         );
       profile.explorationCandidates = new CuriosityModeler().discover(
         profile,
-        repository.topics(),
+        await repository.topics(),
         at,
         fresh,
       );
-      repository.saveSnapshot(profile, event.id);
+      await repository.saveSnapshot(profile, event.id);
     }
-    repository.appendEvidence({
+    await repository.appendEvidence({
       userId,
       actor,
       event,

@@ -1,9 +1,7 @@
+import { isolatedDatabase } from "../../support/persistence/database.fixture.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { DatabaseSync } from "node:sqlite";
+import { PostgresDatabase } from "@baymax/persistence/postgres";
 import { TestRepository } from "../../support/user-preference-engine/fixture.ts";
 import { createServer } from "../../support/user-preference-engine/fixture.ts";
 import { scheduledConsolidation } from "../../support/user-preference-engine/fixture.ts";
@@ -11,9 +9,8 @@ import { CompactContext } from "@baymax/contracts/user-preference-engine";
 const time = "2027-01-01T00:00:00Z",
   user = "consolidation-user-token-0000000",
   agent = "consolidation-agent-token-000000";
-test("consolidation preserves explicit exclusions, flags disagreement, yields bounded compact context and supports daily idempotency", async () => {
-  const folder = mkdtempSync(join(tmpdir(), "baymax-consolidation-")),
-    path = join(folder, "db.sqlite");
+test("consolidation preserves explicit exclusions, flags disagreement, yields bounded compact context and supports daily idempotency", async (t) => {
+  const path = await isolatedDatabase(t);
   let store = new TestRepository(path),
     app = createServer(store, {
       userId: "u",
@@ -29,20 +26,23 @@ test("consolidation preserves explicit exclusions, flags disagreement, yields bo
     });
   try {
     for (const id of ["ban-one", "ban-two", "liked", "older", "paused"])
-      store.addTopic({ id, label: id, kind: "topic", aliases: [] });
-    const declaration = (topicId: string, value: "excluded" | "interested") =>
-      store.record("u", "user", {
+      await store.addTopic({ id, label: id, kind: "topic", aliases: [] });
+    const declaration = async (
+      topicId: string,
+      value: "excluded" | "interested",
+    ) =>
+      await store.record("u", "user", {
         id: "declare-" + topicId,
         occurredAt: time,
         type: "preference.declared",
         topicId,
         value,
       });
-    declaration("ban-one", "excluded");
-    declaration("ban-two", "excluded");
-    declaration("liked", "interested");
-    declaration("paused", "interested");
-    store.record("u", "user", {
+    await declaration("ban-one", "excluded");
+    await declaration("ban-two", "excluded");
+    await declaration("liked", "interested");
+    await declaration("paused", "interested");
+    await store.record("u", "user", {
       id: "pause",
       occurredAt: time,
       type: "preferences.reviewed",
@@ -63,7 +63,7 @@ test("consolidation preserves explicit exclusions, flags disagreement, yields bo
         ["older", "useful"],
         ["liked", "not-useful"],
       ] as const)
-        store.record("u", "user", {
+        await store.record("u", "user", {
           id: topicId + "-" + i,
           occurredAt: time,
           type: "interaction.observed",
@@ -73,19 +73,18 @@ test("consolidation preserves explicit exclusions, flags disagreement, yields bo
           metadata: {},
         });
     assert.equal(
-      store.build("u").profile.preferences.find((p) => p.topicId === "older")
-        ?.origin,
+      (await store.build("u")).profile.preferences.find(
+        (p) => p.topicId === "older",
+      )?.origin,
       "inferred",
     );
     // Move the older interaction ingestion timestamps back in the disposable fixture, not client event clocks.
-    const sqlite = new DatabaseSync(path);
-    sqlite
-      .prepare(
-        "UPDATE evidence SET recorded_at='2000-01-01T00:00:00.000Z' WHERE user_id='u' AND id LIKE 'older-%'",
-      )
-      .run();
-    sqlite.close();
-    const pre = store.profile("u").version;
+    const database = new PostgresDatabase(path);
+    await database.session.execute(
+      "UPDATE evidence SET recorded_at='2000-01-01T00:00:00.000Z' WHERE user_id='u' AND id LIKE 'older-%'",
+    );
+    await database.close();
+    const pre = (await store.profile("u")).version;
     assert.equal(
       (
         await call(
@@ -112,18 +111,23 @@ test("consolidation preserves explicit exclusions, flags disagreement, yields bo
       ).statusCode,
       403,
     );
-    const first = scheduledConsolidation(
+    const first = await scheduledConsolidation(
       store,
       "u",
       new Date("2027-01-01T05:00:00Z"),
     );
     assert.equal(first.profileVersion, pre + 1);
     assert.equal(
-      scheduledConsolidation(store, "u", new Date("2027-01-01T08:00:00Z"))
-        .duplicate,
+      (
+        await scheduledConsolidation(
+          store,
+          "u",
+          new Date("2027-01-01T08:00:00Z"),
+        )
+      ).duplicate,
       true,
     );
-    let c = store.build("u");
+    let c = await store.build("u");
     assert.ok(
       c.profile.consolidation?.staleInferencesRemoved.includes("older"),
     );
@@ -134,11 +138,14 @@ test("consolidation preserves explicit exclusions, flags disagreement, yields bo
       c.profile.consolidation?.conflicts.some((x) => x.topicId === "liked"),
     );
     assert.ok(c.effective.exclusions.includes("ban-one"));
-    assert.equal(store.findEvidence("u", first.eventId)?.actor, "system");
     assert.equal(
-      store
-        .build("u", pre)
-        .profile.preferences.find((p) => p.topicId === "older")?.origin,
+      (await store.findEvidence("u", first.eventId))?.actor,
+      "system",
+    );
+    assert.equal(
+      (await store.build("u", pre)).profile.preferences.find(
+        (p) => p.topicId === "older",
+      )?.origin,
       "inferred",
     );
     const compact = CompactContext.parse(
@@ -150,7 +157,7 @@ test("consolidation preserves explicit exclusions, flags disagreement, yields bo
     assert.equal(compact.conflicts.length, 1);
     assert.ok(compact.truncated.includes("conflicts"));
     assert.ok(compact.evidenceIds.length > 0);
-    store.record("u", "user", {
+    await store.record("u", "user", {
       id: "correct",
       occurredAt: time,
       type: "behaviour.corrected",
@@ -164,7 +171,7 @@ test("consolidation preserves explicit exclusions, flags disagreement, yields bo
       type: "profile.consolidate",
       mode: "manual",
     });
-    c = store.build("u");
+    c = await store.build("u");
     assert.ok(
       !c.profile.consolidation?.conflicts.some((x) => x.topicId === "ban-one"),
     );
@@ -178,17 +185,21 @@ test("consolidation preserves explicit exclusions, flags disagreement, yields bo
       agentToken: agent,
     });
     assert.deepEqual(
-      store.build("u").profile.consolidation,
+      (await store.build("u")).profile.consolidation,
       c.profile.consolidation,
     );
     assert.equal(
-      scheduledConsolidation(store, "u", new Date("2027-01-01T23:00:00Z"))
-        .duplicate,
+      (
+        await scheduledConsolidation(
+          store,
+          "u",
+          new Date("2027-01-01T23:00:00Z"),
+        )
+      ).duplicate,
       true,
     );
   } finally {
     await app.close();
     await store.close();
-    rmSync(folder, { recursive: true, force: true });
   }
 });

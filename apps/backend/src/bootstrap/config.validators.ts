@@ -5,7 +5,14 @@ const environment = z
     BAYMAX_USER_TOKEN: z.string().min(24).optional(),
     BAYMAX_AGENT_TOKEN: z.string().min(24).optional(),
     BAYMAX_USER_ID: Id.default("local-learner"),
-    BAYMAX_DB_PATH: z.string().min(1).default("data/baymax.sqlite"),
+    BAYMAX_DATABASE_URL: z
+      .string()
+      .url()
+      .refine(
+        (value) => /^(postgresql|postgres):\/\//.test(value),
+        "Use a PostgreSQL database URL",
+      )
+      .default("postgresql://baymax:baymax-local-only@127.0.0.1:5432/baymax"),
     BAYMAX_MODEL_URL: z.string().url().optional(),
     BAYMAX_MODEL_NAME: z.string().min(1).optional(),
     BAYMAX_MODEL_KEY: z.string().optional(),

@@ -1,0 +1,18 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: baymax
+      POSTGRES_USER: baymax
+      POSTGRES_PASSWORD: baymax-local-only
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - baymax-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U baymax -d baymax"]
+      interval: 2s
+      timeout: 5s
+      retries: 20
+volumes:
+  baymax-postgres:

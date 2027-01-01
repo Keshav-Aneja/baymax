@@ -32,7 +32,7 @@ const makeOrchestration = Effect.gen(function* () {
           errors: [],
         };
         yield* attempt("discovery.claim", () =>
-          store.transaction(() => store.claimDiscoveryRun(run)),
+          store.transaction((store) => store.claimDiscoveryRun(run)),
         );
         let finished = false;
         const work = Effect.gen(function* () {
@@ -57,7 +57,7 @@ const makeOrchestration = Effect.gen(function* () {
                   : "succeeded",
           };
           yield* attempt("discovery.finish", () =>
-            store.transaction(() => store.finishDiscoveryRun(result)),
+            store.transaction((store) => store.finishDiscoveryRun(result)),
           );
           finished = true;
           return result;
@@ -69,7 +69,7 @@ const makeOrchestration = Effect.gen(function* () {
                 ? Effect.void
                 : Effect.flatMap(now, (finishedAt) =>
                     attempt("discovery.interrupted", () =>
-                      store.transaction(() =>
+                      store.transaction((store) =>
                         store.finishDiscoveryRun({
                           ...run,
                           status: "failed",
@@ -92,8 +92,11 @@ const makeOrchestration = Effect.gen(function* () {
       Effect.gen(function* () {
         const recordedAt = yield* now;
         return yield* attempt("discovery.feedback", () =>
-          store.transaction(() => {
-            const item = store.findOpportunity(userId, input.opportunityId);
+          store.transaction(async (store) => {
+            const item = await store.findOpportunity(
+              userId,
+              input.opportunityId,
+            );
             if (!item)
               throw new OpportunityError({
                 kind: "NotFound",
@@ -112,16 +115,16 @@ const makeOrchestration = Effect.gen(function* () {
                 ...new Set(item.candidates.flatMap((c) => c.sourceIds)),
               ],
             };
-            store.saveOpportunityFeedback(feedback);
+            await store.saveOpportunityFeedback(feedback);
             return feedback;
           }),
         );
       }),
     evaluation: (userId: string) =>
-      attempt("discovery.evaluation", () =>
+      attempt("discovery.evaluation", async () =>
         evaluateDiscovery(
-          store.opportunities(userId),
-          store.opportunityFeedback(userId),
+          await store.opportunities(userId),
+          await store.opportunityFeedback(userId),
         ),
       ),
   };

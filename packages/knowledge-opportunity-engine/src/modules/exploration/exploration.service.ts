@@ -1,5 +1,6 @@
 import { Context, Effect, Layer } from "effect";
 import type {
+  Document,
   ExplorationRequest,
   HypothesisFeedback,
 } from "@baymax/contracts/knowledge-opportunities";
@@ -23,17 +24,19 @@ const makeExploration = Effect.gen(function* () {
         const context = yield* learner.read(userId);
         const at = yield* now;
         return yield* attempt("exploration.generate", () =>
-          store.transaction(() => {
-            const docs = store
-              .documents(userId, 500)
-              .filter((doc) =>
+          store.transaction(async (store) => {
+            const docs: Document[] = [];
+            for (const doc of await store.documents(userId, 500)) {
+              if (
                 documentAllowed(
                   context,
                   doc,
-                  store.sourceNames(userId, doc.id),
-                ),
-              );
-            const history = store.hypotheses(userId);
+                  await store.sourceNames(userId, doc.id),
+                )
+              )
+                docs.push(doc);
+            }
+            const history = await store.hypotheses(userId);
             for (const item of proposeExploration(
               context,
               input,
@@ -41,11 +44,10 @@ const makeExploration = Effect.gen(function* () {
               history,
               at,
             ))
-              store.saveHypothesis(item);
+              await store.saveHypothesis(item);
             const allocation = explorationAllocation(context, input);
             let minutes = allocation.minutes;
-            return store
-              .hypotheses(userId)
+            return (await store.hypotheses(userId))
               .filter(
                 (h) =>
                   h.editionDate === at.slice(0, 10) &&
@@ -88,15 +90,15 @@ const makeExploration = Effect.gen(function* () {
       Effect.gen(function* () {
         const at = yield* now;
         return yield* attempt("exploration.feedback", () =>
-          store.transaction(() => {
-            const item = store.findHypothesis(userId, input.hypothesisId);
+          store.transaction(async (store) => {
+            const item = await store.findHypothesis(userId, input.hypothesisId);
             if (!item)
               throw new OpportunityError({
                 kind: "NotFound",
                 message: "Hypothesis not found",
               });
             const updated = { ...item, status: input.rating, feedbackAt: at };
-            store.updateHypothesis(updated);
+            await store.updateHypothesis(updated);
             return updated;
           }),
         );

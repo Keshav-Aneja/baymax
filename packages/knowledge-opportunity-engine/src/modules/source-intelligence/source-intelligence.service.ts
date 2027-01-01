@@ -24,13 +24,13 @@ const makeSourceIntelligence = Effect.gen(function* () {
       Effect.gen(function* () {
         const at = yield* now;
         return yield* attempt("sources.discover", () =>
-          store.transaction(() => {
+          store.transaction(async (store) => {
             for (const candidate of discoverCandidates(
               userId,
-              store.documents(userId, 500),
+              await store.documents(userId, 500),
               at,
             ))
-              store.saveCandidate(candidate);
+              await store.saveCandidate(candidate);
             return store.candidates(userId);
           }),
         );
@@ -41,16 +41,16 @@ const makeSourceIntelligence = Effect.gen(function* () {
       Effect.gen(function* () {
         const at = yield* now;
         return yield* attempt("sources.evaluate", () =>
-          store.transaction(() => {
-            if (!store.findSource(userId, input.sourceId))
+          store.transaction(async (store) => {
+            if (!(await store.findSource(userId, input.sourceId)))
               throw missing("Source not found");
             const result = evaluateSource(
               input,
-              store.sourceDocuments(userId, input.sourceId, 100),
-              store.runs(userId, input.sourceId),
+              await store.sourceDocuments(userId, input.sourceId, 100),
+              await store.runs(userId, input.sourceId),
               at,
             );
-            store.saveSourceEvaluation(userId, result);
+            await store.saveSourceEvaluation(userId, result);
             return result;
           }),
         );
@@ -59,21 +59,21 @@ const makeSourceIntelligence = Effect.gen(function* () {
       attempt("sources.evaluations", () => store.sourceEvaluations(userId)),
     monitor: (userId: string, input: MonitoringDecision) =>
       attempt("sources.monitor", () =>
-        store.transaction(() => {
-          const source = store.findSource(userId, input.sourceId);
+        store.transaction(async (store) => {
+          const source = await store.findSource(userId, input.sourceId);
           if (!source) throw missing("Source not found");
           if (source.definition.kind === "manual")
             throw invalid("Manual sources cannot be monitored");
-          store.setMonitoring(userId, source.id, input.status);
+          await store.setMonitoring(userId, source.id, input.status);
           return { ...source, status: input.status };
         }),
       ),
     decide: (userId: string, input: CandidateDecision) =>
       attempt("sources.decide", () =>
-        store.transaction(() => {
-          const candidate = store
-            .candidates(userId)
-            .find((item) => item.id === input.candidateId);
+        store.transaction(async (store) => {
+          const candidate = (await store.candidates(userId)).find(
+            (item) => item.id === input.candidateId,
+          );
           if (!candidate) throw missing("Candidate not found");
           if (!canTransition(candidate.status, input.status))
             throw invalid("Invalid candidate lifecycle transition");
@@ -86,7 +86,7 @@ const makeSourceIntelligence = Effect.gen(function* () {
             throw invalid("Candidate already has a linked source");
           if (input.status !== "rejected" || sourceId) {
             const source = sourceId
-              ? store.findSource(userId, sourceId)
+              ? await store.findSource(userId, sourceId)
               : undefined;
             if (
               !source ||
@@ -96,7 +96,7 @@ const makeSourceIntelligence = Effect.gen(function* () {
               throw invalid(
                 "Register a feed from this origin before monitoring",
               );
-            store.setMonitoring(
+            await store.setMonitoring(
               userId,
               source.id,
               input.status === "rejected" ? "paused" : input.status,
@@ -107,7 +107,7 @@ const makeSourceIntelligence = Effect.gen(function* () {
             status: input.status,
             ...(sourceId ? { sourceId } : {}),
           };
-          store.updateCandidate(next);
+          await store.updateCandidate(next);
           return next;
         }),
       ),

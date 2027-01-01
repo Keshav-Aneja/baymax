@@ -1,9 +1,10 @@
+import { isolatedDatabase } from "../../support/persistence/database.fixture.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { TestRepository } from "../../support/user-preference-engine/fixture.ts";
 const occurredAt = "2027-01-01T00:00:00Z";
-test("adjacency, cross-domain links, budget, feedback and exclusion keep exploration separate", async () => {
-  const store = new TestRepository(":memory:");
+test("adjacency, cross-domain links, budget, feedback and exclusion keep exploration separate", async (t) => {
+  const store = new TestRepository(await isolatedDatabase(t));
   try {
     for (const [id, label, parentId] of [
       ["db", "Databases", undefined],
@@ -13,14 +14,14 @@ test("adjacency, cross-domain links, budget, feedback and exclusion keep explora
       ["entropy", "Entropy", "physics"],
       ["no", "Excluded concept", "db"],
     ] as const)
-      store.addTopic({
+      await store.addTopic({
         id,
         label,
         kind: parentId ? "concept" : "topic",
         aliases: [],
         parentId,
       });
-    store.record("u", "user", {
+    await store.record("u", "user", {
       id: "interest",
       occurredAt,
       type: "preferences.reviewed",
@@ -42,14 +43,14 @@ test("adjacency, cross-domain links, budget, feedback and exclusion keep explora
         },
       ],
     });
-    store.record("u", "user", {
+    await store.record("u", "user", {
       id: "budget",
       occurredAt,
       type: "exploration.budget",
       percent: 30,
       editionSize: 10,
     });
-    store.record("u", "user", {
+    await store.record("u", "user", {
       id: "relation",
       occurredAt,
       type: "exploration.linked",
@@ -57,7 +58,7 @@ test("adjacency, cross-domain links, budget, feedback and exclusion keep explora
       toTopicId: "entropy",
       reason: "Information ordering and entropy connect different domains.",
     });
-    let c = store.build("u");
+    let c = await store.build("u");
     assert.equal(c.effective.exploration.length, 3);
     assert.equal(c.effective.exploration[0]?.topicId, "entropy");
     assert.equal(c.effective.exploration[0]?.relationship, "related");
@@ -65,22 +66,22 @@ test("adjacency, cross-domain links, budget, feedback and exclusion keep explora
     assert.ok(!c.effective.exploration.some((x) => x.topicId === "no"));
     assert.ok(c.effective.exploration[0]?.evidenceIds.includes("relation"));
     const previous = c.profile.version;
-    store.record("u", "user", {
+    await store.record("u", "user", {
       id: "feedback",
       occurredAt,
       type: "exploration.feedback",
       topicId: "entropy",
       rating: "not-interesting",
     });
-    c = store.build("u");
+    c = await store.build("u");
     assert.ok(!c.effective.exploration.some((x) => x.topicId === "entropy"));
     assert.equal(c.profile.preferences.length, 2);
     assert.ok(
-      store
-        .build("u", previous)
-        .effective.exploration.some((x) => x.topicId === "entropy"),
+      (await store.build("u", previous)).effective.exploration.some(
+        (x) => x.topicId === "entropy",
+      ),
     );
-    store.record("u", "user", {
+    await store.record("u", "user", {
       id: "reset",
       occurredAt,
       type: "exploration.feedback",
@@ -88,34 +89,35 @@ test("adjacency, cross-domain links, budget, feedback and exclusion keep explora
       rating: "reset",
     });
     assert.ok(
-      store
-        .build("u")
-        .effective.exploration.some((x) => x.topicId === "entropy"),
+      (await store.build("u")).effective.exploration.some(
+        (x) => x.topicId === "entropy",
+      ),
     );
-    store.record("u", "user", {
+    await store.record("u", "user", {
       id: "positive",
       occurredAt,
       type: "exploration.feedback",
       topicId: "entropy",
       rating: "interesting",
     });
-    assert.equal(store.build("u").profile.preferences.length, 2);
-    store.record("u", "user", {
+    assert.equal((await store.build("u")).profile.preferences.length, 2);
+    await store.record("u", "user", {
       id: "zero",
       occurredAt,
       type: "exploration.budget",
       percent: 0,
       editionSize: 10,
     });
-    assert.deepEqual(store.build("u").effective.exploration, []);
-    assert.throws(() =>
-      store.record("u", "agent", {
-        id: "agent",
-        occurredAt,
-        type: "exploration.budget",
-        percent: 40,
-        editionSize: 10,
-      }),
+    assert.deepEqual((await store.build("u")).effective.exploration, []);
+    await assert.rejects(
+      async () =>
+        await store.record("u", "agent", {
+          id: "agent",
+          occurredAt,
+          type: "exploration.budget",
+          percent: 40,
+          editionSize: 10,
+        }),
     );
   } finally {
     await store.close();

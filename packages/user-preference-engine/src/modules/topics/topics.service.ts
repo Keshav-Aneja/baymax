@@ -10,7 +10,7 @@ const makeTopics = Effect.gen(function* () {
       attempt("topics.resolve", () => repository.resolve(name)),
     add: (topic: Topic) =>
       attempt("topics.add", () =>
-        repository.transaction(() => repository.insertTopic(topic)),
+        repository.transaction((tx) => tx.insertTopic(topic)),
       ),
   };
 });

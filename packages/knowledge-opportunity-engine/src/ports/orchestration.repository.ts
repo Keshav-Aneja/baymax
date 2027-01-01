@@ -3,9 +3,9 @@ import type {
   OpportunityFeedback,
 } from "@baymax/contracts/knowledge-opportunities";
 export interface OrchestrationRepository {
-  claimDiscoveryRun(run: DiscoveryRun): void;
-  finishDiscoveryRun(run: DiscoveryRun): void;
-  discoveryRuns(userId: string): DiscoveryRun[];
-  saveOpportunityFeedback(feedback: OpportunityFeedback): void;
-  opportunityFeedback(userId: string): OpportunityFeedback[];
+  claimDiscoveryRun(run: DiscoveryRun): Promise<void>;
+  finishDiscoveryRun(run: DiscoveryRun): Promise<void>;
+  discoveryRuns(userId: string): Promise<DiscoveryRun[]>;
+  saveOpportunityFeedback(feedback: OpportunityFeedback): Promise<void>;
+  opportunityFeedback(userId: string): Promise<OpportunityFeedback[]>;
 }

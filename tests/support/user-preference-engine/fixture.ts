@@ -21,12 +21,14 @@ export class TestRepository {
   constructor(path: string) {
     this.runtime = createRuntime(path);
   }
-  run<A>(effect: Effect.Effect<A, IntelligenceError, Services>): A {
-    const result = this.runtime.runSync(Effect.either(effect));
+  async run<A>(
+    effect: Effect.Effect<A, IntelligenceError, Services>,
+  ): Promise<A> {
+    const result = await this.runtime.runPromise(Effect.either(effect));
     if (Either.isLeft(result)) throw result.left;
     return result.right;
   }
-  // The scoped SQLite finalizer is synchronous; use async cleanup in test teardown.
+  // Release the scoped connection pool after each test.
   close() {
     return this.runtime.dispose();
   }
