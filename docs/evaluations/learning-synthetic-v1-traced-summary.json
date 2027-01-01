@@ -1,0 +1,5398 @@
+{
+  "dataset": "learning-synthetic-v1",
+  "metrics": "learning-loss-v1",
+  "digest": "477b1621634b79a96f81a7fe633dd46be2462c829a5d83f9937e0d3955d34859",
+  "traceVersion": "decision-observer-v1",
+  "revision": "27f6e00801f763da95460dab8a3cfcedc3b2f2fb",
+  "tree": "79415a096943a3f73fd0bbbe195fe56c0251b305",
+  "runtime": {
+    "node": "v24.24.0",
+    "icu": "78.3",
+    "clock": "system",
+    "workingTreeClean": true
+  },
+  "mode": "synthetic-offline",
+  "privateCaptureReplay": "6 original hashes and URL params verified; 9/9 prior topic/arm selected claims, source URLs, readiness, counts and minutes identical. Raw private data not included.",
+  "fullTraceSha256": "8a397fcdf9090fdcb52b7868649adf9aaad62c361e1d9876d8b14c5ea3d3e9cd",
+  "totalTraceBatches": 306,
+  "totalTraceEntries": 2097,
+  "summary": [
+    {
+      "group": "seed/60/false/false/learning-cycle",
+      "n": 4,
+      "ready": 4,
+      "incompleteReady": 3,
+      "dispositions": {
+        "no-opportunity": 0,
+        "no-run": 0,
+        "blocked": 0,
+        "partial": 0,
+        "ready": 4,
+        "failed": 0
+      },
+      "answerableCoverage": 0.8667,
+      "precisionAt5": 0.9167,
+      "citationCounts": {
+        "valid": 16,
+        "total": 16
+      },
+      "coverage": 0.8167,
+      "initialSlots": 45,
+      "leadSlots": 0,
+      "repeatSlots": 29,
+      "milliseconds": {
+        "acquisition": {
+          "p50": 0,
+          "p95": 0
+        },
+        "discovery": {
+          "p50": 66,
+          "p95": 123
+        },
+        "research": {
+          "p50": 818,
+          "p95": 969
+        },
+        "handoff": {
+          "p50": 98,
+          "p95": 112
+        }
+      }
+    },
+    {
+      "group": "seed-plus-leads/60/false/false/learning-cycle",
+      "n": 4,
+      "ready": 1,
+      "incompleteReady": 1,
+      "dispositions": {
+        "no-opportunity": 0,
+        "no-run": 0,
+        "blocked": 3,
+        "partial": 0,
+        "ready": 1,
+        "failed": 0
+      },
+      "answerableCoverage": 0.125,
+      "precisionAt5": 0.5,
+      "citationCounts": {
+        "valid": 2,
+        "total": 2
+      },
+      "coverage": 0.1,
+      "initialSlots": 48,
+      "leadSlots": 44,
+      "repeatSlots": 29,
+      "milliseconds": {
+        "acquisition": {
+          "p50": 33,
+          "p95": 55
+        },
+        "discovery": {
+          "p50": 66,
+          "p95": 205
+        },
+        "research": {
+          "p50": 723,
+          "p95": 985
+        },
+        "handoff": {
+          "p50": 77,
+          "p95": 98
+        }
+      }
+    },
+    {
+      "group": "seed-plus-advanced/60/false/false/learning-cycle",
+      "n": 4,
+      "ready": 4,
+      "incompleteReady": 3,
+      "dispositions": {
+        "no-opportunity": 0,
+        "no-run": 0,
+        "blocked": 0,
+        "partial": 0,
+        "ready": 4,
+        "failed": 0
+      },
+      "answerableCoverage": 0.5,
+      "precisionAt5": 0.525,
+      "citationCounts": {
+        "valid": 17,
+        "total": 17
+      },
+      "coverage": 0.45,
+      "initialSlots": 48,
+      "leadSlots": 0,
+      "repeatSlots": 32,
+      "milliseconds": {
+        "acquisition": {
+          "p50": 15,
+          "p95": 46
+        },
+        "discovery": {
+          "p50": 63,
+          "p95": 151
+        },
+        "research": {
+          "p50": 764,
+          "p95": 1149
+        },
+        "handoff": {
+          "p50": 94,
+          "p95": 144
+        }
+      }
+    },
+    {
+      "group": "seed-plus-both/60/false/false/learning-cycle",
+      "n": 4,
+      "ready": 3,
+      "incompleteReady": 3,
+      "dispositions": {
+        "no-opportunity": 0,
+        "no-run": 0,
+        "blocked": 1,
+        "partial": 0,
+        "ready": 3,
+        "failed": 0
+      },
+      "answerableCoverage": 0.125,
+      "precisionAt5": 0.4,
+      "citationCounts": {
+        "valid": 6,
+        "total": 6
+      },
+      "coverage": 0.1,
+      "initialSlots": 48,
+      "leadSlots": 34,
+      "repeatSlots": 27,
+      "milliseconds": {
+        "acquisition": {
+          "p50": 44,
+          "p95": 61
+        },
+        "discovery": {
+          "p50": 86,
+          "p95": 107
+        },
+        "research": {
+          "p50": 770,
+          "p95": 1039
+        },
+        "handoff": {
+          "p50": 81,
+          "p95": 113
+        }
+      }
+    },
+    {
+      "group": "warm-default/60/false/false/learning-cycle",
+      "n": 4,
+      "ready": 4,
+      "incompleteReady": 3,
+      "dispositions": {
+        "no-opportunity": 0,
+        "no-run": 0,
+        "blocked": 0,
+        "partial": 0,
+        "ready": 4,
+        "failed": 0
+      },
+      "answerableCoverage": 0.8667,
+      "precisionAt5": 0.9167,
+      "citationCounts": {
+        "valid": 16,
+        "total": 16
+      },
+      "coverage": 0.8167,
+      "initialSlots": 45,
+      "leadSlots": 0,
+      "repeatSlots": 29,
+      "milliseconds": {
+        "acquisition": {
+          "p50": 0,
+          "p95": 0
+        },
+        "discovery": {
+          "p50": 65,
+          "p95": 124
+        },
+        "research": {
+          "p50": 788,
+          "p95": 994
+        },
+        "handoff": {
+          "p50": 83,
+          "p95": 151
+        }
+      }
+    },
+    {
+      "group": "cold-legacy/60/false/false/learning-cycle",
+      "n": 4,
+      "ready": 0,
+      "incompleteReady": 0,
+      "dispositions": {
+        "no-opportunity": 1,
+        "no-run": 0,
+        "blocked": 3,
+        "partial": 0,
+        "ready": 0,
+        "failed": 0
+      },
+      "answerableCoverage": null,
+      "precisionAt5": 0,
+      "citationCounts": {
+        "valid": 0,
+        "total": 0
+      },
+      "coverage": 0,
+      "initialSlots": 36,
+      "leadSlots": 36,
+      "repeatSlots": 23,
+      "milliseconds": {
+        "acquisition": {
+          "p50": 0,
+          "p95": 0
+        },
+        "discovery": {
+          "p50": 87,
+          "p95": 113
+        },
+        "research": {
+          "p50": 554,
+          "p95": 922
+        },
+        "handoff": {
+          "p50": 66,
+          "p95": 116
+        }
+      }
+    },
+    {
+      "group": "cold-gateway/60/false/false/learning-cycle",
+      "n": 4,
+      "ready": 2,
+      "incompleteReady": 2,
+      "dispositions": {
+        "no-opportunity": 1,
+        "no-run": 0,
+        "blocked": 1,
+        "partial": 0,
+        "ready": 2,
+        "failed": 0
+      },
+      "answerableCoverage": null,
+      "precisionAt5": 0,
+      "citationCounts": {
+        "valid": 4,
+        "total": 4
+      },
+      "coverage": 0,
+      "initialSlots": 36,
+      "leadSlots": 26,
+      "repeatSlots": 21,
+      "milliseconds": {
+        "acquisition": {
+          "p50": 0,
+          "p95": 0
+        },
+        "discovery": {
+          "p50": 121,
+          "p95": 174
+        },
+        "research": {
+          "p50": 626,
+          "p95": 902
+        },
+        "handoff": {
+          "p50": 58,
+          "p95": 131
+        }
+      }
+    }
+  ],
+  "comparison": [
+    {
+      "key": "[\"quarks\",\"seed\",60,false,false,\"learning-cycle\"]",
+      "lost": [],
+      "gained": [],
+      "beforeDisposition": "ready",
+      "afterDisposition": "ready",
+      "stageChanges": []
+    },
+    {
+      "key": "[\"quarks\",\"seed-plus-leads\",60,false,false,\"learning-cycle\"]",
+      "lost": [],
+      "gained": [],
+      "beforeDisposition": "blocked",
+      "afterDisposition": "blocked",
+      "stageChanges": []
+    },
+    {
+      "key": "[\"quarks\",\"seed-plus-advanced\",60,false,false,\"learning-cycle\"]",
+      "lost": [],
+      "gained": [],
+      "beforeDisposition": "ready",
+      "afterDisposition": "ready",
+      "stageChanges": []
+    },
+    {
+      "key": "[\"quarks\",\"seed-plus-both\",60,false,false,\"learning-cycle\"]",
+      "lost": [],
+      "gained": [],
+      "beforeDisposition": "ready",
+      "afterDisposition": "ready",
+      "stageChanges": []
+    },
+    {
+      "key": "[\"quarks\",\"warm-default\",60,false,false,\"learning-cycle\"]",
+      "lost": [],
+      "gained": [],
+      "beforeDisposition": "ready",
+      "afterDisposition": "ready",
+      "stageChanges": []
+    },
+    {
+      "key": "[\"quarks\",\"cold-legacy\",60,false,false,\"learning-cycle\"]",
+      "lost": [],
+      "gained": [],
+      "beforeDisposition": "blocked",
+      "afterDisposition": "blocked",
+      "stageChanges": []
+    },
+    {
+      "key": "[\"quarks\",\"cold-gateway\",60,false,false,\"learning-cycle\"]",
+      "lost": [],
+      "gained": [],
+      "beforeDisposition": "ready",
+      "afterDisposition": "ready",
+      "stageChanges": []
+    },
+    {
+      "key": "[\"inference\",\"seed\",60,false,false,\"learning-cycle\"]",
+      "lost": [],
+      "gained": [],
+      "beforeDisposition": "ready",
+      "afterDisposition": "ready",
+      "stageChanges": []
+    },
+    {
+      "key": "[\"inference\",\"seed-plus-leads\",60,false,false,\"learning-cycle\"]",
+      "lost": [],
+      "gained": [],
+      "beforeDisposition": "blocked",
+      "afterDisposition": "blocked",
+      "stageChanges": []
+    },
+    {
+      "key": "[\"inference\",\"seed-plus-advanced\",60,false,false,\"learning-cycle\"]",
+      "lost": [],
+      "gained": [],
+      "beforeDisposition": "ready",
+      "afterDisposition": "ready",
+      "stageChanges": []
+    },
+    {
+      "key": "[\"inference\",\"seed-plus-both\",60,false,false,\"learning-cycle\"]",
+      "lost": [],
+      "gained": [],
+      "beforeDisposition": "ready",
+      "afterDisposition": "ready",
+      "stageChanges": []
+    },
+    {
+      "key": "[\"inference\",\"warm-default\",60,false,false,\"learning-cycle\"]",
+      "lost": [],
+      "gained": [],
+      "beforeDisposition": "ready",
+      "afterDisposition": "ready",
+      "stageChanges": []
+    },
+    {
+      "key": "[\"inference\",\"cold-legacy\",60,false,false,\"learning-cycle\"]",
+      "lost": [],
+      "gained": [],
+      "beforeDisposition": "blocked",
+      "afterDisposition": "blocked",
+      "stageChanges": []
+    },
+    {
+      "key": "[\"inference\",\"cold-gateway\",60,false,false,\"learning-cycle\"]",
+      "lost": [],
+      "gained": [],
+      "beforeDisposition": "ready",
+      "afterDisposition": "ready",
+      "stageChanges": []
+    },
+    {
+      "key": "[\"verification\",\"seed\",60,false,false,\"learning-cycle\"]",
+      "lost": [],
+      "gained": [],
+      "beforeDisposition": "ready",
+      "afterDisposition": "ready",
+      "stageChanges": []
+    },
+    {
+      "key": "[\"verification\",\"seed-plus-leads\",60,false,false,\"learning-cycle\"]",
+      "lost": [],
+      "gained": [],
+      "beforeDisposition": "ready",
+      "afterDisposition": "ready",
+      "stageChanges": []
+    },
+    {
+      "key": "[\"verification\",\"seed-plus-advanced\",60,false,false,\"learning-cycle\"]",
+      "lost": [],
+      "gained": [],
+      "beforeDisposition": "ready",
+      "afterDisposition": "ready",
+      "stageChanges": []
+    },
+    {
+      "key": "[\"verification\",\"seed-plus-both\",60,false,false,\"learning-cycle\"]",
+      "lost": [],
+      "gained": [],
+      "beforeDisposition": "ready",
+      "afterDisposition": "ready",
+      "stageChanges": []
+    },
+    {
+      "key": "[\"verification\",\"warm-default\",60,false,false,\"learning-cycle\"]",
+      "lost": [],
+      "gained": [],
+      "beforeDisposition": "ready",
+      "afterDisposition": "ready",
+      "stageChanges": []
+    },
+    {
+      "key": "[\"verification\",\"cold-legacy\",60,false,false,\"learning-cycle\"]",
+      "lost": [],
+      "gained": [],
+      "beforeDisposition": "no-opportunity",
+      "afterDisposition": "no-opportunity",
+      "stageChanges": []
+    },
+    {
+      "key": "[\"verification\",\"cold-gateway\",60,false,false,\"learning-cycle\"]",
+      "lost": [],
+      "gained": [],
+      "beforeDisposition": "no-opportunity",
+      "afterDisposition": "no-opportunity",
+      "stageChanges": []
+    },
+    {
+      "key": "[\"queues\",\"seed\",60,false,false,\"learning-cycle\"]",
+      "lost": [],
+      "gained": [],
+      "beforeDisposition": "ready",
+      "afterDisposition": "ready",
+      "stageChanges": []
+    },
+    {
+      "key": "[\"queues\",\"seed-plus-leads\",60,false,false,\"learning-cycle\"]",
+      "lost": [],
+      "gained": [],
+      "beforeDisposition": "blocked",
+      "afterDisposition": "blocked",
+      "stageChanges": []
+    },
+    {
+      "key": "[\"queues\",\"seed-plus-advanced\",60,false,false,\"learning-cycle\"]",
+      "lost": [],
+      "gained": [],
+      "beforeDisposition": "ready",
+      "afterDisposition": "ready",
+      "stageChanges": []
+    },
+    {
+      "key": "[\"queues\",\"seed-plus-both\",60,false,false,\"learning-cycle\"]",
+      "lost": [],
+      "gained": [],
+      "beforeDisposition": "blocked",
+      "afterDisposition": "blocked",
+      "stageChanges": []
+    },
+    {
+      "key": "[\"queues\",\"warm-default\",60,false,false,\"learning-cycle\"]",
+      "lost": [],
+      "gained": [],
+      "beforeDisposition": "ready",
+      "afterDisposition": "ready",
+      "stageChanges": []
+    },
+    {
+      "key": "[\"queues\",\"cold-legacy\",60,false,false,\"learning-cycle\"]",
+      "lost": [],
+      "gained": [],
+      "beforeDisposition": "blocked",
+      "afterDisposition": "blocked",
+      "stageChanges": []
+    },
+    {
+      "key": "[\"queues\",\"cold-gateway\",60,false,false,\"learning-cycle\"]",
+      "lost": [],
+      "gained": [],
+      "beforeDisposition": "blocked",
+      "afterDisposition": "blocked",
+      "stageChanges": []
+    }
+  ],
+  "rows": [
+    {
+      "caseId": "quarks",
+      "arm": "seed",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "reverse": false,
+      "intentOnly": false,
+      "disposition": "ready",
+      "coverage": {
+        "numerator": 4,
+        "denominator": 5,
+        "rate": 0.8
+      },
+      "answerableCoverage": {
+        "numerator": 4,
+        "denominator": 5,
+        "rate": 0.8
+      },
+      "incompleteReady": true,
+      "precisionAt5": {
+        "numerator": 5,
+        "denominator": 5,
+        "rate": 1
+      },
+      "firstSupportingRank": 1,
+      "initialSlots": 12,
+      "initialLeadSlots": 0,
+      "initialRepeatSlots": 7,
+      "uniqueInitialText": 5,
+      "citations": {
+        "numerator": 5,
+        "denominator": 5,
+        "rate": 1
+      },
+      "outcomes": [
+        {
+          "id": "definition",
+          "stage": "delivered",
+          "paths": [
+            [
+              {
+                "source": "definition",
+                "stage": "delivered"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "flavors",
+          "stage": "retrieval",
+          "paths": [
+            [
+              {
+                "source": "flavors",
+                "stage": "retrieval"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "charge",
+          "stage": "delivered",
+          "paths": [
+            [
+              {
+                "source": "color",
+                "stage": "delivered"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "confinement",
+          "stage": "delivered",
+          "paths": [
+            [
+              {
+                "source": "binding",
+                "stage": "delivered"
+              },
+              {
+                "source": "confinement",
+                "stage": "delivered"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "experiment",
+          "stage": "delivered",
+          "paths": [
+            [
+              {
+                "source": "experiment",
+                "stage": "delivered"
+              }
+            ]
+          ]
+        }
+      ],
+      "allocated": {
+        "maxDocuments": 12,
+        "maxIterations": 5,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 12,
+        "maxIterations": 3,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      }
+    },
+    {
+      "caseId": "quarks",
+      "arm": "seed-plus-leads",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "reverse": false,
+      "intentOnly": false,
+      "disposition": "blocked",
+      "coverage": {
+        "numerator": 0,
+        "denominator": 5,
+        "rate": 0
+      },
+      "answerableCoverage": {
+        "numerator": 0,
+        "denominator": 5,
+        "rate": 0
+      },
+      "incompleteReady": false,
+      "precisionAt5": {
+        "numerator": 3,
+        "denominator": 5,
+        "rate": 0.6
+      },
+      "firstSupportingRank": 1,
+      "initialSlots": 12,
+      "initialLeadSlots": 12,
+      "initialRepeatSlots": 7,
+      "uniqueInitialText": 0,
+      "citations": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "outcomes": [
+        {
+          "id": "definition",
+          "stage": "retrieval",
+          "paths": [
+            [
+              {
+                "source": "definition",
+                "stage": "retrieval"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "flavors",
+          "stage": "retrieval",
+          "paths": [
+            [
+              {
+                "source": "flavors",
+                "stage": "retrieval"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "charge",
+          "stage": "retrieval",
+          "paths": [
+            [
+              {
+                "source": "color",
+                "stage": "retrieval"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "confinement",
+          "stage": "retrieval",
+          "paths": [
+            [
+              {
+                "source": "binding",
+                "stage": "retrieval"
+              },
+              {
+                "source": "confinement",
+                "stage": "retrieval"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "experiment",
+          "stage": "retrieval",
+          "paths": [
+            [
+              {
+                "source": "experiment",
+                "stage": "retrieval"
+              }
+            ]
+          ]
+        }
+      ],
+      "allocated": {
+        "maxDocuments": 12,
+        "maxIterations": 5,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 12,
+        "maxIterations": 3,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      }
+    },
+    {
+      "caseId": "quarks",
+      "arm": "seed-plus-advanced",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "reverse": false,
+      "intentOnly": false,
+      "disposition": "ready",
+      "coverage": {
+        "numerator": 0,
+        "denominator": 5,
+        "rate": 0
+      },
+      "answerableCoverage": {
+        "numerator": 0,
+        "denominator": 5,
+        "rate": 0
+      },
+      "incompleteReady": true,
+      "precisionAt5": {
+        "numerator": 1,
+        "denominator": 5,
+        "rate": 0.2
+      },
+      "firstSupportingRank": 1,
+      "initialSlots": 12,
+      "initialLeadSlots": 0,
+      "initialRepeatSlots": 8,
+      "uniqueInitialText": 4,
+      "citations": {
+        "numerator": 4,
+        "denominator": 4,
+        "rate": 1
+      },
+      "outcomes": [
+        {
+          "id": "definition",
+          "stage": "retrieval",
+          "paths": [
+            [
+              {
+                "source": "definition",
+                "stage": "retrieval"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "flavors",
+          "stage": "retrieval",
+          "paths": [
+            [
+              {
+                "source": "flavors",
+                "stage": "retrieval"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "charge",
+          "stage": "retrieval",
+          "paths": [
+            [
+              {
+                "source": "color",
+                "stage": "retrieval"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "confinement",
+          "stage": "retrieval",
+          "paths": [
+            [
+              {
+                "source": "binding",
+                "stage": "retrieval"
+              },
+              {
+                "source": "confinement",
+                "stage": "retrieval"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "experiment",
+          "stage": "retrieval",
+          "paths": [
+            [
+              {
+                "source": "experiment",
+                "stage": "retrieval"
+              }
+            ]
+          ]
+        }
+      ],
+      "allocated": {
+        "maxDocuments": 12,
+        "maxIterations": 5,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 12,
+        "maxIterations": 3,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      }
+    },
+    {
+      "caseId": "quarks",
+      "arm": "seed-plus-both",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "reverse": false,
+      "intentOnly": false,
+      "disposition": "ready",
+      "coverage": {
+        "numerator": 0,
+        "denominator": 5,
+        "rate": 0
+      },
+      "answerableCoverage": {
+        "numerator": 0,
+        "denominator": 5,
+        "rate": 0
+      },
+      "incompleteReady": true,
+      "precisionAt5": {
+        "numerator": 1,
+        "denominator": 5,
+        "rate": 0.2
+      },
+      "firstSupportingRank": 1,
+      "initialSlots": 12,
+      "initialLeadSlots": 7,
+      "initialRepeatSlots": 6,
+      "uniqueInitialText": 2,
+      "citations": {
+        "numerator": 2,
+        "denominator": 2,
+        "rate": 1
+      },
+      "outcomes": [
+        {
+          "id": "definition",
+          "stage": "retrieval",
+          "paths": [
+            [
+              {
+                "source": "definition",
+                "stage": "retrieval"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "flavors",
+          "stage": "retrieval",
+          "paths": [
+            [
+              {
+                "source": "flavors",
+                "stage": "retrieval"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "charge",
+          "stage": "retrieval",
+          "paths": [
+            [
+              {
+                "source": "color",
+                "stage": "retrieval"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "confinement",
+          "stage": "retrieval",
+          "paths": [
+            [
+              {
+                "source": "binding",
+                "stage": "retrieval"
+              },
+              {
+                "source": "confinement",
+                "stage": "retrieval"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "experiment",
+          "stage": "retrieval",
+          "paths": [
+            [
+              {
+                "source": "experiment",
+                "stage": "retrieval"
+              }
+            ]
+          ]
+        }
+      ],
+      "allocated": {
+        "maxDocuments": 12,
+        "maxIterations": 5,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 12,
+        "maxIterations": 3,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      }
+    },
+    {
+      "caseId": "quarks",
+      "arm": "warm-default",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "reverse": false,
+      "intentOnly": false,
+      "disposition": "ready",
+      "coverage": {
+        "numerator": 4,
+        "denominator": 5,
+        "rate": 0.8
+      },
+      "answerableCoverage": {
+        "numerator": 4,
+        "denominator": 5,
+        "rate": 0.8
+      },
+      "incompleteReady": true,
+      "precisionAt5": {
+        "numerator": 5,
+        "denominator": 5,
+        "rate": 1
+      },
+      "firstSupportingRank": 1,
+      "initialSlots": 12,
+      "initialLeadSlots": 0,
+      "initialRepeatSlots": 7,
+      "uniqueInitialText": 5,
+      "citations": {
+        "numerator": 5,
+        "denominator": 5,
+        "rate": 1
+      },
+      "outcomes": [
+        {
+          "id": "definition",
+          "stage": "delivered",
+          "paths": [
+            [
+              {
+                "source": "definition",
+                "stage": "delivered"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "flavors",
+          "stage": "retrieval",
+          "paths": [
+            [
+              {
+                "source": "flavors",
+                "stage": "retrieval"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "charge",
+          "stage": "delivered",
+          "paths": [
+            [
+              {
+                "source": "color",
+                "stage": "delivered"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "confinement",
+          "stage": "delivered",
+          "paths": [
+            [
+              {
+                "source": "binding",
+                "stage": "delivered"
+              },
+              {
+                "source": "confinement",
+                "stage": "delivered"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "experiment",
+          "stage": "delivered",
+          "paths": [
+            [
+              {
+                "source": "experiment",
+                "stage": "delivered"
+              }
+            ]
+          ]
+        }
+      ],
+      "allocated": {
+        "maxDocuments": 12,
+        "maxIterations": 5,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 12,
+        "maxIterations": 3,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      }
+    },
+    {
+      "caseId": "quarks",
+      "arm": "cold-legacy",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "reverse": false,
+      "intentOnly": false,
+      "disposition": "blocked",
+      "coverage": {
+        "numerator": 0,
+        "denominator": 5,
+        "rate": 0
+      },
+      "answerableCoverage": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "incompleteReady": false,
+      "precisionAt5": {
+        "numerator": 0,
+        "denominator": 5,
+        "rate": 0
+      },
+      "firstSupportingRank": null,
+      "initialSlots": 12,
+      "initialLeadSlots": 12,
+      "initialRepeatSlots": 7,
+      "uniqueInitialText": 0,
+      "citations": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "outcomes": [
+        {
+          "id": "definition",
+          "stage": "absent",
+          "paths": [
+            [
+              {
+                "source": "definition",
+                "stage": "absent"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "flavors",
+          "stage": "absent",
+          "paths": [
+            [
+              {
+                "source": "flavors",
+                "stage": "absent"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "charge",
+          "stage": "absent",
+          "paths": [
+            [
+              {
+                "source": "color",
+                "stage": "absent"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "confinement",
+          "stage": "absent",
+          "paths": [
+            [
+              {
+                "source": "binding",
+                "stage": "absent"
+              },
+              {
+                "source": "confinement",
+                "stage": "absent"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "experiment",
+          "stage": "absent",
+          "paths": [
+            [
+              {
+                "source": "experiment",
+                "stage": "absent"
+              }
+            ]
+          ]
+        }
+      ],
+      "allocated": {
+        "maxDocuments": 12,
+        "maxIterations": 5,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 12,
+        "maxIterations": 3,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      }
+    },
+    {
+      "caseId": "quarks",
+      "arm": "cold-gateway",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "reverse": false,
+      "intentOnly": false,
+      "disposition": "ready",
+      "coverage": {
+        "numerator": 0,
+        "denominator": 5,
+        "rate": 0
+      },
+      "answerableCoverage": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "incompleteReady": true,
+      "precisionAt5": {
+        "numerator": 0,
+        "denominator": 5,
+        "rate": 0
+      },
+      "firstSupportingRank": null,
+      "initialSlots": 12,
+      "initialLeadSlots": 7,
+      "initialRepeatSlots": 6,
+      "uniqueInitialText": 2,
+      "citations": {
+        "numerator": 2,
+        "denominator": 2,
+        "rate": 1
+      },
+      "outcomes": [
+        {
+          "id": "definition",
+          "stage": "absent",
+          "paths": [
+            [
+              {
+                "source": "definition",
+                "stage": "absent"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "flavors",
+          "stage": "absent",
+          "paths": [
+            [
+              {
+                "source": "flavors",
+                "stage": "absent"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "charge",
+          "stage": "absent",
+          "paths": [
+            [
+              {
+                "source": "color",
+                "stage": "absent"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "confinement",
+          "stage": "absent",
+          "paths": [
+            [
+              {
+                "source": "binding",
+                "stage": "absent"
+              },
+              {
+                "source": "confinement",
+                "stage": "absent"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "experiment",
+          "stage": "absent",
+          "paths": [
+            [
+              {
+                "source": "experiment",
+                "stage": "absent"
+              }
+            ]
+          ]
+        }
+      ],
+      "allocated": {
+        "maxDocuments": 12,
+        "maxIterations": 5,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 12,
+        "maxIterations": 3,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      }
+    },
+    {
+      "caseId": "inference",
+      "arm": "seed",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "reverse": false,
+      "intentOnly": false,
+      "disposition": "ready",
+      "coverage": {
+        "numerator": 4,
+        "denominator": 6,
+        "rate": 0.6667
+      },
+      "answerableCoverage": {
+        "numerator": 4,
+        "denominator": 6,
+        "rate": 0.6667
+      },
+      "incompleteReady": true,
+      "precisionAt5": {
+        "numerator": 5,
+        "denominator": 5,
+        "rate": 1
+      },
+      "firstSupportingRank": 1,
+      "initialSlots": 12,
+      "initialLeadSlots": 0,
+      "initialRepeatSlots": 8,
+      "uniqueInitialText": 4,
+      "citations": {
+        "numerator": 4,
+        "denominator": 4,
+        "rate": 1
+      },
+      "outcomes": [
+        {
+          "id": "latency",
+          "stage": "retrieval",
+          "paths": [
+            [
+              {
+                "source": "latency",
+                "stage": "retrieval"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "capacity",
+          "stage": "delivered",
+          "paths": [
+            [
+              {
+                "source": "capacity",
+                "stage": "delivered"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "batching",
+          "stage": "delivered",
+          "paths": [
+            [
+              {
+                "source": "batching",
+                "stage": "delivered"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "quantization",
+          "stage": "retrieval",
+          "paths": [
+            [
+              {
+                "source": "weights",
+                "stage": "retrieval"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "draft",
+          "stage": "delivered",
+          "paths": [
+            [
+              {
+                "source": "draft",
+                "stage": "delivered"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "cost",
+          "stage": "delivered",
+          "paths": [
+            [
+              {
+                "source": "cost",
+                "stage": "delivered"
+              }
+            ]
+          ]
+        }
+      ],
+      "allocated": {
+        "maxDocuments": 12,
+        "maxIterations": 5,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 12,
+        "maxIterations": 3,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      }
+    },
+    {
+      "caseId": "inference",
+      "arm": "seed-plus-leads",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "reverse": false,
+      "intentOnly": false,
+      "disposition": "blocked",
+      "coverage": {
+        "numerator": 0,
+        "denominator": 6,
+        "rate": 0
+      },
+      "answerableCoverage": {
+        "numerator": 0,
+        "denominator": 6,
+        "rate": 0
+      },
+      "incompleteReady": false,
+      "precisionAt5": {
+        "numerator": 1,
+        "denominator": 5,
+        "rate": 0.2
+      },
+      "firstSupportingRank": 2,
+      "initialSlots": 12,
+      "initialLeadSlots": 12,
+      "initialRepeatSlots": 8,
+      "uniqueInitialText": 0,
+      "citations": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "outcomes": [
+        {
+          "id": "latency",
+          "stage": "retrieval",
+          "paths": [
+            [
+              {
+                "source": "latency",
+                "stage": "retrieval"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "capacity",
+          "stage": "retrieval",
+          "paths": [
+            [
+              {
+                "source": "capacity",
+                "stage": "retrieval"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "batching",
+          "stage": "retrieval",
+          "paths": [
+            [
+              {
+                "source": "batching",
+                "stage": "retrieval"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "quantization",
+          "stage": "retrieval",
+          "paths": [
+            [
+              {
+                "source": "weights",
+                "stage": "retrieval"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "draft",
+          "stage": "retrieval",
+          "paths": [
+            [
+              {
+                "source": "draft",
+                "stage": "retrieval"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "cost",
+          "stage": "retrieval",
+          "paths": [
+            [
+              {
+                "source": "cost",
+                "stage": "retrieval"
+              }
+            ]
+          ]
+        }
+      ],
+      "allocated": {
+        "maxDocuments": 12,
+        "maxIterations": 5,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 12,
+        "maxIterations": 3,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      }
+    },
+    {
+      "caseId": "inference",
+      "arm": "seed-plus-advanced",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "reverse": false,
+      "intentOnly": false,
+      "disposition": "ready",
+      "coverage": {
+        "numerator": 0,
+        "denominator": 6,
+        "rate": 0
+      },
+      "answerableCoverage": {
+        "numerator": 0,
+        "denominator": 6,
+        "rate": 0
+      },
+      "incompleteReady": true,
+      "precisionAt5": {
+        "numerator": 2,
+        "denominator": 5,
+        "rate": 0.4
+      },
+      "firstSupportingRank": 2,
+      "initialSlots": 12,
+      "initialLeadSlots": 0,
+      "initialRepeatSlots": 8,
+      "uniqueInitialText": 4,
+      "citations": {
+        "numerator": 5,
+        "denominator": 5,
+        "rate": 1
+      },
+      "outcomes": [
+        {
+          "id": "latency",
+          "stage": "retrieval",
+          "paths": [
+            [
+              {
+                "source": "latency",
+                "stage": "retrieval"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "capacity",
+          "stage": "retrieval",
+          "paths": [
+            [
+              {
+                "source": "capacity",
+                "stage": "retrieval"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "batching",
+          "stage": "retrieval",
+          "paths": [
+            [
+              {
+                "source": "batching",
+                "stage": "retrieval"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "quantization",
+          "stage": "retrieval",
+          "paths": [
+            [
+              {
+                "source": "weights",
+                "stage": "retrieval"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "draft",
+          "stage": "retrieval",
+          "paths": [
+            [
+              {
+                "source": "draft",
+                "stage": "retrieval"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "cost",
+          "stage": "retrieval",
+          "paths": [
+            [
+              {
+                "source": "cost",
+                "stage": "retrieval"
+              }
+            ]
+          ]
+        }
+      ],
+      "allocated": {
+        "maxDocuments": 12,
+        "maxIterations": 5,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 12,
+        "maxIterations": 3,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      }
+    },
+    {
+      "caseId": "inference",
+      "arm": "seed-plus-both",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "reverse": false,
+      "intentOnly": false,
+      "disposition": "ready",
+      "coverage": {
+        "numerator": 0,
+        "denominator": 6,
+        "rate": 0
+      },
+      "answerableCoverage": {
+        "numerator": 0,
+        "denominator": 6,
+        "rate": 0
+      },
+      "incompleteReady": true,
+      "precisionAt5": {
+        "numerator": 1,
+        "denominator": 5,
+        "rate": 0.2
+      },
+      "firstSupportingRank": 3,
+      "initialSlots": 12,
+      "initialLeadSlots": 7,
+      "initialRepeatSlots": 7,
+      "uniqueInitialText": 2,
+      "citations": {
+        "numerator": 2,
+        "denominator": 2,
+        "rate": 1
+      },
+      "outcomes": [
+        {
+          "id": "latency",
+          "stage": "retrieval",
+          "paths": [
+            [
+              {
+                "source": "latency",
+                "stage": "retrieval"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "capacity",
+          "stage": "retrieval",
+          "paths": [
+            [
+              {
+                "source": "capacity",
+                "stage": "retrieval"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "batching",
+          "stage": "retrieval",
+          "paths": [
+            [
+              {
+                "source": "batching",
+                "stage": "retrieval"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "quantization",
+          "stage": "retrieval",
+          "paths": [
+            [
+              {
+                "source": "weights",
+                "stage": "retrieval"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "draft",
+          "stage": "retrieval",
+          "paths": [
+            [
+              {
+                "source": "draft",
+                "stage": "retrieval"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "cost",
+          "stage": "retrieval",
+          "paths": [
+            [
+              {
+                "source": "cost",
+                "stage": "retrieval"
+              }
+            ]
+          ]
+        }
+      ],
+      "allocated": {
+        "maxDocuments": 12,
+        "maxIterations": 5,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 12,
+        "maxIterations": 3,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      }
+    },
+    {
+      "caseId": "inference",
+      "arm": "warm-default",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "reverse": false,
+      "intentOnly": false,
+      "disposition": "ready",
+      "coverage": {
+        "numerator": 4,
+        "denominator": 6,
+        "rate": 0.6667
+      },
+      "answerableCoverage": {
+        "numerator": 4,
+        "denominator": 6,
+        "rate": 0.6667
+      },
+      "incompleteReady": true,
+      "precisionAt5": {
+        "numerator": 5,
+        "denominator": 5,
+        "rate": 1
+      },
+      "firstSupportingRank": 1,
+      "initialSlots": 12,
+      "initialLeadSlots": 0,
+      "initialRepeatSlots": 8,
+      "uniqueInitialText": 4,
+      "citations": {
+        "numerator": 4,
+        "denominator": 4,
+        "rate": 1
+      },
+      "outcomes": [
+        {
+          "id": "latency",
+          "stage": "retrieval",
+          "paths": [
+            [
+              {
+                "source": "latency",
+                "stage": "retrieval"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "capacity",
+          "stage": "delivered",
+          "paths": [
+            [
+              {
+                "source": "capacity",
+                "stage": "delivered"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "batching",
+          "stage": "delivered",
+          "paths": [
+            [
+              {
+                "source": "batching",
+                "stage": "delivered"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "quantization",
+          "stage": "retrieval",
+          "paths": [
+            [
+              {
+                "source": "weights",
+                "stage": "retrieval"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "draft",
+          "stage": "delivered",
+          "paths": [
+            [
+              {
+                "source": "draft",
+                "stage": "delivered"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "cost",
+          "stage": "delivered",
+          "paths": [
+            [
+              {
+                "source": "cost",
+                "stage": "delivered"
+              }
+            ]
+          ]
+        }
+      ],
+      "allocated": {
+        "maxDocuments": 12,
+        "maxIterations": 5,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 12,
+        "maxIterations": 3,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      }
+    },
+    {
+      "caseId": "inference",
+      "arm": "cold-legacy",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "reverse": false,
+      "intentOnly": false,
+      "disposition": "blocked",
+      "coverage": {
+        "numerator": 0,
+        "denominator": 6,
+        "rate": 0
+      },
+      "answerableCoverage": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "incompleteReady": false,
+      "precisionAt5": {
+        "numerator": 0,
+        "denominator": 5,
+        "rate": 0
+      },
+      "firstSupportingRank": null,
+      "initialSlots": 12,
+      "initialLeadSlots": 12,
+      "initialRepeatSlots": 8,
+      "uniqueInitialText": 0,
+      "citations": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "outcomes": [
+        {
+          "id": "latency",
+          "stage": "absent",
+          "paths": [
+            [
+              {
+                "source": "latency",
+                "stage": "absent"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "capacity",
+          "stage": "absent",
+          "paths": [
+            [
+              {
+                "source": "capacity",
+                "stage": "absent"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "batching",
+          "stage": "absent",
+          "paths": [
+            [
+              {
+                "source": "batching",
+                "stage": "absent"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "quantization",
+          "stage": "absent",
+          "paths": [
+            [
+              {
+                "source": "weights",
+                "stage": "absent"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "draft",
+          "stage": "absent",
+          "paths": [
+            [
+              {
+                "source": "draft",
+                "stage": "absent"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "cost",
+          "stage": "absent",
+          "paths": [
+            [
+              {
+                "source": "cost",
+                "stage": "absent"
+              }
+            ]
+          ]
+        }
+      ],
+      "allocated": {
+        "maxDocuments": 12,
+        "maxIterations": 5,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 12,
+        "maxIterations": 3,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      }
+    },
+    {
+      "caseId": "inference",
+      "arm": "cold-gateway",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "reverse": false,
+      "intentOnly": false,
+      "disposition": "ready",
+      "coverage": {
+        "numerator": 0,
+        "denominator": 6,
+        "rate": 0
+      },
+      "answerableCoverage": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "incompleteReady": true,
+      "precisionAt5": {
+        "numerator": 0,
+        "denominator": 5,
+        "rate": 0
+      },
+      "firstSupportingRank": null,
+      "initialSlots": 12,
+      "initialLeadSlots": 7,
+      "initialRepeatSlots": 7,
+      "uniqueInitialText": 2,
+      "citations": {
+        "numerator": 2,
+        "denominator": 2,
+        "rate": 1
+      },
+      "outcomes": [
+        {
+          "id": "latency",
+          "stage": "absent",
+          "paths": [
+            [
+              {
+                "source": "latency",
+                "stage": "absent"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "capacity",
+          "stage": "absent",
+          "paths": [
+            [
+              {
+                "source": "capacity",
+                "stage": "absent"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "batching",
+          "stage": "absent",
+          "paths": [
+            [
+              {
+                "source": "batching",
+                "stage": "absent"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "quantization",
+          "stage": "absent",
+          "paths": [
+            [
+              {
+                "source": "weights",
+                "stage": "absent"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "draft",
+          "stage": "absent",
+          "paths": [
+            [
+              {
+                "source": "draft",
+                "stage": "absent"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "cost",
+          "stage": "absent",
+          "paths": [
+            [
+              {
+                "source": "cost",
+                "stage": "absent"
+              }
+            ]
+          ]
+        }
+      ],
+      "allocated": {
+        "maxDocuments": 12,
+        "maxIterations": 5,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 12,
+        "maxIterations": 3,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      }
+    },
+    {
+      "caseId": "verification",
+      "arm": "seed",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "reverse": false,
+      "intentOnly": false,
+      "disposition": "ready",
+      "coverage": {
+        "numerator": 4,
+        "denominator": 5,
+        "rate": 0.8
+      },
+      "answerableCoverage": {
+        "numerator": 4,
+        "denominator": 4,
+        "rate": 1
+      },
+      "incompleteReady": true,
+      "precisionAt5": {
+        "numerator": 4,
+        "denominator": 4,
+        "rate": 1
+      },
+      "firstSupportingRank": 1,
+      "initialSlots": 12,
+      "initialLeadSlots": 0,
+      "initialRepeatSlots": 8,
+      "uniqueInitialText": 4,
+      "citations": {
+        "numerator": 4,
+        "denominator": 4,
+        "rate": 1
+      },
+      "outcomes": [
+        {
+          "id": "feedback",
+          "stage": "delivered",
+          "paths": [
+            [
+              {
+                "source": "feedback",
+                "stage": "delivered"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "independence",
+          "stage": "delivered",
+          "paths": [
+            [
+              {
+                "source": "heldout",
+                "stage": "delivered"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "validity",
+          "stage": "delivered",
+          "paths": [
+            [
+              {
+                "source": "validity",
+                "stage": "delivered"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "audit",
+          "stage": "delivered",
+          "paths": [
+            [
+              {
+                "source": "audit",
+                "stage": "delivered"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "stopping",
+          "stage": "absent",
+          "paths": []
+        }
+      ],
+      "allocated": {
+        "maxDocuments": 12,
+        "maxIterations": 5,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 12,
+        "maxIterations": 3,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      }
+    },
+    {
+      "caseId": "verification",
+      "arm": "seed-plus-leads",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "reverse": false,
+      "intentOnly": false,
+      "disposition": "ready",
+      "coverage": {
+        "numerator": 2,
+        "denominator": 5,
+        "rate": 0.4
+      },
+      "answerableCoverage": {
+        "numerator": 2,
+        "denominator": 4,
+        "rate": 0.5
+      },
+      "incompleteReady": true,
+      "precisionAt5": {
+        "numerator": 4,
+        "denominator": 5,
+        "rate": 0.8
+      },
+      "firstSupportingRank": 1,
+      "initialSlots": 12,
+      "initialLeadSlots": 8,
+      "initialRepeatSlots": 6,
+      "uniqueInitialText": 2,
+      "citations": {
+        "numerator": 2,
+        "denominator": 2,
+        "rate": 1
+      },
+      "outcomes": [
+        {
+          "id": "feedback",
+          "stage": "retrieval",
+          "paths": [
+            [
+              {
+                "source": "feedback",
+                "stage": "retrieval"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "independence",
+          "stage": "delivered",
+          "paths": [
+            [
+              {
+                "source": "heldout",
+                "stage": "delivered"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "validity",
+          "stage": "retrieval",
+          "paths": [
+            [
+              {
+                "source": "validity",
+                "stage": "retrieval"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "audit",
+          "stage": "delivered",
+          "paths": [
+            [
+              {
+                "source": "audit",
+                "stage": "delivered"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "stopping",
+          "stage": "absent",
+          "paths": []
+        }
+      ],
+      "allocated": {
+        "maxDocuments": 12,
+        "maxIterations": 5,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 12,
+        "maxIterations": 3,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      }
+    },
+    {
+      "caseId": "verification",
+      "arm": "seed-plus-advanced",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "reverse": false,
+      "intentOnly": false,
+      "disposition": "ready",
+      "coverage": {
+        "numerator": 4,
+        "denominator": 5,
+        "rate": 0.8
+      },
+      "answerableCoverage": {
+        "numerator": 4,
+        "denominator": 4,
+        "rate": 1
+      },
+      "incompleteReady": true,
+      "precisionAt5": {
+        "numerator": 4,
+        "denominator": 4,
+        "rate": 1
+      },
+      "firstSupportingRank": 1,
+      "initialSlots": 12,
+      "initialLeadSlots": 0,
+      "initialRepeatSlots": 8,
+      "uniqueInitialText": 4,
+      "citations": {
+        "numerator": 4,
+        "denominator": 4,
+        "rate": 1
+      },
+      "outcomes": [
+        {
+          "id": "feedback",
+          "stage": "delivered",
+          "paths": [
+            [
+              {
+                "source": "feedback",
+                "stage": "delivered"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "independence",
+          "stage": "delivered",
+          "paths": [
+            [
+              {
+                "source": "heldout",
+                "stage": "delivered"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "validity",
+          "stage": "delivered",
+          "paths": [
+            [
+              {
+                "source": "validity",
+                "stage": "delivered"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "audit",
+          "stage": "delivered",
+          "paths": [
+            [
+              {
+                "source": "audit",
+                "stage": "delivered"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "stopping",
+          "stage": "absent",
+          "paths": []
+        }
+      ],
+      "allocated": {
+        "maxDocuments": 12,
+        "maxIterations": 5,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 12,
+        "maxIterations": 3,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      }
+    },
+    {
+      "caseId": "verification",
+      "arm": "seed-plus-both",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "reverse": false,
+      "intentOnly": false,
+      "disposition": "ready",
+      "coverage": {
+        "numerator": 2,
+        "denominator": 5,
+        "rate": 0.4
+      },
+      "answerableCoverage": {
+        "numerator": 2,
+        "denominator": 4,
+        "rate": 0.5
+      },
+      "incompleteReady": true,
+      "precisionAt5": {
+        "numerator": 4,
+        "denominator": 5,
+        "rate": 0.8
+      },
+      "firstSupportingRank": 1,
+      "initialSlots": 12,
+      "initialLeadSlots": 8,
+      "initialRepeatSlots": 6,
+      "uniqueInitialText": 2,
+      "citations": {
+        "numerator": 2,
+        "denominator": 2,
+        "rate": 1
+      },
+      "outcomes": [
+        {
+          "id": "feedback",
+          "stage": "retrieval",
+          "paths": [
+            [
+              {
+                "source": "feedback",
+                "stage": "retrieval"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "independence",
+          "stage": "delivered",
+          "paths": [
+            [
+              {
+                "source": "heldout",
+                "stage": "delivered"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "validity",
+          "stage": "retrieval",
+          "paths": [
+            [
+              {
+                "source": "validity",
+                "stage": "retrieval"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "audit",
+          "stage": "delivered",
+          "paths": [
+            [
+              {
+                "source": "audit",
+                "stage": "delivered"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "stopping",
+          "stage": "absent",
+          "paths": []
+        }
+      ],
+      "allocated": {
+        "maxDocuments": 12,
+        "maxIterations": 5,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 12,
+        "maxIterations": 3,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      }
+    },
+    {
+      "caseId": "verification",
+      "arm": "warm-default",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "reverse": false,
+      "intentOnly": false,
+      "disposition": "ready",
+      "coverage": {
+        "numerator": 4,
+        "denominator": 5,
+        "rate": 0.8
+      },
+      "answerableCoverage": {
+        "numerator": 4,
+        "denominator": 4,
+        "rate": 1
+      },
+      "incompleteReady": true,
+      "precisionAt5": {
+        "numerator": 4,
+        "denominator": 4,
+        "rate": 1
+      },
+      "firstSupportingRank": 1,
+      "initialSlots": 12,
+      "initialLeadSlots": 0,
+      "initialRepeatSlots": 8,
+      "uniqueInitialText": 4,
+      "citations": {
+        "numerator": 4,
+        "denominator": 4,
+        "rate": 1
+      },
+      "outcomes": [
+        {
+          "id": "feedback",
+          "stage": "delivered",
+          "paths": [
+            [
+              {
+                "source": "feedback",
+                "stage": "delivered"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "independence",
+          "stage": "delivered",
+          "paths": [
+            [
+              {
+                "source": "heldout",
+                "stage": "delivered"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "validity",
+          "stage": "delivered",
+          "paths": [
+            [
+              {
+                "source": "validity",
+                "stage": "delivered"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "audit",
+          "stage": "delivered",
+          "paths": [
+            [
+              {
+                "source": "audit",
+                "stage": "delivered"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "stopping",
+          "stage": "absent",
+          "paths": []
+        }
+      ],
+      "allocated": {
+        "maxDocuments": 12,
+        "maxIterations": 5,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 12,
+        "maxIterations": 3,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      }
+    },
+    {
+      "caseId": "verification",
+      "arm": "cold-legacy",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "reverse": false,
+      "intentOnly": false,
+      "disposition": "no-opportunity",
+      "coverage": {
+        "numerator": 0,
+        "denominator": 5,
+        "rate": 0
+      },
+      "answerableCoverage": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "incompleteReady": false,
+      "precisionAt5": {
+        "numerator": 0,
+        "denominator": 5,
+        "rate": 0
+      },
+      "firstSupportingRank": null,
+      "initialSlots": 0,
+      "initialLeadSlots": 0,
+      "initialRepeatSlots": 0,
+      "uniqueInitialText": 0,
+      "citations": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "outcomes": [
+        {
+          "id": "feedback",
+          "stage": "absent",
+          "paths": [
+            [
+              {
+                "source": "feedback",
+                "stage": "absent"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "independence",
+          "stage": "absent",
+          "paths": [
+            [
+              {
+                "source": "heldout",
+                "stage": "absent"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "validity",
+          "stage": "absent",
+          "paths": [
+            [
+              {
+                "source": "validity",
+                "stage": "absent"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "audit",
+          "stage": "absent",
+          "paths": [
+            [
+              {
+                "source": "audit",
+                "stage": "absent"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "stopping",
+          "stage": "absent",
+          "paths": []
+        }
+      ],
+      "allocated": {
+        "maxDocuments": 0,
+        "maxIterations": 0,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 0,
+        "maxIterations": 0,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      }
+    },
+    {
+      "caseId": "verification",
+      "arm": "cold-gateway",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "reverse": false,
+      "intentOnly": false,
+      "disposition": "no-opportunity",
+      "coverage": {
+        "numerator": 0,
+        "denominator": 5,
+        "rate": 0
+      },
+      "answerableCoverage": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "incompleteReady": false,
+      "precisionAt5": {
+        "numerator": 0,
+        "denominator": 5,
+        "rate": 0
+      },
+      "firstSupportingRank": null,
+      "initialSlots": 0,
+      "initialLeadSlots": 0,
+      "initialRepeatSlots": 0,
+      "uniqueInitialText": 0,
+      "citations": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "outcomes": [
+        {
+          "id": "feedback",
+          "stage": "absent",
+          "paths": [
+            [
+              {
+                "source": "feedback",
+                "stage": "absent"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "independence",
+          "stage": "absent",
+          "paths": [
+            [
+              {
+                "source": "heldout",
+                "stage": "absent"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "validity",
+          "stage": "absent",
+          "paths": [
+            [
+              {
+                "source": "validity",
+                "stage": "absent"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "audit",
+          "stage": "absent",
+          "paths": [
+            [
+              {
+                "source": "audit",
+                "stage": "absent"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "stopping",
+          "stage": "absent",
+          "paths": []
+        }
+      ],
+      "allocated": {
+        "maxDocuments": 0,
+        "maxIterations": 0,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 0,
+        "maxIterations": 0,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      }
+    },
+    {
+      "caseId": "queues",
+      "arm": "seed",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "reverse": false,
+      "intentOnly": false,
+      "disposition": "ready",
+      "coverage": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1
+      },
+      "answerableCoverage": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1
+      },
+      "incompleteReady": false,
+      "precisionAt5": {
+        "numerator": 2,
+        "denominator": 3,
+        "rate": 0.6667
+      },
+      "firstSupportingRank": 1,
+      "initialSlots": 9,
+      "initialLeadSlots": 0,
+      "initialRepeatSlots": 6,
+      "uniqueInitialText": 3,
+      "citations": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "outcomes": [
+        {
+          "id": "cause",
+          "stage": "delivered",
+          "paths": [
+            [
+              {
+                "source": "timeout",
+                "stage": "delivered"
+              }
+            ],
+            [
+              {
+                "source": "copy",
+                "stage": "delivered"
+              }
+            ]
+          ]
+        }
+      ],
+      "allocated": {
+        "maxDocuments": 12,
+        "maxIterations": 5,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 9,
+        "maxIterations": 3,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      }
+    },
+    {
+      "caseId": "queues",
+      "arm": "seed-plus-leads",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "reverse": false,
+      "intentOnly": false,
+      "disposition": "blocked",
+      "coverage": {
+        "numerator": 0,
+        "denominator": 1,
+        "rate": 0
+      },
+      "answerableCoverage": {
+        "numerator": 0,
+        "denominator": 1,
+        "rate": 0
+      },
+      "incompleteReady": false,
+      "precisionAt5": {
+        "numerator": 2,
+        "denominator": 5,
+        "rate": 0.4
+      },
+      "firstSupportingRank": 1,
+      "initialSlots": 12,
+      "initialLeadSlots": 12,
+      "initialRepeatSlots": 8,
+      "uniqueInitialText": 0,
+      "citations": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "outcomes": [
+        {
+          "id": "cause",
+          "stage": "retrieval",
+          "paths": [
+            [
+              {
+                "source": "timeout",
+                "stage": "retrieval"
+              }
+            ],
+            [
+              {
+                "source": "copy",
+                "stage": "retrieval"
+              }
+            ]
+          ]
+        }
+      ],
+      "allocated": {
+        "maxDocuments": 12,
+        "maxIterations": 5,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 12,
+        "maxIterations": 3,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      }
+    },
+    {
+      "caseId": "queues",
+      "arm": "seed-plus-advanced",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "reverse": false,
+      "intentOnly": false,
+      "disposition": "ready",
+      "coverage": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1
+      },
+      "answerableCoverage": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1
+      },
+      "incompleteReady": false,
+      "precisionAt5": {
+        "numerator": 2,
+        "denominator": 4,
+        "rate": 0.5
+      },
+      "firstSupportingRank": 1,
+      "initialSlots": 12,
+      "initialLeadSlots": 0,
+      "initialRepeatSlots": 8,
+      "uniqueInitialText": 4,
+      "citations": {
+        "numerator": 4,
+        "denominator": 4,
+        "rate": 1
+      },
+      "outcomes": [
+        {
+          "id": "cause",
+          "stage": "delivered",
+          "paths": [
+            [
+              {
+                "source": "timeout",
+                "stage": "delivered"
+              }
+            ],
+            [
+              {
+                "source": "copy",
+                "stage": "delivered"
+              }
+            ]
+          ]
+        }
+      ],
+      "allocated": {
+        "maxDocuments": 12,
+        "maxIterations": 5,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 12,
+        "maxIterations": 3,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      }
+    },
+    {
+      "caseId": "queues",
+      "arm": "seed-plus-both",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "reverse": false,
+      "intentOnly": false,
+      "disposition": "blocked",
+      "coverage": {
+        "numerator": 0,
+        "denominator": 1,
+        "rate": 0
+      },
+      "answerableCoverage": {
+        "numerator": 0,
+        "denominator": 1,
+        "rate": 0
+      },
+      "incompleteReady": false,
+      "precisionAt5": {
+        "numerator": 2,
+        "denominator": 5,
+        "rate": 0.4
+      },
+      "firstSupportingRank": 1,
+      "initialSlots": 12,
+      "initialLeadSlots": 12,
+      "initialRepeatSlots": 8,
+      "uniqueInitialText": 0,
+      "citations": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "outcomes": [
+        {
+          "id": "cause",
+          "stage": "retrieval",
+          "paths": [
+            [
+              {
+                "source": "timeout",
+                "stage": "retrieval"
+              }
+            ],
+            [
+              {
+                "source": "copy",
+                "stage": "retrieval"
+              }
+            ]
+          ]
+        }
+      ],
+      "allocated": {
+        "maxDocuments": 12,
+        "maxIterations": 5,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 12,
+        "maxIterations": 3,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      }
+    },
+    {
+      "caseId": "queues",
+      "arm": "warm-default",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "reverse": false,
+      "intentOnly": false,
+      "disposition": "ready",
+      "coverage": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1
+      },
+      "answerableCoverage": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1
+      },
+      "incompleteReady": false,
+      "precisionAt5": {
+        "numerator": 2,
+        "denominator": 3,
+        "rate": 0.6667
+      },
+      "firstSupportingRank": 1,
+      "initialSlots": 9,
+      "initialLeadSlots": 0,
+      "initialRepeatSlots": 6,
+      "uniqueInitialText": 3,
+      "citations": {
+        "numerator": 3,
+        "denominator": 3,
+        "rate": 1
+      },
+      "outcomes": [
+        {
+          "id": "cause",
+          "stage": "delivered",
+          "paths": [
+            [
+              {
+                "source": "timeout",
+                "stage": "delivered"
+              }
+            ],
+            [
+              {
+                "source": "copy",
+                "stage": "delivered"
+              }
+            ]
+          ]
+        }
+      ],
+      "allocated": {
+        "maxDocuments": 12,
+        "maxIterations": 5,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 9,
+        "maxIterations": 3,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      }
+    },
+    {
+      "caseId": "queues",
+      "arm": "cold-legacy",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "reverse": false,
+      "intentOnly": false,
+      "disposition": "blocked",
+      "coverage": {
+        "numerator": 0,
+        "denominator": 1,
+        "rate": 0
+      },
+      "answerableCoverage": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "incompleteReady": false,
+      "precisionAt5": {
+        "numerator": 0,
+        "denominator": 5,
+        "rate": 0
+      },
+      "firstSupportingRank": null,
+      "initialSlots": 12,
+      "initialLeadSlots": 12,
+      "initialRepeatSlots": 8,
+      "uniqueInitialText": 0,
+      "citations": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "outcomes": [
+        {
+          "id": "cause",
+          "stage": "absent",
+          "paths": [
+            [
+              {
+                "source": "timeout",
+                "stage": "absent"
+              }
+            ],
+            [
+              {
+                "source": "copy",
+                "stage": "absent"
+              }
+            ]
+          ]
+        }
+      ],
+      "allocated": {
+        "maxDocuments": 12,
+        "maxIterations": 5,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 12,
+        "maxIterations": 3,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      }
+    },
+    {
+      "caseId": "queues",
+      "arm": "cold-gateway",
+      "minutes": 60,
+      "requestKey": "learning-cycle",
+      "reverse": false,
+      "intentOnly": false,
+      "disposition": "blocked",
+      "coverage": {
+        "numerator": 0,
+        "denominator": 1,
+        "rate": 0
+      },
+      "answerableCoverage": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "incompleteReady": false,
+      "precisionAt5": {
+        "numerator": 0,
+        "denominator": 5,
+        "rate": 0
+      },
+      "firstSupportingRank": null,
+      "initialSlots": 12,
+      "initialLeadSlots": 12,
+      "initialRepeatSlots": 8,
+      "uniqueInitialText": 0,
+      "citations": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "outcomes": [
+        {
+          "id": "cause",
+          "stage": "absent",
+          "paths": [
+            [
+              {
+                "source": "timeout",
+                "stage": "absent"
+              }
+            ],
+            [
+              {
+                "source": "copy",
+                "stage": "absent"
+              }
+            ]
+          ]
+        }
+      ],
+      "allocated": {
+        "maxDocuments": 12,
+        "maxIterations": 5,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      },
+      "used": {
+        "maxDocuments": 12,
+        "maxIterations": 3,
+        "maxTokens": 0,
+        "maxCostMicros": 0
+      }
+    }
+  ],
+  "quarksAugmentedExample": {
+    "caseId": "quarks",
+    "arm": "seed-plus-both",
+    "questions": [
+      {
+        "id": "evidence",
+        "status": "retrieved",
+        "reserved": 4,
+        "sources": ["paper-3", "lead-2", "lead-5", "paper-2"],
+        "pool": [
+          "paper-3",
+          "lead-2",
+          "lead-5",
+          "paper-2",
+          "lead-1",
+          "lead-3",
+          "paper-1",
+          "lead-0",
+          "paper-0",
+          "lead-4",
+          "color",
+          "confinement",
+          "experiment",
+          "binding",
+          "definition",
+          "flavors"
+        ]
+      },
+      {
+        "id": "mechanism",
+        "status": "retrieved",
+        "reserved": 4,
+        "sources": ["lead-5", "paper-2", "lead-1", "lead-3"],
+        "pool": [
+          "lead-5",
+          "paper-2",
+          "lead-1",
+          "lead-3",
+          "paper-1",
+          "lead-0",
+          "lead-2",
+          "paper-3",
+          "paper-0",
+          "lead-4",
+          "confinement",
+          "color",
+          "binding",
+          "definition",
+          "flavors"
+        ]
+      },
+      {
+        "id": "tradeoffs",
+        "status": "retrieved",
+        "reserved": 4,
+        "sources": ["paper-3", "lead-5", "paper-2", "lead-1"],
+        "pool": [
+          "paper-3",
+          "lead-5",
+          "paper-2",
+          "lead-1",
+          "lead-3",
+          "paper-1",
+          "lead-0",
+          "lead-2",
+          "paper-0",
+          "lead-4",
+          "color",
+          "confinement",
+          "definition",
+          "binding",
+          "flavors"
+        ]
+      }
+    ],
+    "trace": [
+      {
+        "batch": 1,
+        "stage": "discovery-rank",
+        "limit": 25,
+        "entries": [
+          {
+            "version": 1,
+            "inputRank": 3,
+            "outputRank": 3,
+            "reason": "selected",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.43206489675516224,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 0.26666666666666666,
+              "titleSimilarity": 0.17699115044247787,
+              "score": 0.43206489675516224
+            },
+            "vectorScore": 0,
+            "source": "paper-3"
+          },
+          {
+            "version": 1,
+            "inputRank": 4,
+            "outputRank": 4,
+            "reason": "selected",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.3996396396396396,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 0.2,
+              "titleSimilarity": 0.1981981981981982,
+              "score": 0.3996396396396396
+            },
+            "vectorScore": 0,
+            "source": "paper-0"
+          },
+          {
+            "version": 1,
+            "inputRank": 2,
+            "outputRank": 2,
+            "reason": "selected",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.4355555555555556,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 0.26666666666666666,
+              "titleSimilarity": 0.19444444444444445,
+              "score": 0.4355555555555556
+            },
+            "vectorScore": 0,
+            "source": "paper-1"
+          },
+          {
+            "version": 1,
+            "inputRank": 5,
+            "outputRank": 5,
+            "reason": "selected",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.39551401869158875,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 0.2,
+              "titleSimilarity": 0.17757009345794392,
+              "score": 0.39551401869158875
+            },
+            "vectorScore": 0,
+            "source": "paper-2"
+          },
+          {
+            "version": 1,
+            "inputRank": 6,
+            "outputRank": 6,
+            "reason": "selected",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.3681931464174455,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 0.13333333333333333,
+              "titleSimilarity": 0.22429906542056074,
+              "score": 0.3681931464174455
+            },
+            "vectorScore": 0,
+            "source": "lead-2"
+          },
+          {
+            "version": 1,
+            "inputRank": 11,
+            "outputRank": 11,
+            "reason": "selected",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.3581957186544343,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 0.13333333333333333,
+              "titleSimilarity": 0.1743119266055046,
+              "score": 0.3581957186544343
+            },
+            "vectorScore": 0,
+            "source": "lead-1"
+          },
+          {
+            "version": 1,
+            "inputRank": 9,
+            "outputRank": 9,
+            "reason": "selected",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.3603703703703704,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 0.13333333333333333,
+              "titleSimilarity": 0.18518518518518517,
+              "score": 0.3603703703703704
+            },
+            "vectorScore": 0,
+            "source": "lead-3"
+          },
+          {
+            "version": 1,
+            "inputRank": 13,
+            "outputRank": 13,
+            "reason": "selected",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.3566666666666667,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 0.13333333333333333,
+              "titleSimilarity": 0.16666666666666666,
+              "score": 0.3566666666666667
+            },
+            "vectorScore": 0,
+            "source": "lead-4"
+          },
+          {
+            "version": 1,
+            "inputRank": 12,
+            "outputRank": 12,
+            "reason": "selected",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.3575675675675676,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 0.13333333333333333,
+              "titleSimilarity": 0.17117117117117117,
+              "score": 0.3575675675675676
+            },
+            "vectorScore": 0,
+            "source": "lead-0"
+          },
+          {
+            "version": 1,
+            "inputRank": 10,
+            "outputRank": 10,
+            "reason": "selected",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.35918238993710694,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 0.13333333333333333,
+              "titleSimilarity": 0.1792452830188679,
+              "score": 0.35918238993710694
+            },
+            "vectorScore": 0,
+            "source": "lead-5"
+          },
+          {
+            "version": 1,
+            "inputRank": 15,
+            "outputRank": 15,
+            "reason": "selected",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.3269047619047619,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 0.13333333333333333,
+              "titleSimilarity": 0.017857142857142856,
+              "score": 0.3269047619047619
+            },
+            "vectorScore": 0,
+            "source": "experiment"
+          },
+          {
+            "version": 1,
+            "inputRank": 14,
+            "outputRank": 14,
+            "reason": "selected",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.32883792048929666,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 0.13333333333333333,
+              "titleSimilarity": 0.027522935779816515,
+              "score": 0.32883792048929666
+            },
+            "vectorScore": 0,
+            "source": "confinement"
+          },
+          {
+            "version": 1,
+            "inputRank": 16,
+            "outputRank": 16,
+            "reason": "selected",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.32653333333333334,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 0.13333333333333333,
+              "titleSimilarity": 0.016,
+              "score": 0.32653333333333334
+            },
+            "vectorScore": 0,
+            "source": "binding"
+          },
+          {
+            "version": 1,
+            "inputRank": 1,
+            "outputRank": 1,
+            "reason": "selected",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.4395833333333333,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 0.3333333333333333,
+              "titleSimilarity": 0.03125,
+              "score": 0.4395833333333333
+            },
+            "vectorScore": 0,
+            "source": "color"
+          },
+          {
+            "version": 1,
+            "inputRank": 8,
+            "outputRank": 8,
+            "reason": "selected",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.3617241379310345,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 0.2,
+              "titleSimilarity": 0.008620689655172414,
+              "score": 0.3617241379310345
+            },
+            "vectorScore": 0,
+            "source": "flavors"
+          },
+          {
+            "version": 1,
+            "inputRank": 7,
+            "outputRank": 7,
+            "reason": "selected",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.3646875,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 0.2,
+              "titleSimilarity": 0.0234375,
+              "score": 0.3646875
+            },
+            "vectorScore": 0,
+            "source": "definition"
+          }
+        ]
+      },
+      {
+        "batch": 2,
+        "stage": "opportunity-qualification",
+        "limit": 5,
+        "entries": [
+          {
+            "version": 1,
+            "inputRank": 1,
+            "outputRank": 1,
+            "reason": "selected",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.4395833333333333,
+            "source": "color"
+          },
+          {
+            "version": 1,
+            "inputRank": 2,
+            "outputRank": 2,
+            "reason": "selected",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.4355555555555556,
+            "source": "paper-1"
+          },
+          {
+            "version": 1,
+            "inputRank": 3,
+            "outputRank": 3,
+            "reason": "selected",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.43206489675516224,
+            "source": "paper-3"
+          },
+          {
+            "version": 1,
+            "inputRank": 4,
+            "outputRank": 4,
+            "reason": "selected",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.3996396396396396,
+            "source": "paper-0"
+          },
+          {
+            "version": 1,
+            "inputRank": 5,
+            "outputRank": 5,
+            "reason": "selected",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.39551401869158875,
+            "source": "paper-2"
+          },
+          {
+            "version": 1,
+            "inputRank": 6,
+            "outputRank": null,
+            "reason": "not-examined-capacity",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.3681931464174455,
+            "source": "lead-2"
+          },
+          {
+            "version": 1,
+            "inputRank": 7,
+            "outputRank": null,
+            "reason": "not-examined-capacity",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.3646875,
+            "source": "definition"
+          },
+          {
+            "version": 1,
+            "inputRank": 8,
+            "outputRank": null,
+            "reason": "not-examined-capacity",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.3617241379310345,
+            "source": "flavors"
+          },
+          {
+            "version": 1,
+            "inputRank": 9,
+            "outputRank": null,
+            "reason": "not-examined-capacity",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.3603703703703704,
+            "source": "lead-3"
+          },
+          {
+            "version": 1,
+            "inputRank": 10,
+            "outputRank": null,
+            "reason": "not-examined-capacity",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.35918238993710694,
+            "source": "lead-5"
+          },
+          {
+            "version": 1,
+            "inputRank": 11,
+            "outputRank": null,
+            "reason": "not-examined-capacity",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.3581957186544343,
+            "source": "lead-1"
+          },
+          {
+            "version": 1,
+            "inputRank": 12,
+            "outputRank": null,
+            "reason": "not-examined-capacity",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.3575675675675676,
+            "source": "lead-0"
+          },
+          {
+            "version": 1,
+            "inputRank": 13,
+            "outputRank": null,
+            "reason": "not-examined-capacity",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.3566666666666667,
+            "source": "lead-4"
+          },
+          {
+            "version": 1,
+            "inputRank": 14,
+            "outputRank": null,
+            "reason": "not-examined-capacity",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.32883792048929666,
+            "source": "confinement"
+          },
+          {
+            "version": 1,
+            "inputRank": 15,
+            "outputRank": null,
+            "reason": "not-examined-capacity",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.3269047619047619,
+            "source": "experiment"
+          },
+          {
+            "version": 1,
+            "inputRank": 16,
+            "outputRank": null,
+            "reason": "not-examined-capacity",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.32653333333333334,
+            "source": "binding"
+          }
+        ]
+      },
+      {
+        "batch": 3,
+        "stage": "discovery-rank",
+        "limit": 20,
+        "entries": [
+          {
+            "version": 1,
+            "inputRank": 8,
+            "outputRank": 8,
+            "reason": "selected",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.9161290322580646,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 1,
+              "titleSimilarity": 0.5806451612903226,
+              "score": 0.9161290322580646
+            },
+            "vectorScore": 0,
+            "source": "paper-3"
+          },
+          {
+            "version": 1,
+            "inputRank": 9,
+            "outputRank": 9,
+            "reason": "selected",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.9161290322580646,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 1,
+              "titleSimilarity": 0.5806451612903226,
+              "score": 0.9161290322580646
+            },
+            "vectorScore": 0,
+            "source": "paper-0"
+          },
+          {
+            "version": 1,
+            "inputRank": 5,
+            "outputRank": 5,
+            "reason": "selected",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.9333333333333333,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 1,
+              "titleSimilarity": 0.6666666666666666,
+              "score": 0.9333333333333333
+            },
+            "vectorScore": 0,
+            "source": "paper-1"
+          },
+          {
+            "version": 1,
+            "inputRank": 2,
+            "outputRank": 2,
+            "reason": "selected",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.9500000000000001,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 1,
+              "titleSimilarity": 0.75,
+              "score": 0.9500000000000001
+            },
+            "vectorScore": 0,
+            "source": "paper-2"
+          },
+          {
+            "version": 1,
+            "inputRank": 7,
+            "outputRank": 7,
+            "reason": "selected",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.9241379310344828,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 1,
+              "titleSimilarity": 0.6206896551724138,
+              "score": 0.9241379310344828
+            },
+            "vectorScore": 0,
+            "source": "lead-2"
+          },
+          {
+            "version": 1,
+            "inputRank": 3,
+            "outputRank": 3,
+            "reason": "selected",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.9384615384615385,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 1,
+              "titleSimilarity": 0.6923076923076923,
+              "score": 0.9384615384615385
+            },
+            "vectorScore": 0,
+            "source": "lead-1"
+          },
+          {
+            "version": 1,
+            "inputRank": 4,
+            "outputRank": 4,
+            "reason": "selected",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.9384615384615385,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 1,
+              "titleSimilarity": 0.6923076923076923,
+              "score": 0.9384615384615385
+            },
+            "vectorScore": 0,
+            "source": "lead-3"
+          },
+          {
+            "version": 1,
+            "inputRank": 10,
+            "outputRank": 10,
+            "reason": "selected",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.9161290322580646,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 1,
+              "titleSimilarity": 0.5806451612903226,
+              "score": 0.9161290322580646
+            },
+            "vectorScore": 0,
+            "source": "lead-4"
+          },
+          {
+            "version": 1,
+            "inputRank": 6,
+            "outputRank": 6,
+            "reason": "selected",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.9285714285714286,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 1,
+              "titleSimilarity": 0.6428571428571429,
+              "score": 0.9285714285714286
+            },
+            "vectorScore": 0,
+            "source": "lead-0"
+          },
+          {
+            "version": 1,
+            "inputRank": 1,
+            "outputRank": 1,
+            "reason": "selected",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.9565217391304348,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 1,
+              "titleSimilarity": 0.782608695652174,
+              "score": 0.9565217391304348
+            },
+            "vectorScore": 0,
+            "source": "lead-5"
+          },
+          {
+            "version": 1,
+            "inputRank": 11,
+            "outputRank": 11,
+            "reason": "selected",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.5403846153846155,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 0.5,
+              "titleSimilarity": 0.07692307692307693,
+              "score": 0.5403846153846155
+            },
+            "vectorScore": 0,
+            "source": "confinement"
+          },
+          {
+            "version": 1,
+            "inputRank": 13,
+            "outputRank": 13,
+            "reason": "selected",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.5297619047619048,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 0.5,
+              "titleSimilarity": 0.023809523809523808,
+              "score": 0.5297619047619048
+            },
+            "vectorScore": 0,
+            "source": "binding"
+          },
+          {
+            "version": 1,
+            "inputRank": 12,
+            "outputRank": 12,
+            "reason": "selected",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.533695652173913,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 0.5,
+              "titleSimilarity": 0.043478260869565216,
+              "score": 0.533695652173913
+            },
+            "vectorScore": 0,
+            "source": "color"
+          },
+          {
+            "version": 1,
+            "inputRank": 15,
+            "outputRank": 15,
+            "reason": "selected",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.525,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 0.5,
+              "titleSimilarity": 0,
+              "score": 0.525
+            },
+            "vectorScore": 0,
+            "source": "flavors"
+          },
+          {
+            "version": 1,
+            "inputRank": 14,
+            "outputRank": 14,
+            "reason": "selected",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.5293478260869565,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 0.5,
+              "titleSimilarity": 0.021739130434782608,
+              "score": 0.5293478260869565
+            },
+            "vectorScore": 0,
+            "source": "definition"
+          },
+          {
+            "version": 1,
+            "inputRank": null,
+            "outputRank": null,
+            "reason": "below-threshold",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.014285714285714285,
+            "lexical": {
+              "fullText": false,
+              "tokenCoverage": 0,
+              "titleSimilarity": 0.07142857142857142,
+              "score": 0.014285714285714285
+            },
+            "vectorScore": 0,
+            "source": "experiment"
+          }
+        ]
+      },
+      {
+        "batch": 4,
+        "stage": "discovery-rank",
+        "limit": 20,
+        "entries": [
+          {
+            "version": 1,
+            "inputRank": 1,
+            "outputRank": 1,
+            "reason": "selected",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.6206521739130435,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 0.5,
+              "titleSimilarity": 0.4782608695652174,
+              "score": 0.6206521739130435
+            },
+            "vectorScore": 0,
+            "source": "paper-3"
+          },
+          {
+            "version": 1,
+            "inputRank": 9,
+            "outputRank": 9,
+            "reason": "selected",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.6025510204081633,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 0.5,
+              "titleSimilarity": 0.3877551020408163,
+              "score": 0.6025510204081633
+            },
+            "vectorScore": 0,
+            "source": "paper-0"
+          },
+          {
+            "version": 1,
+            "inputRank": 7,
+            "outputRank": 7,
+            "reason": "selected",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.6094444444444445,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 0.5,
+              "titleSimilarity": 0.4222222222222222,
+              "score": 0.6094444444444445
+            },
+            "vectorScore": 0,
+            "source": "paper-1"
+          },
+          {
+            "version": 1,
+            "inputRank": 4,
+            "outputRank": 4,
+            "reason": "selected",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.6154761904761905,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 0.5,
+              "titleSimilarity": 0.4523809523809524,
+              "score": 0.6154761904761905
+            },
+            "vectorScore": 0,
+            "source": "paper-2"
+          },
+          {
+            "version": 1,
+            "inputRank": 2,
+            "outputRank": 2,
+            "reason": "selected",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.6183333333333334,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 0.5,
+              "titleSimilarity": 0.4666666666666667,
+              "score": 0.6183333333333334
+            },
+            "vectorScore": 0,
+            "source": "lead-2"
+          },
+          {
+            "version": 1,
+            "inputRank": 5,
+            "outputRank": 5,
+            "reason": "selected",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.6113636363636363,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 0.5,
+              "titleSimilarity": 0.4318181818181818,
+              "score": 0.6113636363636363
+            },
+            "vectorScore": 0,
+            "source": "lead-1"
+          },
+          {
+            "version": 1,
+            "inputRank": 6,
+            "outputRank": 6,
+            "reason": "selected",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.6113636363636363,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 0.5,
+              "titleSimilarity": 0.4318181818181818,
+              "score": 0.6113636363636363
+            },
+            "vectorScore": 0,
+            "source": "lead-3"
+          },
+          {
+            "version": 1,
+            "inputRank": 10,
+            "outputRank": 10,
+            "reason": "selected",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.6025510204081633,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 0.5,
+              "titleSimilarity": 0.3877551020408163,
+              "score": 0.6025510204081633
+            },
+            "vectorScore": 0,
+            "source": "lead-4"
+          },
+          {
+            "version": 1,
+            "inputRank": 8,
+            "outputRank": 8,
+            "reason": "selected",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.6076086956521739,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 0.5,
+              "titleSimilarity": 0.41304347826086957,
+              "score": 0.6076086956521739
+            },
+            "vectorScore": 0,
+            "source": "lead-0"
+          },
+          {
+            "version": 1,
+            "inputRank": 3,
+            "outputRank": 3,
+            "reason": "selected",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.6176829268292683,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 0.5,
+              "titleSimilarity": 0.4634146341463415,
+              "score": 0.6176829268292683
+            },
+            "vectorScore": 0,
+            "source": "lead-5"
+          },
+          {
+            "version": 1,
+            "inputRank": 13,
+            "outputRank": 13,
+            "reason": "selected",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.39601063829787236,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 0.25,
+              "titleSimilarity": 0.0425531914893617,
+              "score": 0.39601063829787236
+            },
+            "vectorScore": 0,
+            "source": "experiment"
+          },
+          {
+            "version": 1,
+            "inputRank": 12,
+            "outputRank": 12,
+            "reason": "selected",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.3963888888888889,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 0.25,
+              "titleSimilarity": 0.044444444444444446,
+              "score": 0.3963888888888889
+            },
+            "vectorScore": 0,
+            "source": "confinement"
+          },
+          {
+            "version": 1,
+            "inputRank": 14,
+            "outputRank": 14,
+            "reason": "selected",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.3907786885245902,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 0.25,
+              "titleSimilarity": 0.01639344262295082,
+              "score": 0.3907786885245902
+            },
+            "vectorScore": 0,
+            "source": "binding"
+          },
+          {
+            "version": 1,
+            "inputRank": 11,
+            "outputRank": 11,
+            "reason": "selected",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.4001984126984127,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 0.25,
+              "titleSimilarity": 0.06349206349206349,
+              "score": 0.4001984126984127
+            },
+            "vectorScore": 0,
+            "source": "color"
+          },
+          {
+            "version": 1,
+            "inputRank": 16,
+            "outputRank": 16,
+            "reason": "selected",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.3875,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 0.25,
+              "titleSimilarity": 0,
+              "score": 0.3875
+            },
+            "vectorScore": 0,
+            "source": "flavors"
+          },
+          {
+            "version": 1,
+            "inputRank": 15,
+            "outputRank": 15,
+            "reason": "selected",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.3905769230769231,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 0.25,
+              "titleSimilarity": 0.015384615384615385,
+              "score": 0.3905769230769231
+            },
+            "vectorScore": 0,
+            "source": "definition"
+          }
+        ]
+      },
+      {
+        "batch": 5,
+        "stage": "discovery-scope",
+        "limit": 4,
+        "entries": [
+          {
+            "version": 1,
+            "inputRank": 1,
+            "outputRank": 1,
+            "reason": "selected",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.6206521739130435,
+            "source": "paper-3"
+          },
+          {
+            "version": 1,
+            "inputRank": 2,
+            "outputRank": 2,
+            "reason": "selected",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.6183333333333334,
+            "source": "lead-2"
+          },
+          {
+            "version": 1,
+            "inputRank": 3,
+            "outputRank": 3,
+            "reason": "selected",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.6176829268292683,
+            "source": "lead-5"
+          },
+          {
+            "version": 1,
+            "inputRank": 4,
+            "outputRank": 4,
+            "reason": "selected",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.6154761904761905,
+            "source": "paper-2"
+          },
+          {
+            "version": 1,
+            "inputRank": 5,
+            "outputRank": null,
+            "reason": "not-examined-capacity",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.6113636363636363,
+            "source": "lead-1"
+          },
+          {
+            "version": 1,
+            "inputRank": 6,
+            "outputRank": null,
+            "reason": "not-examined-capacity",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.6113636363636363,
+            "source": "lead-3"
+          },
+          {
+            "version": 1,
+            "inputRank": 7,
+            "outputRank": null,
+            "reason": "not-examined-capacity",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.6094444444444445,
+            "source": "paper-1"
+          },
+          {
+            "version": 1,
+            "inputRank": 8,
+            "outputRank": null,
+            "reason": "not-examined-capacity",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.6076086956521739,
+            "source": "lead-0"
+          },
+          {
+            "version": 1,
+            "inputRank": 9,
+            "outputRank": null,
+            "reason": "not-examined-capacity",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.6025510204081633,
+            "source": "paper-0"
+          },
+          {
+            "version": 1,
+            "inputRank": 10,
+            "outputRank": null,
+            "reason": "not-examined-capacity",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.6025510204081633,
+            "source": "lead-4"
+          },
+          {
+            "version": 1,
+            "inputRank": 11,
+            "outputRank": null,
+            "reason": "not-examined-capacity",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.4001984126984127,
+            "source": "color"
+          },
+          {
+            "version": 1,
+            "inputRank": 12,
+            "outputRank": null,
+            "reason": "not-examined-capacity",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.3963888888888889,
+            "source": "confinement"
+          },
+          {
+            "version": 1,
+            "inputRank": 13,
+            "outputRank": null,
+            "reason": "not-examined-capacity",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.39601063829787236,
+            "source": "experiment"
+          },
+          {
+            "version": 1,
+            "inputRank": 14,
+            "outputRank": null,
+            "reason": "not-examined-capacity",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.3907786885245902,
+            "source": "binding"
+          },
+          {
+            "version": 1,
+            "inputRank": 15,
+            "outputRank": null,
+            "reason": "not-examined-capacity",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.3905769230769231,
+            "source": "definition"
+          },
+          {
+            "version": 1,
+            "inputRank": 16,
+            "outputRank": null,
+            "reason": "not-examined-capacity",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.3875,
+            "source": "flavors"
+          }
+        ]
+      },
+      {
+        "batch": 6,
+        "stage": "discovery-scope",
+        "limit": 4,
+        "entries": [
+          {
+            "version": 1,
+            "inputRank": 1,
+            "outputRank": 1,
+            "reason": "selected",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.9565217391304348,
+            "source": "lead-5"
+          },
+          {
+            "version": 1,
+            "inputRank": 2,
+            "outputRank": 2,
+            "reason": "selected",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.9500000000000001,
+            "source": "paper-2"
+          },
+          {
+            "version": 1,
+            "inputRank": 3,
+            "outputRank": 3,
+            "reason": "selected",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.9384615384615385,
+            "source": "lead-1"
+          },
+          {
+            "version": 1,
+            "inputRank": 4,
+            "outputRank": 4,
+            "reason": "selected",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.9384615384615385,
+            "source": "lead-3"
+          },
+          {
+            "version": 1,
+            "inputRank": 5,
+            "outputRank": null,
+            "reason": "not-examined-capacity",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.9333333333333333,
+            "source": "paper-1"
+          },
+          {
+            "version": 1,
+            "inputRank": 6,
+            "outputRank": null,
+            "reason": "not-examined-capacity",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.9285714285714286,
+            "source": "lead-0"
+          },
+          {
+            "version": 1,
+            "inputRank": 7,
+            "outputRank": null,
+            "reason": "not-examined-capacity",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.9241379310344828,
+            "source": "lead-2"
+          },
+          {
+            "version": 1,
+            "inputRank": 8,
+            "outputRank": null,
+            "reason": "not-examined-capacity",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.9161290322580646,
+            "source": "paper-3"
+          },
+          {
+            "version": 1,
+            "inputRank": 9,
+            "outputRank": null,
+            "reason": "not-examined-capacity",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.9161290322580646,
+            "source": "paper-0"
+          },
+          {
+            "version": 1,
+            "inputRank": 10,
+            "outputRank": null,
+            "reason": "not-examined-capacity",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.9161290322580646,
+            "source": "lead-4"
+          },
+          {
+            "version": 1,
+            "inputRank": 11,
+            "outputRank": null,
+            "reason": "not-examined-capacity",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.5403846153846155,
+            "source": "confinement"
+          },
+          {
+            "version": 1,
+            "inputRank": 12,
+            "outputRank": null,
+            "reason": "not-examined-capacity",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.533695652173913,
+            "source": "color"
+          },
+          {
+            "version": 1,
+            "inputRank": 13,
+            "outputRank": null,
+            "reason": "not-examined-capacity",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.5297619047619048,
+            "source": "binding"
+          },
+          {
+            "version": 1,
+            "inputRank": 14,
+            "outputRank": null,
+            "reason": "not-examined-capacity",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.5293478260869565,
+            "source": "definition"
+          },
+          {
+            "version": 1,
+            "inputRank": 15,
+            "outputRank": null,
+            "reason": "not-examined-capacity",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.525,
+            "source": "flavors"
+          }
+        ]
+      },
+      {
+        "batch": 7,
+        "stage": "research-retrieval",
+        "limit": 4,
+        "entries": [
+          {
+            "version": 1,
+            "inputRank": 1,
+            "outputRank": 1,
+            "reason": "selected",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.6206521739130435,
+            "origin": "search",
+            "source": "paper-3"
+          },
+          {
+            "version": 1,
+            "inputRank": 2,
+            "outputRank": 2,
+            "reason": "selected",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.6183333333333334,
+            "origin": "search",
+            "source": "lead-2"
+          },
+          {
+            "version": 1,
+            "inputRank": 3,
+            "outputRank": 3,
+            "reason": "selected",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.6176829268292683,
+            "origin": "search",
+            "source": "lead-5"
+          },
+          {
+            "version": 1,
+            "inputRank": 4,
+            "outputRank": 4,
+            "reason": "selected",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.6154761904761905,
+            "origin": "search",
+            "source": "paper-2"
+          },
+          {
+            "version": 1,
+            "inputRank": 1,
+            "outputRank": null,
+            "reason": "not-examined-capacity",
+            "discoveryOnly": null,
+            "hasDescription": null,
+            "score": 0.5,
+            "origin": "seed",
+            "source": "paper-3"
+          }
+        ]
+      },
+      {
+        "batch": 8,
+        "stage": "research-retrieval",
+        "limit": 4,
+        "entries": [
+          {
+            "version": 1,
+            "inputRank": 1,
+            "outputRank": 1,
+            "reason": "selected",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.9565217391304348,
+            "origin": "search",
+            "source": "lead-5"
+          },
+          {
+            "version": 1,
+            "inputRank": 2,
+            "outputRank": 2,
+            "reason": "selected",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.9500000000000001,
+            "origin": "search",
+            "source": "paper-2"
+          },
+          {
+            "version": 1,
+            "inputRank": 3,
+            "outputRank": 3,
+            "reason": "selected",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.9384615384615385,
+            "origin": "search",
+            "source": "lead-1"
+          },
+          {
+            "version": 1,
+            "inputRank": 4,
+            "outputRank": 4,
+            "reason": "selected",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.9384615384615385,
+            "origin": "search",
+            "source": "lead-3"
+          },
+          {
+            "version": 1,
+            "inputRank": 1,
+            "outputRank": null,
+            "reason": "not-examined-capacity",
+            "discoveryOnly": null,
+            "hasDescription": null,
+            "score": 0.5,
+            "origin": "seed",
+            "source": "paper-3"
+          }
+        ]
+      },
+      {
+        "batch": 9,
+        "stage": "discovery-rank",
+        "limit": 20,
+        "entries": [
+          {
+            "version": 1,
+            "inputRank": 1,
+            "outputRank": 1,
+            "reason": "selected",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.6208333333333333,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 0.5,
+              "titleSimilarity": 0.4791666666666667,
+              "score": 0.6208333333333333
+            },
+            "vectorScore": 0,
+            "source": "paper-3"
+          },
+          {
+            "version": 1,
+            "inputRank": 9,
+            "outputRank": 9,
+            "reason": "selected",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.5980769230769231,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 0.5,
+              "titleSimilarity": 0.36538461538461536,
+              "score": 0.5980769230769231
+            },
+            "vectorScore": 0,
+            "source": "paper-0"
+          },
+          {
+            "version": 1,
+            "inputRank": 6,
+            "outputRank": 6,
+            "reason": "selected",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.6041666666666667,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 0.5,
+              "titleSimilarity": 0.3958333333333333,
+              "score": 0.6041666666666667
+            },
+            "vectorScore": 0,
+            "source": "paper-1"
+          },
+          {
+            "version": 1,
+            "inputRank": 3,
+            "outputRank": 3,
+            "reason": "selected",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.6094444444444445,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 0.5,
+              "titleSimilarity": 0.4222222222222222,
+              "score": 0.6094444444444445
+            },
+            "vectorScore": 0,
+            "source": "paper-2"
+          },
+          {
+            "version": 1,
+            "inputRank": 8,
+            "outputRank": 8,
+            "reason": "selected",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.601,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 0.5,
+              "titleSimilarity": 0.38,
+              "score": 0.601
+            },
+            "vectorScore": 0,
+            "source": "lead-2"
+          },
+          {
+            "version": 1,
+            "inputRank": 4,
+            "outputRank": 4,
+            "reason": "selected",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.6058510638297873,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 0.5,
+              "titleSimilarity": 0.40425531914893614,
+              "score": 0.6058510638297873
+            },
+            "vectorScore": 0,
+            "source": "lead-1"
+          },
+          {
+            "version": 1,
+            "inputRank": 5,
+            "outputRank": 5,
+            "reason": "selected",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.6058510638297873,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 0.5,
+              "titleSimilarity": 0.40425531914893614,
+              "score": 0.6058510638297873
+            },
+            "vectorScore": 0,
+            "source": "lead-3"
+          },
+          {
+            "version": 1,
+            "inputRank": 10,
+            "outputRank": 10,
+            "reason": "selected",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.5980769230769231,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 0.5,
+              "titleSimilarity": 0.36538461538461536,
+              "score": 0.5980769230769231
+            },
+            "vectorScore": 0,
+            "source": "lead-4"
+          },
+          {
+            "version": 1,
+            "inputRank": 7,
+            "outputRank": 7,
+            "reason": "selected",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.6025510204081633,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 0.5,
+              "titleSimilarity": 0.3877551020408163,
+              "score": 0.6025510204081633
+            },
+            "vectorScore": 0,
+            "source": "lead-0"
+          },
+          {
+            "version": 1,
+            "inputRank": 2,
+            "outputRank": 2,
+            "reason": "selected",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.6113636363636363,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 0.5,
+              "titleSimilarity": 0.4318181818181818,
+              "score": 0.6113636363636363
+            },
+            "vectorScore": 0,
+            "source": "lead-5"
+          },
+          {
+            "version": 1,
+            "inputRank": 12,
+            "outputRank": 12,
+            "reason": "selected",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.40026595744680854,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 0.25,
+              "titleSimilarity": 0.06382978723404255,
+              "score": 0.40026595744680854
+            },
+            "vectorScore": 0,
+            "source": "confinement"
+          },
+          {
+            "version": 1,
+            "inputRank": 14,
+            "outputRank": 14,
+            "reason": "selected",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.390625,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 0.25,
+              "titleSimilarity": 0.015625,
+              "score": 0.390625
+            },
+            "vectorScore": 0,
+            "source": "binding"
+          },
+          {
+            "version": 1,
+            "inputRank": 11,
+            "outputRank": 11,
+            "reason": "selected",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.4028846153846154,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 0.25,
+              "titleSimilarity": 0.07692307692307693,
+              "score": 0.4028846153846154
+            },
+            "vectorScore": 0,
+            "source": "color"
+          },
+          {
+            "version": 1,
+            "inputRank": 15,
+            "outputRank": 15,
+            "reason": "selected",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.3875,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 0.25,
+              "titleSimilarity": 0,
+              "score": 0.3875
+            },
+            "vectorScore": 0,
+            "source": "flavors"
+          },
+          {
+            "version": 1,
+            "inputRank": 13,
+            "outputRank": 13,
+            "reason": "selected",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.39347014925373136,
+            "lexical": {
+              "fullText": true,
+              "tokenCoverage": 0.25,
+              "titleSimilarity": 0.029850746268656716,
+              "score": 0.39347014925373136
+            },
+            "vectorScore": 0,
+            "source": "definition"
+          },
+          {
+            "version": 1,
+            "inputRank": null,
+            "outputRank": null,
+            "reason": "below-threshold",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.012244897959183675,
+            "lexical": {
+              "fullText": false,
+              "tokenCoverage": 0,
+              "titleSimilarity": 0.061224489795918366,
+              "score": 0.012244897959183675
+            },
+            "vectorScore": 0,
+            "source": "experiment"
+          }
+        ]
+      },
+      {
+        "batch": 10,
+        "stage": "discovery-scope",
+        "limit": 4,
+        "entries": [
+          {
+            "version": 1,
+            "inputRank": 1,
+            "outputRank": 1,
+            "reason": "selected",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.6208333333333333,
+            "source": "paper-3"
+          },
+          {
+            "version": 1,
+            "inputRank": 2,
+            "outputRank": 2,
+            "reason": "selected",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.6113636363636363,
+            "source": "lead-5"
+          },
+          {
+            "version": 1,
+            "inputRank": 3,
+            "outputRank": 3,
+            "reason": "selected",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.6094444444444445,
+            "source": "paper-2"
+          },
+          {
+            "version": 1,
+            "inputRank": 4,
+            "outputRank": 4,
+            "reason": "selected",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.6058510638297873,
+            "source": "lead-1"
+          },
+          {
+            "version": 1,
+            "inputRank": 5,
+            "outputRank": null,
+            "reason": "not-examined-capacity",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.6058510638297873,
+            "source": "lead-3"
+          },
+          {
+            "version": 1,
+            "inputRank": 6,
+            "outputRank": null,
+            "reason": "not-examined-capacity",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.6041666666666667,
+            "source": "paper-1"
+          },
+          {
+            "version": 1,
+            "inputRank": 7,
+            "outputRank": null,
+            "reason": "not-examined-capacity",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.6025510204081633,
+            "source": "lead-0"
+          },
+          {
+            "version": 1,
+            "inputRank": 8,
+            "outputRank": null,
+            "reason": "not-examined-capacity",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.601,
+            "source": "lead-2"
+          },
+          {
+            "version": 1,
+            "inputRank": 9,
+            "outputRank": null,
+            "reason": "not-examined-capacity",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.5980769230769231,
+            "source": "paper-0"
+          },
+          {
+            "version": 1,
+            "inputRank": 10,
+            "outputRank": null,
+            "reason": "not-examined-capacity",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.5980769230769231,
+            "source": "lead-4"
+          },
+          {
+            "version": 1,
+            "inputRank": 11,
+            "outputRank": null,
+            "reason": "not-examined-capacity",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.4028846153846154,
+            "source": "color"
+          },
+          {
+            "version": 1,
+            "inputRank": 12,
+            "outputRank": null,
+            "reason": "not-examined-capacity",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.40026595744680854,
+            "source": "confinement"
+          },
+          {
+            "version": 1,
+            "inputRank": 13,
+            "outputRank": null,
+            "reason": "not-examined-capacity",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.39347014925373136,
+            "source": "definition"
+          },
+          {
+            "version": 1,
+            "inputRank": 14,
+            "outputRank": null,
+            "reason": "not-examined-capacity",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.390625,
+            "source": "binding"
+          },
+          {
+            "version": 1,
+            "inputRank": 15,
+            "outputRank": null,
+            "reason": "not-examined-capacity",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.3875,
+            "source": "flavors"
+          }
+        ]
+      },
+      {
+        "batch": 11,
+        "stage": "research-retrieval",
+        "limit": 4,
+        "entries": [
+          {
+            "version": 1,
+            "inputRank": 1,
+            "outputRank": 1,
+            "reason": "selected",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.6208333333333333,
+            "origin": "search",
+            "source": "paper-3"
+          },
+          {
+            "version": 1,
+            "inputRank": 2,
+            "outputRank": 2,
+            "reason": "selected",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.6113636363636363,
+            "origin": "search",
+            "source": "lead-5"
+          },
+          {
+            "version": 1,
+            "inputRank": 3,
+            "outputRank": 3,
+            "reason": "selected",
+            "discoveryOnly": false,
+            "hasDescription": true,
+            "score": 0.6094444444444445,
+            "origin": "search",
+            "source": "paper-2"
+          },
+          {
+            "version": 1,
+            "inputRank": 4,
+            "outputRank": 4,
+            "reason": "selected",
+            "discoveryOnly": true,
+            "hasDescription": false,
+            "score": 0.6058510638297873,
+            "origin": "search",
+            "source": "lead-1"
+          },
+          {
+            "version": 1,
+            "inputRank": 1,
+            "outputRank": null,
+            "reason": "not-examined-capacity",
+            "discoveryOnly": null,
+            "hasDescription": null,
+            "score": 0.5,
+            "origin": "seed",
+            "source": "paper-3"
+          }
+        ]
+      }
+    ]
+  },
+  "limitations": [
+    "Synthetic development scenarios, no independently reviewed holdout or learner retention study.",
+    "Observer batches are in actual service emission order; parallel questions may interleave. Actual question results are separate persisted artifacts.",
+    "Unknown/unexamined causes are not inferred. System clock was used.",
+    "Local full trace is not committed; regenerate with evaluate-learning.mts against the pinned tree."
+  ]
+}
