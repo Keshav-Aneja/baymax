@@ -20,7 +20,8 @@
     "./query-advisor": "./src/ports/query-advisor.ts",
     "./scheduler": "./src/modules/orchestration/orchestration.scheduler.ts",
     "./policies/orchestration": "./src/modules/orchestration/orchestration.policy.ts",
-    "./research-gateway": "./src/ports/research-gateway.ts"
+    "./research-gateway": "./src/ports/research-gateway.ts",
+    "./decision-observer": "./src/ports/decision-observer.ts"
   },
   "scripts": {
     "build": "tsc --noEmit",

@@ -11,6 +11,15 @@ export const Arm = z.enum([
   "cold-gateway",
 ]);
 export type Arm = z.infer<typeof Arm>;
+export const Disposition = z.enum([
+  "no-opportunity",
+  "no-run",
+  "blocked",
+  "partial",
+  "ready",
+  "failed",
+]);
+export type Disposition = z.infer<typeof Disposition>;
 const text = z.string().trim().min(1);
 const doc = z
   .object({ id: Id, title: text.max(500), text: text.max(8000) })

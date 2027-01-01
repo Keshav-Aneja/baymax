@@ -1,8 +1,10 @@
+import { existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { learningCases } from "../tests/support/research-evaluation/learning-cases.ts";
+import { traceVersion } from "../tests/support/research-evaluation/learning.trace.ts";
 import { Arm } from "../tests/support/research-evaluation/learning.validators.ts";
 import { runLearningCase } from "../tests/support/research-evaluation/learning.runner.ts";
 import {
@@ -14,6 +16,7 @@ import {
   dataset,
   digest,
   metrics,
+  matchLearningBaseline,
   pairedLosses,
   summarize,
 } from "../tests/support/research-evaluation/learning.report.ts";
@@ -55,9 +58,30 @@ if (!process.env.BAYMAX_TEST_DATABASE_URL)
 const output = resolve(
   values.output ?? "data/research-evaluation/learning-" + Date.now() + ".json",
 );
+if (existsSync(output)) throw Error("Output already exists: " + output);
 const baseline: unknown = values.baseline
   ? JSON.parse(await readFile(values.baseline, "utf8"))
   : undefined;
+const settings = {
+  intentOnly: values["intent-only"],
+  reverse: values.reverse,
+  requestKey: values["request-key"],
+};
+if (baseline !== undefined)
+  matchLearningBaseline(
+    baseline,
+    cases.flatMap(({ input, rubric }) =>
+      times.flatMap((minutes) =>
+        arms.map((arm) => ({
+          caseId: input.id,
+          arm,
+          minutes,
+          ...settings,
+          outcomes: rubric.outcomes,
+        })),
+      ),
+    ),
+  );
 const rows: LearningScore[] = [];
 for (const { input, rubric } of cases)
   for (const minutes of times)
@@ -65,9 +89,7 @@ for (const { input, rubric } of cases)
       const observation = await runLearningCase(input, {
         arm,
         minutes,
-        intentOnly: values["intent-only"],
-        reverse: values.reverse,
-        requestKey: values["request-key"],
+        ...settings,
       });
       const row = scoreLearning(input, rubric, observation);
       rows.push(row);
@@ -88,7 +110,14 @@ const report = {
   dataset,
   metrics,
   digest,
+  traceVersion,
   baseRevision: execFileSync("git", ["rev-parse", "HEAD"], {
+    encoding: "utf8",
+  }).trim(),
+  gitTree: execFileSync("git", ["rev-parse", "HEAD^{tree}"], {
+    encoding: "utf8",
+  }).trim(),
+  workingTreeClean: !execFileSync("git", ["status", "--porcelain"], {
     encoding: "utf8",
   }).trim(),
   node: process.version,

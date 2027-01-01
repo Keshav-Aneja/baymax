@@ -1,4 +1,8 @@
-import { Context, Effect, Layer } from "effect";
+import { Context, Effect, Layer, Option } from "effect";
+import {
+  DecisionDiagnostics,
+  type DecisionObserver,
+} from "../../ports/decision-observer.ts";
 import type {
   BuildOpportunityRequest,
   CandidateDocument,
@@ -38,6 +42,9 @@ const invalid = (message: string) =>
   new OpportunityError({ kind: "InvalidInput", message });
 
 const makeOpportunityBank = Effect.gen(function* () {
+  const observe = Option.getOrUndefined(
+    yield* Effect.serviceOption(DecisionDiagnostics),
+  );
   const store = yield* KnowledgeStore;
   const learner = yield* LearnerReader;
   const discovery = yield* Discovery;
@@ -101,6 +108,7 @@ const makeOpportunityBank = Effect.gen(function* () {
                 hits,
                 intent.topicIds,
                 input.maxCandidatesPerIntent,
+                observe,
               ),
             );
           }
@@ -123,6 +131,7 @@ const makeOpportunityBank = Effect.gen(function* () {
                 hits,
                 intent.topicIds,
                 input.maxCandidatesPerIntent,
+                observe,
               ),
             );
           }
@@ -177,6 +186,7 @@ const makeOpportunityBank = Effect.gen(function* () {
                   hits,
                   topicIds,
                   input.maxCandidatesPerIntent,
+                  observe,
                 ),
             );
           }
@@ -334,4 +344,9 @@ export class OpportunityBank extends Context.Tag("@baymax/OpportunityBank")<
   Effect.Effect.Success<typeof makeOpportunityBank>
 >() {
   static readonly layer = Layer.effect(this, makeOpportunityBank);
+  static withObserver(observe: DecisionObserver) {
+    return this.layer.pipe(
+      Layer.provide(Layer.succeed(DecisionDiagnostics, observe)),
+    );
+  }
 }

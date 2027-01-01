@@ -1,5 +1,10 @@
+import {
+  DecisionDiagnostics,
+  type CandidateDecision,
+  type DecisionObserver,
+} from "@baymax/knowledge-opportunity-engine/decision-observer";
 import { ResearchStore } from "@baymax/research-curation-engine/ports";
-import { Effect, Layer, Clock } from "effect";
+import { Effect, Layer, Clock, Option } from "effect";
 import {
   Discovery,
   Sources,
@@ -13,6 +18,9 @@ import type { RetrievedDocument } from "@baymax/contracts/research-curation";
 export const researchRetrievalLayer = Layer.effect(
   ResearchRetrieval,
   Effect.gen(function* () {
+    const observe = Option.getOrUndefined(
+      yield* Effect.serviceOption(DecisionDiagnostics),
+    );
     const discovery = yield* Discovery;
     const sources = yield* Sources;
     const memory = yield* ResearchStore;
@@ -97,36 +105,111 @@ export const researchRetrievalLayer = Layer.effect(
               continue;
             reused.push({ ...known, score: 0.5, reusedMemoryId: entry.id });
           }
-          const docs: RetrievedDocument[] = [
-            ...reused,
-            ...matches
-              .filter(
-                (hit) =>
-                  hit.sourceIds.length > 0 &&
-                  !excludeDocumentIds?.includes(hit.document.id) &&
-                  !reused.some((item) => item.document.id === hit.document.id),
-              )
-              .map((hit) => ({
-                document: hit.document,
-                sourceIds: hit.sourceIds,
-                score: hit.score,
-              })),
-          ];
+          const decisions: CandidateDecision[] = [];
+          const record = (
+            item: RetrievedDocument,
+            origin: "memory" | "search" | "seed",
+            inputRank: number,
+            reason: CandidateDecision["reason"],
+            outputRank: number | null,
+          ) => {
+            if (observe)
+              decisions.push({
+                documentId: item.document.id,
+                version: item.document.version,
+                inputRank,
+                outputRank,
+                reason,
+                discoveryOnly: item.document.content.discoveryOnly === true,
+                hasDescription: Boolean(item.document.content.description),
+                score: item.score,
+                origin,
+              });
+          };
+          const docs: RetrievedDocument[] = [...reused];
+          if (observe)
+            for (const [index, item] of reused.entries())
+              record(item, "memory", index + 1, "selected", index + 1);
+          for (const [index, hit] of matches.entries()) {
+            const item = {
+              document: hit.document,
+              sourceIds: hit.sourceIds,
+              score: hit.score,
+            };
+            const reason = !hit.sourceIds.length
+              ? "missing-provenance"
+              : excludeDocumentIds?.includes(hit.document.id)
+                ? "previously-retrieved"
+                : reused.some(
+                      (candidate) => candidate.document.id === hit.document.id,
+                    )
+                  ? "already-present"
+                  : "selected";
+            if (reason !== "selected") {
+              record(item, "search", index + 1, reason, null);
+              continue;
+            }
+            docs.push(item);
+            record(
+              item,
+              "search",
+              index + 1,
+              docs.length <= limit ? "selected" : "rank-cutoff",
+              docs.length <= limit ? docs.length : null,
+            );
+          }
           // Seed exact candidate versions if there is unused capacity. The current qualified
           // Layer 2 opportunity already guarantees exclusion and provenance checks.
-          for (const ref of excludeDocumentIds ? [] : opportunity.candidates) {
-            if (docs.length >= limit) break;
-            if (docs.some((item) => item.document.id === ref.documentId))
+          const seeds = excludeDocumentIds ? [] : opportunity.candidates;
+          const recordUnknownSeed = (
+            index: number,
+            reason: CandidateDecision["reason"],
+          ) => {
+            if (!observe) return;
+            const ref = seeds[index];
+            if (!ref) return;
+            decisions.push({
+              documentId: ref.documentId,
+              version: ref.documentVersion,
+              inputRank: index + 1,
+              outputRank: null,
+              reason,
+              discoveryOnly: null,
+              hasDescription: null,
+              score: ref.score,
+              origin: "seed",
+            });
+          };
+          for (const [index, ref] of seeds.entries()) {
+            if (docs.length >= limit) {
+              if (observe)
+                for (let tail = index; tail < seeds.length; tail++)
+                  recordUnknownSeed(tail, "not-examined-capacity");
+              break;
+            }
+            if (docs.some((item) => item.document.id === ref.documentId)) {
+              recordUnknownSeed(index, "already-present");
               continue;
+            }
             const versions = yield* sources.versions(userId, ref.documentId);
             const latest = versions.at(-1);
-            if (latest?.version === ref.documentVersion)
-              docs.push({
+            if (latest?.version === ref.documentVersion) {
+              const item = {
                 document: latest,
                 sourceIds: ref.sourceIds,
                 score: ref.score,
-              });
+              };
+              docs.push(item);
+              record(item, "seed", index + 1, "selected", docs.length);
+            } else {
+              recordUnknownSeed(index, "version-unavailable");
+            }
           }
+          observe?.({
+            stage: "research-retrieval",
+            limit,
+            entries: decisions,
+          });
           return docs.slice(0, limit);
         }).pipe(
           Effect.mapError(
@@ -141,3 +224,11 @@ export const researchRetrievalLayer = Layer.effect(
     };
   }),
 );
+
+export function makeResearchRetrievalLayer(observe?: DecisionObserver) {
+  return observe
+    ? researchRetrievalLayer.pipe(
+        Layer.provide(Layer.succeed(DecisionDiagnostics, observe)),
+      )
+    : researchRetrievalLayer;
+}

@@ -32,11 +32,11 @@ function jaccard(a: Set<string>, b: Set<string>): number {
   for (const value of a) if (b.has(value)) overlap++;
   return overlap / (a.size + b.size - overlap);
 }
-export function matchScore(
+export function matchComponents(
   query: string,
   document: Document,
   fullText: boolean,
-): number {
+) {
   const terms = tokens(query),
     documentWords = new Set(
       tokens(
@@ -47,7 +47,22 @@ export function matchScore(
     terms.filter((term) => documentWords.has(term)).length /
     Math.max(1, terms.length);
   const similarity = jaccard(grams(query), grams(document.content.title));
-  return Math.min(1, (fullText ? 0.25 : 0) + covered * 0.55 + similarity * 0.2);
+  return {
+    fullText,
+    tokenCoverage: covered,
+    titleSimilarity: similarity,
+    score: Math.min(
+      1,
+      (fullText ? 0.25 : 0) + covered * 0.55 + similarity * 0.2,
+    ),
+  };
+}
+export function matchScore(
+  query: string,
+  document: Document,
+  fullText: boolean,
+): number {
+  return matchComponents(query, document, fullText).score;
 }
 export function similarTitles(first: Document, second: Document): boolean {
   return (

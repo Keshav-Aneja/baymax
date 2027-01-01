@@ -19,6 +19,7 @@ import { createTestDatabase } from "../persistence/database.lifecycle.ts";
 import { readRun, request } from "./benchmark.runner.ts";
 import { fixtureUrl } from "./benchmark.validators.ts";
 import { learningReplay } from "./learning.replay.ts";
+import { learningTrace } from "./learning.trace.ts";
 import type { CaseInput } from "./learning.validators.ts";
 import type { LearningObservation, Trial } from "./learning.observation.ts";
 
@@ -34,6 +35,7 @@ const userId = "benchmark-learner";
 export async function runLearningCase(
   input: CaseInput,
   trial: Trial,
+  observeDecisions = true,
 ): Promise<LearningObservation> {
   const { arm, minutes, reverse, requestKey } = trial;
   const cold = arm === "cold-gateway" || arm === "cold-legacy";
@@ -52,7 +54,15 @@ export async function runLearningCase(
     arxiv && input.papers.length === 0,
   );
   const db = await createTestDatabase();
-  const runtime = createRuntime(db.url, undefined, undefined, replay.layer);
+  const trace = learningTrace();
+  const runtime = createRuntime(
+    db.url,
+    undefined,
+    undefined,
+    replay.layer,
+    {},
+    observeDecisions ? trace.observe : undefined,
+  );
   const app = createServer(runtime, { userId, userToken });
   const call = (path: string, body?: object) => request(app, path, body);
   try {
@@ -170,6 +180,8 @@ export async function runLearningCase(
     const afterResearch = performance.now();
     const runs = await Promise.all(cycle.runIds.map((id) => readRun(app, id)));
     const end = performance.now();
+    // Snapshot before reconstructed diagnostic reads so the trace is the actual measured execution.
+    const decisionTrace = trace.snapshot();
     const durations = {
       acquisition: Math.round(afterAcquisition - start),
       discovery: Math.round(afterDiscovery - afterAcquisition),
@@ -211,6 +223,7 @@ export async function runLearningCase(
       }
     return {
       trial,
+      decisionTrace,
       documents,
       discovery,
       opportunities,

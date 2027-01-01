@@ -1,20 +1,28 @@
 import { documentAllowed } from "../../shared/eligibility.policy.ts";
 import type { LearnerContext } from "@baymax/contracts/user-preference-engine";
-import { Context, Effect, Layer } from "effect";
+import { Context, Effect, Layer, Option } from "effect";
 import type {
   DiscoveryMatch,
   DiscoveryQuery,
 } from "@baymax/contracts/knowledge-opportunities";
 import type { Document } from "@baymax/contracts/knowledge-opportunities";
+import {
+  DecisionDiagnostics,
+  type CandidateDecision,
+  type DecisionObserver,
+} from "../../ports/decision-observer.ts";
 import { KnowledgeStore } from "../../ports/repository.ts";
 import { attempt } from "../../shared/operation.ts";
 import {
   ftsExpression,
-  matchScore,
+  matchComponents,
   similarTitles,
 } from "./discovery.policy.ts";
 
 const makeDiscovery = Effect.gen(function* () {
+  const observe = Option.getOrUndefined(
+    yield* Effect.serviceOption(DecisionDiagnostics),
+  );
   const store = yield* KnowledgeStore;
   const search = (userId: string, input: DiscoveryQuery) =>
     attempt("discovery.search", async () => {
@@ -48,20 +56,56 @@ const makeDiscovery = Effect.gen(function* () {
           ].map((doc) => [doc.id, doc]),
         ).values(),
       ];
-      const ranked = pool
-        .map((document) => ({
+      const scored = pool.map((document) => {
+        const lexical = matchComponents(
+          input.query,
           document,
-          score: Math.max(
-            matchScore(input.query, document, hits.has(document.id)),
-            0.8 * (vectorScores.get(key(document)) ?? 0),
-          ),
-        }))
+          hits.has(document.id),
+        );
+        const vectorScore = 0.8 * (vectorScores.get(key(document)) ?? 0);
+        return {
+          document,
+          lexical,
+          vectorScore,
+          score: Math.max(lexical.score, vectorScore),
+        };
+      });
+      const eligible = scored
         .filter((hit) => hit.score >= 0.08)
         .sort(
           (a, b) =>
             b.score - a.score || a.document.id.localeCompare(b.document.id),
-        )
-        .slice(0, input.limit);
+        );
+      const ranked = eligible.slice(0, input.limit);
+      if (observe) {
+        const ranks = new Map(
+          eligible.map((hit, index) => [key(hit.document), index + 1]),
+        );
+        observe({
+          stage: "discovery-rank",
+          limit: input.limit,
+          entries: scored.map(({ document, lexical, vectorScore, score }) => {
+            const rank = ranks.get(key(document)) ?? null;
+            return {
+              documentId: document.id,
+              version: document.version,
+              inputRank: rank,
+              outputRank: rank !== null && rank <= input.limit ? rank : null,
+              reason:
+                rank === null
+                  ? "below-threshold"
+                  : rank <= input.limit
+                    ? "selected"
+                    : "rank-cutoff",
+              discoveryOnly: document.content.discoveryOnly === true,
+              hasDescription: Boolean(document.content.description),
+              lexical,
+              vectorScore,
+              score,
+            };
+          }),
+        });
+      }
       const result: DiscoveryMatch[] = [];
       for (const { document, score } of ranked)
         result.push({
@@ -135,21 +179,59 @@ const makeDiscovery = Effect.gen(function* () {
       context: LearnerContext,
       input: DiscoveryQuery,
     ) =>
-      search(userId, { ...input, limit: Math.min(100, input.limit * 5) }).pipe(
+      search(userId, {
+        ...input,
+        limit: Math.min(100, input.limit * 5),
+      }).pipe(
         Effect.flatMap((matches) =>
           attempt("discovery.research-scope", async () => {
             const allowed: DiscoveryMatch[] = [];
-            for (const hit of matches) {
-              if (
-                documentAllowed(
-                  context,
-                  hit.document,
-                  await store.sourceNames(userId, hit.document.id),
-                )
-              )
-                allowed.push(hit);
-              if (allowed.length >= input.limit) break;
+            const decisions: CandidateDecision[] = [];
+            for (const [index, hit] of matches.entries()) {
+              const accepted = documentAllowed(
+                context,
+                hit.document,
+                await store.sourceNames(userId, hit.document.id),
+              );
+              if (accepted) allowed.push(hit);
+              if (observe)
+                decisions.push({
+                  documentId: hit.document.id,
+                  version: hit.document.version,
+                  inputRank: index + 1,
+                  outputRank: accepted ? allowed.length : null,
+                  reason: accepted ? "selected" : "scope-excluded",
+                  discoveryOnly: hit.document.content.discoveryOnly === true,
+                  hasDescription: Boolean(hit.document.content.description),
+                  score: hit.score,
+                });
+              if (allowed.length >= input.limit) {
+                if (observe)
+                  for (const [tailIndex, tail] of matches
+                    .slice(index + 1)
+                    .entries()) {
+                    decisions.push({
+                      documentId: tail.document.id,
+                      version: tail.document.version,
+                      inputRank: index + tailIndex + 2,
+                      outputRank: null,
+                      reason: "not-examined-capacity",
+                      discoveryOnly:
+                        tail.document.content.discoveryOnly === true,
+                      hasDescription: Boolean(
+                        tail.document.content.description,
+                      ),
+                      score: tail.score,
+                    });
+                  }
+                break;
+              }
             }
+            observe?.({
+              stage: "discovery-scope",
+              limit: input.limit,
+              entries: decisions,
+            });
             return allowed;
           }),
         ),
@@ -161,4 +243,9 @@ export class Discovery extends Context.Tag("@baymax/Discovery")<
   Effect.Effect.Success<typeof makeDiscovery>
 >() {
   static readonly layer = Layer.effect(this, makeDiscovery);
+  static withObserver(observe: DecisionObserver) {
+    return this.layer.pipe(
+      Layer.provide(Layer.succeed(DecisionDiagnostics, observe)),
+    );
+  }
 }

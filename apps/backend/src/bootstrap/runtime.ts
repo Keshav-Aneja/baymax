@@ -3,6 +3,7 @@ import {
   type SearchConfiguration,
 } from "../modules/knowledge-opportunities/providers/research-gateway/registry.service.ts";
 import { queryAdvisorLayer } from "../modules/knowledge-opportunities/adapters/query-advisor.service.ts";
+import type { DecisionObserver } from "@baymax/knowledge-opportunity-engine/decision-observer";
 import { noQueryAdvisor } from "@baymax/knowledge-opportunity-engine/query-advisor";
 import { learnerReaderLayer } from "../modules/knowledge-opportunities/adapters/learner-context.service.ts";
 import {
@@ -31,7 +32,7 @@ import { synthesisAdvisorLayer } from "../modules/research-curation/adapters/syn
 import { noSynthesisAdvisor } from "@baymax/research-curation-engine/synthesis-advisor";
 import { claimExtractorLayer } from "../modules/research-curation/adapters/claim-extractor.service.ts";
 import { noClaimExtractor } from "@baymax/research-curation-engine/extractor";
-import { researchRetrievalLayer } from "../modules/research-curation/adapters/research-retrieval.service.ts";
+import { makeResearchRetrievalLayer } from "../modules/research-curation/adapters/research-retrieval.service.ts";
 import { researchPlannerLayer } from "../modules/research-curation/adapters/research-planner.service.ts";
 import { noResearchPlanner } from "@baymax/research-curation-engine/planner";
 import { researchInputLayer } from "../modules/research-curation/adapters/research-input.service.ts";
@@ -54,6 +55,7 @@ export function createRuntime(
   transport?: typeof fetch,
   publicNetwork: Layer.Layer<PublicHttpClient> = publicHttpLayer(),
   searchConfig: SearchConfiguration = {},
+  decisionObserver?: DecisionObserver,
 ) {
   const agent =
     model === undefined
@@ -73,14 +75,20 @@ export function createRuntime(
   const search = searchRegistryLayer(searchConfig).pipe(
     Layer.provide(Layer.merge(connectors, httpClientLayer(transport))),
   );
+  const discovery = decisionObserver
+    ? Discovery.withObserver(decisionObserver)
+    : Discovery.layer;
+  const opportunityBank = decisionObserver
+    ? OpportunityBank.withObserver(decisionObserver)
+    : OpportunityBank.layer;
   const knowledge = Layer.mergeAll(
     ResearchGateway.layer.pipe(Layer.provide(search)),
     Sources.layer,
-    Discovery.layer,
+    discovery,
     SourceIntelligence.layer,
     LearningPlanner.layer,
     Exploration.layer,
-    OpportunityBank.layer.pipe(Layer.provide(Discovery.layer)),
+    opportunityBank.pipe(Layer.provide(discovery)),
     Orchestration.layer,
   ).pipe(
     Layer.provide(repositories),
@@ -111,7 +119,11 @@ export function createRuntime(
   ).pipe(
     Layer.provide(repositories),
     Layer.provide(researchInputLayer),
-    Layer.provide(researchRetrievalLayer.pipe(Layer.provide(repositories))),
+    Layer.provide(
+      makeResearchRetrievalLayer(decisionObserver).pipe(
+        Layer.provide(repositories),
+      ),
+    ),
     Layer.provide(
       agent && model?.researchPricing
         ? synthesisAdvisorLayer(model.researchPricing).pipe(

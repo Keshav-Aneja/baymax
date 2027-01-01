@@ -6,6 +6,10 @@ import type {
   DocumentEvidence,
   KnowledgeOpportunity,
 } from "@baymax/contracts/knowledge-opportunities";
+import type {
+  CandidateDecision,
+  DecisionObserver,
+} from "../../ports/decision-observer.ts";
 import type { KnowledgeRepository } from "../../ports/repository.ts";
 import { documentAllowed } from "../../shared/eligibility.policy.ts";
 import { allowedTopics, matchesTopic, expired } from "./opportunity.policy.ts";
@@ -53,22 +57,53 @@ export async function qualifyMatches(
   hits: readonly DiscoveryMatch[],
   topicIds: readonly string[],
   limit: number,
+  observe?: DecisionObserver,
 ): Promise<CandidateDocument[]> {
   const selected: CandidateDocument[] = [];
   const overlapping = new Set<string>();
-  for (const hit of hits) {
-    if (
-      hit.score < 0.22 ||
-      overlapping.has(hit.document.id) ||
-      !hit.sourceIds.length ||
-      !matchesTopic(context, topicIds, hit.document) ||
-      !documentAllowed(
-        context,
-        hit.document,
-        await store.sourceNames(context.profile.userId, hit.document.id),
-      )
-    )
+  const decisions: CandidateDecision[] = [];
+  const record = (
+    hit: DiscoveryMatch,
+    index: number,
+    reason: CandidateDecision["reason"],
+    outputRank: number | null,
+  ) => {
+    if (observe)
+      decisions.push({
+        documentId: hit.document.id,
+        version: hit.document.version,
+        inputRank: index + 1,
+        outputRank,
+        reason,
+        discoveryOnly: hit.document.content.discoveryOnly === true,
+        hasDescription: Boolean(hit.document.content.description),
+        score: hit.score,
+      });
+  };
+  for (const [index, hit] of hits.entries()) {
+    const reason =
+      hit.score < 0.22
+        ? "below-threshold"
+        : overlapping.has(hit.document.id)
+          ? "overlap"
+          : !hit.sourceIds.length
+            ? "missing-provenance"
+            : !matchesTopic(context, topicIds, hit.document)
+              ? "topic-mismatch"
+              : !documentAllowed(
+                    context,
+                    hit.document,
+                    await store.sourceNames(
+                      context.profile.userId,
+                      hit.document.id,
+                    ),
+                  )
+                ? "scope-excluded"
+                : "selected";
+    if (reason !== "selected") {
+      record(hit, index, reason, null);
       continue;
+    }
     selected.push({
       documentId: hit.document.id,
       documentVersion: hit.document.version,
@@ -76,11 +111,19 @@ export async function qualifyMatches(
       score: hit.score,
       methods: hit.methods,
     });
+    record(hit, index, "selected", selected.length);
     for (const id of hit.overlappingDocumentIds) overlapping.add(id);
-    if (selected.length >= limit) break;
+    if (selected.length >= limit) {
+      if (observe)
+        for (const [tailIndex, tail] of hits.slice(index + 1).entries())
+          record(tail, index + tailIndex + 1, "not-examined-capacity", null);
+      break;
+    }
   }
+  observe?.({ stage: "opportunity-qualification", limit, entries: decisions });
   return selected;
 }
+
 export async function isEligible(
   store: KnowledgeRepository,
   context: LearnerContext,

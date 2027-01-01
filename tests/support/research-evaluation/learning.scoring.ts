@@ -5,7 +5,13 @@ import { fixtureUrl, type SourceFixture } from "./benchmark.validators.ts";
 import { viewWithSources } from "./benchmark.view.ts";
 import { leadUrl, paperUrl } from "./learning.replay.ts";
 import type { LearningObservation } from "./learning.observation.ts";
-import type { CaseInput, Rubric } from "./learning.validators.ts";
+import { validateTrace } from "./learning.trace.ts";
+import {
+  validateRubric,
+  type CaseInput,
+  type Rubric,
+  type Disposition,
+} from "./learning.validators.ts";
 
 function inventory(input: CaseInput) {
   const map = new Map<string, SourceFixture>();
@@ -49,6 +55,7 @@ export function scoreLearning(
   rubric: Rubric,
   obs: LearningObservation,
 ) {
+  validateRubric(input, rubric);
   const sources = inventory(input);
   const view = viewWithSources(sources, obs);
   const provenance = verifyProvenance(view);
@@ -64,7 +71,7 @@ export function scoreLearning(
   assert.equal(used.maxTokens + used.maxCostMicros, 0);
   assert.ok(obs.runs.length <= 1 && obs.outboundAttempts <= 2);
   const run = obs.runs[0];
-  const disposition =
+  const disposition: Disposition =
     cycle.failure || cycle.results.some((r) => r.status === "failed")
       ? "failed"
       : !obs.opportunities.length
@@ -84,6 +91,17 @@ export function scoreLearning(
     assert.ok(doc, "Missing document version");
     return key(doc.content.canonicalUrl);
   };
+  const decisionTrace = validateTrace(obs.decisionTrace).map(
+    (batch, index) => ({
+      batch: index + 1,
+      stage: batch.stage,
+      limit: batch.limit,
+      entries: batch.entries.map(({ documentId, ...entry }) => ({
+        ...entry,
+        source: sourceKey(documentId),
+      })),
+    }),
+  );
   const all = obs.documents.map((doc) => {
     const fixture = sources.get(doc.content.canonicalUrl);
     assert.ok(
@@ -306,6 +324,7 @@ export function scoreLearning(
     chosen,
     ranking,
     questions,
+    decisionTrace,
     retrieved,
     trace,
     durations: obs.durations,

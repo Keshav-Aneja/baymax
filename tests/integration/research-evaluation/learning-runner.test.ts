@@ -75,3 +75,65 @@ test("no opportunity stays in the denominator, duplicate sources provide alterna
   assert.deepEqual(reversed.outcomes, queue.outcomes);
   assert.equal(queue.outcomes[0]?.paths.length, 2);
 });
+
+test("actual decision trace exposes capacity cutoffs without changing learning results", async () => {
+  const scenario = learningCases.find((c) => c.input.id === "quarks");
+  assert.ok(scenario);
+  const { input, rubric } = scenario;
+  const trial = { ...settings, arm: "seed-plus-both" as const };
+  const observed = await runLearningCase(input, trial);
+  const plain = await runLearningCase(input, trial, false);
+  const traced = scoreLearning(input, rubric, observed);
+  const untraced = scoreLearning(input, rubric, plain);
+  assert.deepEqual(traced.outcomes, untraced.outcomes);
+  assert.equal(traced.disposition, untraced.disposition);
+  assert.deepEqual(traced.questions, untraced.questions);
+  assert.deepEqual(traced.used, untraced.used);
+  assert.deepEqual(plain.decisionTrace, []);
+  assert.ok(
+    traced.decisionTrace.some(
+      (b) =>
+        b.stage === "discovery-rank" &&
+        b.entries.some((e) => e.lexical && e.inputRank !== null),
+    ),
+  );
+  assert.ok(
+    traced.decisionTrace.some(
+      (b) =>
+        b.stage === "opportunity-qualification" &&
+        b.entries.some((e) => e.reason === "not-examined-capacity"),
+    ),
+  );
+  const retrieval = traced.decisionTrace.filter(
+    (b) => b.stage === "research-retrieval",
+  );
+  assert.ok(
+    retrieval.some((b) =>
+      b.entries.some(
+        (e) =>
+          e.reason === "not-examined-capacity" || e.reason === "rank-cutoff",
+      ),
+    ),
+  );
+  const selected = retrieval.map((b) =>
+    b.entries
+      .filter((e) => e.reason === "selected")
+      .sort((a, b) => (a.outputRank ?? 0) - (b.outputRank ?? 0))
+      .map((e) => e.source),
+  );
+  for (const q of traced.questions.filter((q) => q.sources.length)) {
+    assert.ok(
+      selected.some(
+        (sources) => JSON.stringify(sources) === JSON.stringify(q.sources),
+      ),
+      "Actual retrieval trace must agree with persisted question result",
+    );
+  }
+  assert.ok(
+    traced.decisionTrace.every((b) =>
+      b.entries.every(
+        (e) => !("documentId" in e) && !("query" in e) && !("text" in e),
+      ),
+    ),
+  );
+});
