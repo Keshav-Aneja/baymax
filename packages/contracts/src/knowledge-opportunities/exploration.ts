@@ -4,6 +4,7 @@ export const DocumentEvidence = z.object({
   documentId: Id,
   documentVersion: z.number().int().positive(),
 });
+export type DocumentEvidence = z.infer<typeof DocumentEvidence>;
 export const ExplorationHypothesis = z.object({
   id: Id,
   userId: Id,

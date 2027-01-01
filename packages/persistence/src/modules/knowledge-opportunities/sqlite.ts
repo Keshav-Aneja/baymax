@@ -1,3 +1,6 @@
+import { opportunitiesMigration } from "./opportunities.migration.ts";
+import * as opportunities from "./opportunities.repository.ts";
+import type { KnowledgeOpportunity } from "@baymax/contracts/knowledge-opportunities";
 import { explorationMigration } from "./exploration.migration.ts";
 import * as exploration from "./exploration.repository.ts";
 import type { ExplorationHypothesis } from "@baymax/contracts/knowledge-opportunities";
@@ -61,6 +64,7 @@ export class KnowledgeSqlite implements KnowledgeRepository {
       this.db.exec(sourceIntelligenceMigration);
       this.db.exec(learningMigration);
       this.db.exec(explorationMigration);
+      this.db.exec(opportunitiesMigration);
     } catch (cause) {
       this.db.close();
       throw cause;
@@ -237,6 +241,15 @@ export class KnowledgeSqlite implements KnowledgeRepository {
         "INSERT OR IGNORE INTO knowledge_document_sources(document_id,source_id) VALUES(?,?)",
       )
       .run(id, sourceId);
+  }
+  opportunities(userId: string) {
+    return opportunities.opportunities(this.db, userId);
+  }
+  findOpportunity(userId: string, id: string) {
+    return opportunities.findOpportunity(this.db, userId, id);
+  }
+  saveOpportunity(item: KnowledgeOpportunity) {
+    opportunities.saveOpportunity(this.db, item);
   }
   hypotheses(userId: string) {
     return exploration.hypotheses(this.db, userId);

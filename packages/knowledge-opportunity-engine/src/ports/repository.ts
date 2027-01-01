@@ -1,3 +1,4 @@
+import type { OpportunityRepository } from "./opportunities.repository.ts";
 import { Context } from "effect";
 import type {
   Document,
@@ -14,7 +15,8 @@ export interface KnowledgeRepository
   extends
     SourceIntelligenceRepository,
     LearningRepository,
-    ExplorationRepository {
+    ExplorationRepository,
+    OpportunityRepository {
   transaction<A>(work: () => A extends PromiseLike<unknown> ? never : A): A;
   registerSource(userId: string, source: Source): Source;
   listSources(userId: string): Source[];

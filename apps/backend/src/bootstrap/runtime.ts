@@ -5,6 +5,7 @@ import {
   SourceIntelligence,
   LearningPlanner,
   Exploration,
+  OpportunityBank,
 } from "@baymax/knowledge-opportunity-engine/services";
 import { knowledgeSqliteLayer } from "@baymax/persistence/knowledge-opportunities";
 import { PublicHttpClient, publicHttpLayer } from "@baymax/clients/http";
@@ -47,6 +48,7 @@ export function createRuntime(
     SourceIntelligence.layer,
     LearningPlanner.layer,
     Exploration.layer,
+    OpportunityBank.layer.pipe(Layer.provide(Discovery.layer)),
   ).pipe(
     Layer.provide(knowledgeSqliteLayer(path)),
     Layer.provide(learnerReaderLayer),
