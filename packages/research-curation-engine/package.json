@@ -9,7 +9,11 @@
     "./inputs": "./src/ports/research-input.ts",
     "./errors": "./src/shared/errors.ts",
     "./policies/ranking": "./src/modules/ranking/ranking.policy.ts",
-    "./policies/runs": "./src/modules/runs/run.policy.ts"
+    "./policies/runs": "./src/modules/runs/run.policy.ts",
+    "./retrieval": "./src/ports/research-retrieval.ts",
+    "./planner": "./src/ports/research-planner.ts",
+    "./policies/brief": "./src/modules/research/brief.policy.ts",
+    "./policies/investigation": "./src/modules/research/investigation.policy.ts"
   },
   "scripts": {
     "build": "tsc --noEmit",

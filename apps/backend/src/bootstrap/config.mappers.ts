@@ -20,6 +20,17 @@ export function toRuntimeConfig(
         ? {
             baseUrl: env.BAYMAX_MODEL_URL,
             model: env.BAYMAX_MODEL_NAME,
+            ...(env.BAYMAX_RESEARCH_INPUT_MICROS_PER_MILLION !== undefined &&
+            env.BAYMAX_RESEARCH_OUTPUT_MICROS_PER_MILLION !== undefined
+              ? {
+                  researchPricing: {
+                    inputMicrosPerMillion:
+                      env.BAYMAX_RESEARCH_INPUT_MICROS_PER_MILLION,
+                    outputMicrosPerMillion:
+                      env.BAYMAX_RESEARCH_OUTPUT_MICROS_PER_MILLION,
+                  },
+                }
+              : {}),
             ...(env.BAYMAX_MODEL_KEY === undefined
               ? {}
               : { apiKey: env.BAYMAX_MODEL_KEY }),

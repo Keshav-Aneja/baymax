@@ -1,15 +1,18 @@
 import { useState } from "react";
 import { LearningMode } from "@baymax/contracts/knowledge-opportunities";
 import type {
+  Investigation,
   RankingBatch,
   ResearchRun,
 } from "@baymax/contracts/research-curation";
 import {
   validateRankingResult,
+  validateInvestigation,
   validateRankingBatches,
   validateResearchRuns,
 } from "./services/ranking.validators";
 
+import InvestigationView from "./InvestigationView";
 export default function ResearchRankingPanel({
   request,
 }: {
@@ -17,6 +20,7 @@ export default function ResearchRankingPanel({
 }) {
   const [mode, setMode] = useState<LearningMode>("mastery");
   const [batch, setBatch] = useState<RankingBatch>();
+  const [investigation, setInvestigation] = useState<Investigation>();
   const [runs, setRuns] = useState<ResearchRun[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -124,7 +128,49 @@ export default function ResearchRankingPanel({
           <li key={record.id}>
             <strong>{record.opportunity.title}</strong> · {record.status} ·{" "}
             {record.depth}
-            {record.status === "pending" && (
+            {["pending", "planning", "retrieving"].includes(record.status) && (
+              <button
+                disabled={busy}
+                onClick={() =>
+                  void run(async () => {
+                    setInvestigation(
+                      validateInvestigation(
+                        await request(
+                          "/research/runs/" + record.id + "/investigate",
+                          { useModel: false },
+                        ),
+                      ),
+                    );
+                    await refresh();
+                  })
+                }
+              >
+                {" "}
+                {record.status === "pending"
+                  ? "Start research"
+                  : "Resume research"}{" "}
+              </button>
+            )}
+            <button
+              className="quiet"
+              disabled={busy}
+              onClick={() =>
+                void run(async () =>
+                  setInvestigation(
+                    validateInvestigation(
+                      await request(
+                        "/research/runs/" + record.id + "/investigation",
+                      ),
+                    ),
+                  ),
+                )
+              }
+            >
+              Inspect research
+            </button>
+            {["pending", "planning", "retrieving", "analyzing"].includes(
+              record.status,
+            ) && (
               <button
                 disabled={busy}
                 onClick={() =>
@@ -143,6 +189,7 @@ export default function ResearchRankingPanel({
           </li>
         ))}
       </ul>
+      {investigation && <InvestigationView investigation={investigation} />}
     </section>
   );
 }

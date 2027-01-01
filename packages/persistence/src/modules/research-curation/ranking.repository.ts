@@ -1,3 +1,8 @@
+import * as investigation from "./investigation.repository.ts";
+import type {
+  ResearchBrief,
+  QuestionResult,
+} from "@baymax/contracts/research-curation";
 import type {
   RankingBatch,
   RankingResult,
@@ -160,5 +165,39 @@ export class PostgresResearchRepository implements ResearchRepository {
         ],
       )) === 1
     );
+  }
+  brief(userId: string, runId: string) {
+    return investigation.brief(this.db, userId, runId);
+  }
+  saveBrief(brief: ResearchBrief) {
+    return investigation.saveBrief(this.db, brief);
+  }
+  questionResults(userId: string, runId: string) {
+    return investigation.questionResults(this.db, userId, runId);
+  }
+  saveQuestionResult(result: QuestionResult) {
+    return investigation.saveQuestionResult(this.db, result);
+  }
+  claimLease(
+    userId: string,
+    runId: string,
+    leaseId: string,
+    at: string,
+    expiresAt: string,
+  ) {
+    return investigation.claimLease(
+      this.db,
+      userId,
+      runId,
+      leaseId,
+      at,
+      expiresAt,
+    );
+  }
+  ownsLease(userId: string, runId: string, leaseId: string, at: string) {
+    return investigation.ownsLease(this.db, userId, runId, leaseId, at);
+  }
+  releaseLease(userId: string, runId: string, leaseId: string) {
+    return investigation.releaseLease(this.db, userId, runId, leaseId);
   }
 }

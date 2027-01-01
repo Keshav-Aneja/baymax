@@ -1,6 +1,12 @@
 import { z } from "zod";
 import { Id } from "@baymax/contracts/user-preference-engine";
-import { RankRequest } from "@baymax/contracts/research-curation";
+import {
+  InvestigationRequest,
+  RankRequest,
+} from "@baymax/contracts/research-curation";
 export const validateRankRequest = (input: unknown) => RankRequest.parse(input);
 const runParams = z.object({ id: Id });
 export const validateRunParams = (input: unknown) => runParams.parse(input);
+
+export const validateInvestigation = (input: unknown) =>
+  InvestigationRequest.parse(input);

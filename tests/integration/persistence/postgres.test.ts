@@ -39,7 +39,7 @@ test(
       assert.equal(
         (await db.session.rows("SELECT version FROM baymax_schema_migrations"))
           .length,
-        4,
+        5,
       );
       const seed = async (
         id: string,

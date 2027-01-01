@@ -1,3 +1,4 @@
+import type { InvestigationRepository } from "./investigation.repository.ts";
 import { Context } from "effect";
 import type {
   RankingBatch,
@@ -5,7 +6,7 @@ import type {
   ResearchRun,
   ResearchStatus,
 } from "@baymax/contracts/research-curation";
-export interface ResearchRepository {
+export interface ResearchRepository extends InvestigationRepository {
   transaction<A>(
     work: (repository: ResearchRepository) => Promise<A>,
   ): Promise<A>;

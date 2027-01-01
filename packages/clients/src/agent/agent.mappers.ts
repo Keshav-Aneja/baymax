@@ -9,6 +9,7 @@ export type AgentMessage = {
 export function toCompletionRequest(
   config: AgentProviderConfig,
   messages: readonly AgentMessage[],
+  maxOutputTokens?: number,
 ): JsonRequest {
   const url = new URL(config.baseUrl);
   url.pathname = url.pathname.replace(/\/$/, "") + "/chat/completions";
@@ -23,6 +24,9 @@ export function toCompletionRequest(
       model: config.model,
       response_format: { type: "json_object" },
       temperature: 0,
+      ...(maxOutputTokens === undefined
+        ? {}
+        : { max_completion_tokens: maxOutputTokens }),
       messages,
     },
   };

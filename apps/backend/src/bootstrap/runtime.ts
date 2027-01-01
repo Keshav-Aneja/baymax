@@ -13,7 +13,11 @@ import {
 import {
   CandidateRanking,
   ResearchRuns,
+  InvestigationEngine,
 } from "@baymax/research-curation-engine/services";
+import { researchRetrievalLayer } from "../modules/research-curation/adapters/research-retrieval.service.ts";
+import { researchPlannerLayer } from "../modules/research-curation/adapters/research-planner.service.ts";
+import { noResearchPlanner } from "@baymax/research-curation-engine/planner";
 import { researchInputLayer } from "../modules/research-curation/adapters/research-input.service.ts";
 import { postgresRepositories } from "@baymax/persistence/postgres";
 import { PublicHttpClient, publicHttpLayer } from "@baymax/clients/http";
@@ -65,9 +69,19 @@ export function createRuntime(
     Layer.provide(learner),
     Layer.provide(connectorsLayer.pipe(Layer.provide(publicNetwork))),
   );
-  const research = Layer.merge(CandidateRanking.layer, ResearchRuns.layer).pipe(
+  const research = Layer.mergeAll(
+    CandidateRanking.layer,
+    ResearchRuns.layer,
+    InvestigationEngine.layer,
+  ).pipe(
     Layer.provide(repositories),
     Layer.provide(researchInputLayer),
+    Layer.provide(researchRetrievalLayer),
+    Layer.provide(
+      agent && model?.researchPricing
+        ? researchPlannerLayer(model.researchPricing).pipe(Layer.provide(agent))
+        : noResearchPlanner,
+    ),
     Layer.provide(Layer.merge(learner, knowledge)),
   );
   return ManagedRuntime.make(Layer.mergeAll(learner, knowledge, research));

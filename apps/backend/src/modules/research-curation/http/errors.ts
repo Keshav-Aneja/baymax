@@ -3,6 +3,7 @@ import type { ResearchError } from "@baymax/research-curation-engine/errors";
 import type {
   CandidateRanking,
   ResearchRuns,
+  InvestigationEngine,
 } from "@baymax/research-curation-engine/services";
 import type { AppRuntime } from "../../../bootstrap/runtime.ts";
 export const researchStatus: Record<ResearchError["kind"], number> = {
@@ -13,7 +14,11 @@ export const researchStatus: Record<ResearchError["kind"], number> = {
 };
 export async function runResearch<A>(
   runtime: AppRuntime,
-  effect: Effect.Effect<A, ResearchError, CandidateRanking | ResearchRuns>,
+  effect: Effect.Effect<
+    A,
+    ResearchError,
+    CandidateRanking | ResearchRuns | InvestigationEngine
+  >,
 ): Promise<A> {
   const result = await runtime.runPromise(Effect.either(effect));
   if (Either.isLeft(result)) throw result.left;

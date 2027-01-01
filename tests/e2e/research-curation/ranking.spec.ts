@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 const token = "synthetic-browser-user-token-000000000";
-test("rank and cancel a research run using the built browser UI", async ({
+test("rank, investigate and cancel a research run using the built browser UI", async ({
   page,
   request,
 }, info) => {
@@ -84,7 +84,22 @@ test("rank and cancel a research run using the built browser UI", async ({
     .filter({ hasText: "pending" })
     .first();
   await expect(row).toContainText("pending");
-  await row.getByRole("button", { name: "Cancel research run" }).click();
+  await row.getByRole("button", { name: "Start research" }).click();
+  await expect(
+    panel.getByRole("heading", { name: "Research investigation" }),
+  ).toBeVisible();
+  await expect(
+    panel.getByText(
+      "Planner: deterministic. Retrieved material is not yet verified.",
+    ),
+  ).toBeVisible();
+  const researched = panel
+    .locator("li")
+    .filter({ hasText: label })
+    .filter({ hasText: "analyzing" })
+    .first();
+  await expect(researched).toContainText("analyzing");
+  await researched.getByRole("button", { name: "Cancel research run" }).click();
   await expect(
     panel
       .locator("li")

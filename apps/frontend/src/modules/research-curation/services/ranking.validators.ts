@@ -1,4 +1,5 @@
 import {
+  Investigation,
   RankingBatch,
   RankingResult,
   ResearchRun,
@@ -9,3 +10,6 @@ export const validateRankingBatches = (data: unknown) =>
   RankingBatch.array().parse(data);
 export const validateResearchRuns = (data: unknown) =>
   ResearchRun.array().parse(data);
+
+export const validateInvestigation = (data: unknown) =>
+  Investigation.parse(data);

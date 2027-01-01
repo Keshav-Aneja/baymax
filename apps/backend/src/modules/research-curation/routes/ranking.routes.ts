@@ -3,10 +3,12 @@ import type { FastifyInstance } from "fastify";
 import {
   CandidateRanking,
   ResearchRuns,
+  InvestigationEngine,
 } from "@baymax/research-curation-engine/services";
 import {
   validateRankRequest,
   validateRunParams,
+  validateInvestigation,
 } from "../http/request.validators.ts";
 import { runResearch } from "../http/errors.ts";
 import type { AppRuntime } from "../../../bootstrap/runtime.ts";
@@ -51,6 +53,27 @@ export function registerResearchRanking(
     return runResearch(
       runtime,
       Effect.flatMap(ResearchRuns, (service) => service.cancel(userId, id)),
+    );
+  });
+  app.get(base + "/runs/:id/investigation", (req) => {
+    auth.actor(req);
+    const { id } = validateRunParams(req.params);
+    return runResearch(
+      runtime,
+      Effect.flatMap(InvestigationEngine, (service) =>
+        service.inspect(userId, id),
+      ),
+    );
+  });
+  app.post(base + "/runs/:id/investigate", (req) => {
+    auth.owner(req);
+    const { id } = validateRunParams(req.params);
+    const input = validateInvestigation(req.body);
+    return runResearch(
+      runtime,
+      Effect.flatMap(InvestigationEngine, (service) =>
+        service.execute(userId, id, input),
+      ),
     );
   });
 }

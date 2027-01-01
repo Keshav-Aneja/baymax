@@ -5,6 +5,7 @@ import { AgentClientError } from "./agent.errors.ts";
 import {
   type AgentProviderConfig,
   validateAgentConfig,
+  validateOutputLimit,
   validateStructuredResponse,
 } from "./agent.validators.ts";
 import { type AgentMessage, toCompletionRequest } from "./agent.mappers.ts";
@@ -14,6 +15,7 @@ export type { AgentProviderConfig, AgentMessage };
 
 export interface StructuredRequest<A> {
   readonly messages: readonly AgentMessage[];
+  readonly maxOutputTokens?: number;
   readonly schema: z.ZodType<A, z.ZodTypeDef, unknown>;
 }
 export interface AgentClientService {
@@ -33,11 +35,19 @@ export function agentClientLayer(config: AgentProviderConfig) {
     Effect.gen(function* () {
       const http = yield* HttpClient;
       const service: AgentClientService = {
-        generateStructured: <A>({ messages, schema }: StructuredRequest<A>) =>
+        generateStructured: <A>({
+          messages,
+          schema,
+          maxOutputTokens,
+        }: StructuredRequest<A>) =>
           Effect.gen(function* () {
             const request = yield* Effect.try({
               try: () =>
-                toCompletionRequest(validateAgentConfig(config), messages),
+                toCompletionRequest(
+                  validateAgentConfig(config),
+                  messages,
+                  validateOutputLimit(maxOutputTokens),
+                ),
               catch: () =>
                 new AgentClientError({ kind: "invalid-configuration" }),
             });
