@@ -38,6 +38,32 @@
     },
     "@baymax/contracts#build": {
       "outputs": []
+    },
+    "@baymax/backend#test": {
+      "dependsOn": [
+        "^build"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/tests/unit/**",
+        "$TURBO_ROOT$/tests/integration/**",
+        "$TURBO_ROOT$/tests/support/**",
+        "$TURBO_ROOT$/tests/tsconfig.json",
+        "$TURBO_ROOT$/tsconfig.base.json"
+      ],
+      "outputs": []
+    },
+    "@baymax/user-preference-engine#build": {
+      "outputs": [],
+      "dependsOn": [
+        "^build"
+      ]
+    },
+    "@baymax/persistence#build": {
+      "outputs": [],
+      "dependsOn": [
+        "^build"
+      ]
     }
   }
 }

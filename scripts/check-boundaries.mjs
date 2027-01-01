@@ -4,13 +4,16 @@ import { dirname, join, relative, resolve } from "node:path";
 import ts from "typescript";
 
 const root = process.cwd();
-const workspaces = [
-  "apps/backend",
-  "apps/frontend",
-  "packages/contracts",
-  "packages/persistence",
-  "packages/user-intelligence",
-];
+const workspaces = ["apps", "packages"].flatMap((parent) =>
+  readdirSync(parent, { withFileTypes: true })
+    .filter(
+      (entry) =>
+        entry.isDirectory() &&
+        existsSync(join(parent, entry.name, "package.json")) &&
+        existsSync(join(parent, entry.name, "src")),
+    )
+    .map((entry) => join(parent, entry.name)),
+);
 const manifests = new Map(
   workspaces.map((path) => [
     path,
@@ -47,7 +50,7 @@ function violation(from, specifier, to) {
   if (source === "packages/contracts" && target && target !== source)
     return "Contracts must not depend on implementation";
   if (
-    source === "packages/user-intelligence" &&
+    source === "packages/user-preference-engine" &&
     target &&
     target !== source &&
     target !== "packages/contracts"
@@ -63,24 +66,29 @@ function violation(from, specifier, to) {
   )
     return "Frontend can only consume contracts";
   if (
-    from.startsWith("apps/backend/src/http/") &&
+    (from.startsWith("apps/backend/src/http/") ||
+      from.includes("/modules/user-preference-engine/routes/") ||
+      from.includes("/modules/user-preference-engine/http/")) &&
     target === "packages/persistence"
   )
     return "HTTP routes must call application services";
   if (
-    from.startsWith("packages/user-intelligence/src/domain/") &&
-    to?.includes("/application/")
+    source === "packages/user-preference-engine" &&
+    from.includes("/domain/") &&
+    (to?.includes("/application/") || to?.includes("/composition/"))
   )
     return "Domain may not depend on application";
+  if (to?.startsWith("tests/"))
+    return "Production source cannot depend on test code";
   if (specifier.startsWith(".") && target && source !== target)
     return "Cross-package relative import";
   return undefined;
 }
 assert.equal(
   violation(
-    "packages/user-intelligence/src/application/service.ts",
-    "@baymax/persistence",
-    "packages/persistence/src/sqlite.ts",
+    "packages/user-preference-engine/src/application/service.ts",
+    "@baymax/persistence/user-preference-engine",
+    "packages/persistence/src/modules/user-preference-engine/sqlite.ts",
   ),
   "Core must not depend on adapters",
 );
@@ -93,6 +101,8 @@ const failures = [];
 for (const workspace of workspaces) {
   const manifest = manifests.get(workspace);
   for (const path of files(join(workspace, "src"))) {
+    if (/\.(test|spec)\.tsx?$/.test(path) || path.includes("/testkit/"))
+      failures.push(path + ": tests belong under the root tests directory");
     const source = ts.createSourceFile(
       path,
       readFileSync(path, "utf8"),

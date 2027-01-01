@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/sqlite.ts"
+    "./user-preference-engine": "./src/modules/user-preference-engine/sqlite.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@baymax/contracts": "*",
-    "@baymax/user-intelligence": "*",
+    "@baymax/user-preference-engine": "*",
     "effect": "^3.22.6",
     "zod": "^3.25.0"
   }

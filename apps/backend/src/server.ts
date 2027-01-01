@@ -1,15 +1,14 @@
 import Fastify from "fastify";
+import { registerUserPreferenceEngine } from "./modules/user-preference-engine/index.ts";
 import { ZodError } from "zod";
-import { contractVersion } from "@baymax/contracts";
-import { DomainError } from "@baymax/user-intelligence/errors";
+import { contractVersion } from "@baymax/contracts/user-preference-engine";
+import { DomainError } from "@baymax/user-preference-engine/errors";
 import type { AppRuntime } from "./bootstrap/runtime.ts";
-import { createAuth, type ServerConfig } from "./http/auth.ts";
-import { statusByKind } from "./http/errors.ts";
-import { registerTopics } from "./http/routes/topics.ts";
-import { registerPreferences } from "./http/routes/preferences.ts";
-import { registerAssessments } from "./http/routes/assessments.ts";
-import { registerEvents } from "./http/routes/events.ts";
-import { registerProfiles } from "./http/routes/profiles.ts";
+import {
+  createAuth,
+  type ServerConfig,
+} from "./modules/user-preference-engine/http/auth.ts";
+import { statusByKind } from "./modules/user-preference-engine/http/errors.ts";
 
 export function createServer(runtime: AppRuntime, config: ServerConfig) {
   const auth = createAuth(config);
@@ -45,10 +44,6 @@ export function createServer(runtime: AppRuntime, config: ServerConfig) {
   });
   const context = { runtime, auth, userId: config.userId };
   app.get("/api/health", () => ({ status: "ok", contractVersion }));
-  registerTopics(app, context);
-  registerPreferences(app, context);
-  registerAssessments(app, context);
-  registerEvents(app, context);
-  registerProfiles(app, context);
+  registerUserPreferenceEngine(app, context);
   return app;
 }

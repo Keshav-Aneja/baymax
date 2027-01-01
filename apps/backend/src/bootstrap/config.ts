@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { randomBytes } from "node:crypto";
 import { resolve } from "node:path";
-import { Id } from "@baymax/contracts";
+import { Id } from "@baymax/contracts/user-preference-engine";
 const environment = z
   .object({
     BAYMAX_USER_TOKEN: z.string().min(24).optional(),

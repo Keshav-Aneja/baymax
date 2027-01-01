@@ -1,6 +1,6 @@
 import { Effect, Fiber } from "effect";
-import { consolidationSchedule } from "@baymax/user-intelligence/scheduler";
-import { ModelInterpreter } from "./adapters/model-interpreter.ts";
+import { consolidationSchedule } from "@baymax/user-preference-engine/scheduler";
+import { ModelInterpreter } from "./modules/user-preference-engine/adapters/model-interpreter.ts";
 import { readConfig } from "./bootstrap/config.ts";
 import { createRuntime } from "./bootstrap/runtime.ts";
 import { createServer } from "./server.ts";

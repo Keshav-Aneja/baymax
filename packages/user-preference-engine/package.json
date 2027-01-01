@@ -1,0 +1,29 @@
+{
+  "name": "@baymax/user-preference-engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./errors": "./src/shared/errors.ts",
+    "./ports": "./src/ports/repository.ts",
+    "./services": "./src/composition/services.ts",
+    "./scheduler": "./src/modules/consolidation/application/scheduler.ts",
+    "./policies/preferences": "./src/modules/preferences/domain/preferences.ts",
+    "./policies/knowledge": "./src/modules/knowledge/domain/knowledge.ts",
+    "./policies/temporal": "./src/modules/temporal/domain/temporal.ts",
+    "./policies/consolidation": "./src/modules/consolidation/domain/consolidation.ts",
+    "./policies/behaviour": "./src/modules/behaviour/domain/behaviour.ts",
+    "./policies/exploration": "./src/modules/exploration/domain/exploration.ts",
+    "./policies/topic-name": "./src/modules/topics/domain/topic-name.ts",
+    "./policies/canonical": "./src/shared/domain/canonical.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@baymax/contracts": "*",
+    "effect": "^3.22.6",
+    "zod": "^3.25.0"
+  }
+}
