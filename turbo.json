@@ -1,0 +1,45 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "tasks": {
+    "build": {
+      "dependsOn": [
+        "^build"
+      ],
+      "outputs": [
+        "dist/**"
+      ]
+    },
+    "typecheck": {
+      "dependsOn": [
+        "^typecheck"
+      ],
+      "outputs": []
+    },
+    "test": {
+      "dependsOn": [
+        "^build"
+      ],
+      "outputs": []
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true,
+      "passThroughEnv": [
+        "BAYMAX_USER_TOKEN",
+        "BAYMAX_AGENT_TOKEN",
+        "BAYMAX_USER_ID",
+        "BAYMAX_DB_PATH",
+        "PORT"
+      ]
+    },
+    "@baymax/backend#build": {
+      "dependsOn": [
+        "^build"
+      ],
+      "outputs": []
+    },
+    "@baymax/contracts#build": {
+      "outputs": []
+    }
+  }
+}

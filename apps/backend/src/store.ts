@@ -1,0 +1,135 @@
+import { DatabaseSync } from 'node:sqlite';
+import { createHash } from 'node:crypto';
+import { mkdirSync } from 'node:fs';
+import { dirname } from 'node:path';
+import { LearnerProfile, contractVersion, type Actor, type ContextBuilder, type Evidence, type EventResult, type IntelligenceEvent, type LearnerContext, type Topic } from '@baymax/contracts';
+
+export class DomainError extends Error { constructor(public status:number,message:string){super(message);} }
+const now=()=>new Date().toISOString();
+function canonical(value:unknown):string {
+  if(value===null||typeof value!=='object')return JSON.stringify(value);
+  if(Array.isArray(value))return '['+value.map(canonical).join(',')+']';
+  const object=value as Record<string,unknown>;
+  return '{'+Object.keys(object).sort().map(k=>JSON.stringify(k)+':'+canonical(object[k])).join(',')+'}';
+}
+const norm=(s:string)=>s.normalize('NFKC').trim().toLocaleLowerCase('en-US').replace(/\s+/g,' ');
+const parse=<T>(value:unknown):T=>JSON.parse(String(value)) as T;
+const migration=`CREATE TABLE IF NOT EXISTS profile_versions (
+  user_id TEXT NOT NULL, version INTEGER NOT NULL, snapshot TEXT NOT NULL, event_id TEXT,
+  PRIMARY KEY(user_id,version)
+);
+CREATE TABLE IF NOT EXISTS topics(id TEXT PRIMARY KEY, definition TEXT NOT NULL, parent_id TEXT REFERENCES topics(id));
+CREATE TABLE IF NOT EXISTS topic_names(name TEXT PRIMARY KEY, topic_id TEXT NOT NULL REFERENCES topics(id));
+CREATE TABLE IF NOT EXISTS evidence(
+  user_id TEXT NOT NULL,id TEXT NOT NULL,actor TEXT NOT NULL,fingerprint TEXT NOT NULL,event TEXT NOT NULL,
+  recorded_at TEXT NOT NULL,outcome TEXT NOT NULL,profile_version INTEGER NOT NULL,
+  PRIMARY KEY(user_id,id), FOREIGN KEY(user_id,profile_version) REFERENCES profile_versions(user_id,version)
+);
+CREATE INDEX IF NOT EXISTS evidence_user_recorded ON evidence(user_id,recorded_at,id);`;
+
+export class IntelligenceStore implements ContextBuilder {
+  private db:DatabaseSync;
+  constructor(path:string){
+    if(path!==':memory:')mkdirSync(dirname(path),{recursive:true});
+    this.db=new DatabaseSync(path);
+    this.db.exec('PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000; PRAGMA journal_mode=WAL;');
+    this.db.exec(migration);
+  }
+  close(){this.db.close();}
+  private transaction<T>(fn:()=>T):T {
+    this.db.exec('BEGIN IMMEDIATE');
+    try {const result=fn();this.db.exec('COMMIT');return result;}
+    catch(error){this.db.exec('ROLLBACK');throw error;}
+  }
+  private ensureUser(userId:string) {
+    const initial:LearnerProfile={userId,version:0,updatedAt:now(),preferences:[],goals:[],knowledge:[],behaviour:[],context:[],exploration:[]};
+    this.db.prepare('INSERT OR IGNORE INTO profile_versions(user_id,version,snapshot) VALUES(?,?,?)').run(userId,0,JSON.stringify(initial));
+  }
+  profile(userId:string,version?:number):LearnerProfile {
+    this.ensureUser(userId);
+    const row=version===undefined?this.db.prepare('SELECT snapshot FROM profile_versions WHERE user_id=? ORDER BY version DESC LIMIT 1').get(userId):this.db.prepare('SELECT snapshot FROM profile_versions WHERE user_id=? AND version=?').get(userId,version);
+    if(!row)throw new DomainError(404,'Profile version not found');
+    return LearnerProfile.parse(parse(row.snapshot));
+  }
+  versions(userId:string){
+    this.ensureUser(userId);
+    return this.db.prepare('SELECT version,event_id AS eventId FROM profile_versions WHERE user_id=? ORDER BY version DESC').all(userId);
+  }
+  topics():Topic[]{return this.db.prepare('SELECT definition FROM topics ORDER BY id').all().map(r=>parse<Topic>(r.definition));}
+  resolve(name:string):Topic|undefined {
+    const row=this.db.prepare('SELECT definition FROM topics JOIN topic_names ON topics.id=topic_names.topic_id WHERE name=?').get(norm(name));
+    return row?parse<Topic>(row.definition):undefined;
+  }
+  addTopic(topic:Topic):Topic {
+    return this.transaction(()=>{
+      const existing=this.db.prepare('SELECT definition FROM topics WHERE id=?').get(topic.id);
+      if(existing){
+        if(canonical(parse(existing.definition))===canonical(topic))return topic;
+        throw new DomainError(409,'Canonical topic ID already exists');
+      }
+      if(topic.parentId&&!this.db.prepare('SELECT id FROM topics WHERE id=?').get(topic.parentId))throw new DomainError(400,'Unknown parent topic');
+      const names=[...new Set([topic.id,topic.label,...topic.aliases].map(norm))];
+      for(const name of names)if(this.db.prepare('SELECT topic_id FROM topic_names WHERE name=?').get(name))throw new DomainError(409,'Topic name or alias already exists');
+      this.db.prepare('INSERT INTO topics(id,definition,parent_id) VALUES(?,?,?)').run(topic.id,JSON.stringify(topic),topic.parentId??null);
+      for(const name of names)this.db.prepare('INSERT INTO topic_names(name,topic_id) VALUES(?,?)').run(name,topic.id);
+      return topic;
+    });
+  }
+  evidence(userId:string,limit=100):Evidence[]{
+    return this.db.prepare('SELECT * FROM evidence WHERE user_id=? ORDER BY recorded_at DESC,rowid DESC LIMIT ?').all(userId,limit).map(r=>this.mapEvidence(r));
+  }
+  private mapEvidence(r:Record<string,unknown>):Evidence {
+    return {id:String(r.id),userId:String(r.user_id),actor:r.actor as Actor,event:parse<IntelligenceEvent>(r.event),recordedAt:String(r.recorded_at),outcome:r.outcome as EventResult['outcome'],profileVersion:Number(r.profile_version)};
+  }
+  findEvidence(userId:string,id:string):Evidence|undefined{
+    const row=this.db.prepare('SELECT * FROM evidence WHERE user_id=? AND id=?').get(userId,id);
+    return row?this.mapEvidence(row):undefined;
+  }
+  record(userId:string,actor:Actor,event:IntelligenceEvent):EventResult {
+    // Policy is enforced here as well as at the transport boundary.
+    if((event.type==='preference.inferred')!==(actor==='agent'))throw new DomainError(403,'Actor cannot submit this event type');
+    const fingerprint=createHash('sha256').update(canonical({actor,event})).digest('hex');
+    return this.transaction(()=>{
+      const existing=this.db.prepare('SELECT fingerprint,outcome,profile_version FROM evidence WHERE user_id=? AND id=?').get(userId,event.id);
+      if(existing){
+        if(existing.fingerprint!==fingerprint)throw new DomainError(409,'Event ID already used with different content');
+        return {eventId:event.id,outcome:existing.outcome as EventResult['outcome'],profileVersion:Number(existing.profile_version),duplicate:true};
+      }
+      if(!this.db.prepare('SELECT id FROM topics WHERE id=?').get(event.topicId))throw new DomainError(400,'Unknown canonical topic');
+      const profile=this.profile(userId);
+      let outcome:EventResult['outcome']='recorded';
+      let nextVersion=profile.version;
+      if(event.type==='preference.inferred'){
+        const items=event.evidenceIds.map(id=>this.findEvidence(userId,id));
+        if(items.some(e=>!e||e.event.topicId!==event.topicId||!['reading.recorded','feedback.recorded','assessment.recorded'].includes(e.event.type)))throw new DomainError(400,'Inferred preference requires existing same-topic interaction evidence');
+      }
+      if(event.type==='preference.declared'||event.type==='preference.inferred'){
+        const existingPreference=profile.preferences.find(p=>p.topicId===event.topicId);
+        if(event.type==='preference.inferred'&&existingPreference?.origin==='explicit')outcome='protected';
+        else {
+          const declared=event.type==='preference.declared';
+          profile.preferences=profile.preferences.filter(p=>p.topicId!==event.topicId);
+          profile.preferences.push({topicId:event.topicId,value:event.value,origin:declared?'explicit':'inferred',confidence:declared?1:event.confidence,evidenceIds:declared?[event.id]:[event.id,...new Set(event.evidenceIds)],updatedAt:now()});
+          profile.preferences.sort((a,b)=>a.topicId.localeCompare(b.topicId));
+          nextVersion=profile.version+1;
+          profile.version=nextVersion;profile.updatedAt=now();
+          this.db.prepare('INSERT INTO profile_versions(user_id,version,snapshot,event_id) VALUES(?,?,?,?)').run(userId,nextVersion,JSON.stringify(profile),event.id);
+          outcome='applied';
+        }
+      }
+      this.db.prepare('INSERT INTO evidence(user_id,id,actor,fingerprint,event,recorded_at,outcome,profile_version) VALUES(?,?,?,?,?,?,?,?)').run(userId,event.id,actor,fingerprint,JSON.stringify(event),now(),outcome,nextVersion);
+      return {eventId:event.id,outcome,profileVersion:nextVersion,duplicate:false};
+    });
+  }
+  build(userId:string,version?:number):LearnerContext {
+    const profile=this.profile(userId,version);
+    // Registry is append-only. Include only referenced topics and their immutable ancestors.
+    const registry=new Map(this.topics().map(t=>[t.id,t]));
+    const selected=new Map<string,Topic>();
+    for(const preference of profile.preferences){
+      let topic=registry.get(preference.topicId);
+      while(topic&&!selected.has(topic.id)){selected.set(topic.id,topic);topic=topic.parentId?registry.get(topic.parentId):undefined;}
+    }
+    return {contractVersion,profile,topics:[...selected.values()].sort((a,b)=>a.id.localeCompare(b.id)),evidenceIds:[...new Set(profile.preferences.flatMap(p=>p.evidenceIds))]};
+  }
+}
