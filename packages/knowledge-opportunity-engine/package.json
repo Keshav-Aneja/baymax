@@ -13,7 +13,8 @@
     "./policies/source-intelligence": "./src/modules/source-intelligence/source-intelligence.policy.ts",
     "./learner-context": "./src/ports/learner-context.ts",
     "./policies/learning": "./src/modules/learning-planner/learning.policy.ts",
-    "./policies/learning-graph": "./src/modules/learning-planner/learning-graph.policy.ts"
+    "./policies/learning-graph": "./src/modules/learning-planner/learning-graph.policy.ts",
+    "./policies/exploration": "./src/modules/exploration/exploration.policy.ts"
   },
   "scripts": {
     "build": "tsc --noEmit",

@@ -1,3 +1,6 @@
+import { explorationMigration } from "./exploration.migration.ts";
+import * as exploration from "./exploration.repository.ts";
+import type { ExplorationHypothesis } from "@baymax/contracts/knowledge-opportunities";
 import { learningMigration } from "./learning.migration.ts";
 import * as learning from "./learning.repository.ts";
 import type {
@@ -57,6 +60,7 @@ export class KnowledgeSqlite implements KnowledgeRepository {
       this.db.exec(discoveryMigration);
       this.db.exec(sourceIntelligenceMigration);
       this.db.exec(learningMigration);
+      this.db.exec(explorationMigration);
     } catch (cause) {
       this.db.close();
       throw cause;
@@ -233,6 +237,21 @@ export class KnowledgeSqlite implements KnowledgeRepository {
         "INSERT OR IGNORE INTO knowledge_document_sources(document_id,source_id) VALUES(?,?)",
       )
       .run(id, sourceId);
+  }
+  hypotheses(userId: string) {
+    return exploration.hypotheses(this.db, userId);
+  }
+  findHypothesis(userId: string, id: string) {
+    return exploration.findHypothesis(this.db, userId, id);
+  }
+  saveHypothesis(item: ExplorationHypothesis) {
+    exploration.saveHypothesis(this.db, item);
+  }
+  updateHypothesis(item: ExplorationHypothesis) {
+    exploration.updateHypothesis(this.db, item);
+  }
+  sourceNames(userId: string, documentId: string) {
+    return exploration.sourceNames(this.db, userId, documentId);
   }
   saveLearningPlan(plan: LearningPlan) {
     return learning.saveLearningPlan(this.db, plan);

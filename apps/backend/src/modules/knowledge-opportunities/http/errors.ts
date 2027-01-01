@@ -5,6 +5,7 @@ import type {
   Discovery,
   SourceIntelligence,
   LearningPlanner,
+  Exploration,
 } from "@baymax/knowledge-opportunity-engine/services";
 import type { AppRuntime } from "../../../bootstrap/runtime.ts";
 
@@ -20,7 +21,7 @@ export function runKnowledge<A>(
   program: Effect.Effect<
     A,
     OpportunityError,
-    Sources | Discovery | SourceIntelligence | LearningPlanner
+    Sources | Discovery | SourceIntelligence | LearningPlanner | Exploration
   >,
 ): Promise<A> {
   return runtime.runPromise(Effect.either(program)).then((result) => {

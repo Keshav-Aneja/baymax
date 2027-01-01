@@ -13,3 +13,7 @@ Source candidates are automatically inferred from citations in visible corpus do
 ### Phase 4 — Learning planner
 
 The planner reads a versioned Layer 1 context through an engine-owned Effect port and backend adapter. It turns active focus, explicit goals, assessed knowledge gaps and preferences into ordered learning intents with research questions, difficulty, evidence, known/target concepts and bounded minutes. The owner can confirm prerequisite relations between visible canonical concepts; cyclic and excluded relations are rejected. Plans are immutable and idempotent by their effective content (including profile version), and do not modify the learner profile. An absent prerequisite relation is not inferred from topic hierarchy. Existing context's time budget and exclusions always win over a request.
+
+### Phase 5 — Exploration intelligence
+
+Proposals cover adjacent, cross-domain, emerging (recent publication) and serendipitous public-corpus discovery. All relationship types are explicitly unverified hypotheses; neither similarity nor an owner link establishes scientific truth. Daily edition slot and time budgets are enforced across repeat calls, with a seven-day repeat suppression window and persistent dismissed fingerprints. Feedback stays in exploration history, without changing Layer 1 preferences. Explicit topic exclusions, source/author exclusions and private corpus scope constrain candidates. Metadata-based filtering cannot detect unstated or hidden semantic matches, so downstream verification remains important.
