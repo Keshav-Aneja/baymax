@@ -8,6 +8,7 @@ import {
   SynthesisEngine,
   GapResolution,
   Curator,
+  ResearchMemory,
 } from "@baymax/research-curation-engine/services";
 import {
   validateRankRequest,
@@ -17,6 +18,7 @@ import {
   validateSynthesis,
   validateGapResolution,
   validateCuration,
+  validateMemorySearch,
 } from "../http/request.validators.ts";
 import { runResearch } from "../http/errors.ts";
 import type { AppRuntime } from "../../../bootstrap/runtime.ts";
@@ -155,6 +157,26 @@ export function registerResearchRanking(
     return runResearch(
       runtime,
       Effect.flatMap(Curator, (service) => service.curate(userId, input)),
+    );
+  });
+  app.post(base + "/memory/search", (req) => {
+    auth.owner(req);
+    const input = validateMemorySearch(req.body);
+    return runResearch(
+      runtime,
+      Effect.flatMap(ResearchMemory, (service) =>
+        service.search(userId, input),
+      ),
+    );
+  });
+  app.post(base + "/runs/:id/freshness", (req) => {
+    auth.owner(req);
+    const { id } = validateRunParams(req.params);
+    return runResearch(
+      runtime,
+      Effect.flatMap(ResearchMemory, (service) =>
+        service.checkPackage(userId, id),
+      ),
     );
   });
 }

@@ -24,6 +24,7 @@ export const researchCall = (
 export async function prepareResearch(
   app: FastifyInstance,
   budget: ResearchBudget,
+  access: "private" | "public" = "private",
 ) {
   const call = (url: string, payload?: object) =>
     researchCall(app, url, payload);
@@ -55,7 +56,7 @@ export async function prepareResearch(
       await call("/knowledge/sources", {
         kind: "manual",
         name: "Research fixture",
-        access: "private",
+        access,
       })
     ).json(),
   );
@@ -71,6 +72,7 @@ export async function prepareResearch(
             title,
             canonicalUrl: "https://example.org/consensus-" + index,
             type: "research_paper",
+            access,
             description:
               "Source-provided abstract about consensus and replication.",
           },

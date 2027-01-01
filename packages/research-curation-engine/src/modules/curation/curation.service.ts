@@ -1,3 +1,4 @@
+import { memoryEntries } from "../memory/memory.policy.ts";
 import { Context, Effect, Layer } from "effect";
 import {
   KnowledgePackage,
@@ -185,6 +186,18 @@ const makeCurator = Effect.gen(function* () {
               }
             }
             await store.saveKnowledgePackage(value);
+            for (const entry of memoryEntries(value, at))
+              await store.saveMemoryEntry(entry);
+            await store.savePackageFreshness(userId, {
+              packageId: value.id,
+              version: value.version,
+              status: value.quality === "qualified" ? "current" : "blocked",
+              reasons:
+                value.quality === "qualified"
+                  ? []
+                  : ["Curation did not select eligible knowledge"],
+              checkedAt: at,
+            });
             return value;
           }),
         );

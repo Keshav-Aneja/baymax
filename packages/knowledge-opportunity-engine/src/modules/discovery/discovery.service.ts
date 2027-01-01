@@ -107,6 +107,29 @@ const makeDiscovery = Effect.gen(function* () {
           return undefined;
         return latest;
       }),
+    knownDocument: (
+      userId: string,
+      context: LearnerContext,
+      documentId: string,
+      documentVersion: number,
+    ) =>
+      attempt("discovery.known-document", async () => {
+        const document = (await store.documentVersions(userId, documentId)).at(
+          -1,
+        );
+        if (
+          !document ||
+          document.version !== documentVersion ||
+          !documentAllowed(
+            context,
+            document,
+            await store.sourceNames(userId, documentId),
+          )
+        )
+          return undefined;
+        const sourceIds = await store.provenance(userId, documentId);
+        return sourceIds.length ? { document, sourceIds } : undefined;
+      }),
     searchAllowed: (
       userId: string,
       context: LearnerContext,

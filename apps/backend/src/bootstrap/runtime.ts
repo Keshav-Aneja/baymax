@@ -18,6 +18,7 @@ import {
   SynthesisEngine,
   GapResolution,
   Curator,
+  ResearchMemory,
 } from "@baymax/research-curation-engine/services";
 import { synthesisAdvisorLayer } from "../modules/research-curation/adapters/synthesis-advisor.service.ts";
 import { noSynthesisAdvisor } from "@baymax/research-curation-engine/synthesis-advisor";
@@ -85,10 +86,11 @@ export function createRuntime(
     SynthesisEngine.layer,
     GapResolution.layer,
     Curator.layer,
+    ResearchMemory.layer,
   ).pipe(
     Layer.provide(repositories),
     Layer.provide(researchInputLayer),
-    Layer.provide(researchRetrievalLayer),
+    Layer.provide(researchRetrievalLayer.pipe(Layer.provide(repositories))),
     Layer.provide(
       agent && model?.researchPricing
         ? synthesisAdvisorLayer(model.researchPricing).pipe(

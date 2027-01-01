@@ -1,3 +1,4 @@
+import type { MemoryRepository } from "./memory.repository.ts";
 import type { CurationRepository } from "./curation.repository.ts";
 import type { GapsRepository } from "./gaps.repository.ts";
 import type { SynthesisRepository } from "./synthesis.repository.ts";
@@ -16,7 +17,8 @@ export interface ResearchRepository
     EvidenceRepository,
     SynthesisRepository,
     GapsRepository,
-    CurationRepository {
+    CurationRepository,
+    MemoryRepository {
   transaction<A>(
     work: (repository: ResearchRepository) => Promise<A>,
   ): Promise<A>;

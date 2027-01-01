@@ -47,3 +47,10 @@ Curation combines one or more gap-reviewed runs into a versioned, evidence-quali
 
 - POST /api/v1/research/curate (owner only; runIds, maxMinutes, optional mode)
 - GET /api/v1/research/runs/:id/package
+
+## Phase 7 — Cumulative memory and freshness
+
+Qualified curation saves reusable source-described assertions and immutable evidence versions. Public records contain neutral source material only; private records are limited to the owning learner. Full-text matching and exact fingerprints support bounded reuse without unverified semantic embeddings. Future research re-resolves remembered document versions and access through Layer 2, prioritizes at most one remembered source and records reuse, then repeats evidence evaluation. Expired or revised records cannot seed retrieval. Searching refreshes state labels and retains private historical records. Package checks compare current learner profile and each passage against authorized source versions and review deadlines. The package freshness assessment is persisted separately from the immutable package.
+
+- POST /api/v1/research/memory/search (owner only)
+- POST /api/v1/research/runs/:id/freshness (owner only)

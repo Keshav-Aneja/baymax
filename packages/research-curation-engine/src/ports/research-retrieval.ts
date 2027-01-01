@@ -9,6 +9,10 @@ import type { ResearchError } from "../shared/errors.ts";
 export class ResearchRetrieval extends Context.Tag("@baymax/ResearchRetrieval")<
   ResearchRetrieval,
   {
+    latestVersion(
+      userId: string,
+      documentId: string,
+    ): Effect.Effect<Document | undefined, ResearchError>;
     current(
       userId: string,
       context: LearnerContext,

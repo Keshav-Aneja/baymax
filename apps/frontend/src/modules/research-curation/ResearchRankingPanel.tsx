@@ -6,6 +6,8 @@ import type {
   Investigation,
   GapReport,
   KnowledgePackage,
+  MemoryReport,
+  PackageFreshness,
   RankingBatch,
   ResearchRun,
 } from "@baymax/contracts/research-curation";
@@ -16,10 +18,13 @@ import {
   validateSynthesis,
   validateGapReport,
   validateKnowledgePackage,
+  validateMemoryReport,
+  validatePackageFreshness,
   validateRankingBatches,
   validateResearchRuns,
 } from "./services/ranking.validators";
 
+import ResearchMemoryView from "./ResearchMemoryView";
 import KnowledgePackageView from "./KnowledgePackageView";
 import GapResolutionView from "./GapResolutionView";
 import SynthesisView from "./SynthesisView";
@@ -32,6 +37,9 @@ export default function ResearchRankingPanel({
 }) {
   const [mode, setMode] = useState<LearningMode>("mastery");
   const [batch, setBatch] = useState<RankingBatch>();
+  const [memory, setMemory] = useState<MemoryReport | null>(null);
+  const [freshness, setFreshness] = useState<PackageFreshness | null>(null);
+  const [memoryQuery, setMemoryQuery] = useState("");
   const [knowledgePackage, setKnowledgePackage] =
     useState<KnowledgePackage | null>(null);
   const [gaps, setGaps] = useState<GapReport | null>(null);
@@ -139,6 +147,31 @@ export default function ResearchRankingPanel({
           </ul>
         </>
       )}
+      <label>
+        Memory search{" "}
+        <input
+          value={memoryQuery}
+          onChange={(event) => setMemoryQuery(event.target.value)}
+        />
+      </label>
+      <button
+        className="quiet"
+        disabled={busy}
+        onClick={() =>
+          void run(async () => {
+            setMemory(
+              validateMemoryReport(
+                await request("/research/memory/search", {
+                  query: memoryQuery,
+                  limit: 30,
+                }),
+              ),
+            );
+          })
+        }
+      >
+        Search research memory
+      </button>
       <h3>Research runs</h3>
       {runs.some((record) => record.status === "curating") && (
         <button
@@ -352,6 +385,26 @@ export default function ResearchRankingPanel({
             >
               Inspect package
             </button>
+            {record.status === "completed" && (
+              <button
+                className="quiet"
+                disabled={busy}
+                onClick={() =>
+                  void run(async () => {
+                    setFreshness(
+                      validatePackageFreshness(
+                        await request(
+                          "/research/runs/" + record.id + "/freshness",
+                          {},
+                        ),
+                      ),
+                    );
+                  })
+                }
+              >
+                Check package freshness
+              </button>
+            )}
             {[
               "pending",
               "planning",
@@ -382,6 +435,9 @@ export default function ResearchRankingPanel({
       </ul>
       {investigation && <InvestigationView investigation={investigation} />}
       {evidence && <EvidenceView bundle={evidence} />}
+      {(memory || freshness) && (
+        <ResearchMemoryView report={memory} freshness={freshness} />
+      )}
       {knowledgePackage && <KnowledgePackageView value={knowledgePackage} />}
       {gaps && <GapResolutionView report={gaps} />}
       {synthesis && <SynthesisView synthesis={synthesis} />}

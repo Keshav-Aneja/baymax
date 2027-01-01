@@ -148,6 +148,29 @@ test("rank, investigate and curate a research run using the built browser UI", a
       .filter({ hasText: "completed" })
       .first(),
   ).toContainText("completed");
+  await panel.getByLabel("Memory search").fill("consensus");
+  await panel.getByRole("button", { name: "Search research memory" }).click();
+  await expect(
+    panel.getByRole("heading", { name: "Research memory" }),
+  ).toBeVisible();
+  await expect(
+    panel
+      .getByText("Consensus protocols coordinate replicated nodes.", {
+        exact: true,
+      })
+      .last(),
+  ).toBeVisible();
+  await panel
+    .locator("li")
+    .filter({ hasText: label })
+    .filter({ hasText: "completed" })
+    .first()
+    .getByRole("button", { name: "Check package freshness" })
+    .click();
+  await expect(
+    panel.getByText("Package freshness: current", { exact: true }),
+  ).toBeVisible();
+
   expect(
     (
       await request.post("/api/v1/events", {

@@ -36,6 +36,7 @@ export const RetrievedDocument = z.object({
   document: Document,
   sourceIds: CandidateDocument.shape.sourceIds,
   score: z.number().min(0).max(1),
+  reusedMemoryId: Id.optional(),
 });
 export type RetrievedDocument = z.infer<typeof RetrievedDocument>;
 export const QuestionResult = z.object({

@@ -21,6 +21,7 @@ These records are the authoritative architectural decisions for Baymax. The [eng
 | [0015](0015-cross-source-synthesis.md) | Canonical synthesis and post-research ranking | Accepted |
 | [0016](0016-adaptive-gap-resolution.md) | Bounded adaptive gap resolution | Accepted |
 | [0017](0017-personalized-knowledge-packages.md) | Personalized evidence-qualified knowledge packages | Accepted |
+| [0018](0018-research-memory.md) | Scoped cumulative research memory and freshness | Accepted |
 
 ## How to use these records
 

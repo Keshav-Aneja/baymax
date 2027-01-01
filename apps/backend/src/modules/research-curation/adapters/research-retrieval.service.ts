@@ -1,4 +1,5 @@
-import { Effect, Layer } from "effect";
+import { ResearchStore } from "@baymax/research-curation-engine/ports";
+import { Effect, Layer, Clock } from "effect";
 import {
   Discovery,
   Sources,
@@ -14,7 +15,20 @@ export const researchRetrievalLayer = Layer.effect(
   Effect.gen(function* () {
     const discovery = yield* Discovery;
     const sources = yield* Sources;
+    const memory = yield* ResearchStore;
     return {
+      latestVersion: (userId: string, id: string) =>
+        sources.versions(userId, id).pipe(
+          Effect.map((versions) => versions.at(-1)),
+          Effect.mapError(
+            (cause) =>
+              new ResearchError({
+                kind: "StorageFailure",
+                message: "Could not read latest document version",
+                cause,
+              }),
+          ),
+        ),
       current: (
         userId: string,
         context: LearnerContext,
@@ -44,17 +58,60 @@ export const researchRetrievalLayer = Layer.effect(
             query,
             limit: Math.min(100, limit + (excludeDocumentIds?.length ?? 0)),
           });
-          const docs: RetrievedDocument[] = matches
-            .filter(
-              (hit) =>
-                hit.sourceIds.length > 0 &&
-                !excludeDocumentIds?.includes(hit.document.id),
+          const at = yield* Effect.map(Clock.currentTimeMillis, (ms) =>
+            new Date(ms).toISOString(),
+          );
+          const entries = yield* Effect.tryPromise({
+            try: () => memory.memoryEntries(userId, query, 20),
+            catch: (cause) =>
+              new ResearchError({
+                kind: "StorageFailure",
+                message: "Could not read research memory",
+                cause,
+              }),
+          });
+          const reused: RetrievedDocument[] = [];
+          // One verified remembered source can seed retrieval without replacing novel material.
+          for (const entry of entries) {
+            if (
+              reused.length >= Math.min(1, limit) ||
+              entry.status !== "active" ||
+              entry.reviewAfter <= at ||
+              excludeDocumentIds?.includes(entry.passage.documentId)
             )
-            .map((hit) => ({
-              document: hit.document,
-              sourceIds: hit.sourceIds,
-              score: hit.score,
-            }));
+              continue;
+            const known = yield* discovery.knownDocument(
+              userId,
+              context,
+              entry.passage.documentId,
+              entry.passage.documentVersion,
+            );
+            if (
+              !known ||
+              known.document.scope !== entry.passage.scope ||
+              known.document.content[entry.passage.field]?.slice(
+                entry.passage.start,
+                entry.passage.end,
+              ) !== entry.passage.text
+            )
+              continue;
+            reused.push({ ...known, score: 0.5, reusedMemoryId: entry.id });
+          }
+          const docs: RetrievedDocument[] = [
+            ...reused,
+            ...matches
+              .filter(
+                (hit) =>
+                  hit.sourceIds.length > 0 &&
+                  !excludeDocumentIds?.includes(hit.document.id) &&
+                  !reused.some((item) => item.document.id === hit.document.id),
+              )
+              .map((hit) => ({
+                document: hit.document,
+                sourceIds: hit.sourceIds,
+                score: hit.score,
+              })),
+          ];
           // Seed exact candidate versions if there is unused capacity. The current qualified
           // Layer 2 opportunity already guarantees exclusion and provenance checks.
           for (const ref of excludeDocumentIds ? [] : opportunity.candidates) {

@@ -1,3 +1,4 @@
+import { memoryEntries } from "../../../packages/research-curation-engine/src/modules/memory/memory.policy.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { LearnerContext } from "@baymax/contracts/user-preference-engine";
@@ -250,4 +251,38 @@ test("curation limits learning time and defers mastered material except in revis
     ).quality,
     "qualified",
   );
+});
+
+test("public research memory contains neutral evidence only; private records remain learner scoped", () => {
+  const value = KnowledgePackage.parse(
+    curateKnowledge(
+      "pkg",
+      [candidate],
+      input,
+      { runIds: [run.id], maxMinutes: 30, mode: "mastery" },
+      at,
+    ),
+  );
+  const privateEntries = memoryEntries(value, at);
+  assert.ok(privateEntries.length);
+  assert.ok(privateEntries.every((entry) => entry.scope === "user:u"));
+  const publicValue = KnowledgePackage.parse({
+    ...value,
+    sequence: value.sequence.map((item) => ({
+      ...item,
+      passages: item.passages.map((p) => ({ ...p, scope: "public" })),
+    })),
+  });
+  const entries = memoryEntries(publicValue, at);
+  assert.ok(entries.length);
+  assert.ok(entries.every((entry) => entry.scope === "public"));
+  assert.ok(
+    entries.every(
+      (entry) =>
+        !Object.hasOwn(entry, "userId") &&
+        !Object.hasOwn(entry, "packageId") &&
+        !Object.hasOwn(entry.passage, "sourceIds"),
+    ),
+  );
+  assert.notEqual(entries[0]?.id, privateEntries[0]?.id);
 });

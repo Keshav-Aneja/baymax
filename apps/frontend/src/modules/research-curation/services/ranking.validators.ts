@@ -4,6 +4,8 @@ import {
   Investigation,
   GapReport,
   KnowledgePackage,
+  MemoryReport,
+  PackageFreshness,
   RankingBatch,
   RankingResult,
   ResearchRun,
@@ -29,3 +31,7 @@ export const validateGapReport = (data: unknown) =>
 
 export const validateKnowledgePackage = (data: unknown) =>
   KnowledgePackage.nullable().parse(data);
+
+export const validateMemoryReport = (data: unknown) => MemoryReport.parse(data);
+export const validatePackageFreshness = (data: unknown) =>
+  PackageFreshness.parse(data);

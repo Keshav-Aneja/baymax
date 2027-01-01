@@ -1,3 +1,8 @@
+import * as memoryStorage from "./memory.repository.ts";
+import type {
+  ResearchMemoryEntry,
+  PackageFreshness,
+} from "@baymax/contracts/research-curation";
 import * as curationStorage from "./curation.repository.ts";
 import type { KnowledgePackage } from "@baymax/contracts/research-curation";
 import * as gapStorage from "./gaps.repository.ts";
@@ -243,5 +248,23 @@ export class PostgresResearchRepository implements ResearchRepository {
   }
   saveKnowledgePackage(value: KnowledgePackage) {
     return curationStorage.saveKnowledgePackage(this.db, value);
+  }
+  memoryEntries(userId: string, query: string, limit: number) {
+    return memoryStorage.memoryEntries(this.db, userId, query, limit);
+  }
+  saveMemoryEntry(value: ResearchMemoryEntry) {
+    return memoryStorage.saveMemoryEntry(this.db, value);
+  }
+  updateMemoryEntry(
+    value: ResearchMemoryEntry,
+    expected: ResearchMemoryEntry["status"],
+  ) {
+    return memoryStorage.updateMemoryEntry(this.db, value, expected);
+  }
+  savePackageFreshness(userId: string, value: PackageFreshness) {
+    return memoryStorage.savePackageFreshness(this.db, userId, value);
+  }
+  packageFreshness(userId: string, packageId: string) {
+    return memoryStorage.packageFreshness(this.db, userId, packageId);
   }
 }
