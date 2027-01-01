@@ -36,10 +36,11 @@ test(
         "CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA public",
       );
       await Promise.all([migratePostgres(db), migratePostgres(db)]);
-      assert.equal(
-        (await db.session.rows("SELECT version FROM baymax_schema_migrations"))
-          .length,
-        12,
+      assert.deepEqual(
+        await db.session.rows(
+          "SELECT version FROM baymax_schema_migrations ORDER BY version",
+        ),
+        Array.from({ length: 13 }, (_, index) => ({ version: index + 1 })),
       );
       const seed = async (
         id: string,
