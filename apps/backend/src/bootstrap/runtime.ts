@@ -14,7 +14,10 @@ import {
   CandidateRanking,
   ResearchRuns,
   InvestigationEngine,
+  EvidenceEngine,
 } from "@baymax/research-curation-engine/services";
+import { claimExtractorLayer } from "../modules/research-curation/adapters/claim-extractor.service.ts";
+import { noClaimExtractor } from "@baymax/research-curation-engine/extractor";
 import { researchRetrievalLayer } from "../modules/research-curation/adapters/research-retrieval.service.ts";
 import { researchPlannerLayer } from "../modules/research-curation/adapters/research-planner.service.ts";
 import { noResearchPlanner } from "@baymax/research-curation-engine/planner";
@@ -73,10 +76,16 @@ export function createRuntime(
     CandidateRanking.layer,
     ResearchRuns.layer,
     InvestigationEngine.layer,
+    EvidenceEngine.layer,
   ).pipe(
     Layer.provide(repositories),
     Layer.provide(researchInputLayer),
     Layer.provide(researchRetrievalLayer),
+    Layer.provide(
+      agent && model?.researchPricing
+        ? claimExtractorLayer(model.researchPricing).pipe(Layer.provide(agent))
+        : noClaimExtractor,
+    ),
     Layer.provide(
       agent && model?.researchPricing
         ? researchPlannerLayer(model.researchPricing).pipe(Layer.provide(agent))

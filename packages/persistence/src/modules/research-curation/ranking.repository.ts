@@ -1,3 +1,5 @@
+import * as evidence from "./evidence.repository.ts";
+import type { EvidenceBundle } from "@baymax/contracts/research-curation";
 import * as investigation from "./investigation.repository.ts";
 import type {
   ResearchBrief,
@@ -199,5 +201,11 @@ export class PostgresResearchRepository implements ResearchRepository {
   }
   releaseLease(userId: string, runId: string, leaseId: string) {
     return investigation.releaseLease(this.db, userId, runId, leaseId);
+  }
+  evidenceBundle(userId: string, runId: string) {
+    return evidence.evidenceBundle(this.db, userId, runId);
+  }
+  saveEvidenceBundle(bundle: EvidenceBundle) {
+    return evidence.saveEvidenceBundle(this.db, bundle);
   }
 }

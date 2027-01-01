@@ -13,7 +13,11 @@
     "./retrieval": "./src/ports/research-retrieval.ts",
     "./planner": "./src/ports/research-planner.ts",
     "./policies/brief": "./src/modules/research/brief.policy.ts",
-    "./policies/investigation": "./src/modules/research/investigation.policy.ts"
+    "./policies/investigation": "./src/modules/research/investigation.policy.ts",
+    "./extractor": "./src/ports/claim-extractor.ts",
+    "./policies/evidence": "./src/modules/evidence/evidence-build.policy.ts",
+    "./policies/passages": "./src/modules/evidence/passages.policy.ts",
+    "./policies/extraction": "./src/modules/evidence/extraction.policy.ts"
   },
   "scripts": {
     "build": "tsc --noEmit",

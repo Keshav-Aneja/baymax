@@ -17,6 +17,7 @@ These records are the authoritative architectural decisions for Baymax. The [eng
 | [0011](0011-postgres-migration.md) | PostgreSQL and pgvector migration | Accepted |
 | [0012](0012-research-foundation.md) | Research ranking and bounded run allocation | Accepted |
 | [0013](0013-bounded-research-execution.md) | Checkpointed and bounded research execution | Accepted |
+| [0014](0014-claim-level-evidence.md) | Exact passage provenance and conservative knowledge atoms | Accepted |
 
 ## How to use these records
 

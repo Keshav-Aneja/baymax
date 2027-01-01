@@ -24,3 +24,7 @@ The default planner is deterministic and no provider is contacted. Model plannin
 
 - POST /api/v1/research/runs/:id/investigate (owner only)
 - GET /api/v1/research/runs/:id/investigation
+
+## Phase 3 — Knowledge extraction and evidence intelligence
+
+The Evidence Engine resolves every retrieved document against its visible current version and stores exact UTF-16 passage offsets, source IDs, document scope, version and source URL. It extracts source-reported claims, optionally accepting structured proposals from the shared model client under the remaining run budget. Unknown/quarantined passage citations invalidate model output; source text is never agent instruction. The deterministic evaluator recognizes exact source attribution, conservative explicit opposite polarity, and qualifiers. Duplicate wording does not count as independent corroboration. Unsupported paraphrases and fabricated citations cannot enter supported atoms. Opinions, hypotheses and disputes remain distinct. Source metadata does not prove general factual truth: evidence coverage measures supported exact attribution, not empirical verification. Every atom retains claim and evidence IDs, scope, limitations, difficulty and prerequisites. Research moves to synthesizing; no final package is produced.
