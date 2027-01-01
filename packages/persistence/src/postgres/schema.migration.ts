@@ -1,3 +1,4 @@
+import { curationSchema } from "../modules/research-curation/curation.migration.ts";
 import { gapSchema } from "../modules/research-curation/gaps.migration.ts";
 import { synthesisSchema } from "../modules/research-curation/synthesis.migration.ts";
 import { evidenceSchema } from "../modules/research-curation/evidence.migration.ts";
@@ -20,6 +21,7 @@ const migrations = [
   { version: 6, sql: evidenceSchema },
   { version: 7, sql: synthesisSchema },
   { version: 8, sql: gapSchema },
+  { version: 9, sql: curationSchema },
 ] as const;
 
 export async function migratePostgres(

@@ -1,3 +1,5 @@
+import * as curationStorage from "./curation.repository.ts";
+import type { KnowledgePackage } from "@baymax/contracts/research-curation";
 import * as gapStorage from "./gaps.repository.ts";
 import type {
   ResearchGap,
@@ -235,5 +237,11 @@ export class PostgresResearchRepository implements ResearchRepository {
   }
   saveGapReport(report: GapReport) {
     return gapStorage.saveGapReport(this.db, report);
+  }
+  knowledgePackage(userId: string, runId: string) {
+    return curationStorage.knowledgePackage(this.db, userId, runId);
+  }
+  saveKnowledgePackage(value: KnowledgePackage) {
+    return curationStorage.saveKnowledgePackage(this.db, value);
   }
 }

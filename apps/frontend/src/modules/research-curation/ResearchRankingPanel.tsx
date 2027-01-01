@@ -5,6 +5,7 @@ import type {
   EvidenceBundle,
   Investigation,
   GapReport,
+  KnowledgePackage,
   RankingBatch,
   ResearchRun,
 } from "@baymax/contracts/research-curation";
@@ -14,10 +15,12 @@ import {
   validateEvidenceBundle,
   validateSynthesis,
   validateGapReport,
+  validateKnowledgePackage,
   validateRankingBatches,
   validateResearchRuns,
 } from "./services/ranking.validators";
 
+import KnowledgePackageView from "./KnowledgePackageView";
 import GapResolutionView from "./GapResolutionView";
 import SynthesisView from "./SynthesisView";
 import EvidenceView from "./EvidenceView";
@@ -29,6 +32,8 @@ export default function ResearchRankingPanel({
 }) {
   const [mode, setMode] = useState<LearningMode>("mastery");
   const [batch, setBatch] = useState<RankingBatch>();
+  const [knowledgePackage, setKnowledgePackage] =
+    useState<KnowledgePackage | null>(null);
   const [gaps, setGaps] = useState<GapReport | null>(null);
   const [synthesis, setSynthesis] = useState<CanonicalSynthesis | null>(null);
   const [evidence, setEvidence] = useState<EvidenceBundle | null>(null);
@@ -135,6 +140,29 @@ export default function ResearchRankingPanel({
         </>
       )}
       <h3>Research runs</h3>
+      {runs.some((record) => record.status === "curating") && (
+        <button
+          disabled={busy}
+          onClick={() =>
+            void run(async () => {
+              setKnowledgePackage(
+                validateKnowledgePackage(
+                  await request("/research/curate", {
+                    runIds: runs
+                      .filter((record) => record.status === "curating")
+                      .slice(0, 20)
+                      .map((record) => record.id),
+                    maxMinutes: 30,
+                  }),
+                ),
+              );
+              await refresh();
+            })
+          }
+        >
+          Curate ready research
+        </button>
+      )}
       <ul>
         {runs.map((record) => (
           <li key={record.id}>
@@ -289,6 +317,41 @@ export default function ResearchRankingPanel({
             >
               Inspect gaps
             </button>
+            {record.status === "curating" && (
+              <button
+                disabled={busy}
+                onClick={() =>
+                  void run(async () => {
+                    setKnowledgePackage(
+                      validateKnowledgePackage(
+                        await request("/research/curate", {
+                          runIds: [record.id],
+                          maxMinutes: 30,
+                        }),
+                      ),
+                    );
+                    await refresh();
+                  })
+                }
+              >
+                Curate knowledge
+              </button>
+            )}
+            <button
+              className="quiet"
+              disabled={busy}
+              onClick={() =>
+                void run(async () => {
+                  setKnowledgePackage(
+                    validateKnowledgePackage(
+                      await request("/research/runs/" + record.id + "/package"),
+                    ),
+                  );
+                })
+              }
+            >
+              Inspect package
+            </button>
             {[
               "pending",
               "planning",
@@ -319,6 +382,7 @@ export default function ResearchRankingPanel({
       </ul>
       {investigation && <InvestigationView investigation={investigation} />}
       {evidence && <EvidenceView bundle={evidence} />}
+      {knowledgePackage && <KnowledgePackageView value={knowledgePackage} />}
       {gaps && <GapResolutionView report={gaps} />}
       {synthesis && <SynthesisView synthesis={synthesis} />}
     </section>

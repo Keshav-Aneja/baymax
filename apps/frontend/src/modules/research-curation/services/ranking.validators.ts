@@ -3,6 +3,7 @@ import {
   EvidenceBundle,
   Investigation,
   GapReport,
+  KnowledgePackage,
   RankingBatch,
   RankingResult,
   ResearchRun,
@@ -25,3 +26,6 @@ export const validateSynthesis = (data: unknown) =>
 
 export const validateGapReport = (data: unknown) =>
   GapReport.nullable().parse(data);
+
+export const validateKnowledgePackage = (data: unknown) =>
+  KnowledgePackage.nullable().parse(data);

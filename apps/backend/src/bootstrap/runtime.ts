@@ -17,6 +17,7 @@ import {
   EvidenceEngine,
   SynthesisEngine,
   GapResolution,
+  Curator,
 } from "@baymax/research-curation-engine/services";
 import { synthesisAdvisorLayer } from "../modules/research-curation/adapters/synthesis-advisor.service.ts";
 import { noSynthesisAdvisor } from "@baymax/research-curation-engine/synthesis-advisor";
@@ -83,6 +84,7 @@ export function createRuntime(
     EvidenceEngine.layer,
     SynthesisEngine.layer,
     GapResolution.layer,
+    Curator.layer,
   ).pipe(
     Layer.provide(repositories),
     Layer.provide(researchInputLayer),

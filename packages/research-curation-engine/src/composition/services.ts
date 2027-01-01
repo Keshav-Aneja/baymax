@@ -4,3 +4,4 @@ export { InvestigationEngine } from "../modules/research/investigation.service.t
 export { EvidenceEngine } from "../modules/evidence/evidence.service.ts";
 export { SynthesisEngine } from "../modules/synthesis/synthesis.service.ts";
 export { GapResolution } from "../modules/gaps/gap-resolution.service.ts";
+export { Curator } from "../modules/curation/curation.service.ts";

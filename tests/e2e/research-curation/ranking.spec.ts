@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 const token = "synthetic-browser-user-token-000000000";
-test("rank, investigate and cancel a research run using the built browser UI", async ({
+test("rank, investigate and curate a research run using the built browser UI", async ({
   page,
   request,
 }, info) => {
@@ -135,14 +135,19 @@ test("rank, investigate and cancel a research run using the built browser UI", a
     .filter({ hasText: "curating" })
     .first();
   await expect(curating).toContainText("curating");
-  await curating.getByRole("button", { name: "Cancel research run" }).click();
+  await curating
+    .getByRole("button", { name: "Curate knowledge", exact: true })
+    .click();
+  await expect(
+    panel.getByRole("heading", { name: "Curated knowledge package" }),
+  ).toBeVisible();
   await expect(
     panel
       .locator("li")
       .filter({ hasText: label })
-      .filter({ hasText: "cancelled" })
+      .filter({ hasText: "completed" })
       .first(),
-  ).toContainText("cancelled");
+  ).toContainText("completed");
   expect(
     (
       await request.post("/api/v1/events", {

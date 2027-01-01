@@ -45,6 +45,7 @@ const transitions: Record<ResearchStatus, readonly ResearchStatus[]> = {
     "budget_exhausted",
   ],
   curating: [
+    "deferred",
     "validating",
     "failed",
     "blocked",

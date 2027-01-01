@@ -7,6 +7,7 @@ import type {
   EvidenceEngine,
   SynthesisEngine,
   GapResolution,
+  Curator,
 } from "@baymax/research-curation-engine/services";
 import type { AppRuntime } from "../../../bootstrap/runtime.ts";
 export const researchStatus: Record<ResearchError["kind"], number> = {
@@ -26,6 +27,7 @@ export async function runResearch<A>(
     | EvidenceEngine
     | SynthesisEngine
     | GapResolution
+    | Curator
   >,
 ): Promise<A> {
   const result = await runtime.runPromise(Effect.either(effect));

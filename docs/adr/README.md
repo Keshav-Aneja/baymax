@@ -20,6 +20,7 @@ These records are the authoritative architectural decisions for Baymax. The [eng
 | [0014](0014-claim-level-evidence.md) | Exact passage provenance and conservative knowledge atoms | Accepted |
 | [0015](0015-cross-source-synthesis.md) | Canonical synthesis and post-research ranking | Accepted |
 | [0016](0016-adaptive-gap-resolution.md) | Bounded adaptive gap resolution | Accepted |
+| [0017](0017-personalized-knowledge-packages.md) | Personalized evidence-qualified knowledge packages | Accepted |
 
 ## How to use these records
 

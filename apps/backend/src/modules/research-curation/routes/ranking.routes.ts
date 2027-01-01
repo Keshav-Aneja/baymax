@@ -7,6 +7,7 @@ import {
   EvidenceEngine,
   SynthesisEngine,
   GapResolution,
+  Curator,
 } from "@baymax/research-curation-engine/services";
 import {
   validateRankRequest,
@@ -15,6 +16,7 @@ import {
   validateEvidence,
   validateSynthesis,
   validateGapResolution,
+  validateCuration,
 } from "../http/request.validators.ts";
 import { runResearch } from "../http/errors.ts";
 import type { AppRuntime } from "../../../bootstrap/runtime.ts";
@@ -137,6 +139,22 @@ export function registerResearchRanking(
       Effect.flatMap(GapResolution, (service) =>
         service.resolve(userId, id, input),
       ),
+    );
+  });
+  app.get(base + "/runs/:id/package", (req) => {
+    auth.actor(req);
+    const { id } = validateRunParams(req.params);
+    return runResearch(
+      runtime,
+      Effect.flatMap(Curator, (service) => service.inspect(userId, id)),
+    );
+  });
+  app.post(base + "/curate", (req) => {
+    auth.owner(req);
+    const input = validateCuration(req.body);
+    return runResearch(
+      runtime,
+      Effect.flatMap(Curator, (service) => service.curate(userId, input)),
     );
   });
 }

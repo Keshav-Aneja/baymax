@@ -6,6 +6,7 @@ import {
   SynthesisRequest,
   GapResolutionRequest,
   RankRequest,
+  CurationRequest,
 } from "@baymax/contracts/research-curation";
 export const validateRankRequest = (input: unknown) => RankRequest.parse(input);
 const runParams = z.object({ id: Id });
@@ -22,3 +23,6 @@ export const validateSynthesis = (input: unknown) =>
 
 export const validateGapResolution = (input: unknown) =>
   GapResolutionRequest.parse(input);
+
+export const validateCuration = (input: unknown) =>
+  CurationRequest.parse(input);

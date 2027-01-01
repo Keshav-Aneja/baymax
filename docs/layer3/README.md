@@ -40,3 +40,10 @@ Question reservations leave a bounded iteration available for adaptive research 
 
 - POST /api/v1/research/runs/:id/gaps (owner only)
 - GET /api/v1/research/runs/:id/gaps
+
+## Phase 6 — Personalized curation
+
+Curation combines one or more gap-reviewed runs into a versioned, evidence-qualified KnowledgePackage. It uses the current learner profile, focus, estimated learning time, knowledge mastery and recall dates. It excludes unsupported/conflicting assertions, unmet prerequisites and redundant or mastered material except for revision. Bounded round-robin selection balances opportunities; concepts precede techniques and applications. Packages retain exact claims, passages, source versions, intended learning objectives, relevant misconceptions, provenance, limitations, unresolved questions and explicit inclusion or exclusion decisions. PostgreSQL stores the package and run lifecycle atomically. Empty packages are blocked; the remaining opportunity bank is available for later work.
+
+- POST /api/v1/research/curate (owner only; runIds, maxMinutes, optional mode)
+- GET /api/v1/research/runs/:id/package
