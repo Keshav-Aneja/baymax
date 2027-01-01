@@ -73,7 +73,10 @@ const makeSources = Effect.gen(function* () {
       Effect.gen(function* () {
         const source = yield* sourceFor(userId, id);
         const connector = connectors[source.definition.kind];
-        if (!connector.capabilities.sync || source.status !== "active")
+        if (
+          !connector.capabilities.sync ||
+          !["active", "trial"].includes(source.status)
+        )
           return yield* Effect.fail(
             new OpportunityError({
               kind: "InvalidInput",

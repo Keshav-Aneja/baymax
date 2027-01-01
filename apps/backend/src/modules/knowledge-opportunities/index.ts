@@ -14,10 +14,13 @@ import {
   validateDiscoveryQuery,
 } from "./http/source.validators.ts";
 
+import { registerSourceIntelligence } from "./http/source-intelligence.routes.ts";
+
 export function registerKnowledgeOpportunities(
   app: FastifyInstance,
   { runtime, auth, userId }: RouteContext,
 ): void {
+  registerSourceIntelligence(app, { runtime, auth, userId });
   const base = "/api/v1/knowledge";
   app.get(base + "/connectors", (req) => {
     auth.actor(req);

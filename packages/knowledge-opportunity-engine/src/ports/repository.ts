@@ -5,8 +5,10 @@ import type {
   Source,
 } from "@baymax/contracts/knowledge-opportunities";
 
+import type { SourceIntelligenceRepository } from "./source-intelligence.repository.ts";
+
 export type ChangeCount = "inserted" | "revised" | "unchanged";
-export interface KnowledgeRepository {
+export interface KnowledgeRepository extends SourceIntelligenceRepository {
   transaction<A>(work: () => A extends PromiseLike<unknown> ? never : A): A;
   registerSource(userId: string, source: Source): Source;
   listSources(userId: string): Source[];

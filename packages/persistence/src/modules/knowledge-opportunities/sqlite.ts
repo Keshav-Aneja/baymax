@@ -1,3 +1,10 @@
+import { sourceIntelligenceMigration } from "./source-intelligence.migration.ts";
+import * as intelligence from "./source-intelligence.repository.ts";
+import type {
+  SourceCandidate,
+  SourceEvaluation,
+  MonitoringDecision,
+} from "@baymax/contracts/knowledge-opportunities";
 import { discoveryMigration } from "./discovery.migration.ts";
 import {
   findIdentity,
@@ -42,6 +49,7 @@ export class KnowledgeSqlite implements KnowledgeRepository {
       );
       this.db.exec(knowledgeMigration);
       this.db.exec(discoveryMigration);
+      this.db.exec(sourceIntelligenceMigration);
     } catch (cause) {
       this.db.close();
       throw cause;
@@ -86,7 +94,7 @@ export class KnowledgeSqlite implements KnowledgeRepository {
     return decodeSources.parse(
       this.db
         .prepare(
-          "SELECT s.definition FROM knowledge_sources s JOIN knowledge_subscriptions sub ON s.id=sub.source_id WHERE sub.user_id=? AND s.scope IN ('public',?) ORDER BY s.id",
+          "SELECT json_set(s.definition,'$.status',coalesce(m.status,json_extract(s.definition,'$.status'),'active')) AS definition FROM knowledge_sources s JOIN knowledge_subscriptions sub ON s.id=sub.source_id LEFT JOIN knowledge_source_monitoring m ON m.source_id=s.id AND m.user_id=sub.user_id WHERE sub.user_id=? AND s.scope IN ('public',?) ORDER BY s.id",
         )
         .all(userId, userScope(userId)),
     );
@@ -94,7 +102,7 @@ export class KnowledgeSqlite implements KnowledgeRepository {
   findSource(userId: string, id: string): Source | undefined {
     const row = this.db
       .prepare(
-        "SELECT s.definition FROM knowledge_sources s JOIN knowledge_subscriptions sub ON s.id=sub.source_id WHERE sub.user_id=? AND s.id=? AND s.scope IN ('public',?)",
+        "SELECT json_set(s.definition,'$.status',coalesce(m.status,json_extract(s.definition,'$.status'),'active')) AS definition FROM knowledge_sources s JOIN knowledge_subscriptions sub ON s.id=sub.source_id LEFT JOIN knowledge_source_monitoring m ON m.source_id=s.id AND m.user_id=sub.user_id WHERE sub.user_id=? AND s.id=? AND s.scope IN ('public',?)",
       )
       .get(userId, id, userScope(userId));
     return row ? decodeSource.parse(row) : undefined;
@@ -104,7 +112,11 @@ export class KnowledgeSqlite implements KnowledgeRepository {
       .prepare(
         "UPDATE knowledge_sources SET definition=? WHERE id=? AND scope=?",
       )
-      .run(JSON.stringify(source), source.id, source.scope);
+      .run(
+        JSON.stringify({ ...source, status: "active" }),
+        source.id,
+        source.scope,
+      );
   }
   claimRun(run: IngestionRun): void {
     this.transaction(() => {
@@ -214,6 +226,31 @@ export class KnowledgeSqlite implements KnowledgeRepository {
         "INSERT OR IGNORE INTO knowledge_document_sources(document_id,source_id) VALUES(?,?)",
       )
       .run(id, sourceId);
+  }
+  candidates(userId: string) {
+    return intelligence.candidates(this.db, userId);
+  }
+  saveCandidate(candidate: SourceCandidate) {
+    intelligence.saveCandidate(this.db, candidate);
+  }
+  updateCandidate(candidate: SourceCandidate) {
+    intelligence.updateCandidate(this.db, candidate);
+  }
+  sourceDocuments(userId: string, sourceId: string, limit: number) {
+    return intelligence.sourceDocuments(this.db, userId, sourceId, limit);
+  }
+  saveSourceEvaluation(userId: string, evaluation: SourceEvaluation) {
+    intelligence.saveSourceEvaluation(this.db, userId, evaluation);
+  }
+  sourceEvaluations(userId: string) {
+    return intelligence.sourceEvaluations(this.db, userId);
+  }
+  setMonitoring(
+    userId: string,
+    sourceId: string,
+    status: MonitoringDecision["status"],
+  ) {
+    intelligence.setMonitoring(this.db, userId, sourceId, status);
   }
   fullText(userId: string, expression: string, limit: number) {
     return fullText(this.db, userId, expression, limit);

@@ -66,7 +66,7 @@ export const Source = z.object({
   definition: SourceInput,
   createdAt: IsoTime,
   status: z
-    .enum(["candidate", "active", "paused", "rejected"])
+    .enum(["candidate", "trial", "active", "paused", "rejected"])
     .default("active"),
   lastSuccessfulSyncAt: IsoTime.optional(),
   nextSyncAt: IsoTime.optional(),

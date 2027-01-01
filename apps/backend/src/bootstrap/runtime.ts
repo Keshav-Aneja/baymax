@@ -1,6 +1,7 @@
 import {
   Sources,
   Discovery,
+  SourceIntelligence,
 } from "@baymax/knowledge-opportunity-engine/services";
 import { knowledgeSqliteLayer } from "@baymax/persistence/knowledge-opportunities";
 import { PublicHttpClient, publicHttpLayer } from "@baymax/clients/http";
@@ -36,7 +37,11 @@ export function createRuntime(
             ),
           ),
         );
-  const knowledge = Layer.merge(Sources.layer, Discovery.layer).pipe(
+  const knowledge = Layer.mergeAll(
+    Sources.layer,
+    Discovery.layer,
+    SourceIntelligence.layer,
+  ).pipe(
     Layer.provide(knowledgeSqliteLayer(path)),
     Layer.provide(connectorsLayer.pipe(Layer.provide(publicNetwork))),
   );

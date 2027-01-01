@@ -9,7 +9,8 @@
     "./connectors": "./src/ports/connector.ts",
     "./errors": "./src/shared/errors.ts",
     "./policies/sources": "./src/modules/sources/source.policy.ts",
-    "./policies/discovery": "./src/modules/discovery/discovery.policy.ts"
+    "./policies/discovery": "./src/modules/discovery/discovery.policy.ts",
+    "./policies/source-intelligence": "./src/modules/source-intelligence/source-intelligence.policy.ts"
   },
   "scripts": {
     "build": "tsc --noEmit",

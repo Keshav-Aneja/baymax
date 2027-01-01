@@ -3,6 +3,7 @@ import type { OpportunityError } from "@baymax/knowledge-opportunity-engine/erro
 import type {
   Sources,
   Discovery,
+  SourceIntelligence,
 } from "@baymax/knowledge-opportunity-engine/services";
 import type { AppRuntime } from "../../../bootstrap/runtime.ts";
 
@@ -15,7 +16,11 @@ export const opportunityStatus: Record<OpportunityError["kind"], number> = {
 };
 export function runKnowledge<A>(
   runtime: AppRuntime,
-  program: Effect.Effect<A, OpportunityError, Sources | Discovery>,
+  program: Effect.Effect<
+    A,
+    OpportunityError,
+    Sources | Discovery | SourceIntelligence
+  >,
 ): Promise<A> {
   return runtime.runPromise(Effect.either(program)).then((result) => {
     if (Either.isLeft(result)) throw result.left;
