@@ -300,7 +300,7 @@ const createCurriculumProposer = (
             previousWeek: previousOutline?.studyDays,
           },
           weekSchema(request, firstWeek),
-          6500,
+          13500,
         );
         return yield* Effect.try({
           try: () => combineWeek(outline, days),

@@ -13,6 +13,10 @@ import type { Depth } from "@baymax/contracts/user-preference-engine/preferences
 import type { z } from "zod";
 type LearnerDepth = z.infer<typeof Depth>;
 import { bindApprovedExercise } from "@baymax/learning-session-engine/free-response-policy";
+import {
+  scopedCriterionDescription,
+  unitSessionBinding,
+} from "./curriculum-experience.mappers.ts";
 
 const key = (prefix: string, value: unknown) =>
   prefix +
@@ -25,6 +29,7 @@ export function scopedDayOutcome(
   binding: CurriculumDayBinding | undefined,
   depth: LearnerDepth,
   previousOrdinal?: number,
+  revision?: CurriculumRevision,
 ): ProgressionOutcome {
   const level = binding?.objective.learnerDepth;
   const assessedLevel = level && level !== "unknown" ? level : depth;
@@ -33,6 +38,7 @@ export function scopedDayOutcome(
     day.completionCriterion,
     day.concepts,
     assessedLevel,
+    ...(day.learningUnits ? [day.learningUnits] : []),
   ]);
   const rawCriteria = binding
     ? binding.objective.facets
@@ -40,7 +46,7 @@ export function scopedDayOutcome(
         .flatMap((facet) =>
           facet.criteria.map((criterion) => ({
             id: criterion.id,
-            description: criterion.requirement,
+            description: scopedCriterionDescription(criterion),
           })),
         )
     : [
@@ -49,22 +55,46 @@ export function scopedDayOutcome(
           description: day.completionCriterion,
         },
       ];
-  const criteria = rawCriteria.map((criterion) => ({
-    id: criterion.id,
-    meaningRevision: key("criterion-meaning", [
-      meaningRevision,
-      criterion.description,
-    ]),
-    // This is a scoped first-week formative completion policy. No shared
-    // mastery or transfer can be inferred, and later recall is evaluated separately.
-    requiredEvidence: "formative" as const,
-  }));
+  const criteria = day.learningUnits
+    ? day.learningUnits.map((unit) => {
+        const session =
+          binding && revision
+            ? unitSessionBinding(revision, day, binding.objective, unit)
+            : undefined;
+        return {
+          id: unit.criterion.id,
+          meaningRevision: key("unit-criterion-meaning", [
+            meaningRevision,
+            unit,
+          ]),
+          requiredEvidence: "formative" as const,
+          unitId: unit.id,
+          ...(session?.unitRevision
+            ? { unitRevision: session.unitRevision }
+            : {}),
+        };
+      })
+    : rawCriteria.map((criterion) => ({
+        id: criterion.id,
+        meaningRevision: key("criterion-meaning", [
+          meaningRevision,
+          criterion.description,
+        ]),
+        // This is a scoped first-week formative completion policy. No shared
+        // mastery or transfer can be inferred, and later recall is evaluated separately.
+        requiredEvidence: "formative" as const,
+      }));
   return {
     id: dayOutcomeId(day.ordinal),
     meaningRevision,
     rubricRevision: key("day-rubric", [
       meaningRevision,
-      criteria.map((c) => [c.id, c.meaningRevision, c.requiredEvidence]),
+      criteria.map((c) => [
+        c.id,
+        c.meaningRevision,
+        c.requiredEvidence,
+        ...("unitRevision" in c ? [c.unitRevision] : []),
+      ]),
     ]),
     level: assessedLevel,
     prerequisites:
@@ -83,6 +113,8 @@ export function approvedDayExercise(input: {
   const { ownerId, revision, binding, lesson, outcome } = input;
   const { session, check } = lesson;
   if (
+    session.unitId !== undefined ||
+    outcome.criteria.some((criterion) => criterion.unitId !== undefined) ||
     session.curriculumId !== revision.curriculumId ||
     session.curriculumRevision !== String(revision.revision) ||
     session.ordinal !== binding.ordinal ||
@@ -101,7 +133,8 @@ export function approvedDayExercise(input: {
       .filter((facet) => binding.objective.sessionFacetIds.includes(facet.id))
       .flatMap((facet) => facet.criteria)
       .find((candidate) => candidate.id === criterion.id);
-    if (!exact || exact.requirement !== matching.description) return [];
+    if (!exact || scopedCriterionDescription(exact) !== matching.description)
+      return [];
     return [
       {
         id: criterion.id,
@@ -152,5 +185,98 @@ export function eligibleDayActivity(
     kind: "study",
     minutes: lesson.session.minutes,
     criterionIds: exercise.criteria.map((criterion) => criterion.id),
+  };
+}
+
+/** A compact unit assessment uses only its own exact criterion. The day-wide
+ * outcome is satisfied by the aggregation of separately reviewed unit answers,
+ * never by unit approval, a whole-day legacy artifact, or a claimed transfer. */
+export function approvedUnitExercise(input: {
+  ownerId: string;
+  revision: CurriculumRevision;
+  day: CurriculumStudyDay;
+  binding: CurriculumDayBinding;
+  lesson: LessonDraft;
+  outcome: ProgressionOutcome;
+}) {
+  const { ownerId, revision, day, binding, lesson, outcome } = input;
+  const unit = day.learningUnits?.find(
+    (candidate) => candidate.id === lesson.session.unitId,
+  );
+  if (!unit) return undefined;
+  const expected = unitSessionBinding(revision, day, binding.objective, unit);
+  const criterion = outcome.criteria.find(
+    (candidate) => candidate.id === unit.criterion.id,
+  );
+  const { session, check } = lesson;
+  const instructionCriterion = session.criteria[0];
+  if (
+    !criterion ||
+    !instructionCriterion ||
+    !expected.unitRevision ||
+    criterion.unitId !== unit.id ||
+    criterion.unitRevision !== expected.unitRevision ||
+    JSON.stringify(session) !== JSON.stringify(expected) ||
+    session.criteria.length !== 1 ||
+    check.criterionIds.length !== 1 ||
+    check.criterionIds[0] !== criterion.id
+  )
+    return undefined;
+  return bindApprovedExercise({
+    ownerId,
+    curriculumId: revision.curriculumId,
+    curriculumRevision: revision.revision,
+    outcomeId: outcome.id,
+    meaningRevision: outcome.meaningRevision,
+    outcomeRubricRevision: outcome.rubricRevision,
+    lessonRevision: lesson.revision,
+    unitId: unit.id,
+    unitRevision: expected.unitRevision,
+    sessionId: key("curriculum-unit-session", [
+      ownerId,
+      revision.curriculumId,
+      revision.revision,
+      unit.id,
+      expected.unitRevision,
+      lesson.revision,
+    ]),
+    taskVariantId: lesson.revision,
+    kind: "formative",
+    taskNovelty: "unknown",
+    materiallyDifferent: false,
+    hintCount: 0,
+    criteria: [
+      {
+        id: criterion.id,
+        meaningRevision: criterion.meaningRevision,
+        description: instructionCriterion.description,
+      },
+    ],
+    prompt: check.prompt,
+    referenceAnswer: check.answer,
+    gradingRubric: check.gradingRubric,
+  });
+}
+export function eligibleUnitActivity(
+  day: CurriculumStudyDay,
+  lesson: LessonDraft,
+  exercise: NonNullable<ReturnType<typeof approvedUnitExercise>>,
+): EligibleCurriculumActivity {
+  const { session } = lesson;
+  return {
+    ...eligibleDayActivity(lesson, exercise),
+    kind:
+      session.unitKind === "review"
+        ? "review"
+        : session.unitKind === "practice" || session.unitKind === "check"
+          ? "practice"
+          : "study",
+    unitId: exercise.unitId,
+    unitRevision: exercise.unitRevision,
+    unitOrdinal: session.unitOrdinal,
+    prerequisiteCriterionIds: (session.prerequisiteUnitIds ?? []).flatMap(
+      (id) =>
+        day.learningUnits?.find((unit) => unit.id === id)?.criterion.id ?? [],
+    ),
   };
 }

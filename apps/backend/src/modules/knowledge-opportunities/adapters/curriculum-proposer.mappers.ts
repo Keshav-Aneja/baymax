@@ -4,6 +4,9 @@ import {
   CurriculumMilestone,
   CurriculumOutcome,
   CurriculumStudyDay,
+  CurriculumLearningUnit,
+  learningUnitActivities,
+  curriculumUnitPlanIssues,
   StructuredCurriculumProposal,
 } from "@baymax/contracts/knowledge-opportunities/curriculum";
 
@@ -52,9 +55,20 @@ export const ModelOutline = z.discriminatedUnion("kind", [
 ]);
 
 type Skeleton = Extract<z.infer<typeof ModelOutline>, { kind: "draft" }>;
+// New planner emits units only; the legacy activity view is deterministic, not a second model budget.
+const ModelStudyDay = CurriculumStudyDay.omit({ activities: true }).extend({
+  learningUnits: CurriculumLearningUnit.array().min(3).max(6),
+});
 export const ModelWeek = z
-  .object({ studyDays: CurriculumStudyDay.array().min(1).max(7) })
+  .object({ studyDays: ModelStudyDay.array().min(1).max(7) })
   .strict();
+const projectDays = (days: z.infer<typeof ModelWeek>["studyDays"]) =>
+  days.map((day) =>
+    CurriculumStudyDay.parse({
+      ...day,
+      activities: learningUnitActivities(day.learningUnits),
+    }),
+  );
 
 export function groupOutline(skeleton: Skeleton) {
   const weekNumbers = new Set(skeleton.weeks.map((item) => item.week));
@@ -92,7 +106,7 @@ export function combineWeek(
 ) {
   return StructuredCurriculumProposal.parse({
     kind: "draft",
-    outline: { ...outline, ...days },
+    outline: { ...outline, studyDays: projectDays(days.studyDays) },
   });
 }
 
@@ -150,10 +164,17 @@ export function weekSchema(
   return ModelWeek.superRefine((value, ctx) => {
     const issue = (message: string) =>
       ctx.addIssue({ code: "custom", message });
+    const days = projectDays(value.studyDays);
+    for (const problem of curriculumUnitPlanIssues(
+      days,
+      request.minutesPerDay,
+      true,
+    ))
+      issue(problem);
     const used = new Set<string>();
     if (value.studyDays.length !== request.studyDays)
       issue("Return exactly " + request.studyDays + " study days");
-    for (const [index, day] of value.studyDays.entries()) {
+    for (const [index, day] of days.entries()) {
       if (day.day !== index + 1 || day.ordinal !== index + 1)
         issue("Study days must be consecutive and ordered");
       if (day.outcomeIds.some((id) => !ids.has(id)))

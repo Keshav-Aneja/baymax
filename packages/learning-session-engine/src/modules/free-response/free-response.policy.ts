@@ -89,6 +89,12 @@ export function toFreeResponseReceipt(
   return FreeResponseReceipt.parse({
     attemptId: record.attemptId,
     lessonRevision: record.binding.lessonRevision,
+    ...(record.binding.unitId
+      ? {
+          unitId: record.binding.unitId,
+          unitRevision: record.binding.unitRevision,
+        }
+      : {}),
     rubricRevision: record.binding.rubricRevision,
     answerRevision: record.answerRevision,
     submittedAt: record.submittedAt,
@@ -135,6 +141,9 @@ export function ownerReviewEvidence(
     outcomeId: binding.outcomeId,
     meaningRevision: binding.meaningRevision,
     lessonRevision: binding.lessonRevision,
+    ...(binding.unitId
+      ? { unitId: binding.unitId, unitRevision: binding.unitRevision }
+      : {}),
     rubricRevision: binding.outcomeRubricRevision,
     exerciseRubricRevision: binding.rubricRevision,
     sessionId: binding.sessionId,

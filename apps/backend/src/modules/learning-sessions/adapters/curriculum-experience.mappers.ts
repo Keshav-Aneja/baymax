@@ -2,14 +2,22 @@ import { createHash } from "node:crypto";
 import type {
   CurriculumRevision,
   CurriculumStudyDay,
+  CurriculumLearningUnit,
 } from "@baymax/contracts/knowledge-opportunities/curriculum";
-import type { ObjectivePlan } from "@baymax/contracts/knowledge-opportunities";
+import type {
+  ObjectivePlan,
+  Criterion,
+} from "@baymax/contracts/knowledge-opportunities";
+import { curriculumResearchRoute } from "./curriculum-research.policy.ts";
 import {
   SessionResearchRequest,
   type SessionResearchPacket,
   type SessionCriterion,
 } from "@baymax/contracts/knowledge-opportunities/session-research";
-import { LessonAuthoringInput } from "@baymax/contracts/learning-sessions/lesson-draft";
+import {
+  LessonAuthoringInput,
+  LessonSessionBinding,
+} from "@baymax/contracts/learning-sessions/lesson-draft";
 
 type LessonEvidence = LessonAuthoringInput["evidence"][number];
 
@@ -26,62 +34,38 @@ export function sessionResearchRequest(
   day: CurriculumStudyDay,
   objective: ObjectivePlan,
   proposeExternal: boolean,
+  unit?: CurriculumLearningUnit,
 ) {
-  const topics = day.concepts.join(" ").slice(0, 240);
-  const criteria: SessionCriterion[] = [
-    {
-      id: versionKey("foundation", [objective.planVersion]),
-      question: `Explain ${topics} clearly with concepts and mechanisms`,
-      resourceNeed: "foundations",
-      ...(proposeExternal
-        ? {
-            publicQuery: `${topics} explained technical guide`,
-            providers: ["brave", "exa", "searxng", "purili", "context7"],
-          }
+  const kinds = [
+    "foundations",
+    "documentation",
+    "repository",
+    ...(proposeExternal ? ["x-discussion" as const] : []),
+  ] as const;
+  const providerSets: Record<
+    "foundations" | "documentation" | "repository" | "x-discussion",
+    SessionCriterion["providers"]
+  > = {
+    foundations: ["brave", "exa", "searxng", "purili", "context7"],
+    documentation: ["context7", "brave", "exa", "searxng", "purili"],
+    repository: ["github", "brave", "exa", "searxng", "purili"],
+    "x-discussion": ["purili", "brave", "exa", "searxng"],
+  };
+  const criteria: SessionCriterion[] = kinds.map((kind) => {
+    const route = curriculumResearchRoute(revision, day, objective, kind, unit);
+    const enabled = proposeExternal && route.publicQuery !== undefined;
+    return {
+      id: versionKey(kind, [objective.planVersion, ...(unit ? [unit.id] : [])]),
+      question: route.question,
+      resourceNeed: kind,
+      ...(route.searchFocus ? { searchFocus: route.searchFocus } : {}),
+      ...(enabled
+        ? { publicQuery: route.publicQuery, providers: providerSets[kind] }
         : { providers: [] }),
-      maxCalls: 2,
+      maxCalls: kind === "x-discussion" ? 1 : 2,
       authorizedDocuments: [],
-    },
-    {
-      id: versionKey("implementation", [objective.planVersion]),
-      question: `${topics} practical implementation and measurement example`,
-      resourceNeed: "documentation",
-      ...(proposeExternal
-        ? {
-            publicQuery: `${topics} official documentation example`,
-            providers: ["context7", "brave", "exa", "searxng", "purili"],
-          }
-        : { providers: [] }),
-      maxCalls: 2,
-      authorizedDocuments: [],
-    },
-    {
-      id: versionKey("repository", [objective.planVersion]),
-      question: `${topics} runnable implementation and correctness`,
-      resourceNeed: "repository",
-      ...(proposeExternal
-        ? {
-            publicQuery: `${topics} implementation example`,
-            providers: ["github", "brave", "exa", "searxng", "purili"],
-          }
-        : { providers: [] }),
-      maxCalls: 2,
-      authorizedDocuments: [],
-    },
-    ...(proposeExternal
-      ? [
-          {
-            id: versionKey("practitioner", [objective.planVersion]),
-            question: `Practitioner discussion of ${topics}`,
-            resourceNeed: "x-discussion",
-            publicQuery: `site:x.com ${topics}`,
-            providers: ["purili", "brave", "exa", "searxng"],
-            maxCalls: 1,
-            authorizedDocuments: [],
-          } satisfies SessionCriterion,
-        ]
-      : []),
-  ];
+    };
+  });
   return SessionResearchRequest.parse({
     curriculumId: revision.curriculumId,
     curriculumRevision: revision.revision,
@@ -115,8 +99,11 @@ export function packetEvidence(
 ): LessonEvidence[] {
   const evidence = new Map<string, LessonEvidence>();
   for (const criterion of packet.criteria) {
-    for (const resource of criterion.resources) {
-      if (resource.kind !== "candidate") continue;
+    const candidates = criterion.resources.filter(
+      (resource) => resource.kind === "candidate",
+    );
+    const selectedSources = candidates.slice(0, 3);
+    for (const resource of selectedSources) {
       for (const span of resource.passages) {
         const id = versionKey("evidence", [
           resource.documentId,
@@ -161,32 +148,105 @@ export function packetEvidence(
     }
   return selected;
 }
+/** Carry the full scoped objective into authoring, approval and assessment.
+ * Conditions are authoritative data, not optional teaching hints. */
+export function scopedCriterionDescription(criterion: Criterion): string {
+  return [
+    criterion.requirement,
+    "Subject: " + criterion.subject,
+    "Relation: " + criterion.relation,
+    ...(criterion.object === undefined ? [] : ["Object: " + criterion.object]),
+    ...(criterion.conditions.length
+      ? [
+          "Conditions:\n" +
+            criterion.conditions
+              .map((condition, i) => i + 1 + ". " + condition)
+              .join("\n"),
+        ]
+      : []),
+    "Required evidence: " + criterion.evidenceKind,
+  ].join("\n");
+}
+
+export function unitSessionBinding(
+  revision: CurriculumRevision,
+  day: CurriculumStudyDay,
+  objective: ObjectivePlan,
+  unit: CurriculumLearningUnit,
+) {
+  const unitOrdinal =
+    (day.learningUnits ?? []).findIndex((value) => value.id === unit.id) + 1;
+  const parentCriterionIds = objective.facets
+    .filter((f) => objective.sessionFacetIds.includes(f.id))
+    .flatMap((f) => f.criteria.map((criterion) => criterion.id));
+  return LessonSessionBinding.parse({
+    curriculumId: revision.curriculumId,
+    curriculumRevision: String(revision.revision),
+    objectiveId: objective.objectiveId,
+    objectiveRevision: objective.planVersion,
+    title: unit.title,
+    ordinal: day.ordinal,
+    unitId: unit.id,
+    unitRevision: versionKey("curriculum-unit", [
+      revision.curriculumId,
+      revision.revision,
+      objective.planVersion,
+      day.ordinal,
+      unit,
+    ]),
+    unitOrdinal,
+    unitKind: unit.kind,
+    parentCriterionIds,
+    prerequisiteUnitIds: unit.prerequisiteUnitIds,
+    minutes: unit.minutes,
+    criteria: [
+      {
+        id: unit.criterion.id,
+        description:
+          unit.criterion.description +
+          "\nPurpose: " +
+          unit.purpose +
+          "\nSuccess condition: " +
+          unit.successCondition,
+      },
+    ],
+    preparation: (day.learningUnits ?? [])
+      .filter((prior) => unit.prerequisiteUnitIds.includes(prior.id))
+      .map((prior) => "Prior planned unit: " + prior.title),
+  });
+}
 export function authoringInput(
   revision: CurriculumRevision,
   day: CurriculumStudyDay,
   objective: ObjectivePlan,
   evidence: LessonEvidence[],
+  unit?: CurriculumLearningUnit,
 ) {
   return LessonAuthoringInput.parse({
     goal: revision.draft.request.goal,
     learnerContext: revision.draft.assumptions.slice(0, 5).join("; "),
-    session: {
-      curriculumId: revision.curriculumId,
-      curriculumRevision: String(revision.revision),
-      objectiveId: objective.objectiveId,
-      objectiveRevision: objective.planVersion,
-      title: day.concepts.join(" / ").slice(0, 200),
-      ordinal: day.ordinal,
-      minutes: objective.minutes,
-      criteria: objective.facets
-        .filter((f) => objective.sessionFacetIds.includes(f.id))
-        .flatMap((f) =>
-          f.criteria.map((c) => ({ id: c.id, description: c.requirement })),
-        ),
-      preparation: day.activities
-        .filter((a) => a.kind === "review")
-        .map((a) => a.title),
-    },
+    session: unit
+      ? unitSessionBinding(revision, day, objective, unit)
+      : {
+          curriculumId: revision.curriculumId,
+          curriculumRevision: String(revision.revision),
+          objectiveId: objective.objectiveId,
+          objectiveRevision: objective.planVersion,
+          title: day.concepts.join(" / ").slice(0, 200),
+          ordinal: day.ordinal,
+          minutes: objective.minutes,
+          criteria: objective.facets
+            .filter((f) => objective.sessionFacetIds.includes(f.id))
+            .flatMap((f) =>
+              f.criteria.map((c) => ({
+                id: c.id,
+                description: scopedCriterionDescription(c),
+              })),
+            ),
+          preparation: day.activities
+            .filter((a) => a.kind === "review")
+            .map((a) => a.title),
+        },
     evidence,
   });
 }

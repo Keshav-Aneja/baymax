@@ -106,7 +106,8 @@ const makeCurricula = Effect.gen(function* () {
           if (proposal.kind !== "draft") return proposal;
           const valid = yield* Effect.either(
             Effect.try({
-              try: () => validateOutline(proposal.outline, input, context),
+              try: () =>
+                validateOutline(proposal.outline, input, context, true),
               catch: (cause) =>
                 cause instanceof CurriculumValidationError
                   ? cause.message
@@ -150,7 +151,7 @@ const makeCurricula = Effect.gen(function* () {
             request: input,
             profileVersion: context.profile.version,
             createdAt: at,
-            policyVersion: "curriculum-planner-v2",
+            policyVersion: "curriculum-planner-v3",
           });
           yield* attempt("curriculum.save-draft", () =>
             store.transaction(async (tx) => {

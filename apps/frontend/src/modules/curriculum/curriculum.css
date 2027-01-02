@@ -424,6 +424,60 @@
   align-items: baseline;
   font-size: 0.85rem;
 }
+.curriculum-activities li.curriculum-unit-item {
+  display: block;
+}
+.curriculum-unit {
+  display: grid;
+  grid-template-columns: minmax(6.5rem, auto) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  border: 1px solid #d8e4d7;
+  border-radius: 0.55rem;
+  padding: 0.65rem;
+  background: #fff;
+  color: #203a2d;
+  text-align: left;
+}
+.curriculum-unit-status {
+  grid-column: 1 / -1;
+  font-size: 0.75rem;
+  color: #576b5c;
+}
+.curriculum-unit-status[data-status="reviewed-satisfied"] {
+  color: #205b37;
+  font-weight: 650;
+}
+.curriculum-unit-status[data-status="unresolved"] {
+  color: #8a4929;
+  font-weight: 650;
+}
+.curriculum-unit[aria-pressed="true"] {
+  background: #eaf2e7;
+  border-color: #6a9475;
+}
+.curriculum-unit-detail {
+  border-left: 0.2rem solid #6a9475;
+  padding: 0.6rem 0.75rem;
+  background: #f5faf3;
+}
+.curriculum-unit-detail h5 {
+  margin: 0 0 0.45rem;
+}
+.curriculum-unit-detail p {
+  font-size: 0.84rem;
+  margin: 0.35rem 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 40rem) {
+  .curriculum-unit {
+    grid-template-columns: 1fr auto;
+  }
+  .curriculum-unit strong {
+    grid-column: 1 / -1;
+  }
+}
 .curriculum-activities strong {
   font-size: 0.75rem;
   text-transform: capitalize;

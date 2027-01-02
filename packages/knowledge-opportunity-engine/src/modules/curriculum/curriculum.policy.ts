@@ -1,6 +1,7 @@
 import type { LearnerContext } from "@baymax/contracts/user-preference-engine";
 import {
   CurriculumOutline,
+  curriculumUnitPlanIssues,
   type CurriculumRequest,
   SubjectExpertSuggestion,
 } from "@baymax/contracts/knowledge-opportunities/curriculum";
@@ -103,6 +104,7 @@ export function validateOutline(
   raw: CurriculumOutline,
   request: CurriculumRequest,
   context: LearnerContext,
+  requireLearningUnits = false,
 ): CurriculumOutline {
   const outline = CurriculumOutline.parse(raw);
   const weeklyBudget = request.studyDays * request.minutesPerDay;
@@ -164,6 +166,12 @@ export function validateOutline(
     outline.studyDays.length === request.studyDays,
     "First week must account for each requested study day",
   );
+  const unitIssues = curriculumUnitPlanIssues(
+    outline.studyDays,
+    request.minutesPerDay,
+    requireLearningUnits,
+  );
+  requireCondition(unitIssues.length === 0, unitIssues.join("; "));
   const firstUses = new Map<string, number>();
   for (const [index, day] of outline.studyDays.entries()) {
     requireCondition(
@@ -220,6 +228,12 @@ export function validateOutline(
       d.promise,
       d.completionCriterion,
       ...d.activities.map((a) => a.title),
+      ...(d.learningUnits ?? []).flatMap((u) => [
+        u.title,
+        u.purpose,
+        u.criterion.description,
+        u.successCondition,
+      ]),
     ]),
   ];
   requireCondition(
@@ -231,6 +245,32 @@ export function validateOutline(
     if (!result)
       throw new CurriculumValidationError("Unresolved outcome reference");
     return result.stableId;
+  };
+  // Normalize model-chosen keys to durable semantic IDs; all references are
+  // resolved before publication. Immutable draft identity supplies revision scope.
+  const unitIds = new Map<string, string>();
+  const canonicalIds = new Set<string>();
+  for (const day of outline.studyDays)
+    for (const unit of day.learningUnits ?? []) {
+      const id = objectiveKey("unit", [
+        day.ordinal,
+        normalizeObjective(unit.title),
+        normalizeObjective(unit.criterion.description),
+        normalizeObjective(unit.successCondition),
+        unit.kind,
+      ]);
+      requireCondition(
+        !canonicalIds.has(id),
+        "Duplicate semantic learning unit",
+      );
+      unitIds.set(unit.id, id);
+      canonicalIds.add(id);
+    }
+  const stableUnit = (id: string) => {
+    const result = unitIds.get(id);
+    if (!result)
+      throw new CurriculumValidationError("Unresolved learning unit reference");
+    return result;
   };
   return CurriculumOutline.parse({
     ...outline,
@@ -245,6 +285,26 @@ export function validateOutline(
     studyDays: outline.studyDays.map((day) => ({
       ...day,
       outcomeIds: day.outcomeIds.map(stable),
+      ...(day.learningUnits
+        ? {
+            learningUnits: day.learningUnits.map((unit) => {
+              const id = stableUnit(unit.id);
+              return {
+                ...unit,
+                id,
+                criterion: {
+                  ...unit.criterion,
+                  id: objectiveKey("unit-criterion", [
+                    id,
+                    normalizeObjective(unit.criterion.description),
+                  ]),
+                },
+                outcomeIds: unit.outcomeIds.map(stable),
+                prerequisiteUnitIds: unit.prerequisiteUnitIds.map(stableUnit),
+              };
+            }),
+          }
+        : {}),
     })),
   });
 }

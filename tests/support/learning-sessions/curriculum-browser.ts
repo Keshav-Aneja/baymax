@@ -5,6 +5,7 @@ import { resolve } from "node:path";
 import { access, readFile } from "node:fs/promises";
 import { chromium, expect } from "@playwright/test";
 import type { CurriculumRevision } from "@baymax/contracts/knowledge-opportunities/curriculum";
+import { ProgressionDecision } from "@baymax/contracts/learning-sessions/progression";
 import type { LessonPublicView } from "@baymax/contracts/learning-sessions/lesson-draft";
 
 /** Use an explicitly provisioned executable or the installed Playwright browser.
@@ -111,6 +112,36 @@ export async function verifyCurriculumBrowser(input: {
         await expect(workbench.locator(".curriculum-day")).toHaveCount(
           input.revision.draft.studyDays.length,
         );
+        let progression: ProgressionDecision | undefined;
+        if (
+          input.revision.draft.studyDays.some(
+            (day) => day.learningUnits?.length,
+          )
+        ) {
+          const result = page.waitForResponse(
+            (response) =>
+              response
+                .url()
+                .includes(
+                  `/learning/curricula/${encodeURIComponent(input.revision.curriculumId)}/progression`,
+                ) && response.request().method() === "POST",
+          );
+          await workbench
+            .getByRole("button", { name: "Refresh reviewed unit progress" })
+            .click();
+          const response = await result;
+          if (!response.ok())
+            throw new Error(
+              `Actual unit progress request failed: ${response.status()}`,
+            );
+          progression = ProgressionDecision.parse(await response.json());
+          expect(progression.curriculumRevision).toBe(input.revision.revision);
+          await expect(
+            workbench.getByRole("button", {
+              name: "Refresh reviewed unit progress",
+            }),
+          ).toBeEnabled();
+        }
         for (const day of input.revision.draft.studyDays) {
           await workbench
             .getByRole("button", { name: new RegExp(`^Day ${day.day}( |$)`) })
@@ -124,6 +155,41 @@ export async function verifyCurriculumBrowser(input: {
           await expect(
             workbench.locator(".curriculum-activities li"),
           ).toHaveCount(day.activities.length);
+          if (day.learningUnits) {
+            const unitButtons = workbench.locator(".curriculum-unit");
+            await expect(unitButtons).toHaveCount(day.learningUnits.length);
+            for (const [index, unit] of day.learningUnits.entries()) {
+              await unitButtons.nth(index).click();
+              await expect(unitButtons.nth(index)).toHaveAttribute(
+                "aria-pressed",
+                "true",
+              );
+              const statusRows = progression?.unitProgress?.filter(
+                (entry) => entry.unitId === unit.id,
+              );
+              const expectedStatus = !statusRows?.length
+                ? "unknown"
+                : statusRows.some((row) => row.status === "unresolved")
+                  ? "unresolved"
+                  : statusRows.every(
+                        (row) => row.status === "reviewed-satisfied",
+                      )
+                    ? "reviewed-satisfied"
+                    : "not-reviewed";
+              await expect(
+                unitButtons.nth(index).locator(".curriculum-unit-status"),
+              ).toHaveAttribute("data-status", expectedStatus);
+              await expect(
+                workbench.locator(".curriculum-unit-detail h5"),
+              ).toHaveText(unit.title);
+              await expect(
+                workbench.locator(".curriculum-unit-detail"),
+              ).toContainText(unit.criterion.description);
+              await expect(
+                workbench.locator(".curriculum-unit-detail"),
+              ).toContainText(unit.successCondition);
+            }
+          }
           const fits = await workbench.evaluate(
             (element) => element.scrollWidth <= element.clientWidth + 1,
           );
@@ -165,6 +231,17 @@ export async function verifyCurriculumBrowser(input: {
           await workbench
             .getByRole("button", { name: new RegExp(`^Day ${day.day}( |$)`) })
             .click();
+          if (item.lesson.session.unitId) {
+            const unitIndex =
+              day.learningUnits?.findIndex(
+                (unit) => unit.id === item.lesson.session.unitId,
+              ) ?? -1;
+            if (unitIndex < 0)
+              throw new Error(
+                "Approved lesson is outside the exact unit sequence",
+              );
+            await workbench.locator(".curriculum-unit").nth(unitIndex).click();
+          }
           await workbench
             .getByRole("button", { name: "Open saved lesson", exact: true })
             .click();
@@ -283,6 +360,39 @@ export async function verifyCurriculumBrowser(input: {
                     operation.locator(".curriculum-matrix-sum"),
                   ).toHaveAttribute("title", String(sum));
                 }
+                if (
+                  matrix.operation === "add" ||
+                  matrix.operation === "add-row-bias"
+                ) {
+                  const row = matrix.result.length - 1;
+                  const column = matrix.result[0]!.length - 1;
+                  await operation
+                    .getByLabel("Result row")
+                    .selectOption(String(row));
+                  await operation
+                    .getByLabel("Result column")
+                    .selectOption(String(column));
+                  await expect(
+                    operation.locator(".curriculum-matrix-highlight"),
+                  ).toHaveCount(3);
+                  await expect(
+                    resultRows.nth(row).locator("td").nth(column),
+                  ).toHaveClass("curriculum-matrix-highlight");
+                  const left =
+                    matrix.operation === "add"
+                      ? matrix.left[row]![column]!
+                      : matrix.matrix[row]![column]!;
+                  const right =
+                    matrix.operation === "add"
+                      ? matrix.right[row]![column]!
+                      : matrix.bias[column]!;
+                  await expect(
+                    operation.locator(".curriculum-matrix-addition"),
+                  ).toHaveAttribute(
+                    "title",
+                    `${left} + ${right} = ${left + right}`,
+                  );
+                }
                 matrixExamples++;
               }
               const reasoning = card.locator(".curriculum-reasoning > li");
@@ -368,6 +478,14 @@ export async function verifyCurriculumBrowser(input: {
               exact: true,
             }),
           ).toBeVisible();
+          if (item.lesson.session.unitId)
+            await expect(
+              workbench
+                .locator(".curriculum-practice")
+                .filter({ has: workbench.locator("#curriculum-answer") }),
+            ).toContainText(
+              "This response is scoped to this exact unit; it does not complete the day.",
+            );
           const fits = await workbench.evaluate(
             (element) => element.scrollWidth <= element.clientWidth + 1,
           );
@@ -379,7 +497,7 @@ export async function verifyCurriculumBrowser(input: {
             await workbench.screenshot({
               path: resolve(
                 input.screenshotDirectory,
-                `lesson-${item.ordinal}-${viewport.width}.png`,
+                `lesson-${item.ordinal}${item.lesson.session.unitOrdinal ? `-unit-${item.lesson.session.unitOrdinal}` : ""}-${viewport.width}.png`,
               ),
             });
           approvedLessons++;

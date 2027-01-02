@@ -236,3 +236,70 @@ test(
     assert.equal(lab.referenceMatrices.rows.at(-1)?.stepId, "actual-row-4");
   },
 );
+
+const liveBiasDraft = process.env.BAYMAX_LIVE_BIAS_DRAFT;
+test(
+  "validate actual Pro linear layer with explicitly typed row bias",
+  {
+    skip: !liveBiasDraft
+      ? "Supply actual integrated Day3 expert-plan private result."
+      : false,
+  },
+  async () => {
+    if (!liveBiasDraft) throw new Error("Actual bias report required");
+    const { LessonAuthoringResult, MatrixCalculation } =
+      await import("@baymax/contracts/learning-sessions/lesson-draft");
+    const { matrixCalculationError } =
+      await import("../../../packages/learning-session-engine/src/modules/authoring/matrix.policy.ts");
+    const report = z
+      .object({ result: LessonAuthoringResult })
+      .parse(JSON.parse(await readFile(liveBiasDraft, "utf8")));
+    const example = report.result.draft?.blocks.find(
+      (b) => b.kind === "worked-example",
+    );
+    assert.ok(example);
+    const row = example.matrixCalculations.find(
+      (calc) => calc.label === "Add bias (broadcast)",
+    );
+    assert.ok(row?.operation === "scale");
+    assert.ok(matrixCalculationError(row));
+    const bias = example.assumptions.find((a) => a.label === "Bias b");
+    assert.equal(typeof bias?.value, "string");
+    // The actual Pro model supplied these exact operands and values but
+    // mislabeled addition as multiplication. Explicit row-bias validates.
+    const corrected = MatrixCalculation.parse({
+      operation: "add-row-bias",
+      label: row.label,
+      unit: row.unit,
+      matrix: row.matrix,
+      bias: JSON.parse(String(bias?.value)),
+      result: row.result,
+    });
+    assert.equal(matrixCalculationError(corrected), undefined);
+  },
+);
+
+const liveUnitSet = process.env.BAYMAX_LIVE_UNIT_DRAFT;
+test(
+  "reject positional matrix reference lookup observed in actual compact unit",
+  {
+    skip: !liveUnitSet ? "Supply actual compact unit-set report." : false,
+  },
+  async () => {
+    if (!liveUnitSet) throw new Error("Actual unit set report required");
+    const { LessonDayUnitAuthoringResult } =
+      await import("@baymax/contracts/learning-sessions/lesson-draft");
+    const { inspectDraft } =
+      await import("../../../packages/learning-session-engine/src/modules/authoring/authoring.policy.ts");
+    const report = z
+      .object({ result: LessonDayUnitAuthoringResult })
+      .parse(JSON.parse(await readFile(liveUnitSet, "utf8")));
+    const draft = report.result.units[1]?.result.draft;
+    assert.ok(draft);
+    assert.ok(
+      inspectDraft(draft).some((finding) =>
+        finding.reason.includes("positional row index"),
+      ),
+    );
+  },
+);

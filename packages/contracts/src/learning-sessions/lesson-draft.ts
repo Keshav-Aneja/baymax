@@ -35,7 +35,7 @@ const number = z
   .pipe(z.number().finite().min(-1e15).max(1e15));
 
 export const InstructionCriterion = z
-  .object({ id: Id, description: plain(1200) })
+  .object({ id: Id, description: plain(2000) })
   .strict();
 export const LessonSessionBinding = z
   .object({
@@ -45,6 +45,12 @@ export const LessonSessionBinding = z
     objectiveRevision: Id,
     title: plain(200),
     ordinal: z.number().int().min(1).max(7).optional(),
+    unitId: Id.optional(),
+    unitRevision: Id.optional(),
+    unitOrdinal: z.number().int().min(1).max(6).optional(),
+    unitKind: z.enum(["concept", "review", "practice", "check"]).optional(),
+    parentCriterionIds: ids(1, 12).optional(),
+    prerequisiteUnitIds: ids(0, 5).optional(),
     minutes: z.number().int().min(5).max(180),
     criteria: InstructionCriterion.array().min(1).max(12),
     preparation: plain(300).array().max(12),
@@ -54,7 +60,29 @@ export const LessonSessionBinding = z
     ({ criteria }) =>
       criteria.length === new Set(criteria.map(({ id }) => id)).size,
     "Duplicate criteria",
-  );
+  )
+  .superRefine((value, ctx) => {
+    const unitFields = [
+      value.unitId,
+      value.unitRevision,
+      value.unitOrdinal,
+      value.unitKind,
+      value.parentCriterionIds,
+      value.prerequisiteUnitIds,
+    ];
+    if (
+      unitFields.some((field) => field !== undefined) &&
+      (unitFields.some((field) => field === undefined) ||
+        !value.ordinal ||
+        value.minutes < 5 ||
+        value.minutes > 45)
+    )
+      ctx.addIssue({
+        code: "custom",
+        message:
+          "Complete exact compact unit binding and 5–45-minute budget required.",
+      });
+  });
 
 export const LessonSourceKind = z.enum([
   "official-docs",
@@ -142,6 +170,94 @@ export const LessonAuthoringInput = z
     "Source packet too large",
   );
 export type LessonAuthoringInput = z.infer<typeof LessonAuthoringInput>;
+// Additive unit-set authoring. An existing full-day draft is not a unit and
+// cannot accidentally satisfy a day composed of separately bound units.
+export const LessonDayUnitAuthoringInput = z
+  .object({
+    day: LessonSessionBinding,
+    units: LessonAuthoringInput.array().min(3).max(6),
+  })
+  .strict()
+  .superRefine(({ day, units }, ctx) => {
+    const issue = (message: string) =>
+      ctx.addIssue({ code: "custom", message });
+    if (day.unitId || !day.ordinal)
+      issue("Day binding must be the exact non-unit day.");
+    const parents = new Set(day.criteria.map((c) => c.id));
+    const covered = new Set<string>();
+    const unitIds = new Set<string>();
+    const revisions = new Set<string>();
+    const criteria = new Set<string>();
+    let minutes = 0;
+    for (const [i, { session, goal, learnerContext }] of units.entries()) {
+      if (
+        !session.unitId ||
+        !session.unitRevision ||
+        !session.parentCriterionIds ||
+        session.unitOrdinal !== i + 1 ||
+        session.curriculumId !== day.curriculumId ||
+        session.curriculumRevision !== day.curriculumRevision ||
+        session.objectiveId !== day.objectiveId ||
+        session.objectiveRevision !== day.objectiveRevision ||
+        session.ordinal !== day.ordinal
+      )
+        issue(
+          "Every unit must match the exact day/objective and contiguous ordinal.",
+        );
+      if (day.minutes >= 90 && session.minutes < 25)
+        issue("Long-day units require 25–45 minutes each.");
+      if ((session.prerequisiteUnitIds ?? []).some((id) => !unitIds.has(id)))
+        issue(
+          "Prerequisites must refer only to earlier units in the same confirmed day.",
+        );
+      if (session.unitId && unitIds.has(session.unitId))
+        issue("Duplicate unit identity.");
+      if (session.unitRevision && revisions.has(session.unitRevision))
+        issue("Duplicate unit revision.");
+      if (session.unitId) unitIds.add(session.unitId);
+      if (session.unitRevision) revisions.add(session.unitRevision);
+      for (const criterion of session.criteria) {
+        if (criteria.has(criterion.id) || parents.has(criterion.id))
+          issue("Unit criteria must be distinct stable subcriteria.");
+        criteria.add(criterion.id);
+      }
+      for (const id of session.parentCriterionIds ?? []) {
+        if (!parents.has(id)) issue("Unit references a non-day criterion.");
+        covered.add(id);
+      }
+      if (
+        goal !== units[0]?.goal ||
+        learnerContext !== units[0]?.learnerContext
+      )
+        issue("Unit-set shares one goal and learner context.");
+      minutes += session.minutes;
+    }
+    const final = units.at(-1)?.session;
+    if (
+      final?.unitKind !== "check" ||
+      [...parents].some((id) => !final.parentCriterionIds?.includes(id))
+    )
+      issue(
+        "Final unit must be the day transfer check covering every parent criterion.",
+      );
+    if (
+      !units.some(
+        ({ session }) =>
+          session.unitKind === "concept" || session.unitKind === "review",
+      ) ||
+      !units.some(({ session }) => session.unitKind === "practice")
+    )
+      issue(
+        "Unit set requires conceptual instruction or review, and practice.",
+      );
+    if (minutes !== day.minutes)
+      issue("Unit minutes must equal the exact confirmed day budget.");
+    if ([...parents].some((id) => !covered.has(id)))
+      issue("Unit set must cover every parent day criterion.");
+  });
+export type LessonDayUnitAuthoringInput = z.infer<
+  typeof LessonDayUnitAuthoringInput
+>;
 
 const CommonBlock = z.object({
   id: Id,
@@ -218,6 +334,22 @@ export const MatrixCalculation = z.discriminatedUnion("operation", [
       operation: z.literal("matmul"),
       left: numericMatrix,
       right: numericMatrix,
+      result: numericMatrix,
+    })
+    .strict(),
+  matrixCommon
+    .extend({
+      operation: z.literal("add"),
+      left: numericMatrix,
+      right: numericMatrix,
+      result: numericMatrix,
+    })
+    .strict(),
+  matrixCommon
+    .extend({
+      operation: z.literal("add-row-bias"),
+      matrix: numericMatrix,
+      bias: number.array().min(1).max(8),
       result: numericMatrix,
     })
     .strict(),
@@ -461,7 +593,24 @@ export const LessonAuthoringResult = z
   })
   .strict();
 export type LessonAuthoringResult = z.infer<typeof LessonAuthoringResult>;
-
+export const LessonDayUnitAuthoringResult = z
+  .object({
+    status: z.enum(["unit-set-eligible-for-owner-review", "blocked"]),
+    day: LessonSessionBinding,
+    units: z
+      .object({
+        binding: LessonSessionBinding,
+        result: LessonAuthoringResult,
+      })
+      .strict()
+      .array()
+      .min(3)
+      .max(6),
+  })
+  .strict();
+export type LessonDayUnitAuthoringResult = z.infer<
+  typeof LessonDayUnitAuthoringResult
+>;
 export const LessonPublicView = z
   .object({
     revision: Id,

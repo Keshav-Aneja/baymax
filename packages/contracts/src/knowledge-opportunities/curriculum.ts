@@ -48,6 +48,21 @@ export const CurriculumMilestone = z
     outcomes: CurriculumOutcome.array().min(1).max(7),
   })
   .strict();
+export const CurriculumLearningUnit = z
+  .object({
+    id: Id,
+    kind: z.enum(["concept", "review", "practice", "check"]),
+    title: text(160),
+    minutes: z.number().int().min(5).max(45),
+    purpose: text(250),
+    outcomeIds: Id.array().min(1).max(7),
+    criterion: z.object({ id: Id, description: text(250) }).strict(),
+    prerequisiteUnitIds: Id.array().max(8),
+    successCondition: text(250),
+  })
+  .strict();
+export type CurriculumLearningUnit = z.infer<typeof CurriculumLearningUnit>;
+
 export const CurriculumStudyDay = z
   .object({
     day: z.number().int().min(1).max(7),
@@ -56,6 +71,8 @@ export const CurriculumStudyDay = z
     concepts: text(160).array().min(1).max(2),
     promise: text(500),
     completionCriterion: text(500),
+    /** v3 unit breakdown. Historical v1/v2 day promises retain their original activity list. */
+    learningUnits: CurriculumLearningUnit.array().min(3).max(6).optional(),
     activities: z
       .object({
         kind: z.enum(["concept", "review", "practice", "check"]),
@@ -69,6 +86,108 @@ export const CurriculumStudyDay = z
   })
   .strict();
 export type CurriculumStudyDay = z.infer<typeof CurriculumStudyDay>;
+
+/** Units are the canonical time allocation; activities are the legacy view. */
+export function learningUnitActivities(
+  units: readonly CurriculumLearningUnit[],
+) {
+  return units.map(({ kind, title, minutes }) => ({ kind, title, minutes }));
+}
+
+/** Shared structural gate used before a model proposal may become v3 authority. */
+export function curriculumUnitPlanIssues(
+  days: readonly CurriculumStudyDay[],
+  minutesPerDay: number,
+  requireUnits: boolean,
+): string[] {
+  const issues: string[] = [];
+  const earlier = new Set<string>();
+  const criterionIds = new Set<string>();
+  const criterionDescriptions = new Set<string>();
+  for (const day of days) {
+    const units = day.learningUnits;
+    const prefix = `Day ${day.day}: `;
+    if (!units) {
+      if (requireUnits)
+        issues.push(prefix + "learningUnits are required in v3");
+      continue;
+    }
+    if (units.reduce((sum, u) => sum + u.minutes, 0) !== minutesPerDay)
+      issues.push(prefix + `unit minutes must sum to exactly ${minutesPerDay}`);
+    if (
+      minutesPerDay >= 90 &&
+      units.some((u) => u.minutes < 25 || u.minutes > 45)
+    )
+      issues.push(prefix + "each long-day unit must be 25–45 minutes");
+    if (
+      JSON.stringify(learningUnitActivities(units)) !==
+      JSON.stringify(day.activities)
+    )
+      issues.push(
+        prefix +
+          "activities must be the exact ordered projection of learningUnits",
+      );
+    if (
+      !units.some((u) => u.kind === "concept" || u.kind === "review") ||
+      !units.some((u) => u.kind === "practice") ||
+      !units.some((u) => u.kind === "check")
+    )
+      issues.push(prefix + "units require concept/review, practice, and check");
+    if (units.at(-1)?.kind !== "check")
+      issues.push(prefix + "final unit must be the cumulative transfer check");
+    const covered = new Set<string>();
+    const earlierToday = new Set<string>();
+    for (const unit of units) {
+      const item = prefix + `unit ${unit.id}: `;
+      if (earlier.has(unit.id))
+        issues.push(item + "unit IDs must be unique across the week");
+      if (criterionIds.has(unit.criterion.id))
+        issues.push(item + "criterion IDs must be unique across the week");
+      const normalized = unit.criterion.description
+        .trim()
+        .toLocaleLowerCase()
+        .replace(/\s+/g, " ");
+      if (criterionDescriptions.has(normalized))
+        issues.push(
+          item +
+            "criterion must be a distinct observable component, not copied across units",
+        );
+      if (
+        new Set(unit.outcomeIds).size !== unit.outcomeIds.length ||
+        unit.outcomeIds.some((id) => !day.outcomeIds.includes(id))
+      )
+        issues.push(
+          item +
+            "outcome IDs must be a unique subset of this day’s outcome IDs",
+        );
+      for (const id of unit.outcomeIds) covered.add(id);
+      if (
+        new Set(unit.prerequisiteUnitIds).size !==
+          unit.prerequisiteUnitIds.length ||
+        unit.prerequisiteUnitIds.some((id) => !earlierToday.has(id))
+      )
+        issues.push(
+          item +
+            "prerequisites must refer to distinct earlier units within this day, never self/future/missing",
+        );
+      if (earlierToday.size && !unit.prerequisiteUnitIds.length)
+        issues.push(item + "name at least one earlier prerequisite unit");
+      earlier.add(unit.id);
+      earlierToday.add(unit.id);
+      criterionIds.add(unit.criterion.id);
+      criterionDescriptions.add(normalized);
+    }
+    const missing = day.outcomeIds.filter((id) => !covered.has(id));
+    if (missing.length)
+      issues.push(
+        prefix +
+          "unit outcomes do not cover exact day outcome IDs: " +
+          missing.join(", "),
+      );
+  }
+  return issues;
+}
+
 export const CurriculumBacklogItem = z
   .object({ title: text(160), reason: text(500), priority })
   .strict();
@@ -242,6 +361,14 @@ export const CurriculumDraft = CurriculumOutline.extend({
   profileVersion: revisionNumber,
   policyVersion: Id,
   createdAt: IsoTime,
+}).superRefine((draft, ctx) => {
+  if (draft.policyVersion !== "curriculum-planner-v3") return;
+  for (const message of curriculumUnitPlanIssues(
+    draft.studyDays,
+    draft.request.minutesPerDay,
+    true,
+  ))
+    ctx.addIssue({ code: "custom", message });
 });
 export type CurriculumDraft = z.infer<typeof CurriculumDraft>;
 export const CurriculumProposal = z.discriminatedUnion("kind", [

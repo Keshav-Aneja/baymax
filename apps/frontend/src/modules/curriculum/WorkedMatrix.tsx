@@ -1,5 +1,8 @@
 import { useState, type ReactNode } from "react";
-import { matrixCellWorking } from "./matrix-walkthrough";
+import {
+  matrixCellWorking,
+  matrixAdditionCellWorking,
+} from "./matrix-walkthrough";
 import type { MatrixCalculation } from "@baymax/contracts/learning-sessions/lesson-draft";
 
 type Cell = number | boolean | null;
@@ -101,6 +104,8 @@ function MatrixGrid({
 
 const labels: Record<MatrixCalculation["operation"], string> = {
   matmul: "Matrix multiplication",
+  add: "Elementwise matrix addition",
+  "add-row-bias": "Add row bias",
   scale: "Scalar multiplication",
   transpose: "Transpose (swap rows and columns)",
   mask: "Apply attention mask",
@@ -120,6 +125,10 @@ export default function WorkedMatrix({
   const working =
     calculation.operation === "matmul"
       ? matrixCellWorking(calculation, row, column)
+      : undefined;
+  const addition =
+    calculation.operation === "add" || calculation.operation === "add-row-bias"
+      ? matrixAdditionCellWorking(calculation, row, column)
       : undefined;
   let inputs: ReactNode;
   let explanation: string | undefined;
@@ -144,6 +153,52 @@ export default function WorkedMatrix({
       );
       explanation =
         "Each output cell is the dot product of a left-input row and a right-input column.";
+      break;
+    case "add":
+      inputs = (
+        <>
+          <MatrixGrid
+            label="Left input"
+            values={calculation.left}
+            highlightedRow={row}
+            highlightedColumn={column}
+          />
+          <span className="curriculum-matrix-symbol" aria-label="plus">
+            +
+          </span>
+          <MatrixGrid
+            label="Right input"
+            values={calculation.right}
+            highlightedRow={row}
+            highlightedColumn={column}
+          />
+        </>
+      );
+      explanation =
+        "Add corresponding cells from the two matrices; their shapes must match.";
+      break;
+    case "add-row-bias":
+      inputs = (
+        <>
+          <MatrixGrid
+            label="Input"
+            values={calculation.matrix}
+            highlightedRow={row}
+            highlightedColumn={column}
+          />
+          <span className="curriculum-matrix-symbol" aria-label="plus">
+            +
+          </span>
+          <MatrixGrid
+            label="Bias (reused for every row)"
+            values={[calculation.bias]}
+            highlightedRow={0}
+            highlightedColumn={column}
+          />
+        </>
+      );
+      explanation =
+        "The same bias vector is broadcast across every row. Each result is the input value plus the bias for its column.";
       break;
     case "scale":
       inputs = (
@@ -192,7 +247,7 @@ export default function WorkedMatrix({
           Computed from the displayed inputs · verified arithmetic
         </p>
       )}
-      {calculation.operation === "matmul" && (
+      {(working || addition) && (
         <fieldset className="curriculum-matrix-picker">
           <legend>Explore a result cell</legend>
           <label>
@@ -234,7 +289,7 @@ export default function WorkedMatrix({
           label="Result"
           values={calculation.result}
           unit={calculation.unit}
-          {...(working
+          {...(working || addition
             ? { highlightedRow: row, highlightedColumn: column }
             : {})}
         />
@@ -263,6 +318,28 @@ export default function WorkedMatrix({
             Sum: {cellText(working.sum)} {calculation.unit}
             {cellText(working.sum) !== cellText(working.result) &&
               ` · Stored result: ${cellText(working.result)}`}
+          </p>
+        </div>
+      )}
+      {addition && (
+        <div className="curriculum-matrix-working" aria-live="polite">
+          <p>
+            <strong>
+              Result [{row + 1}, {column + 1}]
+            </strong>
+            :{" "}
+            {calculation.operation === "add-row-bias"
+              ? `add the bias for column ${column + 1}, reused for every row.`
+              : "add the two highlighted input cells."}
+          </p>
+          <p
+            className="curriculum-matrix-addition"
+            title={`${addition.left} + ${addition.right} = ${addition.sum}`}
+          >
+            {cellText(addition.left)} + {cellText(addition.right)} ={" "}
+            {cellText(addition.sum)} {calculation.unit}
+            {cellText(addition.sum) !== cellText(addition.result) &&
+              ` · Stored result: ${cellText(addition.result)}`}
           </p>
         </div>
       )}

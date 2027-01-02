@@ -15,12 +15,35 @@ export const ResourceNeed = z.enum([
   "x-discussion",
 ]);
 export type ResourceNeed = z.infer<typeof ResourceNeed>;
+const focusTerms = z
+  .string()
+  .trim()
+  .min(2)
+  .max(80)
+  .array()
+  .min(1)
+  .max(16)
+  .refine(
+    (values) =>
+      new Set(values.map((v) => v.toLowerCase())).size === values.length,
+    "Duplicate focus term",
+  );
+export const SessionSearchFocus = z
+  .object({
+    subjectTerms: focusTerms,
+    intentTerms: focusTerms,
+    preferredSourceTerms: focusTerms.optional(),
+    avoidLeadTerms: focusTerms.optional(),
+  })
+  .strict();
+export type SessionSearchFocus = z.infer<typeof SessionSearchFocus>;
 
 export const SessionCriterion = z
   .object({
     id: Id,
     question: z.string().trim().min(1).max(300),
     resourceNeed: ResourceNeed,
+    searchFocus: SessionSearchFocus.optional(),
     // This is a distinct, owner-visible public phrase, not derived from the
     // private question or learner history at dispatch time.
     publicQuery: z.string().trim().min(1).max(300).optional(),
@@ -248,7 +271,18 @@ export const CriterionResearchPacket = z
       "approval-required",
       "provider-failed",
       "no-verifiable-span",
+      "no-matching-lead",
     ]),
+    leadAssessment: z
+      .object({
+        examined: z.number().int().nonnegative(),
+        matched: z.number().int().nonnegative(),
+        filtered: z.number().int().nonnegative(),
+        subjectOnly: z.number().int().nonnegative().optional(),
+        basis: z.literal("title-url-only"),
+      })
+      .strict()
+      .optional(),
     resources: SessionResource.array().max(12),
     plan: RoutingPlan.optional(),
     run: RoutedRun.optional(),
