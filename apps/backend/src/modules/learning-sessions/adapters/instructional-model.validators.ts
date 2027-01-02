@@ -72,11 +72,9 @@ function canonicalMatrices(block: unknown) {
       if (!row.success) return candidate;
       // The result is intentionally ignored: only explicit typed operation
       // operands determine the server-computed values.
-      const {
-        result: _result,
-        computedBy: _computedBy,
-        ...operands
-      } = row.data;
+      const operands = { ...row.data };
+      delete operands.result;
+      delete operands.computedBy;
       const typed = MatrixCalculation.safeParse({ ...operands, result: [[0]] });
       if (!typed.success) return candidate;
       const result = computedMatrixResult(typed.data);
