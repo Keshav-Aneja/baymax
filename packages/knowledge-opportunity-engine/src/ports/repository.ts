@@ -1,3 +1,4 @@
+import type { RoutingRepository } from "./tool-routing.repository.ts";
 import type { EmergingRepository } from "./emerging.repository.ts";
 import type { AcquisitionRepository } from "./acquisition.repository.ts";
 import type { ScholarlyRepository } from "./scholarly.repository.ts";
@@ -21,6 +22,7 @@ export interface KnowledgeRepository
     ScholarlyRepository,
     AcquisitionRepository,
     EmergingRepository,
+    RoutingRepository,
     SourceIntelligenceRepository,
     LearningRepository,
     ExplorationRepository,

@@ -12,3 +12,4 @@ export { ScholarlyResearch } from "../modules/scholarly/scholarly.service.ts";
 export { FullTextAcquisition } from "../modules/acquisition/acquisition.service.ts";
 
 export { EmergingResearch } from "../modules/emerging/emerging.service.ts";
+export { RoutingResearch } from "../modules/tool-intelligence/routing.service.ts";

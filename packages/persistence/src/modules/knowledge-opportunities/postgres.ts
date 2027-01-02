@@ -1,3 +1,8 @@
+import * as routing from "../tool-intelligence/routing.repository.ts";
+import type {
+  RoutingPlan,
+  RoutedRun,
+} from "@baymax/contracts/knowledge-opportunities";
 import * as emerging from "../emerging/emerging.repository.ts";
 import type { EmergingObservation } from "@baymax/contracts/knowledge-opportunities";
 import * as acquisition from "../acquisition/acquisition.repository.ts";
@@ -67,6 +72,24 @@ export class PostgresKnowledgeRepository implements KnowledgeRepository {
     private readonly db: PgSession,
     private readonly database: PostgresDatabase,
   ) {}
+  saveRoutingPlan(plan: RoutingPlan) {
+    return routing.savePlan(this.db, plan);
+  }
+  routingPlan(userId: string, id: string) {
+    return routing.plan(this.db, userId, id);
+  }
+  routingRun(userId: string, id: string) {
+    return routing.run(this.db, userId, id);
+  }
+  storeRoutingRun(run: RoutedRun) {
+    return routing.storeRun(this.db, run);
+  }
+  updateRoutingRun(run: RoutedRun) {
+    return routing.updateRun(this.db, run);
+  }
+  routingHistory(userId: string, limit: number) {
+    return routing.history(this.db, userId, limit);
+  }
   saveEmergingObservation(userId: string, observation: EmergingObservation) {
     return emerging.saveObservation(this.db, userId, observation);
   }

@@ -1,3 +1,4 @@
+import { registerRouting } from "./http/routing.routes.ts";
 import { registerEmerging } from "./http/emerging.routes.ts";
 import { registerAcquisition } from "./http/acquisition.routes.ts";
 import { registerScholarly } from "./http/scholarly.routes.ts";
@@ -32,6 +33,7 @@ export function registerKnowledgeOpportunities(
   app: FastifyInstance,
   { runtime, auth, userId }: RouteContext,
 ): void {
+  registerRouting(app, { runtime, auth, userId });
   registerResearchGateway(app, { runtime, auth, userId });
   registerScholarly(app, { runtime, auth, userId });
   registerAcquisition(app, { runtime, auth, userId });

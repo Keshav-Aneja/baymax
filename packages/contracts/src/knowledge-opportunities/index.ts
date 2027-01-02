@@ -15,3 +15,5 @@ export * from "./scholarly";
 export * from "./acquisition";
 
 export * from "./emerging";
+
+export * from "./tool-intelligence";

@@ -32,7 +32,10 @@
     "./policies/paper": "./src/modules/scholarly/paper.policy.ts",
     "./acquisition": "./src/ports/acquisition.ts",
     "./emerging": "./src/ports/emerging.ts",
-    "./policies/emerging": "./src/modules/emerging/lineage.policy.ts"
+    "./policies/emerging": "./src/modules/emerging/lineage.policy.ts",
+    "./tool-intelligence": "./src/ports/tool-intelligence.ts",
+    "./policies/tool-routing": "./src/modules/tool-intelligence/strategy.policy.ts",
+    "./policies/routing-run": "./src/modules/tool-intelligence/run.policy.ts"
   },
   "scripts": {
     "build": "tsc --noEmit",

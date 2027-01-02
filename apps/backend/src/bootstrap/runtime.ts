@@ -1,3 +1,4 @@
+import { routingExecutorLayer } from "../modules/knowledge-opportunities/adapters/tool-intelligence/routing-executor.service.ts";
 import { emergingRegistryLayer } from "../modules/knowledge-opportunities/providers/emerging/registry.service.ts";
 import { acquisitionProviderLayer } from "../modules/knowledge-opportunities/providers/acquisition/registry.service.ts";
 import {
@@ -29,6 +30,7 @@ import type { DecisionObserver } from "@baymax/knowledge-opportunity-engine/deci
 import { noQueryAdvisor } from "@baymax/knowledge-opportunity-engine/query-advisor";
 import { learnerReaderLayer } from "../modules/knowledge-opportunities/adapters/learner-context.service.ts";
 import {
+  RoutingResearch,
   ResearchGateway,
   ScholarlyResearch,
   FullTextAcquisition,
@@ -253,6 +255,14 @@ export function createRuntime(
     ),
     Layer.provide(Layer.merge(learner, knowledge)),
   );
+  const routing = RoutingResearch.layer.pipe(
+    Layer.provide(
+      routingExecutorLayer.pipe(
+        Layer.provide(Layer.mergeAll(knowledge, research, learner)),
+      ),
+    ),
+    Layer.provide(repositories),
+  );
   const sessionAuthority = sessionAuthorityLayer.pipe(
     Layer.provide(Layer.mergeAll(materials, repositories, research)),
   );
@@ -268,7 +278,15 @@ export function createRuntime(
     ),
   );
   return ManagedRuntime.make(
-    Layer.mergeAll(learner, knowledge, research, materials, sessions, advisor),
+    Layer.mergeAll(
+      learner,
+      knowledge,
+      research,
+      materials,
+      sessions,
+      advisor,
+      routing,
+    ),
   );
 }
 export type AppRuntime = ReturnType<typeof createRuntime>;
