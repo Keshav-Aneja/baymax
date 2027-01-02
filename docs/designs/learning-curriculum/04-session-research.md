@@ -2,6 +2,8 @@
 
 **Status** — Proposed. [Series index](README.md) · [Curriculum planning](01-curriculum-planning.md) · [Reviewed lesson authoring](02-reviewed-lesson-authoring.md) · [ADR 0041](../../adr/0041-curriculum-session-research-briefs.md)
 
+[Implementation prompt](implementation-prompt-04.md)
+
 ## Outcome
 
 Resources should answer a question in a specific lesson at the learner's level. When Baymax cannot find sufficient permitted material, it should identify the criterion that remains open and offer an honest next action. It should also recognize when the evidence is already in the corpus and needs a better link or explanation.
