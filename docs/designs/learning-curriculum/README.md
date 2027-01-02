@@ -10,6 +10,9 @@ Baymax should help a learner reach a demonstrable outcome across multiple sessio
 | 02 | [Reviewed lesson authoring](02-reviewed-lesson-authoring.md) | 01 and fixed authorized evidence | First week served through the reviewed session path |
 | 03 | [Learner progression](03-learner-progression.md) | 02 and reviewed checks | Evidence-guided next session and a learner-value evaluation |
 | 04 | [Research for upcoming sessions](04-session-research.md) | 01–03 and a fixed-evidence baseline | Criterion-scoped resource packets and an acquisition loss trace |
+| 05 | [Bounded research adaptation](05-bounded-research-adaptation.md) | 04 and a recurring verified research gap | Matched experiment for one observation-guided repair action |
+
+The first release milestone is an editable roadmap, a reviewed first week, and an evidence-guided next session. Orders 04 and 05 test how to scale preparation after that learner-facing workflow is established.
 
 ## Pilot
 

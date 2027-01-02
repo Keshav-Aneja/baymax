@@ -50,6 +50,7 @@ These records are the authoritative architectural decisions for Baymax. The [eng
 | [0039](0039-reviewed-lesson-drafts.md) | Instructional drafts and critique before owner approval | Proposed |
 | [0040](0040-outcome-guided-curriculum-progression.md) | Reviewed learner evidence guides curriculum progression | Proposed |
 | [0041](0041-curriculum-session-research-briefs.md) | Private session briefs guide authorized research | Proposed |
+| [0042](0042-observation-guided-research-repair.md) | Observation-guided repair within the existing lifecycle | Proposed |
 
 ## How to use these records
 
