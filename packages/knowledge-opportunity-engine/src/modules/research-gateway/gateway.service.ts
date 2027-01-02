@@ -1,7 +1,10 @@
+import { paperDocument } from "../scholarly/paper.policy.ts";
 import { randomUUID } from "node:crypto";
 import { Context, Effect, Layer } from "effect";
 import type {
   GatewaySearchInput,
+  PaperRecord,
+  DocumentInput,
   GatewaySearchResult,
   ToolExecution,
 } from "@baymax/contracts/knowledge-opportunities";
@@ -50,8 +53,27 @@ const makeGateway = Effect.gen(function* () {
       if (!reservation.reserved) return reservation;
       const work = Effect.gen(function* () {
         const result = yield* Effect.either(
-          adapter.search(input.query, input.limit),
+          adapter.searchPapers
+            ? adapter.searchPapers(input.query, input.limit).pipe(
+                Effect.map(
+                  (
+                    papers,
+                  ): {
+                    documents: readonly DocumentInput[];
+                    papers: PaperRecord[] | undefined;
+                  } => ({
+                    documents: papers.map(paperDocument),
+                    papers: [...papers],
+                  }),
+                ),
+              )
+            : adapter
+                .search(input.query, input.limit)
+                .pipe(
+                  Effect.map((documents) => ({ documents, papers: undefined })),
+                ),
         );
+
         const finishedAt = yield* now;
         if (result._tag === "Left")
           return {
@@ -63,7 +85,7 @@ const makeGateway = Effect.gen(function* () {
             reason: result.left.kind,
             finishedAt,
           };
-        const documents = uniqueCandidates(result.right, input.limit);
+        const documents = uniqueCandidates(result.right.documents, input.limit);
         const source = yield* attempt("gateway.source", () =>
           store.registerSource(
             userId,
@@ -72,7 +94,7 @@ const makeGateway = Effect.gen(function* () {
               {
                 kind: "gateway",
                 name: "Research Gateway / " + reservation.provider,
-                provider: reservation.provider,
+                provider: adapter.capability.provider,
                 access: "private",
               },
               finishedAt,
@@ -81,6 +103,16 @@ const makeGateway = Effect.gen(function* () {
         );
         return yield* attempt("gateway.ingest", () =>
           store.transaction(async (tx) => {
+            if (
+              result.right.papers &&
+              adapter.capability.provider === "openalex"
+            )
+              await tx.saveScholarlyObservation(userId, {
+                executionId: reservation.id,
+                provider: "openalex",
+                observedAt: finishedAt,
+                result: { kind: "papers", papers: result.right.papers },
+              });
             const execution: ToolExecution = {
               ...reservation,
               status: "succeeded",

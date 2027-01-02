@@ -20,6 +20,38 @@ export function toRuntimeConfig(
     discoveryInterval: env.BAYMAX_DISCOVERY_INTERVAL_MINUTES,
     planningInterval: env.BAYMAX_PLANNING_INTERVAL_MINUTES,
     search: {
+      openalex: {
+        authorized: env.BAYMAX_OPENALEX_AUTHORIZED,
+        dailyLimit: env.BAYMAX_OPENALEX_DAILY_LIMIT,
+        monthlyLimit: env.BAYMAX_OPENALEX_MONTHLY_LIMIT,
+        ...(env.BAYMAX_OPENALEX_API_KEY
+          ? { apiKey: env.BAYMAX_OPENALEX_API_KEY }
+          : {}),
+      },
+      opencitations: {
+        authorized: env.BAYMAX_OPENCITATIONS_AUTHORIZED,
+        dailyLimit: env.BAYMAX_OPENCITATIONS_DAILY_LIMIT,
+        monthlyLimit: env.BAYMAX_OPENCITATIONS_MONTHLY_LIMIT,
+        ...(env.BAYMAX_OPENCITATIONS_TOKEN
+          ? { token: env.BAYMAX_OPENCITATIONS_TOKEN }
+          : {}),
+      },
+      scholarlyCrossref: {
+        authorized: env.BAYMAX_SCHOLARLY_CROSSREF_AUTHORIZED,
+        dailyLimit: env.BAYMAX_SCHOLARLY_CROSSREF_DAILY_LIMIT,
+        monthlyLimit: env.BAYMAX_SCHOLARLY_CROSSREF_MONTHLY_LIMIT,
+      },
+      ...(env.BAYMAX_UNPAYWALL_CONTACT_EMAIL
+        ? {
+            unpaywall: {
+              authorized: env.BAYMAX_UNPAYWALL_AUTHORIZED,
+              dailyLimit: env.BAYMAX_UNPAYWALL_DAILY_LIMIT,
+              monthlyLimit: env.BAYMAX_UNPAYWALL_MONTHLY_LIMIT,
+              contactEmail: env.BAYMAX_UNPAYWALL_CONTACT_EMAIL,
+            },
+          }
+        : {}),
+
       ...(env.BAYMAX_BRAVE_SEARCH_KEY
         ? {
             brave: {

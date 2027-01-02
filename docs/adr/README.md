@@ -35,6 +35,11 @@ These records are the authoritative architectural decisions for Baymax. The [eng
 
 | [0028](0028-reviewed-lesson-selection-and-private-handoff.md) | Reviewed whole-unit selection and fail-closed learner handoff | Accepted (offline only) |
 
+| [0029](0029-owner-reviewed-material-and-session-boundaries.md) | Owner-reviewed material and session boundaries | Accepted (offline only) |
+| [0030](0030-offline-acquisition-experiments.md) | Offline acquisition experiments | Accepted (offline only) |
+| [0031](0031-bounded-offline-research-advisor.md) | Bounded offline research advisor | Accepted (offline only) |
+| [0032](0032-scholarly-metadata-and-publication-warnings.md) | Scholarly metadata, bounded citation graph and publication warnings | Accepted (candidate; opt-in) |
+
 ## How to use these records
 
 Before changing architecture, read this index and the relevant accepted ADRs. Accepted decisions apply to all human and automated contributors. If a user requests a conflicting change, articulate its tradeoff, obtain their decision, and record the replacement ADR and superseded record before changing the implementation. Do not silently weaken architectural gates. Add a numbered ADR for a new consequential decision; do not use ADRs to document each routine implementation detail or bug fix.

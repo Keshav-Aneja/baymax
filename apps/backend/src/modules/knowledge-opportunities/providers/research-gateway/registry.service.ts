@@ -20,7 +20,13 @@ export interface WebSearchAuthorization {
   /** Explicitly attest account-specific retention and zero-paid-overage controls. */
   readonly authorized: boolean;
 }
-export interface SearchConfiguration {
+import {
+  scholarlyQuota,
+  type ScholarlyConfiguration,
+} from "../scholarly/registry.service.ts";
+import { discoverOpenAlex } from "../scholarly/openalex.client.ts";
+import { paperDocument } from "@baymax/knowledge-opportunity-engine/policies/paper";
+export interface SearchConfiguration extends ScholarlyConfiguration {
   readonly brave?: WebSearchAuthorization & { readonly apiKey: string };
   readonly exa?: WebSearchAuthorization & { readonly apiKey: string };
   readonly searxng?: WebSearchAuthorization & {
@@ -100,6 +106,20 @@ export function searchRegistryLayer(config: SearchConfiguration = {}) {
       return {
         crossref: scholarly("crossref"),
         arxiv: scholarly("arxiv"),
+        openalex: {
+          capability: {
+            ...scholarlyQuota("openalex", config.openalex),
+            provider: "openalex",
+            capability: "scholarly-metadata",
+            evidence: "discovery-only",
+          },
+          search: (query, limit) =>
+            discoverOpenAlex(http, query, limit, config.openalex?.apiKey).pipe(
+              Effect.map((papers) => papers.map(paperDocument)),
+            ),
+          searchPapers: (query, limit) =>
+            discoverOpenAlex(http, query, limit, config.openalex?.apiKey),
+        },
         brave: {
           capability: webCapability("brave", brave),
           search: (query, limit) =>

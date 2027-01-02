@@ -1,3 +1,4 @@
+import { scholarlySchema } from "../modules/scholarly/scholarly.migration.ts";
 import { objectivesSchema } from "../modules/knowledge-opportunities/objectives.migration.ts";
 import { investigatedVersionsSchema } from "../modules/research-curation/investigated-versions.migration.ts";
 import { gatewaySchema } from "../modules/research-gateway/ledger.migration.ts";
@@ -41,6 +42,7 @@ const migrations = [
   { version: 15, sql: criterionGapsSchema },
   { version: 16, sql: lessonSchema },
   { version: 17, sql: learningSessionSchema },
+  { version: 18, sql: scholarlySchema },
 ] as const;
 
 export async function migratePostgres(

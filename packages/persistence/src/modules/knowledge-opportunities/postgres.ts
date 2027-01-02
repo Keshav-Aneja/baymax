@@ -1,3 +1,8 @@
+import * as scholarly from "../scholarly/scholarly.repository.ts";
+import type {
+  PaperIdentity,
+  ScholarlyObservation,
+} from "@baymax/contracts/knowledge-opportunities";
 import * as objectives from "./objectives.repository.ts";
 import type { ObjectivePlan } from "@baymax/contracts/knowledge-opportunities";
 import { DocumentEmbeddings } from "./embedding.repository.ts";
@@ -58,6 +63,15 @@ export class PostgresKnowledgeRepository implements KnowledgeRepository {
     private readonly db: PgSession,
     private readonly database: PostgresDatabase,
   ) {}
+  saveScholarlyObservation(userId: string, observation: ScholarlyObservation) {
+    return scholarly.saveObservation(this.db, userId, observation);
+  }
+  scholarlyObservations(userId: string, limit: number) {
+    return scholarly.observations(this.db, userId, limit);
+  }
+  publicationWarnings(identity: PaperIdentity) {
+    return scholarly.warnings(this.db, identity);
+  }
   async transaction<A>(
     work: (repository: KnowledgeRepository) => Promise<A>,
   ): Promise<A> {
@@ -178,7 +192,8 @@ export class PostgresKnowledgeRepository implements KnowledgeRepository {
       document.content.discoveryOnly &&
       !existing.content.discoveryOnly
     ) {
-      // A search result cannot become a new evidence source for an existing rich document.
+      // Link validated identity aliases only, never attach a metadata lead as evidence provenance.
+      await linkIdentities(this.db, { ...document, id });
       return { documentId: id, change: "unchanged" };
     }
     if (

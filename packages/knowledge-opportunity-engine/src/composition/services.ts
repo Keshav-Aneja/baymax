@@ -6,3 +6,5 @@ export { Exploration } from "../modules/exploration/exploration.service.ts";
 export { OpportunityBank } from "../modules/opportunities/opportunities.service.ts";
 export { Orchestration } from "../modules/orchestration/orchestration.service.ts";
 export { ResearchGateway } from "../modules/research-gateway/gateway.service.ts";
+
+export { ScholarlyResearch } from "../modules/scholarly/scholarly.service.ts";

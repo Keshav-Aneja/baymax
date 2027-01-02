@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { Effect, Layer } from "effect";
 import { LearnerContext } from "@baymax/contracts/user-preference-engine";
-import { Source } from "@baymax/contracts/knowledge-opportunities";
+import {
+  Source,
+  ScholarlyResponse,
+} from "@baymax/contracts/knowledge-opportunities";
 import {
   EvidenceBundle,
   GapReport,
@@ -34,6 +37,7 @@ const description =
 async function setup(
   objective: string,
   access: "public" | "private" = "private",
+  publicationWarning = false,
 ) {
   const db = await createTestDatabase();
   const approved = new Map<string, ReviewedTeachingMaterial[]>();
@@ -45,9 +49,34 @@ async function setup(
   const runtime = createRuntime(
     db.url,
     undefined,
-    undefined,
+    publicationWarning
+      ? async (input) => {
+          assert.equal(new URL(String(input)).hostname, "api.crossref.org");
+          return Response.json({
+            message: {
+              DOI: "10.1234/cache",
+              title: ["Cache memory"],
+              "updated-by": [
+                {
+                  type: "correction",
+                  source: "publisher",
+                  DOI: "10.1234/cache-correction",
+                },
+              ],
+            },
+          });
+        }
+      : undefined,
     replay.layer,
-    {},
+    publicationWarning
+      ? {
+          scholarlyCrossref: {
+            authorized: true,
+            dailyLimit: 2,
+            monthlyLimit: 2,
+          },
+        }
+      : {},
     undefined,
     "phase05",
     provider,
@@ -101,6 +130,7 @@ async function setup(
         sourceId: source.id,
         document: {
           canonicalUrl: "https://fixture.invalid/cache-lesson",
+          ...(publicationWarning ? { doi: "10.1234/cache" } : {}),
           title: "Cache memory",
           description: text,
           type: "article",
@@ -615,5 +645,45 @@ test("one declined run in a mixed session prevents the entire binary handoff fro
     await app.close();
     await runtime.dispose();
     await db.close();
+  }
+});
+
+test("publication integrity notice invalidates a previously ready reviewed package without overwriting historical evidence", async () => {
+  const f = await setup("Define cache memory", "private", true);
+  try {
+    f.approved.set(f.key, f.materials);
+    const pkg = KnowledgePackage.parse(
+      await f.call("/research/curate", { runIds: [f.run.id], maxMinutes: 6 }),
+    );
+    assert.equal(pkg.quality, "qualified");
+    assert.equal(
+      LessonHandoff.parse(await f.call(f.prefix + "/lesson-handoff", {}))
+        .status,
+      "ready",
+    );
+    const notice = ScholarlyResponse.parse(
+      await f.call("/knowledge/scholarly/execute", {
+        kind: "status",
+        doi: "10.1234/cache",
+        consent: true,
+      }),
+    );
+    assert.equal(notice.status, "succeeded");
+    assert.equal(
+      LessonHandoff.parse(await f.call(f.prefix + "/lesson-handoff", {}))
+        .status,
+      "blocked",
+    );
+    const hand = ResearchHandoff.parse(await f.call(f.prefix + "/handoff", {}));
+    assert.equal(hand.ready, false);
+    assert.equal(hand.package, undefined);
+    const saved = await f.repo(
+      Effect.flatMap(ResearchStore, (s) =>
+        Effect.promise(() => s.knowledgePackage(userId, f.run.id)),
+      ),
+    );
+    assert.deepEqual(saved, pkg);
+  } finally {
+    await f.close();
   }
 });

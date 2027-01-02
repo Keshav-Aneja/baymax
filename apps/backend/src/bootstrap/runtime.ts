@@ -1,3 +1,4 @@
+import { scholarlyRegistryLayer } from "../modules/knowledge-opportunities/providers/scholarly/registry.service.ts";
 import {
   ResearchAdvisor,
   noResearchAdvisor,
@@ -23,6 +24,7 @@ import { noQueryAdvisor } from "@baymax/knowledge-opportunity-engine/query-advis
 import { learnerReaderLayer } from "../modules/knowledge-opportunities/adapters/learner-context.service.ts";
 import {
   ResearchGateway,
+  ScholarlyResearch,
   Sources,
   Discovery,
   SourceIntelligence,
@@ -110,6 +112,13 @@ export function createRuntime(
     : OpportunityBank.layer;
   const knowledge = Layer.mergeAll(
     ResearchGateway.layer.pipe(Layer.provide(search)),
+    ScholarlyResearch.layer.pipe(
+      Layer.provide(
+        scholarlyRegistryLayer(searchConfig).pipe(
+          Layer.provide(httpClientLayer(transport)),
+        ),
+      ),
+    ),
     Sources.layer,
     discovery,
     SourceIntelligence.layer,

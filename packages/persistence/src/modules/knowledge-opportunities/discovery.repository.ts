@@ -1,3 +1,4 @@
+import { normalizeDoi } from "@baymax/contracts/knowledge-opportunities";
 import type { PgSession } from "../../postgres/database.service.ts";
 import { z } from "zod";
 import type { Document } from "@baymax/contracts/knowledge-opportunities";
@@ -90,5 +91,18 @@ export async function relatedDocuments(
     );
     for (const entry of result) if (entry.id !== document.id) ids.add(entry.id);
   }
-  return [...ids].sort();
+  const doi = normalizeDoi(
+    document.content.doi ?? document.content.canonicalUrl,
+  );
+  if (doi) {
+    const adjacent = sourceIds.parse(
+      await db.rows(
+        "SELECT DISTINCT i.document_id AS id FROM scholarly_citation_edges e JOIN knowledge_identity i ON i.identity='doi:'||CASE WHEN e.citing=$1 THEN e.cited ELSE e.citing END WHERE e.user_id=$2 AND (e.citing=$1 OR e.cited=$1) AND i.scope IN ('public',$3) ORDER BY i.document_id LIMIT 50",
+        [doi, userId, userScope(userId)],
+      ),
+    );
+    for (const entry of adjacent)
+      if (entry.id !== document.id) ids.add(entry.id);
+  }
+  return [...ids].sort().slice(0, 50);
 }

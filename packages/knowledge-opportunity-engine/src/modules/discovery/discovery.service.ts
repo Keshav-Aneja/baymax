@@ -1,3 +1,7 @@
+import {
+  normalizeDoi,
+  OpenAlexId,
+} from "@baymax/contracts/knowledge-opportunities";
 import { classifyEvidence } from "./evidence-eligibility.policy.ts";
 import { documentAllowed } from "../../shared/eligibility.policy.ts";
 import type { LearnerContext } from "@baymax/contracts/user-preference-engine";
@@ -26,6 +30,23 @@ const makeDiscovery = Effect.gen(function* () {
     yield* Effect.serviceOption(DecisionDiagnostics),
   );
   const store = yield* KnowledgeStore;
+  async function notQuarantined(document: Document) {
+    const doi = normalizeDoi(
+      document.content.doi ?? document.content.canonicalUrl,
+    );
+    const oa = OpenAlexId.safeParse(
+      document.content.externalId ?? document.content.canonicalUrl,
+    );
+    if (!doi && !oa.success) return true;
+    return (
+      (
+        await store.publicationWarnings({
+          doi,
+          openAlexId: oa.success ? oa.data : undefined,
+        })
+      ).length === 0
+    );
+  }
   const search = (
     userId: string,
     input: DiscoveryQuery,
@@ -99,6 +120,10 @@ const makeDiscovery = Effect.gen(function* () {
           ).at(-1);
           if (!latest || latest.version !== hit.document.version) {
             denied.set(key(hit.document), "version-unavailable");
+            continue;
+          }
+          if (!(await notQuarantined(latest))) {
+            denied.set(key(hit.document), "evidence-ineligible");
             continue;
           }
           if (
@@ -196,6 +221,7 @@ const makeDiscovery = Effect.gen(function* () {
         if (
           !latest ||
           latest.version !== documentVersion ||
+          !(await notQuarantined(latest)) ||
           !documentAllowed(
             context,
             latest,
@@ -218,6 +244,7 @@ const makeDiscovery = Effect.gen(function* () {
         if (
           !document ||
           document.version !== documentVersion ||
+          !(await notQuarantined(document)) ||
           !documentAllowed(
             context,
             document,
@@ -242,11 +269,13 @@ const makeDiscovery = Effect.gen(function* () {
             const allowed: DiscoveryMatch[] = [];
             const decisions: CandidateDecision[] = [];
             for (const [index, hit] of matches.entries()) {
-              const accepted = documentAllowed(
-                context,
-                hit.document,
-                await store.sourceNames(userId, hit.document.id),
-              );
+              const accepted =
+                (await notQuarantined(hit.document)) &&
+                documentAllowed(
+                  context,
+                  hit.document,
+                  await store.sourceNames(userId, hit.document.id),
+                );
               if (accepted) allowed.push(hit);
               if (observe)
                 decisions.push({

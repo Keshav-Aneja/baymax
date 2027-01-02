@@ -1,3 +1,4 @@
+import type { ScholarlyRepository } from "./scholarly.repository.ts";
 import type { OrchestrationRepository } from "./orchestration.repository.ts";
 import type { OpportunityRepository } from "./opportunities.repository.ts";
 import { Context } from "effect";
@@ -15,6 +16,7 @@ import type { SourceIntelligenceRepository } from "./source-intelligence.reposit
 export type ChangeCount = "inserted" | "revised" | "unchanged";
 export interface KnowledgeRepository
   extends
+    ScholarlyRepository,
     SourceIntelligenceRepository,
     LearningRepository,
     ExplorationRepository,

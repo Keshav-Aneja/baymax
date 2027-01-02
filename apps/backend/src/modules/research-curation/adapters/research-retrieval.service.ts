@@ -257,12 +257,17 @@ export const researchRetrievalLayer = Layer.effect(
               recordUnknownSeed(index, "already-present");
               continue;
             }
-            const versions = yield* sources.versions(userId, ref.documentId);
-            const latest = versions.at(-1);
-            if (latest?.version === ref.documentVersion) {
+            // Revalidate a previously qualified seed; a publication warning may have arrived since qualification.
+            const known = yield* discovery.knownDocument(
+              userId,
+              context,
+              ref.documentId,
+              ref.documentVersion,
+            );
+            if (known) {
               const item = {
-                document: latest,
-                sourceIds: ref.sourceIds,
+                document: known.document,
+                sourceIds: known.sourceIds,
                 score: ref.score,
               };
               docs.push(item);

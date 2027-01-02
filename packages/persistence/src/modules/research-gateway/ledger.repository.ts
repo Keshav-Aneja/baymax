@@ -26,7 +26,13 @@ async function insert(db: PgSession, execution: ToolExecution) {
 }
 export class PostgresGatewayLedger implements GatewayLedger {
   constructor(private readonly database: PostgresDatabase) {}
-  reserve(execution: ToolExecution, capability: GatewayCapability) {
+  reserve(
+    execution: ToolExecution,
+    capability: Pick<
+      GatewayCapability,
+      "enabled" | "dailyLimit" | "monthlyLimit" | "minimumIntervalMs"
+    >,
+  ) {
     return this.database.transaction(async (db) => {
       // All process replicas and users share the same provider limits. Lock the provider before counting.
       await db.execute(

@@ -40,7 +40,7 @@ test(
         await db.session.rows(
           "SELECT version FROM baymax_schema_migrations ORDER BY version",
         ),
-        Array.from({ length: 17 }, (_, index) => ({ version: index + 1 })),
+        Array.from({ length: 18 }, (_, index) => ({ version: index + 1 })),
       );
       const seed = async (
         id: string,

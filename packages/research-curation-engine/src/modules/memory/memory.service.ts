@@ -107,6 +107,13 @@ const makeMemory = Effect.gen(function* () {
                 status = "withdrawn";
               else if (entry.status === "active" && entry.reviewAfter <= at)
                 status = "needs_review";
+              const allowed = yield* retrieval.current(
+                userId,
+                input.context,
+                entry.passage.documentId,
+                entry.passage.documentVersion,
+              );
+              if (!allowed && status === "active") status = "needs_review";
               if (status !== entry.status)
                 yield* attempt("memory.invalidate", () =>
                   repository.updateMemoryEntry(
@@ -114,12 +121,6 @@ const makeMemory = Effect.gen(function* () {
                     entry.status,
                   ),
                 );
-              const allowed = yield* retrieval.current(
-                userId,
-                input.context,
-                entry.passage.documentId,
-                entry.passage.documentVersion,
-              );
               // Never return an inaccessible public record or stale public content. Own historical records retain audit.
               if (
                 entry.scope === "public" &&

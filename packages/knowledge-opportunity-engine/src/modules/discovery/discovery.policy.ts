@@ -1,3 +1,4 @@
+import { OpenAlexId } from "@baymax/contracts/knowledge-opportunities";
 import type { Document } from "@baymax/contracts/knowledge-opportunities";
 
 export function tokens(value: string): string[] {
@@ -75,8 +76,14 @@ export function documentIdentities(document: Document): string[] {
     ?.trim()
     .replace(/^https?:\/\/(?:dx\.)?doi\.org\//i, "")
     .toLowerCase();
+  const openAlex = OpenAlexId.safeParse(document.content.externalId);
   return [
     "url:" + document.content.canonicalUrl,
+    ...(document.content.discoveryOnly &&
+    document.content.type === "research_paper" &&
+    openAlex.success
+      ? ["url:https://openalex.org/" + openAlex.data]
+      : []),
     ...(id ? ["doi:" + id] : []),
     ...(document.content.externalId
       ? ["external:" + document.sourceId + ":" + document.content.externalId]

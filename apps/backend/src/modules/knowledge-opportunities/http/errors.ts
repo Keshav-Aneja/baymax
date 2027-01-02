@@ -4,6 +4,7 @@ import { Effect, Either } from "effect";
 import type { OpportunityError } from "@baymax/knowledge-opportunity-engine/errors";
 import type {
   ResearchGateway,
+  ScholarlyResearch,
   Sources,
   Discovery,
   SourceIntelligence,
@@ -27,6 +28,7 @@ export function runKnowledge<A>(
     A,
     OpportunityError,
     | ResearchGateway
+    | ScholarlyResearch
     | Sources
     | Discovery
     | SourceIntelligence

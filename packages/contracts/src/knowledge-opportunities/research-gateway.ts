@@ -7,8 +7,15 @@ export const SearchProvider = z.enum([
   "brave",
   "exa",
   "searxng",
+  "openalex",
 ]);
 export type SearchProvider = z.infer<typeof SearchProvider>;
+export const ToolProvider = z.enum([
+  ...SearchProvider.options,
+  "opencitations",
+  "unpaywall",
+]);
+export type ToolProvider = z.infer<typeof ToolProvider>;
 export const GatewaySearchInput = z
   .object({
     query: z.string().trim().min(1).max(300),
@@ -35,7 +42,7 @@ export type GatewayCapability = z.infer<typeof GatewayCapability>;
 export const ToolExecution = z.object({
   id: Id,
   userId: Id,
-  provider: SearchProvider,
+  provider: ToolProvider,
   status: z.enum(["reserved", "succeeded", "failed", "deferred"]),
   reason: z
     .enum([
