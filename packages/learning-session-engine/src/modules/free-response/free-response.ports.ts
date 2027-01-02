@@ -15,6 +15,7 @@ export class FreeResponseAuthority extends Context.Tag(
       ownerId: string,
       curriculumId: string,
       lessonRevision: string,
+      unitId?: string,
     ): Effect.Effect<ApprovedExerciseBinding | undefined, LearningSessionError>;
   }
 >() {}

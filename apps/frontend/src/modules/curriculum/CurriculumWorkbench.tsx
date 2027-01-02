@@ -13,6 +13,7 @@ import {
   AcquisitionInput,
   AcquisitionResult,
 } from "@baymax/contracts/knowledge-opportunities";
+import { ProgressionDecision } from "@baymax/contracts/learning-sessions/progression";
 import type { LessonPublicView } from "@baymax/contracts/learning-sessions/lesson-draft";
 import { request } from "../../services/api.service";
 import CurriculumRoadmap from "./CurriculumRoadmap";
@@ -60,6 +61,8 @@ export default function CurriculumWorkbench({ token }: { token: string }) {
   const [saved, setSaved] = useState<CurriculumRevision[]>([]);
   const [savedUnavailable, setSavedUnavailable] = useState(false);
   const [selectedOrdinal, setSelectedOrdinal] = useState(1);
+  const [selectedUnitId, setSelectedUnitId] = useState<string>();
+  const [unitProgress, setUnitProgress] = useState<ProgressionDecision>();
   const [editing, setEditing] = useState(true);
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState("");
@@ -139,6 +142,19 @@ export default function CurriculumWorkbench({ token }: { token: string }) {
   function chooseDay(ordinal: number) {
     if (selectedOrdinal === ordinal || lock.current) return;
     setSelectedOrdinal(ordinal);
+    setSelectedUnitId(undefined);
+    resetLesson();
+    setError("");
+    setStatus("");
+  }
+  function chooseUnit(id: string) {
+    if (
+      lock.current ||
+      selectedUnit?.id === id ||
+      !selectedDay?.learningUnits?.some((unit) => unit.id === id)
+    )
+      return;
+    setSelectedUnitId(id);
     resetLesson();
     setError("");
     setStatus("");
@@ -146,9 +162,11 @@ export default function CurriculumWorkbench({ token }: { token: string }) {
   function selectRevision(value: CurriculumRevision) {
     resetLesson();
     setRevision(value);
+    setUnitProgress(undefined);
     setProposal({ kind: "draft", draft: value.draft });
     setForm(fromRequest(value.draft.request));
     setSelectedOrdinal(value.binding.ordinal);
+    setSelectedUnitId(undefined);
     setDirty(false);
     setEditing(false);
     confirmation.current = undefined;
@@ -168,6 +186,8 @@ export default function CurriculumWorkbench({ token }: { token: string }) {
     setForm(emptyForm);
     setProposal(undefined);
     setRevision(undefined);
+    setUnitProgress(undefined);
+    setSelectedUnitId(undefined);
     setDirty(false);
     setEditing(true);
     confirmation.current = undefined;
@@ -202,11 +222,13 @@ export default function CurriculumWorkbench({ token }: { token: string }) {
         );
         if (!active.current) return;
         setProposal(result);
+        setUnitProgress(undefined);
         setDirty(false);
         confirmation.current = undefined;
         resetLesson();
         if (result.kind === "draft") {
           setSelectedOrdinal(result.draft.studyDays[0]?.ordinal ?? 1);
+          setSelectedUnitId(undefined);
           setStatus("Review the roadmap and first week before confirming.");
         }
       },
@@ -267,20 +289,48 @@ export default function CurriculumWorkbench({ token }: { token: string }) {
       "/lessons"
     : undefined;
 
+  const selectedDay = draft?.studyDays.find(
+    (day) => day.ordinal === selectedOrdinal,
+  );
+  const selectedUnit =
+    selectedDay?.learningUnits?.find((unit) => unit.id === selectedUnitId) ??
+    selectedDay?.learningUnits?.[0];
+  const selectedUnitFields = selectedUnit ? { unitId: selectedUnit.id } : {};
+  function assertSelectedBinding(result: LessonPublicView) {
+    if (
+      result.session.unitId !== selectedUnit?.id ||
+      (selectedUnit &&
+        (result.session.ordinal !== selectedOrdinal ||
+          result.session.unitKind !== selectedUnit.kind ||
+          result.session.unitOrdinal !==
+            (selectedDay?.learningUnits?.findIndex(
+              (unit) => unit.id === selectedUnit.id,
+            ) ?? -1) +
+              1 ||
+          result.session.minutes !== selectedUnit.minutes ||
+          !result.session.unitRevision))
+    )
+      throw new Error(
+        "The server returned a lesson for a different study unit. Re-open the selected unit before continuing.",
+      );
+  }
   const dayKey = revision
-    ? `${revision.curriculumId}/${revision.revision}/${selectedOrdinal}`
+    ? `${revision.curriculumId}/${revision.revision}/${selectedOrdinal}/${selectedUnit?.id ?? "day"}`
     : undefined;
   const previousRun = dayKey ? priorLessonRuns.current.get(dayKey) : undefined;
   async function resumeLesson() {
     if (!confirmed || !currentLessonBase) return;
     await work("Rechecking your previously authored lesson…", async () => {
+      const query = new URLSearchParams();
+      if (selectedUnit) query.set("unitId", selectedUnit.id);
+      if (previousRun) query.set("runId", previousRun);
       const result = validateLessonApprovalReply(
         await request(
           token,
           currentLessonBase +
             "/" +
             selectedOrdinal +
-            (previousRun ? "?runId=" + encodeURIComponent(previousRun) : ""),
+            (query.size ? "?" + query.toString() : ""),
         ),
       );
       if (!active.current) return;
@@ -288,10 +338,26 @@ export default function CurriculumWorkbench({ token }: { token: string }) {
         setError(result.reason);
         return;
       }
+      assertSelectedBinding(result);
       setLesson(result);
       setLessonRunId(previousRun);
       setApprovedLesson(result.status === "approved-rich-candidate");
-      setStatus("Previously authored lesson revalidated for this study day.");
+      if (result.session.unitId && result.session.unitRevision) {
+        setUnitProgress((previous) =>
+          previous?.unitProgress?.some(
+            (row) =>
+              row.unitId === result.session.unitId &&
+              row.unitRevision !== result.session.unitRevision,
+          )
+            ? undefined
+            : previous,
+        );
+      }
+      setStatus(
+        selectedUnit
+          ? "Previously authored lesson revalidated for this exact unit."
+          : "Previously authored lesson revalidated for this study day.",
+      );
     });
   }
 
@@ -303,6 +369,7 @@ export default function CurriculumWorkbench({ token }: { token: string }) {
         await request(token, currentLessonBase + "/prepare", {
           expectedRevision: revision.revision,
           ordinal: selectedOrdinal,
+          ...selectedUnitFields,
           modelConsent: true,
         }),
       );
@@ -405,6 +472,7 @@ export default function CurriculumWorkbench({ token }: { token: string }) {
             await request(token, currentLessonBase + "/draft", {
               expectedRevision: revision.revision,
               ordinal: selectedOrdinal,
+              ...selectedUnitFields,
               modelConsent: true,
               requestKey: attempt.requestKey,
               ...(attempt.priorRunId ? { priorRunId: attempt.priorRunId } : {}),
@@ -428,6 +496,7 @@ export default function CurriculumWorkbench({ token }: { token: string }) {
           });
           return;
         }
+        assertSelectedBinding(result.lesson);
         setBlockedDraft(undefined);
         setLesson(result.lesson);
         setLessonRunId(result.runId);
@@ -458,6 +527,7 @@ export default function CurriculumWorkbench({ token }: { token: string }) {
             currentLessonBase + "/" + selectedOrdinal + "/approve",
             {
               expectedRevision: revision.revision,
+              ...selectedUnitFields,
               runId: lessonRunId,
               draftRevision: lesson.revision,
               idempotencyKey: lessonApproval.current,
@@ -469,6 +539,7 @@ export default function CurriculumWorkbench({ token }: { token: string }) {
           setError(result.reason);
           return;
         }
+        assertSelectedBinding(result);
         if (result.status !== "approved-rich-candidate")
           throw new Error("The server did not approve this lesson revision.");
         if (result.revision !== lesson.revision)
@@ -477,14 +548,34 @@ export default function CurriculumWorkbench({ token }: { token: string }) {
           );
         setLesson(result);
         setApprovedLesson(true);
+        setUnitProgress(undefined);
         setStatus("Exact lesson revision approved.");
       },
     );
   }
+  async function refreshUnitProgress() {
+    if (!revision || !confirmed) return;
+    await work("Checking exact reviewed unit evidence…", async () => {
+      const result = ProgressionDecision.parse(
+        await request(
+          token,
+          "/learning/curricula/" +
+            encodeURIComponent(revision.curriculumId) +
+            "/progression",
+          {},
+        ),
+      );
+      if (
+        result.curriculumId !== revision.curriculumId ||
+        result.curriculumRevision !== revision.revision
+      )
+        throw new Error(
+          "This progress record belongs to a different curriculum revision.",
+        );
+      setUnitProgress(result);
+    });
+  }
   const disabled = Boolean(busy);
-  const selectedDay = draft?.studyDays.find(
-    (day) => day.ordinal === selectedOrdinal,
-  );
   return (
     <section
       className="curriculum-workbench"
@@ -650,8 +741,34 @@ export default function CurriculumWorkbench({ token }: { token: string }) {
               draft={draft}
               selectedOrdinal={selectedOrdinal}
               onSelectDay={chooseDay}
+              {...(selectedUnit ? { selectedUnitId: selectedUnit.id } : {})}
+              onSelectUnit={chooseUnit}
+              {...(confirmed && unitProgress?.unitProgress
+                ? { unitProgress: unitProgress.unitProgress }
+                : {})}
               busy={disabled}
             />
+            {confirmed &&
+              !editing &&
+              draft.studyDays.some((day) =>
+                Boolean(day.learningUnits?.length),
+              ) && (
+                <div className="curriculum-actions">
+                  <button
+                    className="quiet"
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => void refreshUnitProgress()}
+                  >
+                    Refresh reviewed unit progress
+                  </button>
+                  <small>
+                    {unitProgress?.unitProgress
+                      ? "Statuses reflect reviewed criteria only; they do not prove durable mastery."
+                      : "No progress snapshot loaded. Refresh to see actual reviewed unit evidence."}
+                  </small>
+                </div>
+              )}
             {!confirmed && (
               <div className="curriculum-actions">
                 <button
@@ -676,11 +793,15 @@ export default function CurriculumWorkbench({ token }: { token: string }) {
                   <div>
                     <p className="curriculum-kicker">From roadmap to lesson</p>
                     <h3 id="curriculum-start-study">
-                      Prepare day {selectedDay.day}
+                      {selectedUnit
+                        ? `Prepare ${selectedUnit.title}`
+                        : `Prepare day ${selectedDay.day}`}
                     </h3>
                     <p className="muted">
-                      Use real sources and a reviewed explanation of today's
-                      objective.
+                      Use real sources and a reviewed explanation of{" "}
+                      {selectedUnit
+                        ? "this unit’s specific objective."
+                        : "today’s objective."}
                     </p>
                   </div>
                 </div>
@@ -694,9 +815,11 @@ export default function CurriculumWorkbench({ token }: { token: string }) {
                     }
                   />
                   <span>
-                    Allow Baymax to send this study day's objective, minimal
-                    relevant learner context and permitted evidence to the
-                    configured external LLM provider to plan research and teach.
+                    Allow Baymax to send{" "}
+                    {selectedUnit ? "this unit’s" : "this study day’s"}{" "}
+                    objective, minimal relevant learner context and permitted
+                    evidence to the configured external LLM provider to plan
+                    research and teach.
                   </span>
                 </label>
                 <div className="curriculum-actions">
@@ -837,12 +960,14 @@ export default function CurriculumWorkbench({ token }: { token: string }) {
                 )}
                 {approvedLesson && revision && (
                   <CurriculumPractice
-                    key={lesson.revision}
+                    key={`${dayKey}/${lesson.revision}`}
                     token={token}
                     revision={revision}
                     lesson={lesson}
                     disabled={disabled}
                     perform={work}
+                    onProgression={setUnitProgress}
+                    onReviewed={() => setUnitProgress(undefined)}
                     onRevisionChanged={(value) => {
                       selectRevision(value);
                       setStatus(

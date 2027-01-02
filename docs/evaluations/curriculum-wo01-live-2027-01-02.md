@@ -292,3 +292,54 @@ stage continuation completed in 44.253 seconds, 19,989 prompt and 5,201
 completion tokens, $0 incremental billed cost and $0.02323818 allowance. No
 revision was saved or promoted. Qualitative frozen rubric inspection is
 approximately 14/24, still below the intended learner-value bar.
+
+### v3 bounded learning units: accepted actual mixed-model route
+
+A versioned architecture change makes each day a sequence of observable,
+independently scoped learning units rather than a monolithic session. New v3
+revisions must include 3–6 units with exact total daily minutes, 25–45
+minutes each on a study day of at least 90 minutes (shorter requested days
+support 5–45 minutes). Each unit identifies its kind, purpose, outcome scope,
+criterion component, prerequisite unit IDs and success condition. Unit IDs
+and criterion IDs are normalized semantically; the final unit must be a
+cumulative check; activity lists are derived from the unit breakdown, not
+independent duplicate schedules. Structural validation must pass before
+independent review. Earlier confirmed v1/v2 plans remain readable; the
+actual prior accepted v2 revision still parsed and failed when merely
+relabeled v3, with one missing-unit issue per day.
+
+A matched actual two-week HTTP trial used the identical broad learner goal,
+6 study days at 135 minutes each, Pro expert and critique, and Flash outline
+and week generation. **It passed in 94.502 seconds in four actual provider
+calls**. The independent Pro review scored 8/10, useful, minor issues only.
+Every day had exactly four units (30, 40, 40, 25 minutes), totaling 135
+minutes, with validated unit outcome coverage, explicit same-day prerequisite
+links and unique stable criteria. Draft/confirmation/read/replay/objective
+requests returned HTTP 200; changed replay returned 409; all six day-level
+bindings and exact replays passed. No gate was relaxed and no synthetic
+model output was used. This verifies existing day-level authority; exact
+unit-level teaching authority is a separate integration milestone.
+
+Actual plan: Day 1 orientation, setup, one real trained-model generation and
+honest baseline check; Day 2 tokenizer observation table, then warmed
+short/long fixed-budget comparison; Day 3 axis meanings/matmul/variable
+sequence shape check; Day 4 embedding and logit interfaces, softmax and
+projection distinction; Day 5 independent oracle; Day 6 repeated comparison
+and interpretation artifact. Week 2 focuses on single-head attention and
+correctness, including a future-token perturbation that must not change
+an earlier attention output, followed by a narrow decoder-stage trace and
+consolidation. Advanced subdisciplines remain in the deferred backlog. The
+critic cited actual week-2 outcome estimates (150 and 90 minutes), rather
+than inferring nonexistent day allocations.
+
+Usage: 19,205 prompt and 8,590 completion tokens; zero incremental billed
+cost and $0.05144444 of subscription allowance. Qualitative frozen
+short-window rubric inspection: approximately 15/24 (10/16 first week,
+5/8 second week), improving on prior accepted and rejected candidates.
+The rubric is not a proof of learner mastery or an isolated causal ablation.
+Remaining limitations include no phase-specific prefill/decode and cold/warm
+instrumentation detail, no exact repeat count/measurement units, no explicit
+real greedy next-token loop, and a narrower-than-full decoder trace; the
+review flagged possible repetition on Day 5. The accepted curriculum is a
+meaningful structured foundation but actual learner-facing lessons and
+practice must separately pass their independent authority/review gates.

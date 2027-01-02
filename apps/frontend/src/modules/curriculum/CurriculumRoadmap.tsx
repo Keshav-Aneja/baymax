@@ -1,15 +1,37 @@
 import { useEffect, useState } from "react";
+import type { ProgressionDecision } from "@baymax/contracts/learning-sessions/progression";
 import type { CurriculumDraft } from "@baymax/contracts/knowledge-opportunities/curriculum";
 
 type Day = CurriculumDraft["studyDays"][number];
+type UnitProgress = NonNullable<ProgressionDecision["unitProgress"]>;
+function unitStatus(id: string, progress: UnitProgress | undefined) {
+  const rows = progress?.filter((entry) => entry.unitId === id);
+  if (!rows?.length) return { key: "unknown", label: "Progress not checked" };
+  if (rows.some((row) => row.status === "unresolved"))
+    return { key: "unresolved", label: "Needs practice" };
+  if (rows.every((row) => row.status === "reviewed-satisfied"))
+    return { key: "reviewed-satisfied", label: "Reviewed criterion met" };
+  return { key: "not-reviewed", label: "Not reviewed" };
+}
 
 export function PlannedDay({
   day,
   draft,
+  selectedUnitId,
+  unitProgress,
+  onSelectUnit,
+  busy,
 }: {
   day: Day;
   draft: CurriculumDraft;
+  selectedUnitId?: string;
+  unitProgress?: UnitProgress;
+  onSelectUnit: (id: string) => void;
+  busy: boolean;
 }) {
+  const selectedUnit = day.learningUnits?.find(
+    (unit) => unit.id === selectedUnitId,
+  );
   const minutes = day.activities.reduce(
     (sum, activity) => sum + activity.minutes,
     0,
@@ -52,14 +74,68 @@ export function PlannedDay({
         className="curriculum-activities"
         aria-label="Study sequence and time allocation"
       >
-        {day.activities.map((activity, index) => (
-          <li key={index}>
-            <strong>{activity.kind}</strong>
-            <span>{activity.title}</span>
-            <small>{activity.minutes} min</small>
-          </li>
-        ))}
+        {day.learningUnits
+          ? day.learningUnits.map((unit, index) => {
+              const progress = unitStatus(unit.id, unitProgress);
+              return (
+                <li key={unit.id} className="curriculum-unit-item">
+                  <button
+                    type="button"
+                    className="curriculum-unit"
+                    aria-pressed={unit.id === selectedUnitId}
+                    disabled={busy}
+                    onClick={() => onSelectUnit(unit.id)}
+                  >
+                    <strong>
+                      Unit {index + 1} · {unit.kind}
+                    </strong>
+                    <span>{unit.title}</span>
+                    <small>{unit.minutes} min</small>
+                    <span
+                      className="curriculum-unit-status"
+                      data-status={progress.key}
+                    >
+                      {progress.label}
+                    </span>
+                  </button>
+                </li>
+              );
+            })
+          : day.activities.map((activity, index) => (
+              <li key={index}>
+                <strong>{activity.kind}</strong>
+                <span>{activity.title}</span>
+                <small>{activity.minutes} min</small>
+              </li>
+            ))}
       </ol>
+      {selectedUnit && (
+        <div className="curriculum-unit-detail" aria-live="polite">
+          <h5>{selectedUnit.title}</h5>
+          <p>{selectedUnit.purpose}</p>
+          <p>
+            <strong>Learn to:</strong> {selectedUnit.criterion.description}
+          </p>
+          <p>
+            <strong>Done when:</strong> {selectedUnit.successCondition}
+          </p>
+          {selectedUnit.prerequisiteUnitIds.length > 0 && (
+            <p className="curriculum-meta">
+              <strong>Builds on:</strong>{" "}
+              {selectedUnit.prerequisiteUnitIds
+                .map(
+                  (id) =>
+                    day.learningUnits?.find((unit) => unit.id === id)?.title ??
+                    id,
+                )
+                .join(" · ")}
+            </p>
+          )}
+          <p className="curriculum-meta">
+            Selecting a unit does not establish mastery.
+          </p>
+        </div>
+      )}
       {day.outcomeIds.length > 0 && (
         <p className="curriculum-meta">
           Builds toward:{" "}
@@ -74,11 +150,17 @@ export default function CurriculumRoadmap({
   draft,
   selectedOrdinal,
   onSelectDay,
+  selectedUnitId,
+  unitProgress,
+  onSelectUnit,
   busy,
 }: {
   draft: CurriculumDraft;
   selectedOrdinal: number;
   onSelectDay: (ordinal: number) => void;
+  selectedUnitId?: string;
+  unitProgress?: UnitProgress;
+  onSelectUnit: (id: string) => void;
   busy: boolean;
 }) {
   const [expanded, setExpanded] = useState<number | null>(null);
@@ -212,7 +294,16 @@ export default function CurriculumRoadmap({
             </button>
           ))}
         </div>
-        {selectedDay && <PlannedDay day={selectedDay} draft={draft} />}
+        {selectedDay && (
+          <PlannedDay
+            day={selectedDay}
+            draft={draft}
+            {...(selectedUnitId ? { selectedUnitId } : {})}
+            onSelectUnit={onSelectUnit}
+            busy={busy}
+            {...(unitProgress ? { unitProgress } : {})}
+          />
+        )}
       </section>
       <section aria-labelledby="curriculum-roadmap-heading">
         <div className="curriculum-section-heading">

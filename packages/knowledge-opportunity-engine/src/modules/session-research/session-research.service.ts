@@ -20,6 +20,11 @@ import { Sources } from "../sources/sources.service.ts";
 import { RoutingResearch } from "../tool-intelligence/routing.service.ts";
 import { OpportunityError } from "../../shared/errors.ts";
 import { classifyResource, routingInput } from "./session-research.policy.ts";
+import {
+  candidateFit,
+  focusedLocalQuery,
+  metadataLeadFit,
+} from "./session-research-relevance.policy.ts";
 
 const invalid = (message: string) =>
   new OpportunityError({ kind: "InvalidInput", message });
@@ -46,12 +51,29 @@ function collectResources(
       { query: criterion.question, limit: 6 },
       true,
     );
+    const focused = criterion.searchFocus
+      ? yield* discovery.searchEvidence(
+          owner,
+          context,
+          { query: focusedLocalQuery(criterion.searchFocus), limit: 8 },
+          true,
+        )
+      : [];
     const local = yield* discovery.searchAllowed(owner, context, {
-      query: criterion.question,
+      query: criterion.searchFocus
+        ? focusedLocalQuery(criterion.searchFocus)
+        : criterion.question,
       limit: 8,
     });
     const resources: SessionResource[] = [];
     const seen = new Set<string>();
+    const assessment = {
+      examined: 0,
+      matched: 0,
+      filtered: 0,
+      subjectOnly: 0,
+      basis: "title-url-only" as const,
+    };
     function add(resource: SessionResource) {
       if (resource.kind === "lead" && resource.reason === "rights") return;
       if (criterion.resourceNeed === "x-discussion") {
@@ -67,9 +89,19 @@ function collectResources(
       if (seen.has(resource.documentId) || seen.has(resource.url)) return;
       seen.add(resource.documentId);
       seen.add(resource.url);
+      if (resource.kind === "lead" && criterion.searchFocus) {
+        assessment.examined++;
+        const fit = metadataLeadFit(resource, criterion.searchFocus);
+        if (!fit.matched) {
+          assessment.filtered++;
+          return;
+        }
+        if (fit.subjectOnly) assessment.subjectOnly++;
+        else assessment.matched++;
+      }
       resources.push(resource);
     }
-    for (const hit of [...candidates, ...local])
+    for (const hit of [...candidates, ...focused, ...local])
     // Recheck exact current version and access before any text is projected.
     {
       const latest = yield* discovery.knownDocument(
@@ -85,6 +117,7 @@ function collectResources(
             latest.document,
             latest.sourceIds,
             criterion.question,
+            criterion.searchFocus,
           ),
         );
     }
@@ -107,23 +140,43 @@ function collectResources(
             admitted.document,
             admitted.sourceIds,
             criterion.question,
+            criterion.searchFocus,
           ),
         );
     }
-    const eligible = resources.filter((item) => item.kind === "candidate");
-    const leads = resources.filter((item) => item.kind === "lead");
-    return [...eligible, ...leads].slice(0, 12);
+    const eligible = resources
+      .filter((item) => item.kind === "candidate")
+      .sort(
+        (a, b) =>
+          candidateFit(b, criterion.searchFocus) -
+          candidateFit(a, criterion.searchFocus),
+      );
+    const leads = resources
+      .filter((item) => item.kind === "lead")
+      .sort(
+        (a, b) =>
+          metadataLeadFit(b, criterion.searchFocus).weight -
+          metadataLeadFit(a, criterion.searchFocus).weight,
+      );
+    return {
+      resources: [...eligible, ...leads].slice(0, 12),
+      ...(criterion.searchFocus ? { leadAssessment: assessment } : {}),
+    };
   });
 }
 
 function makePacket(
   criterion: SessionCriterion,
-  resources: SessionResource[],
+  collected: {
+    resources: SessionResource[];
+    leadAssessment?: CriterionResearchPacket["leadAssessment"];
+  },
   plan?: RoutingPlan,
   run?: RoutedRun,
   unavailable = false,
   pending = false,
 ): CriterionResearchPacket {
+  const { resources, leadAssessment } = collected;
   const hasCandidate = resources.some((r) => r.kind === "candidate");
   const limitations = [
     ...(plan?.limitations ?? []),
@@ -147,6 +200,16 @@ function makePacket(
     limitations.push(
       "Some approved work did not finish; inspect individual run step reasons before making a separate request.",
     );
+  if (leadAssessment?.subjectOnly)
+    limitations.push(
+      leadAssessment.subjectOnly +
+        " subject-specific documentation link(s) were retained for navigation; their titles/URLs do not confirm the requested intent.",
+    );
+  if (leadAssessment?.filtered)
+    limitations.push(
+      leadAssessment.filtered +
+        " metadata lead(s) fell outside the criterion's subject, intent or lead focus; title/URL filtering is not an evidence judgment.",
+    );
   return {
     criterionId: criterion.id,
     question: criterion.question,
@@ -166,8 +229,11 @@ function makePacket(
               ? "no-verifiable-span"
               : resources.length
                 ? "discovery-only"
-                : "no-eligible-resource",
+                : leadAssessment?.filtered
+                  ? "no-matching-lead"
+                  : "no-eligible-resource",
     resources,
+    ...(leadAssessment ? { leadAssessment } : {}),
     ...(plan ? { plan } : {}),
     ...(run ? { run } : {}),
     limitations: limitations.slice(0, 20),

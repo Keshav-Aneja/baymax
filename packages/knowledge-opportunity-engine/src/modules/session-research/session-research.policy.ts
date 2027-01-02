@@ -9,6 +9,7 @@ import {
   type ResourceNeed,
   type SessionCriterion,
   type SessionResearchRequest,
+  type SessionSearchFocus,
   type SessionResource,
 } from "@baymax/contracts/knowledge-opportunities/session-research";
 import {
@@ -17,6 +18,7 @@ import {
 } from "@baymax/contracts/knowledge-opportunities/evidence-text";
 import { classifyEvidence } from "../discovery/evidence-eligibility.policy.ts";
 import { defineSource } from "../sources/source.policy.ts";
+import { phraseWeight } from "./session-research-relevance.policy.ts";
 
 const routes: Record<ResourceNeed, readonly ToolProvider[]> = {
   foundations: ["brave", "exa", "searxng", "purili", "context7"],
@@ -91,6 +93,7 @@ export function classifyResource(
   document: Document,
   sourceIds: string[],
   question: string,
+  focus?: SessionSearchFocus,
 ): SessionResource {
   const base = {
     documentId: document.id,
@@ -138,13 +141,30 @@ export function classifyResource(
       .split(/[^\p{L}\p{N}]+/u)
       .filter((s) => s.length > 2 && !generic.has(s)),
   );
-  const score = (value: string) =>
-    new Set(
+  const score = (value: string) => {
+    const lexical = new Set(
       value
         .toLowerCase()
         .split(/[^\p{L}\p{N}]+/u)
         .filter((t) => queryTerms.has(t)),
     ).size;
+    if (!focus) return lexical;
+    const intent = phraseWeight(value, focus.intentTerms);
+    if (intent === 0) return 0;
+    return intent * 10 + phraseWeight(value, focus.subjectTerms) * 3 + lexical;
+  };
+  if (
+    focus &&
+    phraseWeight(
+      document.content.title +
+        " " +
+        document.content.canonicalUrl +
+        " " +
+        (document.content.description ?? ""),
+      focus.subjectTerms,
+    ) === 0
+  )
+    return { ...base, kind: "lead", reason: "no-verifiable-span" };
 
   const provenance = document.content.extraction;
   const pythonTutorial = /\.py$/i.test(

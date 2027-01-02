@@ -11,7 +11,7 @@ const ExerciseCriterion = z
   .object({
     id: Id,
     meaningRevision: Id,
-    description: text(1200),
+    description: text(2000),
   })
   .strict();
 
@@ -25,6 +25,8 @@ export const ApprovedExerciseBinding = z
     outcomeId: Id,
     meaningRevision: Id,
     lessonRevision: Id,
+    unitId: Id.optional(),
+    unitRevision: Id.optional(),
     rubricRevision: Id,
     outcomeRubricRevision: Id,
     sessionId: Id,
@@ -42,6 +44,11 @@ export const ApprovedExerciseBinding = z
   .strict()
   .refine(
     (binding) =>
+      (binding.unitId === undefined) === (binding.unitRevision === undefined),
+    "Complete unit identity required",
+  )
+  .refine(
+    (binding) =>
       new Set(binding.criteria.map((criterion) => criterion.id)).size ===
       binding.criteria.length,
     "Duplicate exercise criteria",
@@ -52,6 +59,7 @@ export const FreeResponseSubmission = z
   .object({
     attemptId: Id,
     lessonRevision: Id,
+    unitId: Id.optional(),
     answer: text(6000),
   })
   .strict();
@@ -138,6 +146,8 @@ export const FreeResponseReceipt = z
   .object({
     attemptId: Id,
     lessonRevision: Id,
+    unitId: Id.optional(),
+    unitRevision: Id.optional(),
     rubricRevision: Id,
     answerRevision: Id,
     submittedAt: IsoTime,

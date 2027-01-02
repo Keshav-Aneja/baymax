@@ -2,6 +2,8 @@ import { Context, Data, Effect, Layer, type Either } from "effect";
 import {
   LessonAuthoringInput,
   LessonAuthoringResult,
+  LessonDayUnitAuthoringInput,
+  LessonDayUnitAuthoringResult,
   LessonFinding,
   type LessonDraftContent,
   type LessonDraft,
@@ -67,144 +69,167 @@ function modelFinding(
 
 const makeAuthoring = Effect.gen(function* () {
   const model = yield* InstructionalModel;
-  return {
-    authorLesson: (
-      raw: LessonAuthoringInput,
-      priorResult?: LessonAuthoringResult,
-      additionalReview?: readonly LessonFinding[],
-    ) =>
-      Effect.gen(function* () {
-        const input = LessonAuthoringInput.parse(raw);
-        const revisions: LessonDraft[] = [];
-        const reviews: LessonReview[] = [];
-        let formatCalls = 0;
-        // Only an internal, same-session previous result may supply a repair.
-        // The next bounded run may use a refreshed authorized evidence packet.
-        const prior = priorResult && LessonAuthoringResult.parse(priorResult);
-        const priorDraft = prior?.draft;
-        const sameSession =
-          priorDraft !== null &&
-          priorDraft !== undefined &&
-          key("study-day", priorDraft.session) ===
-            key("study-day", input.session);
-        let previous: LessonDraftContent | null =
-          sameSession && priorDraft
-            ? {
-                promise: priorDraft.promise,
-                blocks: priorDraft.blocks,
-                check: priorDraft.check,
-              }
-            : null;
-        let findings: LessonFinding[] =
-          sameSession && prior
-            ? [
-                ...prior.findings,
-                ...LessonFinding.array()
-                  .max(20)
-                  .parse(additionalReview ?? []),
-              ].slice(-40)
-            : [];
-        const continuation = previous !== null && findings.length > 0;
-        for (let attempt = 1; attempt <= 2; attempt++) {
-          const generated: Either.Either<
-            { content: LessonDraftContent; formatCalls: number },
-            InstructionalModelError
-          > = yield* Effect.either(
-            model.draft(
-              input,
-              attempt === 1 && !continuation
-                ? undefined
-                : { previous, findings },
+  const authorLesson = (
+    raw: LessonAuthoringInput,
+    priorResult?: LessonAuthoringResult,
+    additionalReview?: readonly LessonFinding[],
+  ) =>
+    Effect.gen(function* () {
+      const input = LessonAuthoringInput.parse(raw);
+      const revisions: LessonDraft[] = [];
+      const reviews: LessonReview[] = [];
+      let formatCalls = 0;
+      // Only an internal, same-session previous result may supply a repair.
+      // The next bounded run may use a refreshed authorized evidence packet.
+      const prior = priorResult && LessonAuthoringResult.parse(priorResult);
+      const priorDraft = prior?.draft;
+      const sameSession =
+        priorDraft !== null &&
+        priorDraft !== undefined &&
+        key("study-day", priorDraft.session) ===
+          key("study-day", input.session);
+      let previous: LessonDraftContent | null =
+        sameSession && priorDraft
+          ? {
+              promise: priorDraft.promise,
+              blocks: priorDraft.blocks,
+              check: priorDraft.check,
+            }
+          : null;
+      let findings: LessonFinding[] =
+        sameSession && prior
+          ? [
+              ...prior.findings,
+              ...LessonFinding.array()
+                .max(20)
+                .parse(additionalReview ?? []),
+            ].slice(-40)
+          : [];
+      const continuation = previous !== null && findings.length > 0;
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        const generated: Either.Either<
+          { content: LessonDraftContent; formatCalls: number },
+          InstructionalModelError
+        > = yield* Effect.either(
+          model.draft(
+            input,
+            attempt === 1 && !continuation ? undefined : { previous, findings },
+          ),
+        );
+        if (generated._tag === "Left") {
+          formatCalls += generated.left.formatCalls ?? 0;
+          findings = [
+            ...findings,
+            modelFinding(
+              "author",
+              generated.left.kind,
+              generated.left.diagnostic,
             ),
-          );
-          if (generated._tag === "Left") {
-            formatCalls += generated.left.formatCalls ?? 0;
-            findings = [
-              ...findings,
-              modelFinding(
-                "author",
-                generated.left.kind,
-                generated.left.diagnostic,
-              ),
-            ].slice(-40);
-            // Unavailable provider isn't fixed by prompting the author again.
-            if (generated.left.kind === "unavailable" || attempt === 2)
-              return LessonAuthoringResult.parse({
-                status: "blocked",
-                draft: revisions.at(-1) ?? null,
-                revisions,
-                reviews,
-                findings,
-                attempts: attempt,
-                formatCalls,
-              });
-            continue;
-          }
-          formatCalls += generated.right.formatCalls;
-          const content: LessonDraftContent = generated.right.content;
-          previous = content;
-          const draft = bindDraft(input, content);
-          revisions.push(draft);
-          findings = inspectDraft(draft);
-          // Independent critique even when structural defects exist, so a single repair can address both kinds of problems.
-          const critique = yield* Effect.either(model.critique(input, content));
-          if (critique._tag === "Left") {
-            findings.push(
-              modelFinding(
-                "critic",
-                critique.left.kind,
-                critique.left.diagnostic,
-              ),
-            );
-            if (critique.left.kind === "unavailable" || attempt === 2)
-              return LessonAuthoringResult.parse({
-                status: "blocked",
-                draft,
-                revisions,
-                reviews,
-                findings: findings.slice(0, 40),
-                attempts: attempt,
-                formatCalls,
-              });
-            findings = findings.slice(0, 40);
-            continue;
-          }
-          const review = bindReview(draft, critique.right);
-          reviews.push(review);
-          const hasStructuralDefect = findings.length > 0;
-          findings = [...findings, ...review.findings].slice(0, 40);
-          if (!hasStructuralDefect && review.verdict === "pass") {
+          ].slice(-40);
+          // Unavailable provider isn't fixed by prompting the author again.
+          if (generated.left.kind === "unavailable" || attempt === 2)
             return LessonAuthoringResult.parse({
-              status: "eligible-for-owner-review",
-              draft,
+              status: "blocked",
+              draft: revisions.at(-1) ?? null,
               revisions,
               reviews,
               findings,
               attempts: attempt,
               formatCalls,
             });
-          }
-          if (attempt === 2)
+          continue;
+        }
+        formatCalls += generated.right.formatCalls;
+        const content: LessonDraftContent = generated.right.content;
+        previous = content;
+        const draft = bindDraft(input, content);
+        revisions.push(draft);
+        findings = inspectDraft(draft);
+        // Independent critique even when structural defects exist, so a single repair can address both kinds of problems.
+        const critique = yield* Effect.either(model.critique(input, content));
+        if (critique._tag === "Left") {
+          findings.push(
+            modelFinding(
+              "critic",
+              critique.left.kind,
+              critique.left.diagnostic,
+            ),
+          );
+          if (critique.left.kind === "unavailable" || attempt === 2)
             return LessonAuthoringResult.parse({
               status: "blocked",
               draft,
               revisions,
               reviews,
-              findings,
+              findings: findings.slice(0, 40),
               attempts: attempt,
               formatCalls,
             });
+          findings = findings.slice(0, 40);
+          continue;
         }
-        return LessonAuthoringResult.parse({
-          status: "blocked",
-          draft: null,
-          revisions,
-          reviews,
-          findings,
-          attempts: 2,
-          formatCalls,
+        const review = bindReview(draft, critique.right);
+        reviews.push(review);
+        const hasStructuralDefect = findings.length > 0;
+        findings = [...findings, ...review.findings].slice(0, 40);
+        if (!hasStructuralDefect && review.verdict === "pass") {
+          return LessonAuthoringResult.parse({
+            status: "eligible-for-owner-review",
+            draft,
+            revisions,
+            reviews,
+            findings,
+            attempts: attempt,
+            formatCalls,
+          });
+        }
+        if (attempt === 2)
+          return LessonAuthoringResult.parse({
+            status: "blocked",
+            draft,
+            revisions,
+            reviews,
+            findings,
+            attempts: attempt,
+            formatCalls,
+          });
+      }
+      return LessonAuthoringResult.parse({
+        status: "blocked",
+        draft: null,
+        revisions,
+        reviews,
+        findings,
+        attempts: 2,
+        formatCalls,
+      });
+    }).pipe(Effect.withSpan("learning.author-lesson"));
+  return {
+    authorLesson,
+    // Unit plans are created and confirmed by curriculum authority. This
+    // bounded orchestration never confirms a plan or approves its artifacts.
+    authorDayUnits: (raw: LessonDayUnitAuthoringInput) =>
+      Effect.gen(function* () {
+        const { day, units } = LessonDayUnitAuthoringInput.parse(raw);
+        const results = yield* Effect.forEach(
+          units,
+          (unit) =>
+            Effect.map(authorLesson(unit), (result) => ({
+              binding: unit.session,
+              result,
+            })),
+          { concurrency: 3 },
+        );
+        return LessonDayUnitAuthoringResult.parse({
+          status: results.every(
+            ({ result }) => result.status === "eligible-for-owner-review",
+          )
+            ? "unit-set-eligible-for-owner-review"
+            : "blocked",
+          day,
+          units: results,
         });
-      }).pipe(Effect.withSpan("learning.author-lesson")),
+      }).pipe(Effect.withSpan("learning.author-day-units")),
   };
 });
 

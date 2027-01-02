@@ -13,6 +13,8 @@ import { LearningSessionError } from "@baymax/learning-session-engine/errors";
 import { ProgressionInput } from "@baymax/contracts/learning-sessions/progression";
 import {
   approvedDayExercise,
+  approvedUnitExercise,
+  eligibleUnitActivity,
   dayOutcomeId,
   eligibleDayActivity,
   scopedDayOutcome,
@@ -69,7 +71,13 @@ const common = Effect.gen(function* () {
       });
       const depth = context.effective.content.depth?.value ?? "intermediate";
       const outcomes = days.map((day, index) =>
-        scopedDayOutcome(day, bindings[index], depth, days[index - 1]?.ordinal),
+        scopedDayOutcome(
+          day,
+          bindings[index],
+          depth,
+          days[index - 1]?.ordinal,
+          revision,
+        ),
       );
       return { revision, context, days, bindings, outcomes };
     });
@@ -84,8 +92,18 @@ const common = Effect.gen(function* () {
       (day) => day.ordinal === lesson.session.ordinal,
     );
     const binding = scope.bindings[index],
-      outcome = scope.outcomes[index];
-    if (!binding || !outcome) return undefined;
+      outcome = scope.outcomes[index],
+      day = scope.days[index];
+    if (!binding || !outcome || !day) return undefined;
+    if (day.learningUnits)
+      return approvedUnitExercise({
+        ownerId,
+        revision: scope.revision,
+        day,
+        binding,
+        lesson,
+        outcome,
+      });
     return approvedDayExercise({
       ownerId,
       revision: scope.revision,
@@ -100,14 +118,17 @@ const common = Effect.gen(function* () {
 export const curriculumFreeResponseAuthorityLayer = Layer.effect(
   FreeResponseAuthority,
   Effect.map(common, ({ read, exercise, drafts }) => ({
-    approvedExercise: (ownerId, curriculumId, lessonRevision) =>
+    approvedExercise: (ownerId, curriculumId, lessonRevision, unitId) =>
       Effect.gen(function* () {
         const scope = yield* read(ownerId, curriculumId);
-        const lesson = yield* drafts.approvedForRevision(
-          ownerId,
-          curriculumId,
-          lessonRevision,
-        );
+        const lesson = yield* unitId
+          ? drafts.approvedUnitForRevision(
+              ownerId,
+              curriculumId,
+              unitId,
+              lessonRevision,
+            )
+          : drafts.approvedForRevision(ownerId, curriculumId, lessonRevision);
         if (!lesson || lesson.revision !== lessonRevision) return undefined;
         return exercise(ownerId, scope, lesson);
       }),
@@ -128,10 +149,25 @@ export const curriculumProgressionAuthorityLayer = Layer.effect(
             ownerId,
             curriculumId,
           );
-          const eligibleActivities = approved.flatMap((lesson) => {
-            const valid = exercise(ownerId, scope, lesson);
-            return valid ? [eligibleDayActivity(lesson, valid)] : [];
-          });
+          const units = yield* drafts.approvedUnitsForCurriculum(
+            ownerId,
+            curriculumId,
+          );
+          const eligibleActivities = [...approved, ...units].flatMap(
+            (lesson) => {
+              const valid = exercise(ownerId, scope, lesson);
+              const day = scope.days.find(
+                (day) => day.ordinal === lesson.session.ordinal,
+              );
+              return valid && day
+                ? [
+                    day.learningUnits
+                      ? eligibleUnitActivity(day, lesson, valid)
+                      : eligibleDayActivity(lesson, valid),
+                  ]
+                : [];
+            },
+          );
           const stored = yield* Effect.tryPromise({
             try: () =>
               Promise.all([

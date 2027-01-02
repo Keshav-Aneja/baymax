@@ -39,12 +39,18 @@ const makeFreeResponses = Effect.gen(function* () {
         return yield* Effect.fail(conflict("Attempt owner binding mismatch"));
       return found;
     });
-  const current = (ownerId: string, curriculumId: string, revision: string) =>
+  const current = (
+    ownerId: string,
+    curriculumId: string,
+    revision: string,
+    unitId?: string,
+  ) =>
     Effect.gen(function* () {
       const raw = yield* authority.approvedExercise(
         ownerId,
         curriculumId,
         revision,
+        unitId,
       );
       const parsed = ApprovedExerciseBinding.safeParse(raw);
       if (
@@ -52,6 +58,7 @@ const makeFreeResponses = Effect.gen(function* () {
         parsed.data.ownerId !== ownerId ||
         parsed.data.curriculumId !== curriculumId ||
         parsed.data.lessonRevision !== revision ||
+        parsed.data.unitId !== unitId ||
         !validBinding(parsed.data)
       )
         return yield* Effect.fail(
@@ -65,6 +72,7 @@ const makeFreeResponses = Effect.gen(function* () {
         record.ownerId,
         record.binding.curriculumId,
         record.binding.lessonRevision,
+        record.binding.unitId,
       );
       if (!bindingStillMatches(record.binding, binding))
         return yield* Effect.fail(
@@ -89,6 +97,7 @@ const makeFreeResponses = Effect.gen(function* () {
           if (
             prior.binding.curriculumId !== curriculumId ||
             prior.binding.lessonRevision !== input.lessonRevision ||
+            prior.binding.unitId !== input.unitId ||
             prior.answer !== input.answer
           )
             return yield* Effect.fail(
@@ -100,6 +109,7 @@ const makeFreeResponses = Effect.gen(function* () {
           ownerId,
           curriculumId,
           input.lessonRevision,
+          input.unitId,
         );
         const at = yield* now;
         const record: Extract<FreeResponseAttempt, { status: "submitted" }> = {

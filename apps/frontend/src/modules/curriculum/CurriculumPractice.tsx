@@ -21,6 +21,8 @@ type Props = {
   disabled: boolean;
   perform: (label: string, task: () => Promise<void>) => Promise<void>;
   onRevisionChanged: (value: CurriculumRevision) => void;
+  onProgression: (decision: ProgressionDecision) => void;
+  onReviewed: () => void;
 };
 
 const statusText: Record<FreeResponseReceipt["status"], string> = {
@@ -40,7 +42,7 @@ const routeText: Record<ProgressionDecision["route"], string> = {
   bridge: "Bridge a prerequisite gap",
   practice: "Try another application",
   pending: "Preparation or review is still needed",
-  complete: "Current curriculum outcomes complete",
+  complete: "Current reviewed criteria satisfied",
 };
 
 /** Owner review is distinct from a learner answer and from model advice. */
@@ -51,6 +53,8 @@ export default function CurriculumPractice({
   disabled,
   perform,
   onRevisionChanged,
+  onProgression,
+  onReviewed,
 }: Props) {
   const [answer, setAnswer] = useState("");
   const [receipt, setReceipt] = useState<FreeResponseReceipt>();
@@ -73,6 +77,25 @@ export default function CurriculumPractice({
       .map((outcome) => [outcome.id, outcome.title]),
   );
 
+  function assertReceiptBinding(result: FreeResponseReceipt) {
+    if (
+      result.lessonRevision !== lesson.revision ||
+      result.unitId !== lesson.session.unitId ||
+      result.unitRevision !== lesson.session.unitRevision
+    )
+      throw new Error(
+        "Response receipt belongs to a different lesson or unit revision.",
+      );
+  }
+  function startAnotherAttempt() {
+    setAnswer("");
+    setReceipt(undefined);
+    setConsent(false);
+    setReview(false);
+    setRecommendation(undefined);
+    submission.current = undefined;
+    adviceId.current = undefined;
+  }
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (receipt || !answer.trim()) return;
@@ -80,11 +103,13 @@ export default function CurriculumPractice({
       submission.current ??= FreeResponseSubmission.parse({
         attemptId: crypto.randomUUID(),
         lessonRevision: lesson.revision,
+        ...(lesson.session.unitId ? { unitId: lesson.session.unitId } : {}),
         answer,
       });
       const result = FreeResponseReceipt.parse(
         await request(token, curriculumPath + "/attempts", submission.current),
       );
+      assertReceiptBinding(result);
       if (
         result.lessonRevision !== lesson.revision ||
         result.attemptId !== submission.current.attemptId
@@ -116,6 +141,7 @@ export default function CurriculumPractice({
           }),
         ),
       );
+      assertReceiptBinding(result);
       if (
         result.attemptId !== receipt.attemptId ||
         result.answerRevision !== receipt.answerRevision ||
@@ -155,15 +181,20 @@ export default function CurriculumPractice({
           input,
         ),
       );
+      assertReceiptBinding(result);
       if (
         result.attemptId !== receipt.attemptId ||
         result.answerRevision !== receipt.answerRevision ||
+        result.rubricRevision !== receipt.rubricRevision ||
+        result.adviceRevision !== receipt.adviceRevision ||
         result.status !== "reviewed"
       )
         throw new Error(
           "The reviewed result was not confirmed for this attempt.",
         );
       setReceipt(result);
+      setRecommendation(undefined);
+      onReviewed();
     });
   }
   async function recommend() {
@@ -182,6 +213,7 @@ export default function CurriculumPractice({
             "This recommendation belongs to a different curriculum revision. Reload the current plan.",
           );
         setRecommendation(decision);
+        onProgression(decision);
       },
     );
   }
@@ -229,7 +261,8 @@ export default function CurriculumPractice({
       aria-labelledby="curriculum-check-heading"
     >
       <p className="curriculum-kicker">
-        Check your understanding · {lesson.check.minutes} minutes
+        {lesson.session.unitId ? "Check this unit" : "Check your understanding"}{" "}
+        · {lesson.check.minutes} minutes
       </p>
       <h4 id="curriculum-check-heading">Apply what you learned</h4>
       <form onSubmit={submit}>
@@ -254,7 +287,9 @@ export default function CurriculumPractice({
       {!receipt && (
         <p className="muted">
           Your response is stored before any feedback. Reading or submission
-          alone does not establish mastery.
+          alone does not establish mastery.{" "}
+          {lesson.session.unitId &&
+            "This response is scoped to this exact unit; it does not complete the day."}
         </p>
       )}
       {receipt && (
@@ -338,6 +373,18 @@ export default function CurriculumPractice({
             </>
           )}
         </article>
+      )}
+      {receipt?.status === "reviewed" && (
+        <div className="curriculum-actions">
+          <button
+            type="button"
+            className="quiet"
+            disabled={disabled}
+            onClick={startAnotherAttempt}
+          >
+            Try another response
+          </button>
+        </div>
       )}
       {receipt?.status === "reviewed" && (
         <section

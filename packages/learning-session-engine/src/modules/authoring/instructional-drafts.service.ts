@@ -55,6 +55,8 @@ const make = Effect.gen(function* () {
       const stale = yield* authority.revalidate(ownerId, draft);
       if (stale) return stale;
       if (material) {
+        if (draft.session.unitId)
+          return "A compact unit cannot link to legacy whole-day material approval.";
         const approved = yield* materials.approvedForPlan(
           ownerId,
           draft.session.objectiveRevision,
@@ -89,6 +91,11 @@ const make = Effect.gen(function* () {
     ownerId: string,
     curriculumId: string,
     lessonRevision?: string,
+    scope:
+      | { kind: "legacy" }
+      | { kind: "unit"; unitId?: string; unitRevision?: string } = {
+      kind: "legacy",
+    },
   ) =>
     Effect.gen(function* () {
       const runs = yield* attempt("draft.approved.curriculum", () =>
@@ -100,6 +107,13 @@ const make = Effect.gen(function* () {
         const draft = yield* approvedDraft(ownerId, run.runId);
         if (
           !draft ||
+          (scope.kind === "legacy"
+            ? draft.session.unitId !== undefined
+            : !draft.session.unitId ||
+              (scope.unitId !== undefined &&
+                draft.session.unitId !== scope.unitId) ||
+              (scope.unitRevision !== undefined &&
+                draft.session.unitRevision !== scope.unitRevision)) ||
           draft.session.curriculumId !== curriculumId ||
           (lessonRevision !== undefined && draft.revision !== lessonRevision) ||
           seen.has(draft.revision)
@@ -158,6 +172,31 @@ const make = Effect.gen(function* () {
       approvedForCurriculum(ownerId, curriculumId, lessonRevision).pipe(
         Effect.map((drafts) => drafts[0]),
       ),
+    // Dedicated compact-unit authority: never mixes legacy whole-day results.
+    // Every returned row passes the same exact owner/current evidence revalidation.
+    approvedForUnit: (
+      ownerId: string,
+      curriculumId: string,
+      unitId: string,
+      unitRevision: string,
+    ) =>
+      approvedForCurriculum(ownerId, curriculumId, undefined, {
+        kind: "unit",
+        unitId,
+        unitRevision,
+      }),
+    approvedUnitForRevision: (
+      ownerId: string,
+      curriculumId: string,
+      unitId: string,
+      lessonRevision: string,
+    ) =>
+      approvedForCurriculum(ownerId, curriculumId, lessonRevision, {
+        kind: "unit",
+        unitId,
+      }).pipe(Effect.map((drafts) => drafts[0])),
+    approvedUnitsForCurriculum: (ownerId: string, curriculumId: string) =>
+      approvedForCurriculum(ownerId, curriculumId, undefined, { kind: "unit" }),
     // Preview is explicitly unapproved; rejected or stale approved material is withheld.
     view: (ownerId: string, runId: string) =>
       Effect.gen(function* () {

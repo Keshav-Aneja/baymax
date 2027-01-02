@@ -55,6 +55,9 @@ function validGraph(input: ProgressionInput) {
       return (
         outcome &&
         new Set(item.criterionIds).size === item.criterionIds.length &&
+        (item.prerequisiteCriterionIds ?? []).every((id) =>
+          outcome.criteria.some((criterion) => criterion.id === id),
+        ) &&
         item.criterionIds.every((id) =>
           outcome.criteria.some((criterion) => criterion.id === id),
         )
@@ -70,6 +73,34 @@ function eligibleAttempt(
   input: ProgressionInput,
 ) {
   const snapshot = input.snapshot;
+  const units = outcome.criteria.filter(
+    (criterion) => criterion.unitId !== undefined,
+  );
+  // Unit evidence must still correspond to a currently approved exact unit
+  // lesson revision. Legacy whole-day evidence cannot satisfy unit criteria.
+  if (units.length) {
+    const criterion = units.find(
+      (c) =>
+        c.unitId === attempt.unitId &&
+        c.unitRevision !== undefined &&
+        c.unitRevision === attempt.unitRevision,
+    );
+    if (
+      !criterion ||
+      attempt.scores.length !== 1 ||
+      attempt.scores[0]?.criterionId !== criterion.id ||
+      !snapshot.eligibleActivities.some(
+        (activity) =>
+          activity.outcomeId === outcome.id &&
+          activity.lessonRevision === attempt.lessonRevision &&
+          activity.variantFingerprint === attempt.variantFingerprint &&
+          activity.unitId === attempt.unitId &&
+          activity.unitRevision === attempt.unitRevision &&
+          activity.criterionIds.includes(criterion.id),
+      )
+    )
+      return false;
+  } else if (attempt.unitId || attempt.unitRevision) return false;
   return (
     attempt.ownerId === snapshot.ownerId &&
     attempt.curriculumId === snapshot.curriculumId &&
@@ -201,6 +232,9 @@ function evaluateOutcome(
     outcome,
     complete: resolved.every((criterion) => criterion.supported),
     observed: resolved.some((criterion) => criterion.observed),
+    observedCriterionIds: resolved
+      .filter((criterion) => criterion.observed)
+      .map((criterion) => criterion.id),
     missing: resolved
       .filter((criterion) => !criterion.supported)
       .map((criterion) => criterion.id),
@@ -294,6 +328,33 @@ export function recommendCurriculumProgression(
       : {}),
     selectionVersion: snapshot.selectionVersion,
     inputEvidenceIds: sorted(history.map((entry) => entry.evidenceId)),
+    ...(snapshot.outcomes.some((outcome) =>
+      outcome.criteria.some((criterion) => criterion.unitId !== undefined),
+    )
+      ? {
+          unitProgress: results.flatMap((result) =>
+            result.outcome.criteria.flatMap((criterion) =>
+              criterion.unitId
+                ? [
+                    {
+                      dayOutcomeId: result.outcome.id,
+                      unitId: criterion.unitId,
+                      ...(criterion.unitRevision
+                        ? { unitRevision: criterion.unitRevision }
+                        : {}),
+                      criterionId: criterion.id,
+                      status: result.missing.includes(criterion.id)
+                        ? result.observedCriterionIds.includes(criterion.id)
+                          ? ("unresolved" as const)
+                          : ("not-reviewed" as const)
+                        : ("reviewed-satisfied" as const),
+                    },
+                  ]
+                : [],
+            ),
+          ),
+        }
+      : {}),
     evidenceIds,
     rubricRevisions,
     // Include context and consumed evidence, but not wall clock, raw answers or keys.
@@ -339,11 +400,30 @@ export function recommendCurriculumProgression(
       ? target
       : (results.find((item) => !item.complete && ready(item.outcome)) ??
         target));
-  const fresh = chosen.observed;
+  const unitScoped = chosen.outcome.criteria.some(
+    (criterion) => criterion.unitId !== undefined,
+  );
+  const missingCriteria = unitScoped
+    ? chosen.missing.slice(0, 1)
+    : chosen.missing;
+  const fresh = unitScoped
+    ? missingCriteria.some((id) => chosen.observedCriterionIds.includes(id))
+    : chosen.observed;
   const activity = eligibleActivity(
-    snapshot,
+    unitScoped
+      ? {
+          ...snapshot,
+          eligibleActivities: snapshot.eligibleActivities.filter(
+            (activity) =>
+              activity.outcomeId !== chosen.outcome.id ||
+              (activity.prerequisiteCriterionIds ?? []).every(
+                (id) => !chosen.missing.includes(id),
+              ),
+          ),
+        }
+      : snapshot,
     chosen.outcome.id,
-    chosen.missing,
+    missingCriteria,
     history,
     fresh,
   );
@@ -364,7 +444,7 @@ export function recommendCurriculumProgression(
       activityId: activity.id,
       criterionIds: chosen.missing,
     });
-  const alternate = results
+  const alternate = (unitScoped ? [] : results)
     .filter(
       (item) =>
         item.outcome.id !== chosen.outcome.id &&

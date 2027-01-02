@@ -74,6 +74,9 @@ function renderExact(block: LessonBlock): string {
         ...block.steps,
         block.expectedObservation,
         block.successCondition,
+        ...(block.referenceMatrices
+          ? [JSON.stringify(block.referenceMatrices)]
+          : []),
         ...(block.code
           ? [block.code.language + ":\n" + block.code.source]
           : []),

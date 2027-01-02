@@ -51,6 +51,7 @@ test(
         bindings.find((binding) => binding.ordinal === day.ordinal),
         "intermediate",
         days[index - 1]?.ordinal,
+        revision,
       ),
     );
     const owner = "curriculum-eval-learner";
@@ -94,6 +95,17 @@ test(
       const first = recommendCurriculumProgression(input);
       assert.equal(first.route, "pending");
       assert.equal(first.evidenceIds.length, 0);
+      const units = days.flatMap((day) => day.learningUnits ?? []);
+      if (units.length) {
+        assert.equal(first.unitProgress?.length, units.length);
+        assert.ok(
+          first.unitProgress?.every((unit) => unit.status === "not-reviewed"),
+        );
+        assert.deepEqual(
+          first.unitProgress?.map((unit) => unit.unitId),
+          units.map((unit) => unit.id),
+        );
+      }
       const saved = await store.saveDecision(first);
       const retry = await store.saveDecision(
         recommendCurriculumProgression({

@@ -1,4 +1,6 @@
 import { Effect, Layer } from "effect";
+import { isDeepStrictEqual } from "node:util";
+import type { CurriculumStudyDay } from "@baymax/contracts/knowledge-opportunities/curriculum";
 import { Curricula } from "@baymax/knowledge-opportunity-engine/curriculum-service";
 import { prepareSessionResearch } from "@baymax/knowledge-opportunity-engine/session-research";
 import { Discovery } from "@baymax/knowledge-opportunity-engine/services";
@@ -23,6 +25,8 @@ import {
   authoringInput,
   packetEvidence,
   sessionResearchRequest,
+  scopedCriterionDescription,
+  unitSessionBinding,
   versionKey,
 } from "./curriculum-experience.mappers.ts";
 
@@ -58,6 +62,22 @@ export function dayContext(
   });
 }
 
+/** New v3 days cannot be bypassed through the legacy one-shot day route. */
+function selectedUnit(day: CurriculumStudyDay, unitId?: string) {
+  if (day.learningUnits?.length) {
+    const unit = day.learningUnits.find((candidate) => candidate.id === unitId);
+    return unit
+      ? Effect.succeed(unit)
+      : Effect.fail(
+          invalid(
+            "Choose an exact confirmed learning unit for this study day.",
+          ),
+        );
+  }
+  return unitId === undefined
+    ? Effect.succeed(undefined)
+    : Effect.fail(invalid("This historical study day has no learning units."));
+}
 export function prepareCurriculumDay(
   owner: string,
   id: string,
@@ -70,11 +90,13 @@ export function prepareCurriculumDay(
       input.expectedRevision,
       input.ordinal,
     );
+    const unit = yield* selectedUnit(context.day, input.unitId);
     const request = sessionResearchRequest(
       context.revision,
       context.day,
       context.objective,
       true,
+      unit,
     );
     const packet = yield* prepareSessionResearch(owner, request);
     return { request, packet };
@@ -145,11 +167,13 @@ export function draftCurriculumDay(
       input.expectedRevision,
       input.ordinal,
     );
+    const unit = yield* selectedUnit(context.day, input.unitId);
     const request = sessionResearchRequest(
       context.revision,
       context.day,
       context.objective,
       false,
+      unit,
     );
     const packet = yield* prepareSessionResearch(owner, request);
     const evidence = yield* admissibleEvidence(owner, packetEvidence(packet));
@@ -166,6 +190,7 @@ export function draftCurriculumDay(
       context.day,
       context.objective,
       evidence,
+      unit,
     );
     const runId = versionKey("instructional-run", [
       owner,
@@ -173,7 +198,7 @@ export function draftCurriculumDay(
       input.expectedRevision,
       input.ordinal,
       authorInput,
-      "curriculum-experience-v2",
+      unit ? "curriculum-experience-v3-unit" : "curriculum-experience-v2",
       input.priorRunId ?? null,
       input.requestKey ?? null,
       input.reviewFindings ?? null,
@@ -191,7 +216,11 @@ export function draftCurriculumDay(
           previous.result.draft?.session.objectiveRevision !==
             context.objective.planVersion ||
           previous.result.draft.session.curriculumId !== id ||
-          previous.result.draft.session.ordinal !== input.ordinal)
+          previous.result.draft.session.ordinal !== input.ordinal ||
+          previous.result.draft.session.unitId !== unit?.id ||
+          (unit &&
+            previous.result.draft.session.unitRevision !==
+              authorInput.session.unitRevision))
       )
         return yield* Effect.fail(
           conflict(
@@ -231,6 +260,7 @@ export function reviewCurriculumDay(
       input.expectedRevision,
       ordinal,
     );
+    const unit = yield* selectedUnit(context.day, input.unitId);
     const drafts = yield* InstructionalDrafts;
     const stored = yield* drafts.get(owner, input.runId);
     const draft = stored?.result.draft;
@@ -240,7 +270,18 @@ export function reviewCurriculumDay(
       draft.session.curriculumRevision !== String(context.revision.revision) ||
       draft.session.objectiveId !== context.objective.objectiveId ||
       draft.session.objectiveRevision !== context.objective.planVersion ||
-      draft.session.ordinal !== ordinal
+      draft.session.ordinal !== ordinal ||
+      draft.session.unitId !== unit?.id ||
+      (unit !== undefined &&
+        !isDeepStrictEqual(
+          draft.session,
+          unitSessionBinding(
+            context.revision,
+            context.day,
+            context.objective,
+            unit,
+          ),
+        ))
     )
       return yield* Effect.fail(
         conflict("Lesson does not belong to this exact curriculum day."),
@@ -264,13 +305,34 @@ export function readCurriculumDayDraft(
   id: string,
   ordinal: number,
   runId?: string,
+  unitId?: string,
 ) {
   return Effect.gen(function* () {
+    const curricula = yield* Curricula;
+    const revision = yield* curricula.read(owner, id);
+    const context = yield* dayContext(owner, id, revision.revision, ordinal);
+    const unit = yield* selectedUnit(context.day, unitId);
     const drafts = yield* InstructionalDrafts;
     if (runId === undefined) {
-      const approved = (yield* drafts.approvedForCurriculum(owner, id)).find(
-        (lesson) => lesson.session.ordinal === ordinal,
-      );
+      const expected = unit
+        ? unitSessionBinding(
+            context.revision,
+            context.day,
+            context.objective,
+            unit,
+          )
+        : undefined;
+      const approved =
+        expected?.unitRevision && unit
+          ? (yield* drafts.approvedForUnit(
+              owner,
+              id,
+              unit.id,
+              expected.unitRevision,
+            )).find((lesson) => isDeepStrictEqual(lesson.session, expected))
+          : (yield* drafts.approvedForCurriculum(owner, id)).find(
+              (lesson) => lesson.session.ordinal === ordinal,
+            );
       if (!approved)
         return yield* Effect.fail(
           new LearningSessionError({
@@ -302,10 +364,21 @@ export function readCurriculumDayDraft(
     if (
       !draft ||
       draft.session.curriculumId !== id ||
-      draft.session.ordinal !== ordinal
+      draft.session.ordinal !== ordinal ||
+      draft.session.unitId !== unit?.id ||
+      (unit !== undefined &&
+        !isDeepStrictEqual(
+          draft.session,
+          unitSessionBinding(
+            context.revision,
+            context.day,
+            context.objective,
+            unit,
+          ),
+        ))
     )
       return yield* Effect.fail(
-        conflict("Lesson not found for this curriculum day."),
+        conflict("Lesson not found for this curriculum day or unit."),
       );
     const view = yield* drafts.view(owner, runId);
     if (!view)
@@ -345,14 +418,46 @@ export const curriculumDraftAuthorityLayer = Layer.effect(
             binding.objective.planVersion !== draft.session.objectiveRevision
           )
             return "Objective revision is not current.";
-          const objectiveIds = binding.objective.facets
-            .filter((f) => binding.objective.sessionFacetIds.includes(f.id))
-            .flatMap((f) => f.criteria.map((c) => c.id));
-          if (
-            draft.session.criteria.length !== objectiveIds.length ||
-            draft.session.criteria.some((c) => !objectiveIds.includes(c.id))
-          )
-            return "Lesson criteria do not match the bound objective.";
+          const day = revision.draft.studyDays.find(
+            (d) => d.ordinal === ordinal,
+          );
+          if (!day) return "Study day is not current.";
+          if (day.learningUnits?.length) {
+            const unit = day.learningUnits.find(
+              (u) => u.id === draft.session.unitId,
+            );
+            if (
+              !unit ||
+              !isDeepStrictEqual(
+                draft.session,
+                unitSessionBinding(revision, day, binding.objective, unit),
+              )
+            )
+              return "Lesson does not match the exact current curriculum learning unit.";
+          } else {
+            if (draft.session.unitId)
+              return "Historical study day cannot accept a unit-bound lesson.";
+            const exactCriteria = binding.objective.facets
+              .filter((f) => binding.objective.sessionFacetIds.includes(f.id))
+              .flatMap((f) =>
+                f.criteria.map((c) => ({
+                  id: c.id,
+                  description: scopedCriterionDescription(c),
+                })),
+              );
+            if (
+              draft.session.criteria.length !== exactCriteria.length ||
+              draft.session.criteria.some(
+                (c) =>
+                  !exactCriteria.some(
+                    (expected) =>
+                      expected.id === c.id &&
+                      expected.description === c.description,
+                  ),
+              )
+            )
+              return "Lesson criteria do not match the bound objective.";
+          }
           const context = yield* reader.read(owner);
           for (const evidence of draft.evidence) {
             if (

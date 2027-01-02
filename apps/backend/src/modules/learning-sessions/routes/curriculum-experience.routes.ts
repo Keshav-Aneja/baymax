@@ -52,9 +52,9 @@ export function registerCurriculumExperience(
   app.get(base + "/:ordinal", async (req) => {
     auth.owner(req);
     const { id, ordinal } = CurriculumLessonParams.parse(req.params);
-    const { runId } = CurriculumLessonReadQuery.parse(req.query);
+    const { runId, unitId } = CurriculumLessonReadQuery.parse(req.query);
     const result = await runtime.runPromise(
-      Effect.either(readCurriculumDayDraft(userId, id, ordinal, runId)),
+      Effect.either(readCurriculumDayDraft(userId, id, ordinal, runId, unitId)),
     );
     if (Either.isLeft(result)) throw result.left;
     return result.right;

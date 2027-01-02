@@ -7,6 +7,7 @@ export const CurriculumDayRequest = z
     expectedRevision: z.number().int().positive(),
     ordinal: z.number().int().min(1).max(7),
     modelConsent: z.literal(true),
+    unitId: Id.optional(),
     priorRunId: Id.optional(),
     requestKey: Id.optional(),
     reviewFindings: LessonFinding.array().max(12).optional(),
@@ -26,6 +27,7 @@ export const CurriculumLessonApproval = z
   .object({
     expectedRevision: z.number().int().positive(),
     runId: Id,
+    unitId: Id.optional(),
     draftRevision: Id,
     idempotencyKey: Id,
   })
@@ -33,5 +35,5 @@ export const CurriculumLessonApproval = z
 export type CurriculumLessonApproval = z.infer<typeof CurriculumLessonApproval>;
 
 export const CurriculumLessonReadQuery = z
-  .object({ runId: Id.optional() })
+  .object({ runId: Id.optional(), unitId: Id.optional() })
   .strict();

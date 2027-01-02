@@ -14,6 +14,8 @@ const ProgressionCriterion = z
     id: Id,
     meaningRevision: Id,
     requiredEvidence: ProgressionEvidenceKind,
+    unitId: Id.optional(),
+    unitRevision: Id.optional(),
   })
   .strict();
 
@@ -39,6 +41,10 @@ const EligibleCurriculumActivity = z
     kind: z.enum(["study", "practice", "review"]),
     minutes: z.number().int().min(1).max(180),
     criterionIds: Id.array().min(1).max(32),
+    unitId: Id.optional(),
+    unitRevision: Id.optional(),
+    prerequisiteCriterionIds: Id.array().max(8).optional(),
+    unitOrdinal: z.number().int().min(1).max(6).optional(),
   })
   .strict();
 export type EligibleCurriculumActivity = z.infer<
@@ -71,6 +77,8 @@ const AttemptBinding = z.object({
   outcomeId: Id,
   meaningRevision: Id,
   lessonRevision: Id,
+  unitId: Id.optional(),
+  unitRevision: Id.optional(),
   rubricRevision: Id,
   exerciseRubricRevision: Id.optional(),
   sessionId: Id,
@@ -148,6 +156,18 @@ const DecisionBase = z.object({
   currentLessonRevision: Id.optional(),
   selectionVersion: z.number().int().nonnegative(),
   inputEvidenceIds: Id.array().max(2000),
+  unitProgress: z
+    .object({
+      dayOutcomeId: Id,
+      unitId: Id,
+      unitRevision: Id.optional(),
+      criterionId: Id,
+      status: z.enum(["not-reviewed", "unresolved", "reviewed-satisfied"]),
+    })
+    .strict()
+    .array()
+    .max(1536)
+    .optional(),
   evidenceIds: Id.array().max(2000),
   rubricRevisions: Id.array().max(256),
   reason: z.string().min(1).max(500),

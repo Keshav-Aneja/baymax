@@ -8,6 +8,7 @@ import { z } from "zod";
 import {
   LessonAuthoringInput,
   LessonAuthoringResult,
+  LessonDayUnitAuthoringInput,
   LessonFinding,
 } from "@baymax/contracts/learning-sessions/lesson-draft";
 import {
@@ -30,9 +31,8 @@ if (!packetPath || !outputPath || !apiKey) {
     "Usage: BAYMAX_MODEL_KEY=<secure environment> node --import tsx scripts/evaluate-instructional-authoring.mts <private-input.json> <private-output.json>",
   );
 }
-const input = LessonAuthoringInput.parse(
-  JSON.parse(await readFile(packetPath, "utf8")),
-);
+const rawInput = JSON.parse(await readFile(packetPath, "utf8"));
+const unitInput = LessonDayUnitAuthoringInput.safeParse(rawInput);
 const prior = priorReportPath
   ? z
       .object({ mode: z.literal("live-model"), result: LessonAuthoringResult })
@@ -92,39 +92,84 @@ const layer = InstructionalAuthoring.layer.pipe(
   ),
 );
 const startedAt = performance.now();
-const result = await Effect.runPromise(
-  Effect.flatMap(InstructionalAuthoring, (service) =>
-    service.authorLesson(input, prior, additionalReview),
-  ).pipe(Effect.provide(layer)),
-);
-const preview = lessonPublicView(result);
-const output = {
-  mode: "live-model",
-  modelRoutes: {
-    author: authorModel,
-    critic: criticModel,
-    formatter: formatModel,
-  },
-  providerTrace,
-  elapsedMs: Math.round(performance.now() - startedAt),
-  result,
-  preview,
-  ...(additionalReview ? { additionalReview } : {}),
-};
-await writeFile(outputPath, JSON.stringify(output, null, 2), {
-  flag: "wx",
-  mode: 0o600,
-});
-console.log(
-  JSON.stringify({
-    status: result.status,
-    modelRoutes: output.modelRoutes,
+if (unitInput.success) {
+  if (priorReportPath || reviewPath)
+    throw new Error(
+      "Supply separate unit repair packets; no aggregate prior replay.",
+    );
+  const result = await Effect.runPromise(
+    Effect.flatMap(InstructionalAuthoring, (service) =>
+      service.authorDayUnits(unitInput.data),
+    ).pipe(Effect.provide(layer)),
+  );
+  const output = {
+    mode: "live-unit-set",
+    modelRoutes: {
+      author: authorModel,
+      critic: criticModel,
+      formatter: formatModel,
+    },
     providerTrace,
-    attempts: result.attempts,
-    formatCalls: result.formatCalls,
-    reviews: result.reviews.length,
-    findings: result.findings.length,
-    preview: preview !== null,
-    elapsedMs: output.elapsedMs,
-  }),
-);
+    elapsedMs: Math.round(performance.now() - startedAt),
+    result,
+    previews: result.units.map((unit) => lessonPublicView(unit.result)),
+  };
+  await writeFile(outputPath, JSON.stringify(output, null, 2), {
+    flag: "wx",
+    mode: 0o600,
+  });
+  console.log(
+    JSON.stringify({
+      status: result.status,
+      modelRoutes: output.modelRoutes,
+      providerTrace,
+      units: result.units.map(({ binding, result }) => ({
+        unitId: binding.unitId,
+        status: result.status,
+        attempts: result.attempts,
+        formatCalls: result.formatCalls,
+        reviews: result.reviews.length,
+        findings: result.findings.length,
+      })),
+      elapsedMs: output.elapsedMs,
+    }),
+  );
+} else {
+  const input = LessonAuthoringInput.parse(rawInput);
+  const result = await Effect.runPromise(
+    Effect.flatMap(InstructionalAuthoring, (service) =>
+      service.authorLesson(input, prior, additionalReview),
+    ).pipe(Effect.provide(layer)),
+  );
+  const preview = lessonPublicView(result);
+  const output = {
+    mode: "live-model",
+    modelRoutes: {
+      author: authorModel,
+      critic: criticModel,
+      formatter: formatModel,
+    },
+    providerTrace,
+    elapsedMs: Math.round(performance.now() - startedAt),
+    result,
+    preview,
+    ...(additionalReview ? { additionalReview } : {}),
+  };
+  await writeFile(outputPath, JSON.stringify(output, null, 2), {
+    flag: "wx",
+    mode: 0o600,
+  });
+  console.log(
+    JSON.stringify({
+      status: result.status,
+      modelRoutes: output.modelRoutes,
+      providerTrace,
+      attempts: result.attempts,
+      formatCalls: result.formatCalls,
+      reviews: result.reviews.length,
+      findings: result.findings.length,
+      preview: preview !== null,
+      elapsedMs: output.elapsedMs,
+    }),
+  );
+}

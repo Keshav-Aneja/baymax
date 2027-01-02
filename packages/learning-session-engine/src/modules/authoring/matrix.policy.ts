@@ -81,6 +81,18 @@ export function computedMatrixResult(
   switch (calc.operation) {
     case "matmul":
       return multiply(calc.left, calc.right);
+    case "add":
+      return matchingShape(calc.left, calc.right)
+        ? calc.left.map((row, i) =>
+            row.map((v, j) => v + (calc.right[i]?.[j] ?? Number.NaN)),
+          )
+        : undefined;
+    case "add-row-bias":
+      return dimensions(calc.matrix)[1] === calc.bias.length
+        ? calc.matrix.map((row) =>
+            row.map((v, j) => v + (calc.bias[j] ?? Number.NaN)),
+          )
+        : undefined;
     case "scale":
       return calc.matrix.map((row) => row.map((v) => v * calc.factor));
     case "transpose":
