@@ -9,7 +9,15 @@
     "./authority": "./src/ports/authority.ts",
     "./errors": "./src/shared/errors.ts",
     "./policies/material": "./src/modules/materials/material.policy.ts",
-    "./policies/recommendation": "./src/modules/sessions/recommendation.policy.ts"
+    "./policies/recommendation": "./src/modules/sessions/recommendation.policy.ts",
+    "./authoring": "./src/modules/authoring/authoring.service.ts",
+    "./drafts": "./src/modules/authoring/instructional-drafts.service.ts",
+    "./progression": "./src/modules/progression/progression.policy.ts",
+    "./progression-service": "./src/modules/progression/progression.service.ts",
+    "./progression-authority": "./src/modules/progression/progression.ports.ts",
+    "./free-response-service": "./src/modules/free-response/free-response.service.ts",
+    "./free-response-authority": "./src/modules/free-response/free-response.ports.ts",
+    "./free-response-policy": "./src/modules/free-response/free-response.policy.ts"
   },
   "scripts": {
     "build": "tsc --noEmit",

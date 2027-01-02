@@ -103,3 +103,7 @@ export {
   type PublicRequest,
   isPublicAddress,
 } from "./public-http.validators.ts";
+export {
+  PinnedGithubTextClient,
+  pinnedGithubTextLayer,
+} from "./pinned-github-text.service.ts";

@@ -7,6 +7,7 @@ export const SearchProvider = z.enum([
   "brave",
   "exa",
   "searxng",
+  "purili",
   "openalex",
 ]);
 export type SearchProvider = z.infer<typeof SearchProvider>;

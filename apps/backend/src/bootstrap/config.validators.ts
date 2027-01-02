@@ -34,6 +34,9 @@ const environment = z
         "Use a PostgreSQL database URL",
       )
       .default("postgresql://baymax:baymax-local-only@127.0.0.1:5432/baymax"),
+    BAYMAX_PURILI_PERSONAL_NONCOMMERCIAL_AUTHORIZED: approved,
+    BAYMAX_PURILI_SEARCH_DAILY_LIMIT: searchLimit,
+    BAYMAX_PURILI_SEARCH_MONTHLY_LIMIT: searchLimit,
     BAYMAX_BRAVE_SEARCH_KEY: z.string().min(1).optional(),
     BAYMAX_BRAVE_SEARCH_AUTHORIZED: approved,
     BAYMAX_BRAVE_SEARCH_DAILY_LIMIT: searchLimit,
@@ -51,6 +54,12 @@ const environment = z
     BAYMAX_SEARXNG_SEARCH_AUTHORIZED: approved,
     BAYMAX_SEARXNG_SEARCH_DAILY_LIMIT: searchLimit,
     BAYMAX_SEARXNG_SEARCH_MONTHLY_LIMIT: searchLimit,
+    BAYMAX_GITHUB_RAW_DOCUMENT_AUTHORIZED: approved,
+    BAYMAX_GITHUB_RAW_DOCUMENT_DAILY_LIMIT: searchLimit,
+    BAYMAX_GITHUB_RAW_DOCUMENT_MONTHLY_LIMIT: searchLimit,
+    BAYMAX_GITHUB_DOCUMENT_AUTHORIZED: approved,
+    BAYMAX_GITHUB_DOCUMENT_DAILY_LIMIT: searchLimit,
+    BAYMAX_GITHUB_DOCUMENT_MONTHLY_LIMIT: searchLimit,
     BAYMAX_GITHUB_DISCOVERY_AUTHORIZED: approved,
     BAYMAX_GITHUB_DISCOVERY_DAILY_LIMIT: searchLimit,
     BAYMAX_GITHUB_DISCOVERY_MONTHLY_LIMIT: searchLimit,
@@ -93,6 +102,13 @@ const environment = z
     BAYMAX_MODEL_URL: z.string().url().optional(),
     BAYMAX_MODEL_NAME: z.string().min(1).optional(),
     BAYMAX_MODEL_KEY: z.string().optional(),
+    BAYMAX_MODEL_TIMEOUT_MS: z.coerce
+      .number()
+      .int()
+      .min(1000)
+      .max(120000)
+      .default(120000),
+    BAYMAX_MODEL_PROTOCOL: z.enum(["openai", "deepseek"]).optional(),
     BAYMAX_RESEARCH_INPUT_MICROS_PER_MILLION: z.coerce
       .number()
       .int()

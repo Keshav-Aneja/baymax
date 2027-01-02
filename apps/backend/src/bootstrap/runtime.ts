@@ -1,3 +1,32 @@
+import { FreeResponses } from "@baymax/learning-session-engine/free-response-service";
+import { CurriculumProgression } from "@baymax/learning-session-engine/progression-service";
+import {
+  curriculumFreeResponseAuthorityLayer,
+  curriculumProgressionAuthorityLayer,
+} from "../modules/learning-sessions/adapters/curriculum-progression.service.ts";
+import {
+  responseAdviceLayer,
+  unavailableResponseAdviceLayer,
+} from "../modules/learning-sessions/adapters/free-response-advisor.service.ts";
+import {
+  InstructionalAuthoring,
+  InstructionalModel,
+  InstructionalModelError,
+} from "@baymax/learning-session-engine/authoring";
+import { InstructionalDrafts } from "@baymax/learning-session-engine/drafts";
+import { instructionalModelLayer } from "../modules/learning-sessions/adapters/instructional-model.service.ts";
+import { curriculumDraftAuthorityLayer } from "../modules/learning-sessions/adapters/curriculum-experience.service.ts";
+import { Curricula } from "@baymax/knowledge-opportunity-engine/curriculum-service";
+import {
+  noCurriculumProposer,
+  noSubjectExpert,
+} from "@baymax/knowledge-opportunity-engine/curriculum";
+import { subjectExpertLayer } from "../modules/knowledge-opportunities/adapters/subject-expert.service.ts";
+import { curriculumProposerLayer } from "../modules/knowledge-opportunities/adapters/curriculum-proposer.service.ts";
+import { githubRawDocumentProviderLayer } from "../modules/knowledge-opportunities/providers/emerging/github-raw-document.service.ts";
+import { pinnedGithubTextLayer } from "@baymax/clients/http";
+import { GithubDocumentAcquisition } from "@baymax/knowledge-opportunity-engine/github-document-acquisition";
+import { githubDocumentProviderLayer } from "../modules/knowledge-opportunities/providers/emerging/github-document.service.ts";
 import { verificationModelLayer } from "../modules/research-curation/adapters/verification.service.ts";
 import { noVerificationModel } from "@baymax/research-curation-engine/verification";
 import { routingExecutorLayer } from "../modules/knowledge-opportunities/adapters/tool-intelligence/routing-executor.service.ts";
@@ -125,6 +154,18 @@ export function createRuntime(
     ? OpportunityBank.withObserver(decisionObserver)
     : OpportunityBank.layer;
   const knowledge = Layer.mergeAll(
+    GithubDocumentAcquisition.layer.pipe(
+      Layer.provide(
+        githubRawDocumentProviderLayer(searchConfig.githubRawDocument).pipe(
+          Layer.provide(pinnedGithubTextLayer(transport)),
+        ),
+      ),
+      Layer.provide(
+        githubDocumentProviderLayer(searchConfig.githubDocument).pipe(
+          Layer.provide(httpClientLayer(transport)),
+        ),
+      ),
+    ),
     ResearchGateway.layer.pipe(Layer.provide(search)),
     EmergingResearch.layer.pipe(
       Layer.provide(
@@ -149,6 +190,15 @@ export function createRuntime(
       ),
     ),
     Sources.layer,
+    Curricula.layer.pipe(
+      Layer.provide(
+        agent
+          ? Layer.merge(curriculumProposerLayer, subjectExpertLayer).pipe(
+              Layer.provide(agent),
+            )
+          : Layer.merge(noCurriculumProposer, noSubjectExpert),
+      ),
+    ),
     discovery,
     SourceIntelligence.layer,
     LearningPlanner.layer.pipe(
@@ -273,6 +323,50 @@ export function createRuntime(
     ),
     Layer.provide(repositories),
   );
+  const noInstructionalModel = Layer.succeed(InstructionalModel, {
+    draft: () =>
+      Effect.fail(new InstructionalModelError({ kind: "unavailable" })),
+    critique: () =>
+      Effect.fail(new InstructionalModelError({ kind: "unavailable" })),
+  });
+  const instruction = InstructionalAuthoring.layer.pipe(
+    Layer.provide(
+      agent
+        ? instructionalModelLayer.pipe(Layer.provide(agent))
+        : noInstructionalModel,
+    ),
+  );
+  const instructionalDrafts = InstructionalDrafts.layer.pipe(
+    Layer.provide(curriculumDraftAuthorityLayer.pipe(Layer.provide(knowledge))),
+    Layer.provide(materials),
+    Layer.provide(repositories),
+  );
+  const progressionSupport = Layer.mergeAll(
+    knowledge,
+    repositories,
+    instructionalDrafts,
+  );
+  const freeResponses = FreeResponses.layer.pipe(
+    Layer.provide(
+      curriculumFreeResponseAuthorityLayer.pipe(
+        Layer.provide(progressionSupport),
+      ),
+    ),
+    Layer.provide(
+      agent
+        ? responseAdviceLayer.pipe(Layer.provide(agent))
+        : unavailableResponseAdviceLayer,
+    ),
+    Layer.provide(repositories),
+  );
+  const curriculumProgression = CurriculumProgression.layer.pipe(
+    Layer.provide(
+      curriculumProgressionAuthorityLayer.pipe(
+        Layer.provide(progressionSupport),
+      ),
+    ),
+    Layer.provide(repositories),
+  );
   const sessionAuthority = sessionAuthorityLayer.pipe(
     Layer.provide(Layer.mergeAll(materials, repositories, research)),
   );
@@ -296,6 +390,10 @@ export function createRuntime(
       sessions,
       advisor,
       routing,
+      instruction,
+      instructionalDrafts,
+      freeResponses,
+      curriculumProgression,
     ),
   );
 }

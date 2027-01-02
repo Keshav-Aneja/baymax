@@ -94,3 +94,26 @@ export function searxSearch(
     limit,
   );
 }
+
+/** Keyless public index for explicitly attested personal, non-commercial use.
+ * Return metadata leads only; never retain third-party snippets or request
+ * indexed page text without a separate source-rights decision. */
+export function puriliSearch(
+  http: HttpClientService,
+  query: string,
+  limit: number,
+) {
+  const url = new URL("https://puri.li/api/search");
+  url.searchParams.set("q", query);
+  url.searchParams.set("page", "1");
+  return request(
+    http,
+    {
+      url,
+      method: "GET",
+      headers: { "User-Agent": "baymax-personal-research/1.0" },
+    },
+    (value) => exaResponse.parse(value).results,
+    limit,
+  );
+}

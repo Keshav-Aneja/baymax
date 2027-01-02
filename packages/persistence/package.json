@@ -6,7 +6,9 @@
   "exports": {
     "./user-preference-engine": "./src/modules/user-preference-engine/postgres.ts",
     "./knowledge-opportunities": "./src/modules/knowledge-opportunities/postgres.ts",
-    "./postgres": "./src/postgres/index.ts"
+    "./postgres": "./src/postgres/index.ts",
+    "./learning-progression": "./src/modules/learning-sessions/progression.repository.ts",
+    "./learning-free-response": "./src/modules/learning-sessions/free-response.repository.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

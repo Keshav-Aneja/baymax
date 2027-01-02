@@ -1,3 +1,9 @@
+import { InstructionalDraftStore } from "@baymax/learning-session-engine/drafts";
+import { CurriculumProgressionStore } from "@baymax/learning-session-engine/progression-authority";
+import { FreeResponseStore } from "@baymax/learning-session-engine/free-response-authority";
+import { PostgresInstructionalDraftRepository } from "../modules/learning-sessions/authoring.repository.ts";
+import { PostgresCurriculumProgressionRepository } from "../modules/learning-sessions/progression.repository.ts";
+import { PostgresFreeResponseRepository } from "../modules/learning-sessions/free-response.repository.ts";
 import { LearningSessionStore } from "@baymax/learning-session-engine/ports";
 import { PostgresLearningSessionRepository } from "../modules/learning-sessions/session.repository.ts";
 import { ToolLedger } from "@baymax/knowledge-opportunity-engine/research-gateway";
@@ -39,6 +45,24 @@ export function postgresRepositories(connectionString: string) {
     ),
   );
   return Layer.mergeAll(
+    Layer.effect(
+      InstructionalDraftStore,
+      Effect.map(
+        Database,
+        (db) => new PostgresInstructionalDraftRepository(db.session, db),
+      ),
+    ),
+    Layer.effect(
+      CurriculumProgressionStore,
+      Effect.map(
+        Database,
+        (db) => new PostgresCurriculumProgressionRepository(db),
+      ),
+    ),
+    Layer.effect(
+      FreeResponseStore,
+      Effect.map(Database, (db) => new PostgresFreeResponseRepository(db)),
+    ),
     Layer.effect(
       LearningSessionStore,
       Effect.map(

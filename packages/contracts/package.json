@@ -24,7 +24,13 @@
     "./knowledge-opportunities/evidence-text": "./src/knowledge-opportunities/evidence-text.ts",
     "./knowledge-opportunities/objectives": "./src/knowledge-opportunities/objectives.ts",
     "./research-curation/coverage": "./src/research-curation/coverage.ts",
-    "./learning-sessions": "./src/learning-sessions/index.ts"
+    "./learning-sessions": "./src/learning-sessions/index.ts",
+    "./knowledge-opportunities/curriculum": "./src/knowledge-opportunities/curriculum.ts",
+    "./knowledge-opportunities/session-research": "./src/knowledge-opportunities/session-research.ts",
+    "./learning-sessions/lesson-draft": "./src/learning-sessions/lesson-draft.ts",
+    "./learning-sessions/progression": "./src/learning-sessions/progression.ts",
+    "./research-curation/observation-repair": "./src/research-curation/observation-repair.ts",
+    "./learning-sessions/free-response": "./src/learning-sessions/free-response.ts"
   },
   "scripts": {
     "build": "tsc --noEmit",

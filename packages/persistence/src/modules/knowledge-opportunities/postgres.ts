@@ -1,3 +1,10 @@
+import * as curricula from "./curriculum.repository.ts";
+import type {
+  CurriculumConfirmation,
+  CurriculumDayBinding,
+  CurriculumDraft,
+  CurriculumRevision,
+} from "@baymax/contracts/knowledge-opportunities/curriculum";
 import * as routing from "../tool-intelligence/routing.repository.ts";
 import type {
   RoutingPlan,
@@ -72,6 +79,59 @@ export class PostgresKnowledgeRepository implements KnowledgeRepository {
     private readonly db: PgSession,
     private readonly database: PostgresDatabase,
   ) {}
+  saveCurriculumDraft(userId: string, draft: CurriculumDraft) {
+    return curricula.saveDraft(this.db, userId, draft);
+  }
+  curriculumDraft(userId: string, id: string) {
+    return curricula.draft(this.db, userId, id);
+  }
+  curriculumRevision(userId: string, id: string, version?: number) {
+    return curricula.revision(this.db, userId, id, version);
+  }
+  curriculumList(userId: string) {
+    return curricula.list(this.db, userId);
+  }
+  curriculumConfirmation(userId: string, key: string) {
+    return curricula.confirmation(this.db, userId, key);
+  }
+  saveCurriculumRevision(
+    userId: string,
+    revision: CurriculumRevision,
+    input: CurriculumConfirmation,
+  ) {
+    return curricula.saveRevision(this.db, userId, revision, input);
+  }
+  curriculumDayBinding(
+    userId: string,
+    curriculumId: string,
+    revision: number,
+    ordinal: number,
+  ) {
+    return curricula.dayBinding(
+      this.db,
+      userId,
+      curriculumId,
+      revision,
+      ordinal,
+    );
+  }
+  saveCurriculumDayBinding(
+    userId: string,
+    curriculumId: string,
+    revision: number,
+    binding: CurriculumDayBinding,
+  ) {
+    return curricula.saveDayBinding(
+      this.db,
+      userId,
+      curriculumId,
+      revision,
+      binding,
+    );
+  }
+  assertCurriculumProfile(userId: string, version: number) {
+    return curricula.assertProfile(this.db, userId, version);
+  }
   saveRoutingPlan(plan: RoutingPlan) {
     return routing.savePlan(this.db, plan);
   }
