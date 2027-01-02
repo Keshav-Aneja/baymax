@@ -48,6 +48,7 @@ These records are the authoritative architectural decisions for Baymax. The [eng
 | [0037](0037-frozen-research-evaluation-and-routing-optimization.md) | Frozen research evaluation and routing optimization | Accepted (candidate) |
 | [0038](0038-versioned-learning-curricula.md) | Versioned curricula above session planning | Proposed |
 | [0039](0039-reviewed-lesson-drafts.md) | Instructional drafts and critique before owner approval | Proposed |
+| [0040](0040-outcome-guided-curriculum-progression.md) | Reviewed learner evidence guides curriculum progression | Proposed |
 
 ## How to use these records
 
