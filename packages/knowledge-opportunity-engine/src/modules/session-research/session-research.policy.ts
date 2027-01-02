@@ -167,11 +167,17 @@ export function classifyResource(
     return { ...base, kind: "lead", reason: "no-verifiable-span" };
 
   const provenance = document.content.extraction;
+  const description = document.content.description ?? "";
+  const sourcePath = new URL(document.content.canonicalUrl).pathname;
+  const codeFile =
+    /\.(?:c|h|cc|cpp|cxx|hpp|rs|go|py|js|jsx|ts|tsx|java|kt|swift|rb|sh|sql|cu|cuh)$/i.test(
+      sourcePath,
+    );
   const pythonTutorial = /\.py$/i.test(
     new URL(document.content.canonicalUrl).pathname,
   );
 
-  const verifiedParts = evidenceSegments(document.content.description ?? "")
+  const verifiedParts = evidenceSegments(description)
     .filter(
       (part) =>
         part.text.length >= 10 &&
@@ -213,7 +219,7 @@ export function classifyResource(
       ),
     )
     .slice(0, 2);
-  const passages =
+  const selected =
     matches.length && cautions.length
       ? [
           ...new Map(
@@ -221,6 +227,97 @@ export function classifyResource(
           ).values(),
         ]
       : matches.slice(0, 3);
+  // Sentence snippets can split a timing/control-flow claim across disconnected
+  // code lines. Re-expand only from the exact current authorized description,
+  // within one original provenance block (never stitch text across blocks).
+  function contextualize(part: (typeof verifiedParts)[number]) {
+    const scope = provenance?.spans.find(
+      (s) => s.start <= part.start && s.end >= part.end,
+    );
+    if (provenance && !scope) return part;
+    const low = scope?.start ?? 0,
+      high = scope?.end ?? description.length;
+    const max = codeFile ? 3600 : 1200;
+    let start = part.start,
+      end = part.end;
+    if (codeFile) {
+      // Favor a complete short stored code fragment, otherwise extend by whole
+      // lines on both sides within the fixed budget and original scope.
+      if (high - low <= max) {
+        start = low;
+        end = high;
+      } else {
+        const prev = description.lastIndexOf("\n", start - 1);
+        const next = description.indexOf("\n", end);
+        start = Math.max(low, prev + 1);
+        end = Math.min(high, next < 0 ? high : next + 1);
+        if (end - start > max) return part;
+        let extended = true;
+        while (extended) {
+          extended = false;
+          const before = Math.max(
+            low,
+            description.lastIndexOf("\n", Math.max(low, start - 2)) + 1,
+          );
+          const afterLine = description.indexOf("\n", end);
+          const after = Math.min(high, afterLine < 0 ? high : afterLine + 1);
+          if (before < start && end - before <= max) {
+            start = before;
+            extended = true;
+          }
+          if (after > end && after - start <= max) {
+            end = after;
+            extended = true;
+          }
+        }
+      }
+    } else {
+      // Ordinary prose gets its enclosing paragraph if short enough, not an
+      // arbitrary text splice; acquired parser blocks remain hard boundaries.
+      const prev = description.lastIndexOf("\n\n", start - 1);
+      const next = description.indexOf("\n\n", end);
+      const paragraphStart = Math.max(low, prev < 0 ? low : prev + 2);
+      const paragraphEnd = Math.min(high, next < 0 ? high : next);
+      if (paragraphEnd - paragraphStart <= max) {
+        start = paragraphStart;
+        end = paragraphEnd;
+      }
+    }
+    const text = description.slice(start, end);
+    if (
+      text.length < 10 ||
+      text.length > max ||
+      suspicious(text) ||
+      start > part.start ||
+      end < part.end
+    )
+      return part;
+    const locator =
+      scope && provenance
+        ? {
+            sourceUrl: provenance.sourceUrl,
+            bodyDigest: provenance.bodyDigest,
+            parser: provenance.parser,
+            ordinal: scope.ordinal,
+            kind: scope.kind,
+            blockStart: scope.blockStart + start - scope.start,
+            blockEnd: scope.blockStart + end - scope.start,
+            ...(scope.page === undefined ? {} : { page: scope.page }),
+          }
+        : undefined;
+    return {
+      field: "description" as const,
+      start,
+      end,
+      text,
+      ...(locator ? { locator } : {}),
+    };
+  }
+  const passages = [
+    ...new Map(
+      selected.map(contextualize).map((p) => [p.start + ":" + p.end, p]),
+    ).values(),
+  ];
   if (!passages.length)
     return { ...base, kind: "lead", reason: "no-verifiable-span" };
   const gateway = defineSource(

@@ -1,3 +1,4 @@
+import { planningEnvironment } from "./curriculum-environment.mappers.ts";
 import { Context, Effect, Layer } from "effect";
 import { z } from "zod";
 import { AgentClient, type AgentClientService } from "@baymax/clients/agent";
@@ -34,7 +35,9 @@ function modelInput(
     weeklyMinutes: request.studyDays * request.minutesPerDay,
     totalMinutes: request.weeks * request.studyDays * request.minutesPerDay,
     projectPreference: request.projectPreference,
-    ownerSelectedLearningEnvironment: request.learningEnvironment ?? undefined,
+    ownerSelectedLearningEnvironment: planningEnvironment(
+      request.learningEnvironment,
+    ),
     demonstratedRelevantPreparation: preparation,
   };
 }

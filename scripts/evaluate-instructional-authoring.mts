@@ -20,7 +20,8 @@ import { httpClientLayer } from "@baymax/clients/http";
 import {
   InstructionalCriticClient,
   InstructionalFormatClient,
-  instructionalModelLayerWithCriticAndFormatter,
+  InstructionalTechnicalCriticClient,
+  instructionalModelLayerWithCriticFormatterAndTechnical,
 } from "../apps/backend/src/modules/learning-sessions/adapters/instructional-model.service.ts";
 
 const [packetPath, outputPath, priorReportPath, reviewPath] =
@@ -46,12 +47,16 @@ const additionalReview = reviewPath
 const authorModel = process.env.BAYMAX_MODEL_NAME ?? "deepseek-v4.1-flash";
 const criticModel = process.env.BAYMAX_CRITIC_MODEL_NAME ?? authorModel;
 const formatModel = process.env.BAYMAX_FORMAT_MODEL_NAME ?? authorModel;
+const technicalModel = process.env.BAYMAX_TECHNICAL_MODEL_NAME ?? criticModel;
 const providerTrace: {
-  role: "author" | "critic" | "formatter";
+  role: "author" | "critic" | "formatter" | "technical-critic";
   model: string;
   ordinal: number;
 }[] = [];
-const client = (model: string, role: "author" | "critic" | "formatter") => {
+const client = (
+  model: string,
+  role: "author" | "critic" | "formatter" | "technical-critic",
+) => {
   const underlying = agentClientLayer({
     baseUrl:
       process.env.BAYMAX_MODEL_URL ??
@@ -78,7 +83,7 @@ const client = (model: string, role: "author" | "critic" | "formatter") => {
   ).pipe(Layer.provide(underlying));
 };
 const layer = InstructionalAuthoring.layer.pipe(
-  Layer.provide(instructionalModelLayerWithCriticAndFormatter),
+  Layer.provide(instructionalModelLayerWithCriticFormatterAndTechnical),
   Layer.provide(
     Layer.mergeAll(
       client(authorModel, "author"),
@@ -87,6 +92,9 @@ const layer = InstructionalAuthoring.layer.pipe(
       ),
       Layer.effect(InstructionalFormatClient, AgentClient).pipe(
         Layer.provide(client(formatModel, "formatter")),
+      ),
+      Layer.effect(InstructionalTechnicalCriticClient, AgentClient).pipe(
+        Layer.provide(client(technicalModel, "technical-critic")),
       ),
     ),
   ),
@@ -108,6 +116,7 @@ if (unitInput.success) {
       author: authorModel,
       critic: criticModel,
       formatter: formatModel,
+      technicalCritic: technicalModel,
     },
     providerTrace,
     elapsedMs: Math.round(performance.now() - startedAt),
@@ -129,6 +138,7 @@ if (unitInput.success) {
         attempts: result.attempts,
         formatCalls: result.formatCalls,
         reviews: result.reviews.length,
+        technicalReviews: result.technicalReviews.length,
         findings: result.findings.length,
       })),
       elapsedMs: output.elapsedMs,
@@ -148,6 +158,7 @@ if (unitInput.success) {
       author: authorModel,
       critic: criticModel,
       formatter: formatModel,
+      technicalCritic: technicalModel,
     },
     providerTrace,
     elapsedMs: Math.round(performance.now() - startedAt),
@@ -167,6 +178,7 @@ if (unitInput.success) {
       attempts: result.attempts,
       formatCalls: result.formatCalls,
       reviews: result.reviews.length,
+      technicalReviews: result.technicalReviews.length,
       findings: result.findings.length,
       preview: preview !== null,
       elapsedMs: output.elapsedMs,

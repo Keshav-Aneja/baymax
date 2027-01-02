@@ -9,6 +9,7 @@ import {
   type LessonReview,
 } from "@baymax/contracts/learning-sessions/lesson-draft";
 import { key } from "../../shared/identity.policy.ts";
+import { bindTechnicalReview } from "./technical-review.policy.ts";
 import {
   matrixCalculationError,
   matrixReferenceArtifact,
@@ -56,12 +57,13 @@ export function bindDraft(
       learnerContext: input.learnerContext,
       session,
       environment: input.environment,
+      authoringPolicy: "lesson-author-v2",
       evidence: input.evidence,
       content,
     }),
     session,
     evidence: input.evidence,
-    authoringPolicy: "lesson-author-v1",
+    authoringPolicy: "lesson-author-v2",
   };
 }
 
@@ -166,6 +168,54 @@ export function inspectDraft(draft: LessonDraft): LessonFinding[] {
       }
     }
     if (block.kind === "lab") {
+      // New compact units explicitly separate conceptual worksheets from
+      // empirical runtime practice. A text diagnostic may inspect an existing
+      // observation but never instruct a new install/download/benchmark.
+      if (
+        draft.authoringPolicy === "lesson-author-v2" &&
+        draft.session.unitId
+      ) {
+        const nonExecution = draft.session.unitKind !== "practice";
+        if (!block.activityMode)
+          issue(
+            "format",
+            "Compact unit lab lacks an explicit activity mode.",
+            "Use worksheet, diagnostic, or execute-or-observe as appropriate to the confirmed unit kind.",
+            block.id,
+          );
+        if (nonExecution && block.activityMode === "execute-or-observe")
+          issue(
+            "wrong-level",
+            "Concept, review or check unit requests a fresh execution activity.",
+            "Use a bounded worksheet or diagnostic of existing observations, not new setup/run.",
+            block.id,
+          );
+        const executableCode = block.code && block.code.language !== "text";
+        const executionInstruction =
+          /\b(?:you (?:will|must|should|need to)|now|then)\s+(?:install|download|compile|build|run|execute|launch|start)\b/i.test(
+            block.body,
+          ) ||
+          block.steps.some(
+            (step) =>
+              /^\s*(?:\d+[.)]\s*)?(?:install|download|compile|build|execute|launch|start|run)\b/i.test(
+                step,
+              ) &&
+              !/^\s*(?:\d+[.)]\s*)?run (?:through|your reasoning)/i.test(step),
+          );
+        if (
+          (nonExecution ||
+            (block.activityMode &&
+              block.activityMode !== "execute-or-observe")) &&
+          (executableCode || executionInstruction)
+        )
+          issue(
+            "wrong-level",
+            "Non-execution lab contains executable code or instructions for a new runtime action.",
+            "Replace with worksheet/diagnostic based on given or previously observed data; move new install, download, compile, run or benchmark into its confirmed practice unit.",
+            block.id,
+          );
+      }
+
       if (block.referenceMatrices) {
         const expected = matrixReferenceArtifact(draft.blocks, block);
         const rows = block.referenceMatrices.rows;
@@ -431,6 +481,19 @@ export function lessonPublicView(
 ): LessonPublicView | null {
   const draft = result.draft;
   if (result.status !== "eligible-for-owner-review" || !draft) return null;
+  if (
+    result.technicalPolicy === "lesson-technical-v1" &&
+    !result.technicalReviews.some(
+      (r) =>
+        r.revision === draft.revision &&
+        r.verdict === "pass" &&
+        bindTechnicalReview(draft, r).verdict === "pass" &&
+        !r.validationFindings.length &&
+        !r.findings.some((f) => f.severity !== "minor"),
+    )
+  )
+    return null;
+
   if (
     inspectDraft(draft).length ||
     !result.reviews.some(

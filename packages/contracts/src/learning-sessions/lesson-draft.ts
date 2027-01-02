@@ -515,6 +515,9 @@ export const LessonBlock = z
     }).strict(),
     CommonBlock.extend({
       kind: z.literal("lab"),
+      activityMode: z
+        .enum(["worksheet", "diagnostic", "execute-or-observe"])
+        .optional(),
       steps: plain(600).array().min(2).max(10),
       expectedObservation: plain(900),
       successCondition: plain(700),
@@ -590,7 +593,7 @@ export const LessonDraft = LessonDraftContent.extend({
   revision: Id,
   session: LessonSessionBinding,
   evidence: LessonEvidence.array().min(1).max(24),
-  authoringPolicy: z.literal("lesson-author-v1"),
+  authoringPolicy: z.enum(["lesson-author-v1", "lesson-author-v2"]),
 }).strict();
 export type LessonDraft = z.infer<typeof LessonDraft>;
 
@@ -628,6 +631,84 @@ export const LessonReview = LessonCritique.extend({
   reviewPolicy: z.literal("lesson-critic-v1"),
 }).strict();
 export type LessonReview = z.infer<typeof LessonReview>;
+// Technical review is independent of pedagogic critique. Exact excerpt
+// quotes are private evidence records and must bind to the authorized packet.
+export const TechnicalEvidenceQuote = z
+  .object({
+    sourceId: Id,
+    excerpt: z.string().min(1).max(400),
+  })
+  .strict();
+const TechnicalClaim = z
+  .object({
+    claim: plain(700),
+    evidence: TechnicalEvidenceQuote.array().min(1).max(3),
+  })
+  .strict();
+export const LessonTechnicalFinding = LessonFinding.extend({
+  claim: plain(700),
+  verification: z.enum(["contradicted", "unverified", "inconsistent"]),
+  evidence: TechnicalEvidenceQuote.array().max(3),
+})
+  .strict()
+  .refine(
+    (finding) =>
+      finding.verification !== "contradicted" || finding.evidence.length > 0,
+    "Contradicted claims require exact source evidence.",
+  );
+export const TechnicalAuditField = z.enum([
+  "promise",
+  "titleBody",
+  "steps",
+  "assumptions",
+  "calculations",
+  "matrixCalculations",
+  "reasoning",
+  "interpretation",
+  "whatIf",
+  "labSteps",
+  "code",
+  "expectedObservation",
+  "successCondition",
+  "referenceMatrices",
+  "reflectionQuestion",
+  "checkPrompt",
+  "checkAnswer",
+  "checkRubric",
+]);
+export const TechnicalAuditCoverage = z
+  .object({
+    blockId: Id,
+    field: TechnicalAuditField,
+    classification: z.enum([
+      "verified",
+      "unknown",
+      "contradicted",
+      "illustrative",
+      "non-claim",
+    ]),
+    note: plain(400),
+    evidence: TechnicalEvidenceQuote.array().max(2),
+  })
+  .strict();
+export type TechnicalAuditField = z.infer<typeof TechnicalAuditField>;
+export type TechnicalAuditCoverage = z.infer<typeof TechnicalAuditCoverage>;
+export const LessonTechnicalCritique = z
+  .object({
+    verdict: z.enum(["pass", "revise"]),
+    findings: LessonTechnicalFinding.array().max(20),
+    verifiedClaims: TechnicalClaim.array().max(12),
+    coverage: TechnicalAuditCoverage.array().max(64).default([]),
+    summary: plain(1200),
+  })
+  .strict();
+export type LessonTechnicalCritique = z.infer<typeof LessonTechnicalCritique>;
+export const LessonTechnicalReview = LessonTechnicalCritique.extend({
+  revision: Id,
+  reviewPolicy: z.literal("lesson-technical-v1"),
+  validationFindings: LessonFinding.array().max(20),
+}).strict();
+export type LessonTechnicalReview = z.infer<typeof LessonTechnicalReview>;
 export const LessonAuthoringResult = z
   .object({
     status: z.enum(["eligible-for-owner-review", "blocked"]),
@@ -635,6 +716,8 @@ export const LessonAuthoringResult = z
     draft: LessonDraft.nullable(),
     revisions: LessonDraft.array().max(2),
     reviews: LessonReview.array().max(2),
+    technicalPolicy: z.literal("lesson-technical-v1").optional(),
+    technicalReviews: LessonTechnicalReview.array().max(2).default([]),
     findings: LessonFinding.array().max(40),
     attempts: z.number().int().min(1).max(2),
     formatCalls: z.number().int().min(0).max(2).default(0),

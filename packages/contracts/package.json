@@ -30,7 +30,8 @@
     "./learning-sessions/lesson-draft": "./src/learning-sessions/lesson-draft.ts",
     "./learning-sessions/progression": "./src/learning-sessions/progression.ts",
     "./research-curation/observation-repair": "./src/research-curation/observation-repair.ts",
-    "./learning-sessions/free-response": "./src/learning-sessions/free-response.ts"
+    "./learning-sessions/free-response": "./src/learning-sessions/free-response.ts",
+    "./learning-sessions/source-fact-brief": "./src/learning-sessions/source-fact-brief.ts"
   },
   "scripts": {
     "build": "tsc --noEmit",

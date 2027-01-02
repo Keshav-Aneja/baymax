@@ -1,5 +1,6 @@
 import { Context, Effect, Layer } from "effect";
 import { z } from "zod";
+import { LessonTechnicalCritique } from "@baymax/contracts/learning-sessions/lesson-draft";
 import {
   AgentClient,
   type AgentClientService,
@@ -17,6 +18,7 @@ import {
   authorMessages,
   criticMessages,
   renderDraftMessages,
+  technicalCriticMessages,
 } from "./instructional-model.mappers.ts";
 
 function modelError(error: AgentClientError) {
@@ -52,6 +54,7 @@ function instructionalModel(
   author: AgentClientService,
   critic: AgentClientService,
   formatter: AgentClientService,
+  technical: AgentClientService,
 ): Context.Tag.Service<InstructionalModel> {
   return {
     draft: (input, revision) =>
@@ -113,13 +116,25 @@ function instructionalModel(
           Effect.mapError(modelError),
           Effect.flatMap((raw) => validate(raw, LessonCritiqueResponse)),
         ),
+    technicalCritique: (input, draft) =>
+      technical
+        .generateStructured({
+          messages: technicalCriticMessages(input, draft),
+          schema: z.unknown(),
+          maxOutputTokens: 6500,
+        })
+        .pipe(
+          Effect.mapError(modelError),
+          Effect.flatMap((raw) => validate(raw, LessonTechnicalCritique)),
+          Effect.withSpan("learning.lesson-technical-verification"),
+        ),
   };
 }
 // Same-model fallback still uses independent prompt and provider session.
 export const instructionalModelLayer = Layer.effect(
   InstructionalModel,
   Effect.map(AgentClient, (client) =>
-    instructionalModel(client, client, client),
+    instructionalModel(client, client, client, client),
   ),
 );
 // The composition root may supply a distinct configured provider client for
@@ -132,7 +147,7 @@ export const instructionalModelLayerWithCritic = Layer.effect(
   Effect.gen(function* () {
     const author = yield* AgentClient;
     const critic = yield* InstructionalCriticClient;
-    return instructionalModel(author, critic, author);
+    return instructionalModel(author, critic, author, critic);
   }),
 );
 
@@ -145,6 +160,21 @@ export const instructionalModelLayerWithCriticAndFormatter = Layer.effect(
     const author = yield* AgentClient;
     const critic = yield* InstructionalCriticClient;
     const formatter = yield* InstructionalFormatClient;
-    return instructionalModel(author, critic, formatter);
+    return instructionalModel(author, critic, formatter, critic);
   }),
 );
+
+export class InstructionalTechnicalCriticClient extends Context.Tag(
+  "@baymax/InstructionalTechnicalCriticClient",
+)<InstructionalTechnicalCriticClient, AgentClientService>() {}
+export const instructionalModelLayerWithCriticFormatterAndTechnical =
+  Layer.effect(
+    InstructionalModel,
+    Effect.gen(function* () {
+      const author = yield* AgentClient;
+      const critic = yield* InstructionalCriticClient;
+      const formatter = yield* InstructionalFormatClient;
+      const technical = yield* InstructionalTechnicalCriticClient;
+      return instructionalModel(author, critic, formatter, technical);
+    }),
+  );

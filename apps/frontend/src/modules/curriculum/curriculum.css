@@ -1165,3 +1165,40 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Explicit learner navigation, never an automatic scroll or hidden approval. */
+.curriculum-study-shortcut {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.95rem;
+  border: 1px solid #9cbea5;
+  border-radius: 0.8rem;
+  background: #ebf5e9;
+}
+.curriculum-study-shortcut h3 {
+  margin: 0.25rem 0;
+  font-size: 1.05rem;
+}
+.curriculum-study-shortcut p {
+  margin: 0.2rem 0;
+}
+.curriculum-back-to-study {
+  margin: 0.25rem 0 0.6rem;
+}
+#curriculum-lesson-heading,
+#curriculum-first-week {
+  scroll-margin-top: 1rem;
+}
+#curriculum-lesson-heading:focus,
+#curriculum-first-week:focus {
+  outline: 2px solid #548662;
+  outline-offset: 0.2rem;
+}
+@media (max-width: 44rem) {
+  .curriculum-study-shortcut {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

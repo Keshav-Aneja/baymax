@@ -244,13 +244,17 @@ export const SessionResource = z.discriminatedUnion("kind", [
       githubLocator: GithubDocumentLocator.optional(),
       passages: z
         .object({
-          text: z.string().min(10).max(1200),
+          text: z.string().min(10).max(3600),
           field: z.literal("description"),
           start: z.number().int().nonnegative(),
           end: z.number().int().positive(),
           locator: PassageLocator.optional(),
         })
         .strict()
+        .refine(
+          (p) => p.end - p.start === p.text.length,
+          "Exact contiguous passage bounds required",
+        )
         .array()
         .min(1)
         .max(4),

@@ -9,6 +9,8 @@ import {
   type LessonDraft,
   type LessonCritique,
   type LessonReview,
+  type LessonTechnicalCritique,
+  type LessonTechnicalReview,
 } from "@baymax/contracts/learning-sessions/lesson-draft";
 import {
   bindDraft,
@@ -17,6 +19,14 @@ import {
   canonicalizeMechanismSources,
 } from "./authoring.policy.ts";
 import { key } from "../../shared/identity.policy.ts";
+import {
+  bindTechnicalReview,
+  technicalFindings,
+} from "./technical-review.policy.ts";
+export {
+  bindTechnicalReview,
+  technicalCoverageKeys,
+} from "./technical-review.policy.ts";
 import {
   lessonRepairScope,
   mergeLessonRepair,
@@ -57,11 +67,15 @@ export class InstructionalModel extends Context.Tag(
       input: LessonAuthoringInput,
       draft: LessonDraftContent,
     ) => Effect.Effect<LessonCritique, InstructionalModelError>;
+    readonly technicalCritique?: (
+      input: LessonAuthoringInput,
+      draft: LessonDraftContent,
+    ) => Effect.Effect<LessonTechnicalCritique, InstructionalModelError>;
   }
 >() {}
 
 function modelFinding(
-  stage: "author" | "critic",
+  stage: "author" | "critic" | "technical verifier",
   kind: InstructionalModelError["kind"],
   diagnostic?: string,
 ): LessonFinding {
@@ -89,6 +103,8 @@ const makeAuthoring = Effect.gen(function* () {
       const input = LessonAuthoringInput.parse(raw);
       const revisions: LessonDraft[] = [];
       const reviews: LessonReview[] = [];
+      const technicalReviews: LessonTechnicalReview[] = [];
+      const technicalPolicy = "lesson-technical-v1" as const;
       let formatCalls = 0;
       // Only an internal, same-session previous result may supply a repair.
       // The next bounded run may use a refreshed authorized evidence packet.
@@ -147,6 +163,8 @@ const makeAuthoring = Effect.gen(function* () {
               draft: revisions.at(-1) ?? null,
               revisions,
               reviews,
+              technicalPolicy,
+              technicalReviews,
               findings,
               attempts: attempt,
               formatCalls,
@@ -178,6 +196,8 @@ const makeAuthoring = Effect.gen(function* () {
               draft: revisions.at(-1) ?? null,
               revisions,
               reviews,
+              technicalPolicy,
+              technicalReviews,
               findings,
               attempts: attempt,
               formatCalls,
@@ -189,51 +209,102 @@ const makeAuthoring = Effect.gen(function* () {
         const draft = bindDraft(input, content);
         revisions.push(draft);
         findings = inspectDraft(draft);
-        // Independent critique even when structural defects exist, so a single repair can address both kinds of problems.
-        const critique = yield* Effect.either(model.critique(input, content));
-        if (critique._tag === "Left") {
+        // Both independent reviewers inspect the same immutable candidate
+        // in parallel, without seeing the other's verdict or findings.
+        const [pedagogic, technical] = yield* Effect.all(
+          [
+            Effect.either(model.critique(input, content)),
+            Effect.either(
+              model.technicalCritique
+                ? model.technicalCritique(input, content)
+                : Effect.fail(
+                    new InstructionalModelError({ kind: "unavailable" }),
+                  ),
+            ),
+          ],
+          { concurrency: 2 },
+        );
+        const hasStructuralDefect = findings.length > 0;
+        const pedagogicReview =
+          pedagogic._tag === "Right"
+            ? bindReview(draft, pedagogic.right)
+            : undefined;
+        const technicalReview =
+          technical._tag === "Right"
+            ? bindTechnicalReview(draft, technical.right)
+            : undefined;
+        if (pedagogicReview) {
+          reviews.push(pedagogicReview);
+          findings.push(...pedagogicReview.findings);
+        } else if (pedagogic._tag === "Left")
           findings.push(
             modelFinding(
               "critic",
-              critique.left.kind,
-              critique.left.diagnostic,
+              pedagogic.left.kind,
+              pedagogic.left.diagnostic,
             ),
           );
-          if (critique.left.kind === "unavailable" || attempt === 2)
-            return LessonAuthoringResult.parse({
-              status: "blocked",
-              draft,
-              revisions,
-              reviews,
-              findings: findings.slice(0, 40),
-              attempts: attempt,
-              formatCalls,
-            });
-          findings = findings.slice(0, 40);
-          continue;
-        }
-        const review = bindReview(draft, critique.right);
-        reviews.push(review);
-        const hasStructuralDefect = findings.length > 0;
-        findings = [...findings, ...review.findings].slice(0, 40);
-        scope = lessonRepairScope(previous, findings);
-        if (!hasStructuralDefect && review.verdict === "pass") {
+        if (technicalReview) {
+          technicalReviews.push(technicalReview);
+          findings.push(...technicalFindings(technicalReview));
+        } else if (technical._tag === "Left")
+          findings.push(
+            modelFinding(
+              "technical verifier",
+              technical.left.kind,
+              technical.left.diagnostic,
+            ),
+          );
+        findings = findings
+          .sort(
+            (a, b) =>
+              (a.severity === "blocker" ? 0 : a.severity === "major" ? 1 : 2) -
+              (b.severity === "blocker" ? 0 : b.severity === "major" ? 1 : 2),
+          )
+          .slice(0, 40);
+        if (pedagogicReview && technicalReview)
+          scope = lessonRepairScope(previous, findings);
+        if (
+          !hasStructuralDefect &&
+          pedagogicReview?.verdict === "pass" &&
+          technicalReview?.verdict === "pass"
+        ) {
           return LessonAuthoringResult.parse({
             status: "eligible-for-owner-review",
             draft,
             revisions,
             reviews,
+            technicalPolicy,
+            technicalReviews,
             findings,
             attempts: attempt,
             formatCalls,
           });
         }
+        if (
+          (pedagogic._tag === "Left" &&
+            pedagogic.left.kind === "unavailable") ||
+          (technical._tag === "Left" && technical.left.kind === "unavailable")
+        )
+          return LessonAuthoringResult.parse({
+            status: "blocked",
+            draft,
+            revisions,
+            reviews,
+            technicalPolicy,
+            technicalReviews,
+            findings,
+            attempts: attempt,
+            formatCalls,
+          });
         if (attempt === 2)
           return LessonAuthoringResult.parse({
             status: "blocked",
             draft,
             revisions,
             reviews,
+            technicalPolicy,
+            technicalReviews,
             findings,
             attempts: attempt,
             formatCalls,
@@ -244,6 +315,8 @@ const makeAuthoring = Effect.gen(function* () {
         draft: null,
         revisions,
         reviews,
+        technicalPolicy,
+        technicalReviews,
         findings,
         attempts: 2,
         formatCalls,

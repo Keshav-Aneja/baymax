@@ -1,3 +1,4 @@
+import { planningEnvironment } from "./curriculum-environment.mappers.ts";
 import { Effect, Layer } from "effect";
 import { z } from "zod";
 import { AgentClient } from "@baymax/clients/agent";
@@ -39,8 +40,9 @@ export const subjectExpertLayer = Layer.effect(
                   content: JSON.stringify({
                     goal: request.goal,
                     projectPreference: request.projectPreference,
-                    ownerSelectedLearningEnvironment:
-                      request.learningEnvironment ?? undefined,
+                    ownerSelectedLearningEnvironment: planningEnvironment(
+                      request.learningEnvironment,
+                    ),
                     weeks: request.weeks,
                     studyDays: request.studyDays,
                     minutesPerDay: request.minutesPerDay,

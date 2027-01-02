@@ -495,9 +495,11 @@ function LessonBlock({
 export default function CurriculumLesson({
   lesson,
   approved,
+  onChooseStudy,
 }: {
   lesson: LessonPublicView;
   approved: boolean;
+  onChooseStudy?: () => void;
 }) {
   return (
     <section
@@ -510,7 +512,18 @@ export default function CurriculumLesson({
             ? "Owner-approved study session"
             : "Lesson draft · not yet approved"}
         </p>
-        <h3 id="curriculum-lesson-heading">{lesson.session.title}</h3>
+        <h3 id="curriculum-lesson-heading" tabIndex={-1}>
+          {lesson.session.title}
+        </h3>
+        {onChooseStudy && (
+          <button
+            type="button"
+            className="quiet curriculum-back-to-study"
+            onClick={onChooseStudy}
+          >
+            Back to day and unit list
+          </button>
+        )}
         <p className="curriculum-prose">{lesson.promise}</p>
         <span className="badge">{lesson.session.minutes} minutes</span>
         <details className="curriculum-assumptions">

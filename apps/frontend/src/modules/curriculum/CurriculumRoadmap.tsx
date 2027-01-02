@@ -266,7 +266,9 @@ export default function CurriculumRoadmap({
         <div className="curriculum-section-heading">
           <div>
             <p className="curriculum-kicker">Start here</p>
-            <h3 id="curriculum-first-week">Your first study week</h3>
+            <h3 id="curriculum-first-week" tabIndex={-1}>
+              Your first study week
+            </h3>
             <p className="muted">
               Practice, not just reading. Each day has its own observable
               success condition.
