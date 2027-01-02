@@ -2,6 +2,8 @@
 
 **Status** — Proposed. [Series index](README.md) · [Reviewed lesson authoring](02-reviewed-lesson-authoring.md) · [ADR 0040](../../adr/0040-outcome-guided-curriculum-progression.md)
 
+[Implementation prompt](implementation-prompt-03.md)
+
 ## Outcome
 
 Baymax recommends a next session that follows from what the learner demonstrated. The pilot can advance to a dependency-ready outcome, bridge a missing prerequisite, or offer a fresh application of the same outcome. The learner sees why that route was chosen and can adjust the pace or choose another eligible activity.
