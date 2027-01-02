@@ -1119,3 +1119,23 @@
   outline: 3px solid #b38432;
   outline-offset: 2px;
 }
+
+/* Generated goals and saved option labels can have a large intrinsic width.
+   Constrain the grid track itself rather than clipping the study content. */
+.curriculum-body {
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+.curriculum-body > * {
+  min-width: 0;
+}
+.curriculum-saved select {
+  min-width: 0;
+  max-width: 100%;
+  flex: 1 1 12rem;
+}
+@media (max-width: 40rem) {
+  .curriculum-unit {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
