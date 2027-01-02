@@ -14,9 +14,13 @@ import {
   InstructionalAuthoring,
   lessonPublicView,
 } from "@baymax/learning-session-engine/authoring";
-import { agentClientLayer } from "@baymax/clients/agent";
+import { AgentClient, agentClientLayer } from "@baymax/clients/agent";
 import { httpClientLayer } from "@baymax/clients/http";
-import { instructionalModelLayer } from "../apps/backend/src/modules/learning-sessions/adapters/instructional-model.service.ts";
+import {
+  InstructionalCriticClient,
+  InstructionalFormatClient,
+  instructionalModelLayerWithCriticAndFormatter,
+} from "../apps/backend/src/modules/learning-sessions/adapters/instructional-model.service.ts";
 
 const [packetPath, outputPath, priorReportPath, reviewPath] =
   process.argv.slice(2);
@@ -39,19 +43,53 @@ const additionalReview = reviewPath
       .max(20)
       .parse(JSON.parse(await readFile(reviewPath, "utf8")))
   : undefined;
-const agent = agentClientLayer({
-  baseUrl:
-    process.env.BAYMAX_MODEL_URL ??
-    "https://opencode.ai/inference/go/openai/v1",
-  model: process.env.BAYMAX_MODEL_NAME ?? "deepseek-v4.1-flash",
-  protocol: "deepseek",
-  apiKey,
-  timeoutMs: 120_000,
-  userAgent: "opencode/1.0.0",
-}).pipe(Layer.provide(httpClientLayer()));
+const authorModel = process.env.BAYMAX_MODEL_NAME ?? "deepseek-v4.1-flash";
+const criticModel = process.env.BAYMAX_CRITIC_MODEL_NAME ?? authorModel;
+const formatModel = process.env.BAYMAX_FORMAT_MODEL_NAME ?? authorModel;
+const providerTrace: {
+  role: "author" | "critic" | "formatter";
+  model: string;
+  ordinal: number;
+}[] = [];
+const client = (model: string, role: "author" | "critic" | "formatter") => {
+  const underlying = agentClientLayer({
+    baseUrl:
+      process.env.BAYMAX_MODEL_URL ??
+      "https://opencode.ai/inference/go/openai/v1",
+    model,
+    protocol: "deepseek",
+    apiKey,
+    timeoutMs: 120_000,
+    userAgent: "opencode/1.0.0",
+  }).pipe(Layer.provide(httpClientLayer()));
+  return Layer.effect(
+    AgentClient,
+    Effect.map(AgentClient, (agent) => ({
+      ...agent,
+      generateStructured: (request) =>
+        Effect.sync(() => {
+          providerTrace.push({
+            role,
+            model,
+            ordinal: providerTrace.length + 1,
+          });
+        }).pipe(Effect.flatMap(() => agent.generateStructured(request))),
+    })),
+  ).pipe(Layer.provide(underlying));
+};
 const layer = InstructionalAuthoring.layer.pipe(
-  Layer.provide(instructionalModelLayer),
-  Layer.provide(agent),
+  Layer.provide(instructionalModelLayerWithCriticAndFormatter),
+  Layer.provide(
+    Layer.mergeAll(
+      client(authorModel, "author"),
+      Layer.effect(InstructionalCriticClient, AgentClient).pipe(
+        Layer.provide(client(criticModel, "critic")),
+      ),
+      Layer.effect(InstructionalFormatClient, AgentClient).pipe(
+        Layer.provide(client(formatModel, "formatter")),
+      ),
+    ),
+  ),
 );
 const startedAt = performance.now();
 const result = await Effect.runPromise(
@@ -62,6 +100,12 @@ const result = await Effect.runPromise(
 const preview = lessonPublicView(result);
 const output = {
   mode: "live-model",
+  modelRoutes: {
+    author: authorModel,
+    critic: criticModel,
+    formatter: formatModel,
+  },
+  providerTrace,
   elapsedMs: Math.round(performance.now() - startedAt),
   result,
   preview,
@@ -74,7 +118,10 @@ await writeFile(outputPath, JSON.stringify(output, null, 2), {
 console.log(
   JSON.stringify({
     status: result.status,
+    modelRoutes: output.modelRoutes,
+    providerTrace,
     attempts: result.attempts,
+    formatCalls: result.formatCalls,
     reviews: result.reviews.length,
     findings: result.findings.length,
     preview: preview !== null,

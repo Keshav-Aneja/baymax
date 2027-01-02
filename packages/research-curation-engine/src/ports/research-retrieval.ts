@@ -29,6 +29,13 @@ export class ResearchRetrieval extends Context.Tag("@baymax/ResearchRetrieval")<
       documentId: string,
       documentVersion: number,
     ): Effect.Effect<Document | undefined, ResearchError>;
+    /** Exact current owner-authorized document and current provenance. */
+    currentKnown?(
+      userId: string,
+      context: LearnerContext,
+      documentId: string,
+      documentVersion: number,
+    ): Effect.Effect<RetrievedDocument | undefined, ResearchError>;
     retrieve(
       userId: string,
       context: LearnerContext,
@@ -36,7 +43,11 @@ export class ResearchRetrieval extends Context.Tag("@baymax/ResearchRetrieval")<
       query: string,
       limit: number,
       excludeDocumentIds?: readonly string[],
-      options?: { returnPool?: boolean; groupContext?: GroupSearchContext },
+      options?: {
+        returnPool?: boolean;
+        groupContext?: GroupSearchContext;
+        localOnly?: boolean;
+      },
     ): Effect.Effect<RetrievedDocument[], ResearchError>;
   }
 >() {}

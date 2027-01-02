@@ -135,3 +135,52 @@ test(
     );
   },
 );
+
+const liveMatrixDraft = process.env.BAYMAX_LIVE_MATRIX_DRAFT;
+test(
+  "derive canonical matrices from actual typed Pro candidate before review",
+  {
+    skip: !liveMatrixDraft
+      ? "Supply the actual typed Pro matrix report with incorrect probabilities."
+      : false,
+  },
+  async () => {
+    if (!liveMatrixDraft) throw new Error("Actual matrix report required");
+    const { LessonAuthoringResult } =
+      await import("@baymax/contracts/learning-sessions/lesson-draft");
+    const { matrixCalculationError } =
+      await import("../../../packages/learning-session-engine/src/modules/authoring/matrix.policy.ts");
+    const report = z
+      .object({ result: LessonAuthoringResult })
+      .parse(JSON.parse(await readFile(liveMatrixDraft, "utf8")));
+    const draft = report.result.draft;
+    assert.ok(draft);
+    const original = draft.blocks.find((b) => b.kind === "worked-example");
+    assert.ok(original);
+    assert.ok(
+      original.matrixCalculations.some((calc) => matrixCalculationError(calc)),
+    );
+    const canonical = LessonDraftResponse.parse({
+      promise: draft.promise,
+      blocks: draft.blocks,
+      check: draft.check,
+    });
+    const example = canonical.blocks.find((b) => b.kind === "worked-example");
+    assert.ok(example);
+    assert.ok(example.matrixCalculations.length > 0);
+    for (const row of example.matrixCalculations) {
+      assert.equal(row.computedBy, "deterministic-matrix-v1");
+      assert.equal(matrixCalculationError(row), undefined);
+    }
+    // The actual candidate's wrong softmax is not silently treated as the
+    // source of truth; the semantic critic must still reconcile its use.
+    const before = original.matrixCalculations.find(
+      (row) => row.operation === "row-softmax",
+    );
+    const after = example.matrixCalculations.find(
+      (row) => row.operation === "row-softmax",
+    );
+    assert.ok(before && after);
+    assert.notDeepEqual(before.result, after.result);
+  },
+);

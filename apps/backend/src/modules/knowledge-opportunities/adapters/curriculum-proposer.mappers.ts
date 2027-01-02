@@ -181,7 +181,11 @@ export function weekSchema(
       )
         issue("Every day requires concept/review, practice, and check");
     }
-    if ([...ids].some((id) => !used.has(id)))
-      issue("Account for every first-week outcome in the daily plan");
+    const missing = [...ids].filter((id) => !used.has(id));
+    if (missing.length)
+      issue(
+        "Account for every first-week outcome in the daily plan; missing exact IDs: " +
+          missing.join(", "),
+      );
   });
 }

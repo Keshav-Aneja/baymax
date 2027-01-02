@@ -18,8 +18,7 @@ function matchingShape<T, U>(
 const close = (expected: number, actual: number) =>
   Number.isFinite(expected) &&
   Number.isFinite(actual) &&
-  Math.abs(expected - actual) <=
-    1e-6 * Math.max(1, Math.abs(expected), Math.abs(actual));
+  Math.abs(expected - actual) <= 1e-6;
 function equals(expected: MaskedMatrix, actual: MaskedMatrix) {
   if (!matchingShape(expected, actual)) return false;
   return expected.every((r, i) =>
@@ -71,52 +70,44 @@ function softmax(logits: MaskedMatrix): number[][] | undefined {
   }
   return result;
 }
+/** Pure canonical result: explicit operation and operands only, no authored result. */
+export function computedMatrixResult(
+  calc: MatrixCalculation,
+): (number | null)[][] | undefined {
+  switch (calc.operation) {
+    case "matmul":
+      return multiply(calc.left, calc.right);
+    case "scale":
+      return calc.matrix.map((row) => row.map((v) => v * calc.factor));
+    case "transpose":
+      return transpose(calc.matrix);
+    case "mask":
+      return matchingShape(calc.matrix, calc.allowed)
+        ? calc.matrix.map((row, i) =>
+            row.map((value, j) =>
+              calc.allowed[i]?.[j] === true ? value : null,
+            ),
+          )
+        : undefined;
+    case "row-softmax":
+      return softmax(calc.logits);
+  }
+}
 export function matrixCalculationError(
   calc: MatrixCalculation,
 ): string | undefined {
-  switch (calc.operation) {
-    case "matmul": {
-      const expected = multiply(calc.left, calc.right);
-      return !expected || !equals(expected, calc.result)
-        ? "Matrix multiplication dimensions or values are incorrect."
-        : undefined;
-    }
-    case "scale":
-      return !equals(
-        calc.matrix.map((row) => row.map((v) => v * calc.factor)),
-        calc.result,
-      )
-        ? "Matrix scaling does not reproduce its result."
-        : undefined;
-    case "transpose":
-      return !equals(transpose(calc.matrix), calc.result)
-        ? "Transpose dimensions or values are incorrect."
-        : undefined;
-    case "mask": {
-      if (!matchingShape(calc.matrix, calc.allowed))
-        return "Mask shape must equal the score matrix shape.";
-      const expected = calc.matrix.map((row, i) =>
-        row.map((value, j) => (calc.allowed[i]?.[j] === true ? value : null)),
-      );
-      return !equals(expected, calc.result)
-        ? "Mask must preserve allowed scores and exclude disallowed entries as null."
-        : undefined;
-    }
-    case "row-softmax": {
-      const expected = softmax(calc.logits);
-      if (!expected || !equals(expected, calc.result))
-        return "Row softmax dimensions or probabilities are incorrect (all-masked rows are undefined).";
-      if (
-        calc.result.some(
-          (row, i) =>
-            row.some(
-              (v, j) =>
-                v < 0 || v > 1 || (calc.logits[i]?.[j] === null && v !== 0),
-            ) || Math.abs(row.reduce((sum, v) => sum + v, 0) - 1) > 8e-6,
-        )
-      )
-        return "Softmax rows must contain valid probabilities, total one and zero probability for masked entries.";
-      return undefined;
-    }
-  }
+  const expected = computedMatrixResult(calc);
+  if (!expected || !equals(expected, calc.result))
+    return "Matrix operation dimensions, operands or result are incorrect.";
+  if (
+    calc.operation === "row-softmax" &&
+    calc.result.some(
+      (row, i) =>
+        row.some(
+          (v, j) => v < 0 || v > 1 || (calc.logits[i]?.[j] === null && v !== 0),
+        ) || Math.abs(row.reduce((sum, v) => sum + v, 0) - 1) > 8e-6,
+    )
+  )
+    return "Softmax rows must contain valid probabilities, total one and zero probability for masked entries.";
+  return undefined;
 }

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { Id } from "../user-preference-engine/identity";
 import { InvestigatedVersion } from "./investigated-version";
+import { ObservationLocalRepair } from "./observation-repair";
 const state = z.enum(["missing", "uncertain", "supported", "conflicted"]);
 export const CriterionAction = z
   .object({
@@ -10,7 +11,8 @@ export const CriterionAction = z
     planVersion: Id,
     criterionId: Id,
     actionKey: Id,
-    strategy: z.enum(["primary", "alternate"]),
+    strategy: z.enum(["primary", "alternate", "observation"]),
+    observation: ObservationLocalRepair.optional(),
     query: z.string().trim().min(1).max(300),
     visitedVersions: InvestigatedVersion.array().max(1000),
     before: state,
@@ -27,6 +29,13 @@ export const CriterionAction = z
     );
     if (
       new Set(keys).size !== keys.length ||
+      (x.strategy === "observation") !== (x.observation !== undefined) ||
+      (x.observation !== undefined &&
+        (x.observation.actionKey !== x.actionKey ||
+          x.observation.objectiveRevision !== x.planVersion ||
+          x.observation.criterionId !== x.criterionId ||
+          (x.observation.kind === "local-query" &&
+            x.observation.query !== x.query))) ||
       x.before === "supported" ||
       (x.status === "reserved" &&
         (x.after !== undefined || x.chargedUnits !== 0 || x.gain !== 0)) ||

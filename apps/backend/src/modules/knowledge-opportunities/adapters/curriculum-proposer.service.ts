@@ -58,6 +58,7 @@ const createCurriculumProposer = (
   ) {
     return Effect.gen(function* () {
       let correction: string | undefined;
+      let previousInvalidResponse: unknown;
       for (let attempt = 0; attempt < 2; attempt += 1) {
         const result = yield* Effect.either(
           modelClient.generateStructured({
@@ -67,7 +68,9 @@ const createCurriculumProposer = (
                 role: "user",
                 content: JSON.stringify({
                   ...input,
-                  ...(correction ? { schemaCorrection: correction } : {}),
+                  ...(correction
+                    ? { schemaCorrection: correction, previousInvalidResponse }
+                    : {}),
                 }),
               },
             ],
@@ -89,6 +92,7 @@ const createCurriculumProposer = (
         }
         const parsed = schema.safeParse(result.right);
         if (parsed.success) return parsed.data;
+        previousInvalidResponse = result.right;
         correction =
           parsed.error.issues
             .slice(0, 12)
@@ -96,11 +100,10 @@ const createCurriculumProposer = (
               (issue) =>
                 issue.path.map(String).join(".") +
                 ": " +
-                (issue.code === "custom"
-                  ? issue.message.slice(0, 300)
-                  : issue.code),
+                issue.message.slice(0, 300),
             )
-            .join("; ") + ". Return the exact required shape and valid values.";
+            .join("; ") +
+          ". Repair the specific fields; leave otherwise valid content, IDs, and coverage intact. Return the exact required shape and valid values.";
       }
       return yield* Effect.fail(
         unavailable(

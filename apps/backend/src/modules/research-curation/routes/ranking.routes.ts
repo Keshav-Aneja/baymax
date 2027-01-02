@@ -138,6 +138,17 @@ export function registerResearchRanking(
       Effect.flatMap(GapResolution, (service) => service.inspect(userId, id)),
     );
   });
+  app.post(base + "/runs/:id/gaps/observation-preview", (req) => {
+    auth.owner(req);
+    const { id } = validateRunParams(req.params);
+    const input = validateGapResolution(req.body ?? {});
+    return runResearch(
+      runtime,
+      Effect.flatMap(GapResolution, (service) =>
+        service.previewObservation(userId, id, input),
+      ),
+    );
+  });
   app.post(base + "/runs/:id/gaps", (req) => {
     auth.owner(req);
     const { id } = validateRunParams(req.params);

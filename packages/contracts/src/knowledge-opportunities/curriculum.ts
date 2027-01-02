@@ -32,7 +32,7 @@ export const CurriculumOutcome = z
   .object({
     id: Id,
     title: text(160),
-    completionCriterion: text(500),
+    completionCriterion: text(700),
     priority,
     prerequisiteIds: Id.array().max(15),
     estimatedMinutes: z.number().int().positive().max(1260),
@@ -113,7 +113,7 @@ export const CurriculumReview = z
   .object({
     useful: z.boolean(),
     score: z.number().int().min(1).max(10),
-    summary: text(1000),
+    summary: text(1600),
     strengths: text(500).array().max(10),
     issues: z
       .object({

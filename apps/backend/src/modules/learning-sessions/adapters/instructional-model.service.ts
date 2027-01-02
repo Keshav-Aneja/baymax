@@ -16,6 +16,7 @@ import {
 import {
   authorMessages,
   criticMessages,
+  renderDraftMessages,
 } from "./instructional-model.mappers.ts";
 
 function modelError(error: AgentClientError) {
@@ -25,7 +26,10 @@ function modelError(error: AgentClientError) {
 }
 // Model response diagnostics contain only schema paths and issue codes, never
 // provider response bodies, source excerpts, raw values, or credentials.
-function validate<A>(input: unknown, schema: z.ZodType<A, unknown>) {
+function validate<A>(
+  input: unknown,
+  schema: z.ZodType<A, unknown>,
+): Effect.Effect<A, InstructionalModelError> {
   const parsed = schema.safeParse(input);
   if (!parsed.success) {
     return Effect.fail(
@@ -47,6 +51,7 @@ function validate<A>(input: unknown, schema: z.ZodType<A, unknown>) {
 function instructionalModel(
   author: AgentClientService,
   critic: AgentClientService,
+  formatter: AgentClientService,
 ): Context.Tag.Service<InstructionalModel> {
   return {
     draft: (input, revision) =>
@@ -58,7 +63,44 @@ function instructionalModel(
         })
         .pipe(
           Effect.mapError(modelError),
-          Effect.flatMap((raw) => validate(raw, LessonDraftResponse)),
+          Effect.flatMap((raw) =>
+            validate(raw, LessonDraftResponse).pipe(
+              Effect.map((content) => ({ content, formatCalls: 0 })),
+              Effect.catchAll((error) => {
+                if (error.kind !== "invalid-output" || !error.diagnostic)
+                  return Effect.fail(error);
+                // This is one additional bounded provider rendering call, not
+                // an approval bypass. It receives only the prior model output
+                // and safe schema paths; all semantic/numeric gates still run.
+                if (JSON.stringify(raw).length > 60_000)
+                  return Effect.fail(error);
+                return formatter
+                  .generateStructured({
+                    messages: renderDraftMessages(raw, error.diagnostic),
+                    schema: z.unknown(),
+                    maxOutputTokens: 6500,
+                  })
+                  .pipe(
+                    Effect.mapError(modelError),
+                    Effect.flatMap((rendered) =>
+                      validate(rendered, LessonDraftResponse),
+                    ),
+                    Effect.map((content) => ({ content, formatCalls: 1 })),
+                    Effect.mapError(
+                      (failure) =>
+                        new InstructionalModelError({
+                          kind: failure.kind,
+                          ...(failure.diagnostic
+                            ? { diagnostic: failure.diagnostic }
+                            : {}),
+                          formatCalls: 1,
+                        }),
+                    ),
+                    Effect.withSpan("learning.lesson-format-recovery"),
+                  );
+              }),
+            ),
+          ),
         ),
     critique: (input, draft) =>
       critic
@@ -76,7 +118,9 @@ function instructionalModel(
 // Same-model fallback still uses independent prompt and provider session.
 export const instructionalModelLayer = Layer.effect(
   InstructionalModel,
-  Effect.map(AgentClient, (client) => instructionalModel(client, client)),
+  Effect.map(AgentClient, (client) =>
+    instructionalModel(client, client, client),
+  ),
 );
 // The composition root may supply a distinct configured provider client for
 // independent critique. No model SDK, credentials or routing in the core.
@@ -88,6 +132,19 @@ export const instructionalModelLayerWithCritic = Layer.effect(
   Effect.gen(function* () {
     const author = yield* AgentClient;
     const critic = yield* InstructionalCriticClient;
-    return instructionalModel(author, critic);
+    return instructionalModel(author, critic, author);
+  }),
+);
+
+export class InstructionalFormatClient extends Context.Tag(
+  "@baymax/InstructionalFormatClient",
+)<InstructionalFormatClient, AgentClientService>() {}
+export const instructionalModelLayerWithCriticAndFormatter = Layer.effect(
+  InstructionalModel,
+  Effect.gen(function* () {
+    const author = yield* AgentClient;
+    const critic = yield* InstructionalCriticClient;
+    const formatter = yield* InstructionalFormatClient;
+    return instructionalModel(author, critic, formatter);
   }),
 );

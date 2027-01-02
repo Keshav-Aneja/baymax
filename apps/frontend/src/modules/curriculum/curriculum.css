@@ -845,6 +845,12 @@
   margin: 0.3rem 0 0.6rem;
   font-size: 0.96rem;
 }
+.curriculum-matrix-provenance {
+  color: #285844;
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin: 0 0 0.5rem;
+}
 .curriculum-matrix-expression {
   display: flex;
   align-items: center;

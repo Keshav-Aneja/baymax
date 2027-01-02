@@ -29,7 +29,9 @@ const Observation = z
   })
   .strict();
 
-/** An exact, current, already-authorized extraction artifact projection. */
+/** Exact previously authorized anchor and bounded proposed offsets. The
+ * executor still revalidates current extraction spans and rights for every
+ * returned passage; the window is not an independent permission. */
 const ContextCandidate = z
   .object({
     documentId: Id,
@@ -182,3 +184,20 @@ export const ObservationRepairReceipt = z
     "Repair receipt is not bound to its outcome",
   );
 export type ObservationRepairReceipt = z.infer<typeof ObservationRepairReceipt>;
+
+/** Read-only projection of an actually bound local criterion-repair run.
+ * A preview never reserves or authorizes an action. */
+export const ObservationRepairPreview = z
+  .object({
+    runId: Id,
+    mode: z.literal("dry-run"),
+    eligible: z.boolean(),
+    reason: text,
+    decision: ObservationLocalRepair.optional(),
+  })
+  .strict()
+  .refine(
+    (preview) => preview.eligible === (preview.decision !== undefined),
+    "Eligible preview requires one exact local decision",
+  );
+export type ObservationRepairPreview = z.infer<typeof ObservationRepairPreview>;

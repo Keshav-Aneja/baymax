@@ -197,7 +197,11 @@ const booleanMatrix = z
     (rows) => rows.every((row) => row.length === rows[0]?.length),
     "Mask must be rectangular",
   );
-const matrixCommon = z.object({ label: plain(180), unit: plain(80) });
+const matrixCommon = z.object({
+  label: plain(180),
+  unit: plain(80),
+  computedBy: z.literal("deterministic-matrix-v1").optional(),
+});
 export const MatrixCalculation = z.discriminatedUnion("operation", [
   matrixCommon
     .extend({
@@ -425,6 +429,7 @@ export const LessonAuthoringResult = z
     reviews: LessonReview.array().max(2),
     findings: LessonFinding.array().max(40),
     attempts: z.number().int().min(1).max(2),
+    formatCalls: z.number().int().min(0).max(2).default(0),
   })
   .strict();
 export type LessonAuthoringResult = z.infer<typeof LessonAuthoringResult>;
