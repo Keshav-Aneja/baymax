@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ExtractedProvenance } from "./acquisition";
 import { SearchProvider } from "./research-gateway";
 import { Id, IsoTime } from "../user-preference-engine/identity";
 
@@ -97,6 +98,7 @@ export const DocumentInput = z
     title: z.string().trim().min(1).max(500),
     description: z.string().max(8000).optional(),
     discoveryOnly: z.literal(true).optional(),
+    extraction: ExtractedProvenance.optional(),
     type: DocumentType,
     externalId: z.string().max(500).optional(),
     doi: z.string().trim().min(1).max(300).optional(),
@@ -140,6 +142,6 @@ export const SourceCapabilities = z.object({
 });
 export type SourceCapabilities = z.infer<typeof SourceCapabilities>;
 export const ImportInput = z
-  .object({ sourceId: Id, document: DocumentInput })
+  .object({ sourceId: Id, document: DocumentInput.omit({ extraction: true }) })
   .strict();
 export type ImportInput = z.infer<typeof ImportInput>;

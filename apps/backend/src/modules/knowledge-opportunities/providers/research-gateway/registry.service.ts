@@ -1,3 +1,4 @@
+import type { AcquisitionConfiguration } from "../acquisition/registry.service.ts";
 import { Effect, Layer } from "effect";
 import type {
   GatewayCapability,
@@ -27,6 +28,7 @@ import {
 import { discoverOpenAlex } from "../scholarly/openalex.client.ts";
 import { paperDocument } from "@baymax/knowledge-opportunity-engine/policies/paper";
 export interface SearchConfiguration extends ScholarlyConfiguration {
+  readonly acquisition?: AcquisitionConfiguration;
   readonly brave?: WebSearchAuthorization & { readonly apiKey: string };
   readonly exa?: WebSearchAuthorization & { readonly apiKey: string };
   readonly searxng?: WebSearchAuthorization & {

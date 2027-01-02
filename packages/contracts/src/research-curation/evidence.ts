@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { Id, IsoTime } from "../user-preference-engine/identity";
-import { Document } from "../knowledge-opportunities";
+import { Document, PassageLocator } from "../knowledge-opportunities";
 
 export const EvidencePassage = z.object({
   id: Id,
@@ -16,6 +16,7 @@ export const EvidencePassage = z.object({
   documentType: Document.shape.content.shape.type,
   independenceGroupId: Id,
   quarantined: z.boolean(),
+  locator: PassageLocator.optional(),
 });
 export type EvidencePassage = z.infer<typeof EvidencePassage>;
 export const ClaimKind = z.enum(["factual", "opinion", "hypothesis"]);
@@ -55,7 +56,7 @@ export const EvidenceReference = z.object({
   documentVersion: z.number().int().positive(),
   passageId: Id,
   relationship: EvidenceRelationship,
-  evidenceType: z.literal("source-metadata"),
+  evidenceType: z.enum(["source-metadata", "source-fulltext"]),
   independenceGroupId: Id,
   scope: z.array(z.string()),
   limitations: z.array(z.string()),

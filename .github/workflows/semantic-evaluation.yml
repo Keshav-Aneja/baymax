@@ -1,6 +1,15 @@
 name: Semantic research evaluation
 on:
   workflow_dispatch:
+    inputs:
+      scope:
+        description: Synthetic evaluation suite
+        required: true
+        type: choice
+        default: research
+        options:
+          - research
+          - fulltext
 permissions:
   contents: read
 jobs:
@@ -32,9 +41,15 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Evaluate synthetic fixtures with OpenCode Go
+        if: inputs.scope == 'research'
         env:
           BAYMAX_MODEL_KEY: ${{ secrets.BAYMAX_MODEL_KEY }}
         run: npm run eval:research -- --semantic --baseline docs/evaluations/phase-0-baseline.json --output data/research-evaluation/semantic.json
+      - name: Evaluate paired synthetic full-text fixtures with OpenCode Go
+        if: inputs.scope == 'fulltext'
+        env:
+          BAYMAX_MODEL_KEY: ${{ secrets.BAYMAX_MODEL_KEY }}
+        run: npm run eval:fulltext -- --semantic --output data/research-evaluation/semantic.json
       - uses: actions/upload-artifact@v4
         with:
           name: semantic-research-evaluation

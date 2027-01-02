@@ -91,6 +91,10 @@ export function httpClientLayer(transport: typeof fetch = fetch) {
 
 export {
   PublicHttpClient,
+  PublicDocumentHttpClient,
+  publicDocumentHttpLayer,
+  type PublicDocumentResponse,
+  type PublicDocumentHttpService,
   publicHttpLayer,
   type PublicHttpService,
   type PublicResponse,

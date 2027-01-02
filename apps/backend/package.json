@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "node --watch --import tsx src/index.ts",
     "start": "node dist/index.js",
-    "build": "tsc --noEmit && esbuild src/index.ts --bundle --platform=node --format=esm --target=node24 --outfile=dist/index.js --external:fastify --external:effect --external:zod --external:pg",
+    "build": "tsc --noEmit && esbuild src/index.ts --bundle --platform=node --format=esm --target=node24 --outfile=dist/index.js --external:fastify --external:effect --external:zod --external:pg --external:jsdom --external:@mozilla/readability --external:pdfjs-dist --external:playwright && esbuild src/modules/knowledge-opportunities/providers/acquisition/acquisition.worker.ts --bundle --platform=node --format=esm --target=node24 --outfile=dist/acquisition-worker.js --external:jsdom --external:@mozilla/readability --external:pdfjs-dist --external:playwright --external:zod && node -e \"require('node:fs').copyFileSync('src/modules/knowledge-opportunities/providers/acquisition/document-parse-worker.py','dist/document-parse-worker.py')\"",
     "typecheck": "tsc --noEmit",
     "test": "npm --prefix ../.. run test:unit && npm --prefix ../.. run test:integration"
   },
@@ -14,13 +14,20 @@
     "@baymax/clients": "*",
     "@baymax/contracts": "*",
     "@baymax/knowledge-opportunity-engine": "*",
+    "@baymax/learning-session-engine": "*",
     "@baymax/persistence": "*",
+    "@baymax/research-curation-engine": "*",
     "@baymax/user-preference-engine": "*",
+    "@mozilla/readability": "0.6.0",
     "effect": "^3.22.6",
     "fast-xml-parser": "^5.12.2",
     "fastify": "^5.3.0",
-    "zod": "^3.25.0",
-    "@baymax/research-curation-engine": "*",
-    "@baymax/learning-session-engine": "*"
+    "jsdom": "31.3.0",
+    "pdfjs-dist": "6.5.438",
+    "playwright": "1.57.0",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@types/jsdom": "30.0.0"
   }
 }

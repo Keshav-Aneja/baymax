@@ -1,3 +1,8 @@
+import { acquisitionProviderLayer } from "../modules/knowledge-opportunities/providers/acquisition/registry.service.ts";
+import {
+  PublicDocumentHttpClient,
+  publicDocumentHttpLayer,
+} from "@baymax/clients/http";
 import { scholarlyRegistryLayer } from "../modules/knowledge-opportunities/providers/scholarly/registry.service.ts";
 import {
   ResearchAdvisor,
@@ -25,6 +30,7 @@ import { learnerReaderLayer } from "../modules/knowledge-opportunities/adapters/
 import {
   ResearchGateway,
   ScholarlyResearch,
+  FullTextAcquisition,
   Sources,
   Discovery,
   SourceIntelligence,
@@ -81,6 +87,7 @@ export function createRuntime(
   treatment: LearningTreatment = "legacy",
   teachingMaterials?: Layer.Layer<TeachingMaterials>,
   advisorExperiment?: Layer.Layer<ResearchAdvisor>,
+  documentNetwork: Layer.Layer<PublicDocumentHttpClient> = publicDocumentHttpLayer(),
 ) {
   const policy = LearningTreatment.parse(treatment);
   if (advisorExperiment && model)
@@ -112,6 +119,13 @@ export function createRuntime(
     : OpportunityBank.layer;
   const knowledge = Layer.mergeAll(
     ResearchGateway.layer.pipe(Layer.provide(search)),
+    FullTextAcquisition.layer.pipe(
+      Layer.provide(
+        acquisitionProviderLayer(searchConfig.acquisition).pipe(
+          Layer.provide(documentNetwork),
+        ),
+      ),
+    ),
     ScholarlyResearch.layer.pipe(
       Layer.provide(
         scholarlyRegistryLayer(searchConfig).pipe(

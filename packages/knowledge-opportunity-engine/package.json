@@ -29,7 +29,8 @@
     "./policies/answerability": "./src/modules/discovery/answerability.policy.ts",
     "./policies/query-terms": "./src/modules/discovery/query-terms.policy.ts",
     "./scholarly": "./src/ports/scholarly.ts",
-    "./policies/paper": "./src/modules/scholarly/paper.policy.ts"
+    "./policies/paper": "./src/modules/scholarly/paper.policy.ts",
+    "./acquisition": "./src/ports/acquisition.ts"
   },
   "scripts": {
     "build": "tsc --noEmit",

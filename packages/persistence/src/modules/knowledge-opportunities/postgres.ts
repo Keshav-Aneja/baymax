@@ -1,3 +1,5 @@
+import * as acquisition from "../acquisition/acquisition.repository.ts";
+import type { ExtractionArtifact } from "@baymax/contracts/knowledge-opportunities";
 import * as scholarly from "../scholarly/scholarly.repository.ts";
 import type {
   PaperIdentity,
@@ -63,6 +65,12 @@ export class PostgresKnowledgeRepository implements KnowledgeRepository {
     private readonly db: PgSession,
     private readonly database: PostgresDatabase,
   ) {}
+  saveExtraction(userId: string, artifact: ExtractionArtifact) {
+    return acquisition.saveExtraction(this.db, userId, artifact);
+  }
+  extraction(userId: string, id: string, version: number) {
+    return acquisition.extraction(this.db, userId, id, version);
+  }
   saveScholarlyObservation(userId: string, observation: ScholarlyObservation) {
     return scholarly.saveObservation(this.db, userId, observation);
   }

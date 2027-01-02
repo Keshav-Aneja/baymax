@@ -21,6 +21,20 @@ export interface PublicHttpService {
 export class PublicHttpClient extends Context.Tag(
   "@baymax/clients/PublicHttpClient",
 )<PublicHttpClient, PublicHttpService>() {}
+export type PublicDocumentResponse = {
+  readonly status: 200 | 304;
+  readonly bytes: Uint8Array;
+  readonly mediaType: string;
+  readonly etag?: string;
+};
+export interface PublicDocumentHttpService {
+  readonly get: (
+    input: PublicRequest,
+  ) => Effect.Effect<PublicDocumentResponse, HttpClientError>;
+}
+export class PublicDocumentHttpClient extends Context.Tag(
+  "@baymax/clients/PublicDocumentHttpClient",
+)<PublicDocumentHttpClient, PublicDocumentHttpService>() {}
 type Target = { address: string; family: 4 | 6 };
 
 /** Resolve *all* answers before opening a connection; the selected address is pinned to prevent DNS rebinding. */
@@ -41,7 +55,7 @@ async function resolvePublic(hostname: string): Promise<Target> {
 async function boundedGet(
   input: ReturnType<typeof validatePublicRequest>,
   signal: AbortSignal,
-): Promise<PublicResponse> {
+): Promise<PublicDocumentResponse> {
   const target = await resolvePublic(input.url.hostname);
   if (signal.aborted) throw new HttpClientError({ kind: "transport" });
   return new Promise((resolve, reject) => {
@@ -66,7 +80,12 @@ async function boundedGet(
           typeof res.headers.etag === "string" ? res.headers.etag : undefined;
         if (status === 304) {
           res.resume();
-          resolve({ status: 304, body: "", ...(etag ? { etag } : {}) });
+          resolve({
+            status: 304,
+            bytes: new Uint8Array(),
+            mediaType: "",
+            ...(etag ? { etag } : {}),
+          });
           return;
         }
         if (status !== 200) {
@@ -100,7 +119,15 @@ async function boundedGet(
         res.once("end", () =>
           resolve({
             status: 200,
-            body: Buffer.concat(chunks).toString("utf8"),
+            bytes: Buffer.concat(chunks),
+            mediaType:
+              (typeof res.headers["content-type"] === "string"
+                ? res.headers["content-type"]
+                : ""
+              )
+                .split(";")[0]
+                ?.trim()
+                .toLowerCase() ?? "",
             ...(etag ? { etag } : {}),
           }),
         );
@@ -113,8 +140,8 @@ async function boundedGet(
     req.end();
   });
 }
-export function publicHttpLayer() {
-  return Layer.succeed(PublicHttpClient, {
+export function publicDocumentHttpLayer() {
+  return Layer.succeed(PublicDocumentHttpClient, {
     get: (input) =>
       Effect.gen(function* () {
         const data = yield* Effect.try({
@@ -139,4 +166,20 @@ export function publicHttpLayer() {
         );
       }).pipe(Effect.withSpan("external-http.public-get")),
   });
+}
+
+export function publicHttpLayer() {
+  return Layer.effect(
+    PublicHttpClient,
+    Effect.map(PublicDocumentHttpClient, (client) => ({
+      get: (input) =>
+        client.get(input).pipe(
+          Effect.map((response) => ({
+            status: response.status,
+            body: Buffer.from(response.bytes).toString("utf8"),
+            ...(response.etag ? { etag: response.etag } : {}),
+          })),
+        ),
+    })),
+  ).pipe(Layer.provide(publicDocumentHttpLayer()));
 }

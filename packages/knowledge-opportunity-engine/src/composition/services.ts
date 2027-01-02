@@ -8,3 +8,5 @@ export { Orchestration } from "../modules/orchestration/orchestration.service.ts
 export { ResearchGateway } from "../modules/research-gateway/gateway.service.ts";
 
 export { ScholarlyResearch } from "../modules/scholarly/scholarly.service.ts";
+
+export { FullTextAcquisition } from "../modules/acquisition/acquisition.service.ts";

@@ -14,6 +14,7 @@ export const ToolProvider = z.enum([
   ...SearchProvider.options,
   "opencitations",
   "unpaywall",
+  "document-http",
 ]);
 export type ToolProvider = z.infer<typeof ToolProvider>;
 export const GatewaySearchInput = z

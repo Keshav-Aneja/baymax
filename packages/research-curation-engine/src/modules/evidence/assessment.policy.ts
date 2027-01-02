@@ -49,11 +49,13 @@ export function assessClaim(
       documentVersion: passage.documentVersion,
       passageId: passage.id,
       relationship,
-      evidenceType: "source-metadata",
+      evidenceType: passage.locator ? "source-fulltext" : "source-metadata",
       independenceGroupId: passage.independenceGroupId,
       scope: ["source-reported wording", passage.scope],
       limitations: [
-        "Metadata or abstract only; source methods and factual truth are not independently verified",
+        passage.locator
+          ? "Extracted source wording; methods, source truth and unprocessed regions are not independently verified"
+          : "Metadata or abstract only; source methods and factual truth are not independently verified",
       ],
     });
   }

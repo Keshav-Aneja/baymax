@@ -20,6 +20,32 @@ export function toRuntimeConfig(
     discoveryInterval: env.BAYMAX_DISCOVERY_INTERVAL_MINUTES,
     planningInterval: env.BAYMAX_PLANNING_INTERVAL_MINUTES,
     search: {
+      acquisition: {
+        authorized: env.BAYMAX_ACQUISITION_AUTHORIZED,
+        dailyLimit: env.BAYMAX_ACQUISITION_DAILY_LIMIT,
+        monthlyLimit: env.BAYMAX_ACQUISITION_MONTHLY_LIMIT,
+        ...(env.BAYMAX_ACQUISITION_LOCAL_PARSERS_AUTHORIZED &&
+        env.BAYMAX_ACQUISITION_PYTHON
+          ? {
+              localParsers: {
+                pythonExecutable: env.BAYMAX_ACQUISITION_PYTHON,
+                ...(env.BAYMAX_ACQUISITION_DOCLING_ARTIFACTS
+                  ? {
+                      doclingArtifacts:
+                        env.BAYMAX_ACQUISITION_DOCLING_ARTIFACTS,
+                    }
+                  : {}),
+              },
+            }
+          : {}),
+        ...(env.BAYMAX_ACQUISITION_RENDER_AUTHORIZED &&
+        env.BAYMAX_ACQUISITION_BROWSER_EXECUTABLE
+          ? {
+              renderBrowserExecutable:
+                env.BAYMAX_ACQUISITION_BROWSER_EXECUTABLE,
+            }
+          : {}),
+      },
       openalex: {
         authorized: env.BAYMAX_OPENALEX_AUTHORIZED,
         dailyLimit: env.BAYMAX_OPENALEX_DAILY_LIMIT,

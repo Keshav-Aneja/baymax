@@ -1,5 +1,9 @@
 import { Effect, Layer } from "effect";
-import { AgentClient, agentClientLayer } from "@baymax/clients/agent";
+import {
+  AgentClient,
+  agentClientLayer,
+  type DecisionChoice,
+} from "@baymax/clients/agent";
 import { HttpClient, httpClientLayer } from "@baymax/clients/http";
 import type { CaseObservation } from "./benchmark.observation.ts";
 import type { BenchmarkCase } from "./benchmark.validators.ts";
@@ -75,61 +79,68 @@ export function createSemanticJudge(
     apiKey,
   }).pipe(Layer.provide(http));
   const layer = Layer.merge(http, agent);
+  async function judgeDecision(input: {
+    state: string;
+    questions: Readonly<Record<string, DecisionChoice>>;
+  }) {
+    const raw = await Effect.runPromise(
+      Effect.gen(function* () {
+        const client = yield* HttpClient;
+        const meter = GoUsage.parse(
+          yield* client.requestJson({
+            url: new URL(semanticModel.usageUrl),
+            method: "GET",
+            headers: {
+              Authorization: "Bearer " + apiKey,
+              "User-Agent": semanticModel.userAgent,
+            },
+          }),
+        );
+        if (
+          Object.values(meter.usage).some(
+            (m) => m.status !== "ok" || m.percent >= 95,
+          )
+        )
+          throw new Error(
+            "Go allowance unavailable or nearing exhaustion; no paid fallback",
+          );
+        const model = yield* AgentClient;
+        return yield* model.generateDecision({
+          state: input.state,
+          questions: input.questions,
+          schema: DecisionResponse,
+        });
+      }).pipe(Effect.provide(layer)),
+    );
+    const usage = raw.usage;
+    measuredInput += usage.input_tokens;
+    measuredOutput += usage.output_tokens;
+    chargedMicros += Math.ceil(usage.cost * 1_000_000);
+    const chargedAllowance = Math.ceil(
+      (usage.opencode.allowance ??
+        (usage.input_tokens * semanticModel.inputMicrosPerMillion) /
+          1_000_000_000_000) * 1_000_000,
+    );
+    allowanceMicros += chargedAllowance;
+    billingSources.add(usage.opencode.billing_source);
+    if (
+      !["go", "go-plus"].includes(usage.opencode.billing_source) ||
+      usage.cost !== 0 ||
+      allowanceMicros > maxAllowanceMicros ||
+      allowanceMicros > reservedMicros
+    )
+      throw new Error(
+        "Unexpected billable usage or allowance overrun; stopping without retry",
+      );
+    return validateAnswers(raw, input.questions);
+  }
   return {
+    judgeDecision,
     async judge(scenario: BenchmarkCase, observation: CaseObservation) {
       const input = semanticInput(scenario, observation);
-      const raw = await Effect.runPromise(
-        Effect.gen(function* () {
-          const client = yield* HttpClient;
-          const meter = GoUsage.parse(
-            yield* client.requestJson({
-              url: new URL(semanticModel.usageUrl),
-              method: "GET",
-              headers: {
-                Authorization: "Bearer " + apiKey,
-                "User-Agent": semanticModel.userAgent,
-              },
-            }),
-          );
-          if (
-            Object.values(meter.usage).some(
-              (m) => m.status !== "ok" || m.percent >= 95,
-            )
-          )
-            throw new Error(
-              "Go allowance unavailable or nearing exhaustion; no paid fallback",
-            );
-          const model = yield* AgentClient;
-          return yield* model.generateDecision({
-            state: input.state,
-            questions: input.questions,
-            schema: DecisionResponse,
-          });
-        }).pipe(Effect.provide(layer)),
-      );
-      const usage = raw.usage;
-      measuredInput += usage.input_tokens;
-      measuredOutput += usage.output_tokens;
-      chargedMicros += Math.ceil(usage.cost * 1_000_000);
-      const chargedAllowance = Math.ceil(
-        (usage.opencode.allowance ??
-          (usage.input_tokens * semanticModel.inputMicrosPerMillion) /
-            1_000_000_000_000) * 1_000_000,
-      );
-      allowanceMicros += chargedAllowance;
-      billingSources.add(usage.opencode.billing_source);
-      if (
-        !["go", "go-plus"].includes(usage.opencode.billing_source) ||
-        usage.cost !== 0 ||
-        allowanceMicros > maxAllowanceMicros ||
-        allowanceMicros > reservedMicros
-      )
-        throw new Error(
-          "Unexpected billable usage or allowance overrun; stopping without retry",
-        );
       return {
         caseId: scenario.id,
-        ...mapDecisionVerdicts(input, validateAnswers(raw, input.questions)),
+        ...mapDecisionVerdicts(input, await judgeDecision(input)),
       };
     },
     usage() {

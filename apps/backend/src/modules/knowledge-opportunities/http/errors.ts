@@ -5,6 +5,7 @@ import type { OpportunityError } from "@baymax/knowledge-opportunity-engine/erro
 import type {
   ResearchGateway,
   ScholarlyResearch,
+  FullTextAcquisition,
   Sources,
   Discovery,
   SourceIntelligence,
@@ -29,6 +30,7 @@ export function runKnowledge<A>(
     OpportunityError,
     | ResearchGateway
     | ScholarlyResearch
+    | FullTextAcquisition
     | Sources
     | Discovery
     | SourceIntelligence
