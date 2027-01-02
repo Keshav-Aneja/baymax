@@ -49,6 +49,7 @@ These records are the authoritative architectural decisions for Baymax. The [eng
 | [0038](0038-versioned-learning-curricula.md) | Versioned curricula above session planning | Proposed |
 | [0039](0039-reviewed-lesson-drafts.md) | Instructional drafts and critique before owner approval | Proposed |
 | [0040](0040-outcome-guided-curriculum-progression.md) | Reviewed learner evidence guides curriculum progression | Proposed |
+| [0041](0041-curriculum-session-research-briefs.md) | Private session briefs guide authorized research | Proposed |
 
 ## How to use these records
 
