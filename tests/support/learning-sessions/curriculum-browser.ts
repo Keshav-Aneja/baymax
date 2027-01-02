@@ -513,7 +513,7 @@ export async function verifyCurriculumBrowser(input: {
             await expect(
               workbench
                 .locator(".curriculum-practice")
-                .filter({ has: workbench.locator("#curriculum-answer") }),
+                .filter({ has: page.locator("#curriculum-answer") }),
             ).toContainText(
               "This response is scoped to this exact unit; it does not complete the day.",
             );
