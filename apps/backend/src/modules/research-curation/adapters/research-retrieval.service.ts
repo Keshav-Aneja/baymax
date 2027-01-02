@@ -75,6 +75,23 @@ export const researchRetrievalLayer = Layer.effect(
               }),
           ),
         ),
+      currentKnown: (
+        userId: string,
+        context: LearnerContext,
+        id: string,
+        version: number,
+      ) =>
+        discovery.knownDocument(userId, context, id, version).pipe(
+          Effect.map((known) => (known ? { ...known, score: 0.5 } : undefined)),
+          Effect.mapError(
+            (cause) =>
+              new ResearchError({
+                kind: "StorageFailure",
+                message: "Could not validate current authorized extraction",
+                cause,
+              }),
+          ),
+        ),
       retrieve: (
         userId: string,
         context: LearnerContext,
@@ -82,7 +99,11 @@ export const researchRetrievalLayer = Layer.effect(
         query: string,
         limit: number,
         excludeDocumentIds?: readonly string[],
-        options?: { returnPool?: boolean; groupContext?: GroupSearchContext },
+        options?: {
+          returnPool?: boolean;
+          groupContext?: GroupSearchContext;
+          localOnly?: boolean;
+        },
       ) =>
         Effect.gen(function* () {
           const matches = features.researchEvidence
@@ -146,7 +167,7 @@ export const researchRetrievalLayer = Layer.effect(
               options?.groupContext,
               features.answerability,
               features.diversity,
-              advisor,
+              options?.localOnly ? undefined : advisor,
               (docs) =>
                 Effect.gen(function* () {
                   if (!profiles) return false;

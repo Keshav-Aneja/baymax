@@ -133,7 +133,8 @@ export function isCriterionGap(
   return promised(plan).some(
     ({ criterion }) =>
       keyFor(run, plan, criterion.id, "primary") === id ||
-      keyFor(run, plan, criterion.id, "alternate") === id,
+      keyFor(run, plan, criterion.id, "alternate") === id ||
+      keyFor(run, plan, criterion.id, "observation") === id,
   );
 }
 export function repairChoice(input: {

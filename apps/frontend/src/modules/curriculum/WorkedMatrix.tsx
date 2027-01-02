@@ -160,6 +160,11 @@ export default function WorkedMatrix({
     >
       <p className="curriculum-kicker">{labels[calculation.operation]}</p>
       <h5>{calculation.label}</h5>
+      {calculation.computedBy === "deterministic-matrix-v1" && (
+        <p className="curriculum-matrix-provenance">
+          Computed from the displayed inputs · verified arithmetic
+        </p>
+      )}
       <div className="curriculum-matrix-expression">
         {inputs}
         <span className="curriculum-matrix-symbol" aria-label="gives result">
@@ -172,7 +177,7 @@ export default function WorkedMatrix({
         />
       </div>
       <p className="curriculum-meta">
-        {explanation} Display values are rounded for readability. Each cell's
+        {explanation} Display values may be rounded for readability. Each cell's
         accessible label and title preserve its exact value.
       </p>
     </section>

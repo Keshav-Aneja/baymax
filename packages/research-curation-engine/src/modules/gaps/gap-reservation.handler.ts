@@ -13,6 +13,7 @@ import type { LearnerContext } from "@baymax/contracts/user-preference-engine";
 import type { ResearchRepository } from "../../ports/repository.ts";
 import { conflict } from "../research/investigation-state.service.ts";
 import { guardGapRun } from "./gap-state.service.ts";
+import { liveObservationReplacement } from "./live-observation-repair.policy.ts";
 import {
   consecutiveZeroGain,
   isCriterionGap,
@@ -32,6 +33,10 @@ export async function reserveGap(
     groups: readonly SearchGroup[];
     evidence: EvidenceBundle;
     context: LearnerContext;
+    observationCandidate?: {
+      deadline: string;
+      contextInspectionAvailable: boolean;
+    };
   },
 ) {
   const {
@@ -45,6 +50,7 @@ export async function reserveGap(
     groups,
     evidence,
     context,
+    observationCandidate,
   } = input;
 
   const current = await guardGapRun(store, userId, runId, leaseId, checkedAt);
@@ -99,6 +105,7 @@ export async function reserveGap(
     );
     if (safety) next = safety;
     else {
+      const visited = await store.investigatedVersions(userId, runId);
       const choice = repairChoice({
         run: current,
         plan: repairPlan,
@@ -106,15 +113,34 @@ export async function reserveGap(
         primary: evidence,
         gaps,
         actions,
-        visited: await store.investigatedVersions(userId, runId),
+        visited,
         context,
         minimumPriority: request.minimumPriority,
         documentLimit: available,
         at: checkedAt,
       });
       if (choice.kind === "action") {
-        next = choice.gap;
-        action = choice.action;
+        const replacement =
+          observationCandidate && uniqueSlots
+            ? liveObservationReplacement({
+                run: current,
+                plan: repairPlan,
+                groups,
+                primary: evidence,
+                gaps,
+                actions,
+                visited,
+                context,
+                request,
+                contextInspectionAvailable:
+                  observationCandidate.contextInspectionAvailable,
+                deadline: observationCandidate.deadline,
+                at: checkedAt,
+                baseline: choice,
+              })
+            : undefined;
+        next = replacement?.gap ?? choice.gap;
+        action = replacement?.action ?? choice.action;
       } else
         return {
           kind: "none" as const,

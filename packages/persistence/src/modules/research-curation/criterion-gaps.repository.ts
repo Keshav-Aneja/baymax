@@ -111,14 +111,36 @@ export async function saveCriterionAction(
         g.id === action.groupId &&
         g.planVersion === action.planVersion &&
         g.criterionIds.includes(action.criterionId) &&
-        (action.strategy === "primary" ? g.primary : g.alternate) ===
-          action.query,
+        (action.strategy === "observation"
+          ? g.primary === action.query || g.alternate === action.query
+          : (action.strategy === "primary" ? g.primary : g.alternate) ===
+            action.query),
     )
   )
     throw conflict("Unknown criterion action scope");
-  const previous = (await criterionActions(db, userId, runId)).find(
-    (a) => a.gapId === action.gapId,
-  );
+  const actions = await criterionActions(db, userId, runId);
+  const previous = actions.find((a) => a.gapId === action.gapId);
+  if (action.observation) {
+    if (
+      action.observation.ownerId !== userId ||
+      action.observation.runId !== runId ||
+      actions.some(
+        (item) =>
+          item.strategy === "observation" && item.gapId !== action.gapId,
+      ) ||
+      !actions.some(
+        (item) =>
+          item.criterionId === action.criterionId &&
+          item.strategy !== "observation" &&
+          item.status === "settled" &&
+          item.gain === 0 &&
+          item.stopDetail === "zero-criterion-gain",
+      )
+    )
+      throw conflict(
+        "Observation repair is not bound to an observed local gap",
+      );
+  }
   if (previous) {
     const immutable = (a: CriterionAction) =>
       JSON.stringify([
@@ -129,6 +151,7 @@ export async function saveCriterionAction(
         a.criterionId,
         a.actionKey,
         a.strategy,
+        a.observation,
         a.query,
         a.visitedVersions,
         a.before,

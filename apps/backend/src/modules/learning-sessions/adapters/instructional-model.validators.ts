@@ -2,7 +2,9 @@ import { z } from "zod";
 import {
   LessonCritique,
   LessonDraftContent,
+  MatrixCalculation,
 } from "@baymax/contracts/learning-sessions/lesson-draft";
+import { computedMatrixResult } from "@baymax/learning-session-engine/authoring";
 
 // The summary is display-only; the model verdict and every actionable finding
 // remain mandatory and strictly validated. Some real providers omit or encode
@@ -53,6 +55,40 @@ const labCodeWrapper = z
   .passthrough();
 
 const blockEnvelope = z.object({ blocks: z.array(z.unknown()) }).passthrough();
+const matrixEnvelope = z
+  .object({
+    kind: z.literal("worked-example"),
+    matrixCalculations: z.array(z.unknown()).max(12),
+  })
+  .passthrough();
+const matrixRow = z.object({}).passthrough();
+function canonicalMatrices(block: unknown) {
+  const parsed = matrixEnvelope.safeParse(block);
+  if (!parsed.success) return block;
+  return {
+    ...parsed.data,
+    matrixCalculations: parsed.data.matrixCalculations.map((candidate) => {
+      const row = matrixRow.safeParse(candidate);
+      if (!row.success) return candidate;
+      // The result is intentionally ignored: only explicit typed operation
+      // operands determine the server-computed values.
+      const operands = { ...row.data };
+      delete operands.result;
+      delete operands.computedBy;
+      const typed = MatrixCalculation.safeParse({ ...operands, result: [[0]] });
+      if (!typed.success) return candidate;
+      const result = computedMatrixResult(typed.data);
+      if (!result) return candidate;
+      const checked = MatrixCalculation.safeParse({
+        ...operands,
+        result,
+        computedBy: "deterministic-matrix-v1",
+      });
+      return checked.success ? checked.data : candidate;
+    }),
+  };
+}
+
 export const LessonDraftResponse = z.preprocess((raw) => {
   const envelope = blockEnvelope.safeParse(raw);
   if (!envelope.success) return raw;
@@ -60,7 +96,8 @@ export const LessonDraftResponse = z.preprocess((raw) => {
     ...envelope.data,
     blocks: envelope.data.blocks.map((block) => {
       const wrapped = labCodeWrapper.safeParse(block);
-      if (!wrapped.success || Object.hasOwn(wrapped.data, "code")) return block;
+      if (!wrapped.success || Object.hasOwn(wrapped.data, "code"))
+        return canonicalMatrices(block);
       const { optional, ...rest } = wrapped.data;
       return { ...rest, code: optional.code };
     }),

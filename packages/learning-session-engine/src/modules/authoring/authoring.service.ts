@@ -11,12 +11,14 @@ import {
 import { bindDraft, bindReview, inspectDraft } from "./authoring.policy.ts";
 import { key } from "../../shared/identity.policy.ts";
 export { lessonPublicView } from "./authoring.policy.ts";
+export { computedMatrixResult } from "./matrix.policy.ts";
 
 export class InstructionalModelError extends Data.TaggedError(
   "InstructionalModelError",
 )<{
   readonly kind: "invalid-output" | "unavailable";
   readonly diagnostic?: string;
+  readonly formatCalls?: number;
 }> {}
 
 export interface LessonRevisionRequest {
@@ -31,7 +33,10 @@ export class InstructionalModel extends Context.Tag(
     readonly draft: (
       input: LessonAuthoringInput,
       revision?: LessonRevisionRequest,
-    ) => Effect.Effect<LessonDraftContent, InstructionalModelError>;
+    ) => Effect.Effect<
+      { content: LessonDraftContent; formatCalls: number },
+      InstructionalModelError
+    >;
     readonly critique: (
       input: LessonAuthoringInput,
       draft: LessonDraftContent,
@@ -69,6 +74,7 @@ const makeAuthoring = Effect.gen(function* () {
         const input = LessonAuthoringInput.parse(raw);
         const revisions: LessonDraft[] = [];
         const reviews: LessonReview[] = [];
+        let formatCalls = 0;
         // Only an internal, same-session previous result may supply a repair.
         // The next bounded run may use a refreshed authorized evidence packet.
         const prior = priorResult && LessonAuthoringResult.parse(priorResult);
@@ -98,7 +104,7 @@ const makeAuthoring = Effect.gen(function* () {
         const continuation = previous !== null && findings.length > 0;
         for (let attempt = 1; attempt <= 2; attempt++) {
           const generated: Either.Either<
-            LessonDraftContent,
+            { content: LessonDraftContent; formatCalls: number },
             InstructionalModelError
           > = yield* Effect.either(
             model.draft(
@@ -109,6 +115,7 @@ const makeAuthoring = Effect.gen(function* () {
             ),
           );
           if (generated._tag === "Left") {
+            formatCalls += generated.left.formatCalls ?? 0;
             findings = [
               ...findings,
               modelFinding(
@@ -126,10 +133,12 @@ const makeAuthoring = Effect.gen(function* () {
                 reviews,
                 findings,
                 attempts: attempt,
+                formatCalls,
               });
             continue;
           }
-          const content: LessonDraftContent = generated.right;
+          formatCalls += generated.right.formatCalls;
+          const content: LessonDraftContent = generated.right.content;
           previous = content;
           const draft = bindDraft(input, content);
           revisions.push(draft);
@@ -152,6 +161,7 @@ const makeAuthoring = Effect.gen(function* () {
                 reviews,
                 findings: findings.slice(0, 40),
                 attempts: attempt,
+                formatCalls,
               });
             findings = findings.slice(0, 40);
             continue;
@@ -168,6 +178,7 @@ const makeAuthoring = Effect.gen(function* () {
               reviews,
               findings,
               attempts: attempt,
+              formatCalls,
             });
           }
           if (attempt === 2)
@@ -178,6 +189,7 @@ const makeAuthoring = Effect.gen(function* () {
               reviews,
               findings,
               attempts: attempt,
+              formatCalls,
             });
         }
         return LessonAuthoringResult.parse({
@@ -187,6 +199,7 @@ const makeAuthoring = Effect.gen(function* () {
           reviews,
           findings,
           attempts: 2,
+          formatCalls,
         });
       }).pipe(Effect.withSpan("learning.author-lesson")),
   };

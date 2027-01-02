@@ -2,9 +2,37 @@ import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { setTimeout as delay } from "node:timers/promises";
 import { resolve } from "node:path";
+import { access } from "node:fs/promises";
 import { chromium, expect } from "@playwright/test";
 import type { CurriculumRevision } from "@baymax/contracts/knowledge-opportunities/curriculum";
 import type { LessonPublicView } from "@baymax/contracts/learning-sessions/lesson-draft";
+
+/** Use an explicitly provisioned executable or the installed Playwright browser.
+ * No downloads or executable discovery from the network. */
+export async function launchCurriculumBrowser() {
+  const executablePath = process.env.BAYMAX_BROWSER_EXECUTABLE;
+  const args = ["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"];
+  if (!executablePath) return chromium.launch();
+  try {
+    return await chromium.launch({ executablePath, args });
+  } catch (explicitError) {
+    const installed = chromium.executablePath();
+    if (installed === executablePath) throw explicitError;
+    try {
+      await access(installed);
+    } catch {
+      throw explicitError;
+    }
+    try {
+      return await chromium.launch({ executablePath: installed, args });
+    } catch (installedError) {
+      throw new AggregateError(
+        [explicitError, installedError],
+        "Explicit browser and locally installed Playwright browser both failed",
+      );
+    }
+  }
+}
 
 /**
  * Exercise the built application using an already persisted, genuinely authored
@@ -54,15 +82,7 @@ export async function verifyCurriculumBrowser(input: {
       if (index >= 120) throw new Error("Frontend did not become ready");
       await delay(250);
     }
-    const executablePath = process.env.BAYMAX_BROWSER_EXECUTABLE;
-    browser = await chromium.launch(
-      executablePath
-        ? {
-            executablePath,
-            args: ["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"],
-          }
-        : {},
-    );
+    browser = await launchCurriculumBrowser();
     const verified = [];
     for (const viewport of [
       { width: 1440, height: 900 },
@@ -205,6 +225,11 @@ export async function verifyCurriculumBrowser(input: {
                     exact: true,
                   }),
                 ).toBeVisible();
+                await expect(
+                  operation.locator(".curriculum-matrix-provenance"),
+                ).toHaveCount(
+                  matrix.computedBy === "deterministic-matrix-v1" ? 1 : 0,
+                );
                 const resultRows = operation
                   .locator(".curriculum-matrix-table")
                   .filter({

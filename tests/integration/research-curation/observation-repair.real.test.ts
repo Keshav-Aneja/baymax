@@ -48,3 +48,62 @@ test(
     );
   },
 );
+
+const packetPath = process.env.BAYMAX_OBSERVED_RESEARCH_PACKET_PATH;
+const ActualPacket = z.object({
+  value: z.object({
+    criteria: z.array(
+      z.object({ run: z.object({ id: z.string().uuid() }).optional() }),
+    ),
+  }),
+});
+
+test(
+  "actual routed provider runs cannot be repurposed as local criterion repair authority",
+  { skip: !packetPath },
+  async (t) => {
+    assert.ok(packetPath);
+    const packet = ActualPacket.parse(
+      JSON.parse(await readFile(packetPath, "utf8")),
+    );
+    const ids = packet.value.criteria.flatMap((criterion) =>
+      criterion.run ? [criterion.run.id] : [],
+    );
+    assert.ok(ids.length);
+    const { isolatedDatabase } =
+      await import("../../support/persistence/database.fixture.ts");
+    const { createRuntime } =
+      await import("../../../apps/backend/src/bootstrap/runtime.ts");
+    const { createServer } =
+      await import("../../../apps/backend/src/server.ts");
+    const { researchCall, researchToken } =
+      await import("../../support/research-curation/fixture.ts");
+    const runtime = createRuntime(await isolatedDatabase(t));
+    const app = createServer(runtime, {
+      userId: "actual-provider-evaluation",
+      userToken: researchToken,
+    });
+    try {
+      const before = await researchCall(app, "/research/runs");
+      assert.equal(before.statusCode, 200);
+      for (const id of ids) {
+        const response = await researchCall(
+          app,
+          "/research/runs/" + id + "/gaps/observation-preview",
+          { maxFollowups: 2 },
+        );
+        assert.equal(response.statusCode, 404, response.body);
+      }
+      const after = await researchCall(app, "/research/runs");
+      assert.equal(after.statusCode, 200);
+      assert.deepEqual(after.json(), before.json());
+      console.log(
+        "Actual provider run identifiers rejected by local ledger:",
+        ids.length,
+      );
+    } finally {
+      await app.close();
+      await runtime.dispose();
+    }
+  },
+);

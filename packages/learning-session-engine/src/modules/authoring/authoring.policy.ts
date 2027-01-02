@@ -132,6 +132,30 @@ export function inspectDraft(draft: LessonDraft): LessonFinding[] {
           );
       }
     }
+    if (block.kind === "lab") {
+      // A reference to displayed code must be fulfilled. An implementation
+      // criterion (rather than a purely conceptual exercise) requires an
+      // actual learner-visible code artifact; never execute generated code.
+      const declaresCode =
+        /\b(?:code|script|program) (?:below|above|follows)\b/i.test(
+          [block.body, ...block.steps].join(" "),
+        );
+      const codeCriterion = draft.session.criteria.find(
+        (criterion) =>
+          block.criterionIds.includes(criterion.id) &&
+          /\b(?:code (?:computes|implements|produces|writes)|(?:write|implement|run|create|build|execute) (?:a |an |the )?(?:runnable |working |minimal |python )?(?:script|program|code|implementation))\b/i.test(
+            criterion.description,
+          ),
+      );
+      if (!block.code && (declaresCode || codeCriterion))
+        issue(
+          "preparation",
+          "Lab refers to or requires code but has no displayed code artifact.",
+          "Include complete minimal runnable code, explicit setup, expected output and success condition; do not claim actual execution.",
+          block.id,
+          codeCriterion?.id ?? null,
+        );
+    }
     if (block.kind === "worked-example") {
       for (const calc of block.calculations) {
         const expected = calculate(calc.left, calc.operator, calc.right);
