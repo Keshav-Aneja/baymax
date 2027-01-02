@@ -381,3 +381,90 @@ revision 2 read 200 exact. Study units, milestones and independent review
 were unchanged; the objective binding identity changed. This verifies
 immutable authority and persistence on previously real model output, not
 new learning quality, selected workload readiness or actual user preference.
+
+### Separate deeper v3 curriculum candidate
+
+A targeted prompt refinement retained realistic two-week scope and the exact
+bounded unit architecture, while making inference measurement conditions and
+an introductory greedy next-token transfer task explicit. A fresh actual
+mixed-model route trial used the same broad goal and schedule, with no
+selected environment and no private reference sent to the models. It did not
+overwrite any previously approved curriculum or learner environment.
+
+The Pro subject expert initially exceeded the five-current-concept cap and
+was corrected on its second actual call. Flash produced the outline and all
+24 first-week units. Independent Pro critique scored **8/10, useful, only
+minor issues**. The actual route passed in 130.708 seconds (five calls), with
+exact four units per day, 25–45 minutes each and 135 minutes total per day;
+confirmation/read/replay/objective requests returned 200, changed replay
+409, and all six day-level bindings and replays passed. Actual usage was
+22,564 prompt and 12,092 completion tokens, $0 incremental billed cost, and
+$0.08194623 subscription allowance.
+
+The accepted candidate records runtime/version, hardware, cold load versus
+warmed generation duration with units, actual input/output token counts and
+observable EOS/stop reason, rather than the requested token cap. Day 2
+states a hypothesis before comparing short and long prompts, warms the
+runtime, performs 2–3 runs per prompt with identical settings, and records
+counts/time, observed result, confound and next experiment. Day 3 verifies
+matrix multiplication and shape rules; Day 4 checks embedding lookup,
+vocabulary logits and stable softmax; Day 5 runs two illustrative greedy
+steps with explicit logits, argmax, appended token IDs and recomputation,
+checked against a hand-computed or independent oracle. The toy is explicitly
+not the trained-model benchmark. Day 6 integrates actual recorded evidence
+and a fresh transfer task. Week 2 verifies single-head scaled attention,
+causal future-token perturbation invariance, an honestly limited decoder
+stage trace and a reproducible check script. Advanced mechanisms remain
+explicitly deferred.
+
+Qualitative frozen short-horizon rubric score is approximately **18/24**
+(13/16 week 1, 5/8 week 2), up from the previous 15/24 accepted v3 plan.
+The result is not a learner retention measurement or an isolated causal
+ablation. Remaining gaps: phase boundaries and unavailable timing are
+acknowledged, but explicit prefill-versus-decode instruction/instrumentation
+is not a complete criterion; the actual workload/model revision is not
+selected in this trial; the second-week trace is not a full decoder. Minor
+Pro concerns were Day 2 pacing, a potentially tight 90-minute integration
+outcome, and explicit comparison of attention-score and vocabulary
+softmax. Learner-facing materials and real practice are still separate
+authority gates. Existing environment-bound accepted revision is unaffected.
+
+### Narrow independent correction of deeper candidate
+
+Independent learner review found two concrete defects in the actual 18/24
+candidate: Day 4's embedding extraction presumed real tensor access, and Day
+5's second greedy step required changed logits even if an identical output
+was scientifically correct. A narrow actual Flash patch changed only Day 4
+unit 2 plus its corresponding day/outcome text, and Day 5 unit 3's purpose
+and success condition. The first patch failed strict field length and was
+incomplete; the second repaired both concepts but returned a 504-character
+day criterion against its 500-character bound. A focused real Flash
+compaction shortened that one field without regenerating anything else.
+Exact restored equality against the original demonstrated that all unrelated
+fields, IDs, prerequisite links, times and unit budgets were preserved in
+the candidate. Full scope and structural validation passed against actual
+disposable PostgreSQL learner context.
+
+The repaired Day 4 uses real internals only if the selected runtime exposes
+its documented tensors; otherwise an explicitly declared tiny embedding
+table and output projection feed the mechanism exercise, labeled
+illustrative and not evidence of real model internals. Day 5 now requires
+actual token append, step-two recomputation and oracle agreement under an
+identical tie policy, with identical logits/argmax accepted when correct.
+An actual independent Pro critique scored 8/10, useful, minor issues only.
+Remaining concerns were the unselected environment, variance reporting,
+tight week-2 integration estimate and clarifying the namespace switch from
+real tokenizer IDs to toy embedding indices. The same frozen rubric remains
+approximately 18/24; removing two correctness problems is meaningful but
+not a new breadth point or actual learner mastery. Four actual provider
+calls (including the two unsuccessful patch attempts) used 13,808 prompt
+and 1,722 completion tokens, $0 incremental billed cost and $0.03503736
+subscription allowance.
+
+This narrow result is a reviewed **candidate only**, not a new persisted
+approved curriculum. Original IDs were retained for exact diff inspection;
+normal domain canonicalization intentionally changes the IDs of modified
+semantic criteria and their references in any future authority revision.
+No existing approved curriculum, unit or learner environment was changed.
+General planning and critique prompts were also tightened against both
+errors for future runs.

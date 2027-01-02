@@ -277,11 +277,38 @@ export async function verifyCurriculumBrowser(input: {
             .getByRole("button", { name: "Open saved lesson", exact: true })
             .click();
           await expect(
-            workbench.getByRole("heading", {
-              name: item.lesson.session.title,
-              exact: true,
-            }),
+            workbench.locator("#curriculum-lesson-heading"),
+          ).toHaveText(item.lesson.session.title);
+          await expect(
+            workbench.locator("#curriculum-lesson-heading"),
           ).toBeVisible();
+          const shortcut = workbench.locator(".curriculum-study-shortcut");
+          const studyButton = shortcut.getByRole("button", {
+            name: item.lesson.session.unitId
+              ? "Study this unit"
+              : "Study this day",
+            exact: true,
+          });
+          await expect(studyButton).toBeVisible();
+          await studyButton.focus();
+          await studyButton.press("Enter");
+          const lessonHeading = workbench.locator("#curriculum-lesson-heading");
+          await expect(lessonHeading).toBeFocused();
+          await expect(lessonHeading).toBeInViewport();
+          const back = workbench.getByRole("button", {
+            name: "Back to day and unit list",
+            exact: true,
+          });
+          await back.focus();
+          await back.press("Enter");
+          await expect(
+            workbench.locator("#curriculum-first-week"),
+          ).toBeFocused();
+          await expect(
+            workbench.locator("#curriculum-first-week"),
+          ).toBeInViewport();
+          await studyButton.click();
+          await expect(lessonHeading).toBeFocused();
           await expect(workbench.locator(".curriculum-block")).toHaveCount(
             item.lesson.blocks.length,
           );

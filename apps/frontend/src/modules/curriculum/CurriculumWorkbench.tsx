@@ -576,6 +576,12 @@ export default function CurriculumWorkbench({ token }: { token: string }) {
       setUnitProgress(result);
     });
   }
+  function focusStudySection(id: string) {
+    const heading = document.getElementById(id);
+    if (!heading) return;
+    heading.focus({ preventScroll: true });
+    heading.scrollIntoView({ block: "start", behavior: "auto" });
+  }
   const disabled = Boolean(busy);
   return (
     <section
@@ -733,6 +739,57 @@ export default function CurriculumWorkbench({ token }: { token: string }) {
                 </div>
               )}
             </div>
+            {confirmed && !editing && selectedDay && (
+              <nav
+                className="curriculum-study-shortcut"
+                aria-label="Current study shortcuts"
+              >
+                <div>
+                  <p className="curriculum-kicker">
+                    Day {selectedDay.day}
+                    {selectedUnit
+                      ? ` · ${selectedUnit.kind} · ${selectedUnit.minutes} min`
+                      : ""}
+                  </p>
+                  <h3>{selectedUnit?.title ?? selectedDay.promise}</h3>
+                  <p className="curriculum-meta">
+                    {lesson
+                      ? approvedLesson
+                        ? "Approved lesson ready to study"
+                        : "Reviewed lesson preview · approval pending"
+                      : "Select a saved lesson to continue, or prepare a new one below."}
+                  </p>
+                </div>
+                <div className="curriculum-actions">
+                  <button
+                    type="button"
+                    disabled={disabled}
+                    onClick={() =>
+                      lesson
+                        ? focusStudySection("curriculum-lesson-heading")
+                        : void resumeLesson()
+                    }
+                  >
+                    {lesson
+                      ? approvedLesson
+                        ? selectedUnit
+                          ? "Study this unit"
+                          : "Study this day"
+                        : "Review lesson preview"
+                      : selectedUnit
+                        ? "Open saved unit"
+                        : "Open saved study day"}
+                  </button>
+                  <button
+                    type="button"
+                    className="quiet"
+                    onClick={() => focusStudySection("curriculum-first-week")}
+                  >
+                    Choose day or unit
+                  </button>
+                </div>
+              </nav>
+            )}
             {dirty && !confirmed && (
               <p className="curriculum-warning">
                 Your inputs changed. Regenerate the draft before confirming.
@@ -839,18 +896,24 @@ export default function CurriculumWorkbench({ token }: { token: string }) {
                   </span>
                 </label>
                 <div className="curriculum-actions">
-                  {!lesson && (
-                    <button
-                      className="quiet"
-                      type="button"
-                      disabled={disabled}
-                      onClick={() => void resumeLesson()}
-                    >
-                      {previousRun
+                  <button
+                    className={lesson ? undefined : "quiet"}
+                    type="button"
+                    disabled={disabled}
+                    onClick={() =>
+                      lesson
+                        ? focusStudySection("curriculum-lesson-heading")
+                        : void resumeLesson()
+                    }
+                  >
+                    {lesson
+                      ? approvedLesson
+                        ? "Jump to lesson"
+                        : "Jump to lesson preview"
+                      : previousRun
                         ? "Resume previously authored lesson"
                         : "Open saved lesson"}
-                    </button>
-                  )}
+                  </button>
                   <button
                     type="button"
                     className="quiet"
@@ -958,7 +1021,13 @@ export default function CurriculumWorkbench({ token }: { token: string }) {
             )}
             {confirmed && !editing && lesson && (
               <>
-                <CurriculumLesson lesson={lesson} approved={approvedLesson} />
+                <CurriculumLesson
+                  lesson={lesson}
+                  approved={approvedLesson}
+                  onChooseStudy={() =>
+                    focusStudySection("curriculum-first-week")
+                  }
+                />
                 {!approvedLesson && (
                   <div className="curriculum-actions">
                     <button

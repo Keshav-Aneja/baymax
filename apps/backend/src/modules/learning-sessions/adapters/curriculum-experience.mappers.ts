@@ -141,10 +141,18 @@ export function packetEvidence(
   }
   const groups = [...byDocument.values()];
   const selected: LessonEvidence[] = [];
+  let characters = 0;
   for (let i = 0; i < 3; i++)
     for (const group of groups) {
       const entry = group[i];
-      if (entry && selected.length < 24) selected.push(entry);
+      if (
+        entry &&
+        selected.length < 24 &&
+        characters + entry.excerpt.length <= 40_000
+      ) {
+        selected.push(entry);
+        characters += entry.excerpt.length;
+      }
     }
   return selected;
 }

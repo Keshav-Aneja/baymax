@@ -503,3 +503,214 @@ test(
     }
   },
 );
+
+const liveTechnicalReview = process.env.BAYMAX_LIVE_TECHNICAL_REVIEW;
+const technicalDraftDirectory =
+  process.env.BAYMAX_LIVE_TECHNICAL_DRAFT_DIR ?? liveEnvironmentDirectory;
+test(
+  "independent actual technical verifier blocks a pedagogic-eligible captured lesson",
+  {
+    skip: !(technicalDraftDirectory && liveTechnicalReview)
+      ? "Supply actual owner-bound result directory and live technical-only audit."
+      : false,
+  },
+  async () => {
+    if (!(technicalDraftDirectory && liveTechnicalReview))
+      throw new Error("Actual technical verification artifacts required");
+    const { LessonAuthoringResult, LessonTechnicalReview } =
+      await import("@baymax/contracts/learning-sessions/lesson-draft");
+    const { lessonPublicView } =
+      await import("../../../packages/learning-session-engine/src/modules/authoring/authoring.policy.ts");
+    const { bindTechnicalReview } =
+      await import("../../../packages/learning-session-engine/src/modules/authoring/technical-review.policy.ts");
+    // The environment-specific latest pilot was historically pedagogic-pass.
+    const prior = z
+      .object({ result: LessonAuthoringResult })
+      .parse(
+        JSON.parse(
+          await readFile(
+            join(
+              technicalDraftDirectory,
+              "unit-unit-20c5203e87db3b919eff080481e63266-private-result.json",
+            ),
+            "utf8",
+          ),
+        ),
+      ).result;
+    const report = z
+      .object({
+        mode: z.literal("live-technical-review"),
+        review: LessonTechnicalReview,
+      })
+      .parse(JSON.parse(await readFile(liveTechnicalReview, "utf8")));
+    assert.ok(prior.draft);
+    assert.equal(prior.status, "eligible-for-owner-review");
+    assert.equal(report.review.revision, prior.draft.revision);
+    const review = bindTechnicalReview(prior.draft, report.review);
+    assert.equal(review.verdict, "revise");
+    assert.equal(report.review.validationFindings.length, 0);
+    assert.ok(
+      review.validationFindings.some((f) =>
+        f.reason.includes("omitted required material audit fields"),
+      ),
+    );
+    assert.ok(review.verifiedClaims.length > 0);
+    assert.ok(
+      review.findings.some(
+        (finding) =>
+          finding.verification === "unverified" &&
+          finding.claim.includes("start time"),
+      ),
+    );
+    // A stored pedagogic pass cannot bypass newly required independent technical validation.
+    assert.equal(
+      lessonPublicView({
+        ...prior,
+        technicalPolicy: "lesson-technical-v1",
+        technicalReviews: [review],
+      }),
+      null,
+    );
+    assert.equal(
+      lessonPublicView({
+        ...prior,
+        technicalPolicy: "lesson-technical-v1",
+        technicalReviews: [],
+      }),
+      null,
+    );
+    // Remove a genuinely cited excerpt from this actual packet to exercise
+    // source authorization, not a fabricated model response.
+    const ref = review.verifiedClaims[0]?.evidence[0]?.sourceId;
+    assert.ok(ref);
+    const missing = bindTechnicalReview(
+      {
+        ...prior.draft,
+        evidence: prior.draft.evidence.filter((e) => e.id !== ref),
+      },
+      report.review,
+    );
+    assert.ok(
+      missing.validationFindings.some((f) =>
+        f.reason.includes("quote not present verbatim"),
+      ),
+    );
+    assert.equal(missing.verdict, "revise");
+  },
+);
+
+const liveSetupTechnicalReview = process.env.BAYMAX_LIVE_SETUP_TECHNICAL_REVIEW;
+test(
+  "reject actual setup technical false-pass missing required nested field coverage",
+  {
+    skip: !(liveEnvironmentDirectory && liveSetupTechnicalReview)
+      ? "Supply actual setup draft and technical-only false-pass report."
+      : false,
+  },
+  async () => {
+    if (!(liveEnvironmentDirectory && liveSetupTechnicalReview))
+      throw new Error("Actual setup audit artifacts required");
+    const { LessonAuthoringResult, LessonTechnicalReview } =
+      await import("@baymax/contracts/learning-sessions/lesson-draft");
+    const { bindTechnicalReview, technicalCoverageKeys } =
+      await import("../../../packages/learning-session-engine/src/modules/authoring/technical-review.policy.ts");
+    const prior = z
+      .object({ result: LessonAuthoringResult })
+      .parse(
+        JSON.parse(
+          await readFile(
+            join(
+              liveEnvironmentDirectory,
+              "unit-unit-53031a090fddccf55032d52cf955d356-private-result.json",
+            ),
+            "utf8",
+          ),
+        ),
+      ).result;
+    const report = z
+      .object({ review: LessonTechnicalReview })
+      .parse(JSON.parse(await readFile(liveSetupTechnicalReview, "utf8")));
+    assert.ok(prior.draft);
+    assert.equal(report.review.verdict, "pass");
+    assert.equal(report.review.revision, prior.draft.revision);
+    const interpretation = prior.draft.blocks.find(
+      (b) => b.kind === "worked-example",
+    );
+    assert.ok(
+      interpretation &&
+        interpretation.interpretation.includes("prints model information"),
+    );
+    const keys = technicalCoverageKeys(prior.draft);
+    assert.ok(
+      keys.some(
+        (key) =>
+          key.blockId === interpretation.id && key.field === "interpretation",
+      ),
+    );
+    assert.ok(keys.some((key) => key.field === "expectedObservation"));
+    assert.ok(keys.some((key) => key.field === "code"));
+    assert.ok(keys.some((key) => key.field === "checkAnswer"));
+    const bound = bindTechnicalReview(prior.draft, report.review);
+    assert.equal(bound.verdict, "revise");
+    assert.ok(
+      bound.validationFindings.some((finding) =>
+        finding.reason.includes("omitted required material audit fields"),
+      ),
+    );
+  },
+);
+
+test(
+  "new compact orientation rejects actual historical executable lab scope drift",
+  {
+    skip: !technicalDraftDirectory
+      ? "Supply actual latest owner-bound orientation result."
+      : false,
+  },
+  async () => {
+    if (!technicalDraftDirectory)
+      throw new Error("Actual orientation artifact required");
+    const { LessonAuthoringResult } =
+      await import("@baymax/contracts/learning-sessions/lesson-draft");
+    const { inspectDraft } =
+      await import("../../../packages/learning-session-engine/src/modules/authoring/authoring.policy.ts");
+    const prior = z
+      .object({ result: LessonAuthoringResult })
+      .parse(
+        JSON.parse(
+          await readFile(
+            join(
+              technicalDraftDirectory,
+              "unit-unit-20c5203e87db3b919eff080481e63266-private-result.json",
+            ),
+            "utf8",
+          ),
+        ),
+      ).result;
+    assert.ok(prior.draft);
+    assert.equal(prior.draft.session.unitKind, "concept");
+    const lab = prior.draft.blocks.find((block) => block.kind === "lab");
+    assert.ok(lab?.code?.language === "shell");
+    assert.ok(
+      !inspectDraft(prior.draft).some((f) =>
+        f.reason.includes("explicit activity mode"),
+      ),
+    );
+    // Apply the new authoring policy to the exact real captured content.
+    // Historical artifacts remain readable; new concepts cannot repeat it.
+    const findings = inspectDraft({
+      ...prior.draft,
+      authoringPolicy: "lesson-author-v2",
+    });
+    assert.ok(
+      findings.some((f) =>
+        f.reason.includes("lacks an explicit activity mode"),
+      ),
+    );
+    assert.ok(
+      findings.some((f) =>
+        f.reason.includes("Non-execution lab contains executable code"),
+      ),
+    );
+  },
+);

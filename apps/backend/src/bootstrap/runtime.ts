@@ -16,9 +16,10 @@ import {
 import { InstructionalDrafts } from "@baymax/learning-session-engine/drafts";
 import {
   instructionalModelLayer,
-  instructionalModelLayerWithCriticAndFormatter,
+  instructionalModelLayerWithCriticFormatterAndTechnical,
   InstructionalCriticClient,
   InstructionalFormatClient,
+  InstructionalTechnicalCriticClient,
 } from "../modules/learning-sessions/adapters/instructional-model.service.ts";
 import { curriculumDraftAuthorityLayer } from "../modules/learning-sessions/adapters/curriculum-experience.service.ts";
 import { Curricula } from "@baymax/knowledge-opportunity-engine/curriculum-service";
@@ -376,7 +377,7 @@ export function createRuntime(
   const instruction = InstructionalAuthoring.layer.pipe(
     Layer.provide(
       teachingAgent && criticAgent && agent
-        ? instructionalModelLayerWithCriticAndFormatter.pipe(
+        ? instructionalModelLayerWithCriticFormatterAndTechnical.pipe(
             Layer.provide(
               Layer.mergeAll(
                 teachingAgent,
@@ -386,6 +387,10 @@ export function createRuntime(
                 Layer.effect(InstructionalFormatClient, AgentClient).pipe(
                   Layer.provide(agent),
                 ),
+                Layer.effect(
+                  InstructionalTechnicalCriticClient,
+                  AgentClient,
+                ).pipe(Layer.provide(criticAgent)),
               ),
             ),
           )
