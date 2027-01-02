@@ -147,3 +147,79 @@ Reviewer/designer prompts were tightened against unverified implementation
 claims: accept a scientifically valid null observation, do not require a
 tokenizer round-trip mismatch, and use a simple mathematical oracle or
 identical-input/parameter reference rather than force an arbitrary library.
+
+### Full subject-expert-enabled route verification
+
+A subsequent actual two-week HTTP trial exercised the expert together with
+the outline, day expansion and independent critic. The first integrated
+attempt correctly bounded the expert's immediate concept count, but both
+critic responses exceeded a benign six-item strengths limit, so the route
+failed closed rather than persisting a draft. Manual review also identified
+that the planned real-model observation was postponed to week two. The
+follow-up prompt makes a real small-model/run observation an early,
+prerequisite-free orientation activity (day 1 or 2) with explicit fallback;
+critic text remains bounded without rejecting harmless extra strengths.
+
+The next actual Flash-model trial completed the whole route in **42.901
+seconds** in four real provider calls (expert, outline, first-week expansion,
+independent critic). The critic rated it 8/10 with only minor issues; draft,
+confirmation, identical replay, current read, and objective lookup all
+returned HTTP 200, changed replay returned 409, and all six first-week
+objective bindings and exact replays passed. The revision held two milestones
+and twelve outcomes. The expert advisory was persisted with advisory-only
+authority and its five source queries remained unverified leads. Go reported
+13,403 input tokens, 6,021 completion tokens, zero incremental cost, and
+USD 0.00337383 of subscription allowance.
+
+Manual learner-oriented comparison found a more useful foundation than the
+earlier toy-only first day: the first day now plans an accessible trained
+model/runtime run with actual generated token count, observed timing,
+model/runtime configuration and hardware, or an explicit access limitation
+rather than a toy benchmark. Days 2–5 connect real tokenizer observations
+(accepting no normalization effect), tensor contracts and hand calculations,
+embedding-to-logits projection, and softmax/selection. Transfer checks vary
+shapes, token IDs, projection weights, and prompts. Day 6 connects the
+observed real run to the small numerical experiments without confusing
+them. Week 2 deliberately deepens single-head attention and causal masking;
+advanced implementation/optimization remains deferred. The earlier model
+review errors involving mandatory tokenizer mismatch or forced heavy
+library comparison were not repeated in this accepted plan.
+
+Remaining practical caveats: setup/download may consume more than day 1's
+75-minute practice slot, so lesson authoring should supply concrete
+laptop-friendly alternatives and an access fallback. Week two should keep
+the output projection and generation orientation narrow enough to preserve
+attention depth. This is a real-model evaluation of curriculum output, not
+a measurement of the learner's actual lab execution or mastery, and the
+observed improvement combines the subject expert with prompt repairs rather
+than an isolated controlled subject-expert ablation.
+
+### Pro-only planner is not yet a passing route
+
+A separate actual route trial used the authenticated OpenCode Go model ID
+`deepseek-v4-pro` for the subject expert, outline, week formatting and
+independent critique. The subject expert produced a sensible graph (five
+current and three deferred concepts) with four experiments and five unverified
+research leads. All three bounded review rounds scored 7/10 and identified
+major sequencing or pacing/scope problems. The outline and first-week
+expansion remained nearly identical between revisions despite feedback:
+attention was introduced prematurely before its dedicated milestone, decoder
+stage work was overly broad, and the earlier one-prompt real observation was
+not a controlled comparison. HTTP 400 was returned without saving a rejected
+plan; no confirmation or day binding was attempted. Ten real requests used
+43,307 prompt and 14,172 completion tokens; incremental Go billed cost was
+zero, with USD 0.187374 of subscription allowance. The accepted Flash trial
+above remains separate evidence; no passing Pro-only result is claimed.
+
+The follow-up adapter supports separately provisioning the planner's structured
+AgentClient and independent CurriculumCriticClient while keeping its original
+single-client layer compatible. The quality threshold is unchanged. The
+prompts now favor a minimal warm short/long prompt comparison with fixed
+generation settings/output budget and actual recorded input/output counts,
+configuration, elapsed time, and hypothesis; the last day must interpret
+that observation and one confound rather than merely trace model shapes.
+They also call out a causal-mask invariance experiment when relevant and
+explicitly instruct repair to replace challenged portions of a rejected plan.
+These are targeted changes inspired by manual review of real output. The
+mixed-model route with these refinements requires its own real-provider trial
+before being described as an accepted result.

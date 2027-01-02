@@ -161,6 +161,23 @@ export function toRuntimeConfig(
           }
         : {}),
     },
+    modelRoles: {
+      ...(env.BAYMAX_CURRICULUM_PLANNER_MODEL_NAME
+        ? { curriculumPlanner: env.BAYMAX_CURRICULUM_PLANNER_MODEL_NAME }
+        : {}),
+      ...(env.BAYMAX_EXPERT_MODEL_NAME
+        ? { expert: env.BAYMAX_EXPERT_MODEL_NAME }
+        : {}),
+      ...(env.BAYMAX_REASONING_MODEL_NAME
+        ? { reasoning: env.BAYMAX_REASONING_MODEL_NAME }
+        : {}),
+      ...(env.BAYMAX_TEACHING_MODEL_NAME
+        ? { teaching: env.BAYMAX_TEACHING_MODEL_NAME }
+        : {}),
+      ...(env.BAYMAX_CRITIC_MODEL_NAME
+        ? { critic: env.BAYMAX_CRITIC_MODEL_NAME }
+        : {}),
+    },
     model:
       env.BAYMAX_MODEL_URL && env.BAYMAX_MODEL_NAME
         ? {

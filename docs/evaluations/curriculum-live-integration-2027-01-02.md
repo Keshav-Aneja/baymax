@@ -1,0 +1,45 @@
+# Baymax: live short-horizon curriculum integration checkpoint
+
+**Scope:** incremental main merges, non-production evaluation. Real authorized OpenCode Go DeepSeek models and actual public source material. Goal: "I want to learn inference engineering," with a two-week initial learning window, a realistically teachable first week, and explicit later deferrals. No synthetic source or model result substituted for the learner-quality evaluation.
+
+## Measured planning results
+
+| Actual run | Outcome | Independent rubric (24 points)* |
+|---|---|---:|
+| Standalone DeepSeek Flash, two weeks | Returned six-day plan; overly focused on backend/serving | 9 |
+| Standalone DeepSeek Pro, two weeks | Returned plan; several overconfident operational success conditions | 7 |
+| Baymax Flash, reviewed two-week plan before subject expert | Accepted after targeted review; meaningful model foundations, missing real baseline | 13 |
+| Baymax Flash, expert + revised early-baseline planning | Accepted after real expert, outline, week and critic calls; improved real-run orientation | 13 |
+| Baymax Pro with earlier prompts | Ten successful provider responses, final HTTP 400 quality gate; not accepted | N/A |
+
+*Independent ordinal plan-content review, not a measured learner score. The 24-point rubric examines baseline reproducibility, phase-aware measurement, interpretation, tensor/token/attention fundamentals, transfer, realistic pacing, and week-two coherence. Long-range advanced concepts are intentionally deferred. Expert-led improvement includes prompt changes; no isolated causal gain is claimed. The remaining gap is actual controlled short/long prompt measurements and interpretation, not additional topics.
+
+## Actual source pipeline
+
+The opt-in personal noncommercial Purili route returned five real web results on an inference query; all were stored as discovery-only leads, not factual evidence. The indexed X query failed transport and returned no usable posts. The criterion-scoped real plan subsequently completed three real provider routing runs (foundations, documentation, repository) before explicit acquisition. The unsupported X route was not silently substituted.
+
+Nine actual pinned GitHub raw source documents across MIT and Apache-2.0 repositories were acquired by the application's own verified raw route, with reference hashes/licensing and versioned citations. A tenth previously independently fetched, BSD-3-Clause PyTorch tutorial was privately imported as a clearly labeled manual fallback during that run. Subsequent separate actual application test supports strict BSD-3-Clause too (see session research report). The original GitHub Contents API attempt was quota-blocked; raw is a separately authorized explicit operation, not an automatic retry. No paid search and no mass-index extraction.
+
+## Actual lessons and validation
+
+A focused 30-minute measurement lesson produced by real DeepSeek Pro and independent critique was independently inspected by a learner reviewer, including correction of a misleading constant cached-decode cost claim, correctly conditioned throughput metrics, and a genuinely different transfer check. It is a useful preview; lab execution, owner approval, full-week delivery and human learning remain separate claims.
+
+The first integrated multi-day Pro authoring run from a genuinely accepted real prior curriculum and actual source corpus uncovered schema defects despite real HTTP success: the model repeatedly emitted a meaningful nested lab-code wrapper, textual/tokenization examples, and matrix/tensor operations that the scalar-only worked example could not represent. All six days were correctly blocked rather than falsely served (24 real provider calls, zero approved lessons). Repairing the legitimate instructional representation while preserving exact arithmetic, evidence and independent critique is in progress. Do not claim that all six lessons passed.
+
+## Progression and adaptive repair
+
+Actual saved real-model curriculum regression passed owner isolation and stable pending recommendations with no learner evidence. Rich candidate approval binds exact current curriculum/objective and source version/spans. Free-response advice requires explicit consent and owner-reviewed evidence; no real Keshav response, transfer or delayed recall exists. The independently observed provider-gap test yielded zero safely eligible local repairs. The observation-guided candidate stops rather than inventing a repair or dispatching an unapproved external request; no gain or activation claim.
+
+## Product and release state
+
+New curricula, real subject-expert proposals, explicit source plans and selected licensed imports, rich lesson blocks/diagrams/calculations, per-draft critique and revision, free-response review and next-session selection are wired additively; legacy default remains unchanged. Static nine-workspace typechecks and architecture boundaries passed in the integrated checkpoint. Built frontend passed; real browser verification of approved lessons is pending. The first incremental implementation was merged through PR #1; the subsequent improvements and latest integrated run are still being evaluated. This is not a completed user learning experience. The final assessment must inspect actual authored first-week material and separately report model calls, scope, remaining defects, real UI/API behavior, and any unexecuted labs.
+
+## Model specialization and second integrated run
+
+The provider remains a single explicitly configured shared endpoint. Optional model-role environment variables override only the model name, never the provider or credentials, and do not silently fall back to a different provider. For this experiment, use:
+
+- `BAYMAX_MODEL_NAME=deepseek-v4.1-flash` for routine processing.
+- `BAYMAX_CURRICULUM_PLANNER_MODEL_NAME=deepseek-v4.1-flash` for structured plan output.
+- `BAYMAX_REASONING_MODEL_NAME=deepseek-v4-pro`, `BAYMAX_EXPERT_MODEL_NAME=deepseek-v4-pro`, `BAYMAX_TEACHING_MODEL_NAME=deepseek-v4-pro`, and `BAYMAX_CRITIC_MODEL_NAME=deepseek-v4-pro` for expert reasoning, teaching, and independent review.
+
+A separate second real-source run rehydrated an earlier actual accepted expert plan, then confirmed it over the actual HTTP API. Fourteen pinned source acquisitions succeeded via the application's raw path (including two BSD-3-Clause PyTorch documents); one normalizer reference was deferred and explicitly imported from the previously acquired exact licensed source. The generic search query templates still produced irrelevant discovery leads, so automatic source relevance remains an active improvement task. Qualitative worked examples and bounded typed, numerically checked matrix operations are implemented and rendered without executing arbitrary code. All authored lessons from this run are still subject to the same independent learner-quality review and approval gates.

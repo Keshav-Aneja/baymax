@@ -832,3 +832,162 @@
 .curriculum-surface h4 {
   margin: 0.3rem 0 0.5rem;
 }
+.curriculum-matrix-operation {
+  margin: 0.8rem 0;
+  border: 1px solid #d8e4d7;
+  border-radius: 0.65rem;
+  padding: 0.85rem;
+  background: #f6faf4;
+  min-width: 0;
+  overflow: hidden;
+}
+.curriculum-matrix-operation h5 {
+  margin: 0.3rem 0 0.6rem;
+  font-size: 0.96rem;
+}
+.curriculum-matrix-expression {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  min-width: 0;
+}
+.curriculum-matrix-frame {
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  background: #fff;
+  border: 1px solid #d9e5d7;
+  border-radius: 0.5rem;
+  padding: 0.45rem;
+}
+.curriculum-matrix-table {
+  border-collapse: collapse;
+  font-family: ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  font-size: 0.74rem;
+  text-align: center;
+}
+.curriculum-matrix-table caption {
+  font-family: system-ui, sans-serif;
+  text-align: left;
+  font-weight: 700;
+  color: #285844;
+  padding: 0.15rem 0.3rem 0.45rem;
+  white-space: normal;
+}
+.curriculum-matrix-table caption span {
+  display: block;
+  font-weight: 500;
+  color: #53675e;
+  font-size: 0.7rem;
+}
+.curriculum-matrix-table th {
+  font-weight: 500;
+  color: #63756a;
+  background: #f4f8f3;
+  padding: 0.28rem 0.36rem;
+}
+.curriculum-matrix-table td {
+  padding: 0.35rem 0.42rem;
+  border: 1px solid #dee9dc;
+  background: #fafff9;
+  min-width: 1.7rem;
+}
+.curriculum-matrix-table .curriculum-allowed-cell {
+  background: #e0efde;
+  color: #285844;
+}
+.curriculum-matrix-table .curriculum-masked-cell {
+  background: #f0ece6;
+  color: #70562f;
+}
+.curriculum-matrix-symbol {
+  color: #356e59;
+  font-weight: 750;
+  font-size: 1rem;
+  align-self: center;
+}
+.curriculum-reasoning {
+  list-style: none;
+  padding: 0;
+  margin: 0.8rem 0;
+  display: grid;
+  gap: 0.65rem;
+}
+.curriculum-reasoning > li {
+  padding: 0.75rem;
+  border: 1px solid #d8e4d7;
+  border-radius: 0.65rem;
+  min-width: 0;
+  background: #f6faf4;
+}
+.curriculum-reasoning h5 {
+  font-size: 0.9rem;
+  margin: 0.2rem 0 0.65rem;
+}
+.curriculum-reasoning h5 span {
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  color: #fff;
+  background: #356e59;
+  font-size: 0.72rem;
+  margin-right: 0.35rem;
+}
+.curriculum-reasoning-flow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.4fr) auto minmax(
+      0,
+      1fr
+    );
+  align-items: stretch;
+  gap: 0.35rem;
+}
+.curriculum-reasoning-flow > div {
+  border: 1px solid #dce7da;
+  background: #fff;
+  border-radius: 0.45rem;
+  padding: 0.55rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.curriculum-reasoning-flow > div strong {
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #356e59;
+}
+.curriculum-reasoning-flow > div p {
+  margin: 0.3rem 0 0;
+  white-space: pre-wrap;
+  font-size: 0.82rem;
+}
+.curriculum-reasoning-flow .curriculum-transform {
+  background: #e8f2e5;
+}
+@media (max-width: 44rem) {
+  .curriculum-matrix-operation {
+    padding: 0.65rem;
+  }
+  .curriculum-matrix-expression {
+    gap: 0.4rem;
+  }
+  .curriculum-matrix-frame {
+    max-width: 100%;
+  }
+  .curriculum-reasoning-flow {
+    grid-template-columns: 1fr;
+  }
+  .curriculum-reasoning-flow > .curriculum-matrix-symbol {
+    justify-self: center;
+    transform: rotate(90deg);
+  }
+}
+.curriculum-matrix-frame:focus-visible {
+  outline: 3px solid #b38432;
+  outline-offset: 2px;
+}

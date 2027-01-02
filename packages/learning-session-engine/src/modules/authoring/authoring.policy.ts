@@ -9,6 +9,7 @@ import {
   type LessonReview,
 } from "@baymax/contracts/learning-sessions/lesson-draft";
 import { key } from "../../shared/identity.policy.ts";
+import { matrixCalculationError } from "./matrix.policy.ts";
 
 // A failure here is an actionable deterministic finding, not a semantic quality score.
 export function bindDraft(
@@ -91,13 +92,11 @@ export function inspectDraft(draft: LessonDraft): LessonFinding[] {
       "No ordered mechanism.",
       "Show the sequence of operations and dependencies in a mechanism block.",
     );
-  if (
-    !draft.blocks.some((b) => b.kind === "lab" || b.kind === "worked-example")
-  )
+  if (!draft.blocks.some((b) => b.kind === "lab"))
     issue(
       "check-validity",
-      "No worked or practical task.",
-      "Add a worked calculation or hands-on task with a verifiable success condition.",
+      "No required practical learning task.",
+      "Add a required hands-on or diagnostic lab with a verifiable success condition.",
     );
   for (const block of draft.blocks) {
     if (blockIds.has(block.id))
@@ -141,6 +140,16 @@ export function inspectDraft(draft: LessonDraft): LessonFinding[] {
             "arithmetic",
             `Calculated step '${calc.label}' does not follow its operands.`,
             "Recompute from labeled assumptions; use correct units.",
+            block.id,
+          );
+      }
+      for (const calc of block.matrixCalculations) {
+        const error = matrixCalculationError(calc);
+        if (error)
+          issue(
+            "arithmetic",
+            `Matrix step '${calc.label}': ${error}`,
+            "Recompute the explicit rectangular operands and result; use null only for excluded mask entries.",
             block.id,
           );
       }

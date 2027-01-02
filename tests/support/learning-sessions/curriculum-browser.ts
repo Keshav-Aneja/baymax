@@ -127,7 +127,9 @@ export async function verifyCurriculumBrowser(input: {
             ),
           });
         let approvedLessons = 0,
-          interactiveBlocks = 0;
+          interactiveBlocks = 0,
+          matrixExamples = 0,
+          qualitativeSteps = 0;
         for (const item of input.approvedLessons ?? []) {
           if (item.lesson.status !== "approved-rich-candidate")
             throw new Error(
@@ -160,16 +162,13 @@ export async function verifyCurriculumBrowser(input: {
               exact: true,
             }),
           ).toBeVisible();
-          for (const block of item.lesson.blocks) {
+          for (const [blockIndex, block] of item.lesson.blocks.entries()) {
             const card = workbench
               .locator("article.curriculum-block")
-              .filter({
-                has: page.getByRole("heading", {
-                  name: block.title,
-                  exact: true,
-                }),
-              });
-            await expect(card).toBeVisible();
+              .nth(blockIndex);
+            await expect(
+              card.getByRole("heading", { name: block.title, exact: true }),
+            ).toBeVisible();
             if (block.kind === "mechanism") {
               const secondStep = block.steps[1];
               await card
@@ -183,13 +182,61 @@ export async function verifyCurriculumBrowser(input: {
             } else if (block.kind === "worked-example") {
               await card
                 .getByRole("button", {
-                  name: "Reveal calculation",
+                  name: "Reveal working",
                   exact: true,
                 })
                 .click();
               await expect(
                 card.getByText(block.interpretation, { exact: true }),
               ).toBeVisible();
+              await expect(
+                card.locator(".curriculum-matrix-operation"),
+              ).toHaveCount(block.matrixCalculations.length);
+              for (const [
+                matrixIndex,
+                matrix,
+              ] of block.matrixCalculations.entries()) {
+                const operation = card
+                  .locator(".curriculum-matrix-operation")
+                  .nth(matrixIndex);
+                await expect(
+                  operation.getByRole("heading", {
+                    name: matrix.label,
+                    exact: true,
+                  }),
+                ).toBeVisible();
+                const resultRows = operation
+                  .locator(".curriculum-matrix-table")
+                  .filter({
+                    has: page.locator("caption").filter({ hasText: /^Result/ }),
+                  })
+                  .locator("tbody tr");
+                await expect(resultRows).toHaveCount(matrix.result.length);
+                for (const [rowIndex, row] of matrix.result.entries()) {
+                  const cells = resultRows.nth(rowIndex).locator("td");
+                  await expect(cells).toHaveCount(row.length);
+                  for (const [columnIndex, value] of row.entries())
+                    await expect(cells.nth(columnIndex)).toHaveAttribute(
+                      "aria-label",
+                      value === null
+                        ? "Masked entry, negative infinity"
+                        : String(value),
+                    );
+                }
+                matrixExamples++;
+              }
+              const reasoning = card.locator(".curriculum-reasoning > li");
+              await expect(reasoning).toHaveCount(block.reasoning.length);
+              for (const [index, step] of block.reasoning.entries()) {
+                await expect(
+                  reasoning
+                    .nth(index)
+                    .locator(".curriculum-reasoning-flow > div")
+                    .last()
+                    .locator("p"),
+                ).toHaveText(step.output);
+                qualitativeSteps++;
+              }
               if (block.whatIf) {
                 const slider = card.locator('input[type="range"]');
                 const initial = await slider.inputValue();
@@ -261,6 +308,8 @@ export async function verifyCurriculumBrowser(input: {
           milestones: input.revision.draft.milestones.length,
           approvedLessons,
           interactiveBlocks,
+          matrixExamples,
+          qualitativeSteps,
         });
       } finally {
         await page.close();

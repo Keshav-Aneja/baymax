@@ -147,12 +147,17 @@ export function classifyResource(
     ).size;
 
   const provenance = document.content.extraction;
+  const pythonTutorial = /\.py$/i.test(
+    new URL(document.content.canonicalUrl).pathname,
+  );
+
   const verifiedParts = evidenceSegments(document.content.description ?? "")
     .filter(
       (part) =>
         part.text.length >= 10 &&
         !suspicious(part.text) &&
-        !/^#{1,6}\s+[^\r\n]+$/.test(part.text),
+        (!/^#{1,6}\s+[^\r\n]+$/.test(part.text) ||
+          (pythonTutorial && /[.!?]$/.test(part.text))),
     )
     .flatMap((part) => {
       if (!provenance) return [{ ...part, field: "description" as const }];

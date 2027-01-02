@@ -101,6 +101,11 @@ const environment = z
     BAYMAX_UNPAYWALL_CONTACT_EMAIL: z.string().email().optional(),
     BAYMAX_MODEL_URL: z.string().url().optional(),
     BAYMAX_MODEL_NAME: z.string().min(1).optional(),
+    BAYMAX_CURRICULUM_PLANNER_MODEL_NAME: z.string().min(1).optional(),
+    BAYMAX_EXPERT_MODEL_NAME: z.string().min(1).optional(),
+    BAYMAX_REASONING_MODEL_NAME: z.string().min(1).optional(),
+    BAYMAX_TEACHING_MODEL_NAME: z.string().min(1).optional(),
+    BAYMAX_CRITIC_MODEL_NAME: z.string().min(1).optional(),
     BAYMAX_MODEL_KEY: z.string().optional(),
     BAYMAX_MODEL_TIMEOUT_MS: z.coerce
       .number()
@@ -163,6 +168,17 @@ const environment = z
     (config) =>
       Boolean(config.BAYMAX_MODEL_URL) === Boolean(config.BAYMAX_MODEL_NAME),
     { message: "Configure both model URL and name" },
+  )
+  .refine(
+    (config) =>
+      !(
+        config.BAYMAX_CURRICULUM_PLANNER_MODEL_NAME ||
+        config.BAYMAX_EXPERT_MODEL_NAME ||
+        config.BAYMAX_REASONING_MODEL_NAME ||
+        config.BAYMAX_TEACHING_MODEL_NAME ||
+        config.BAYMAX_CRITIC_MODEL_NAME
+      ) || Boolean(config.BAYMAX_MODEL_URL && config.BAYMAX_MODEL_NAME),
+    { message: "Model roles require a configured shared provider" },
   );
 export function validateEnvironment(input: unknown) {
   return environment.parse(input);
