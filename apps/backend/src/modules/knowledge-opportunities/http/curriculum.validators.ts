@@ -3,6 +3,7 @@ import { Id } from "@baymax/contracts/user-preference-engine";
 import {
   CurriculumConfirmation,
   CurriculumBindDay,
+  CurriculumBindEnvironment,
   CurriculumRequest,
 } from "@baymax/contracts/knowledge-opportunities/curriculum";
 
@@ -20,3 +21,6 @@ export const validateCurriculumRevision = (value: unknown) =>
 
 export const validateCurriculumBindDay = (value: unknown) =>
   CurriculumBindDay.parse(value);
+
+export const validateCurriculumBindEnvironment = (value: unknown) =>
+  CurriculumBindEnvironment.parse(value);

@@ -14,6 +14,35 @@ import {
   matrixReferenceArtifact,
 } from "./matrix.policy.ts";
 
+// The mechanism parent reference list is a redundant aggregate of its
+// recognized nested step citations. Canonicalize only exact IDs from the
+// current authorized packet, never remove unknown refs or exceed the cap.
+export function canonicalizeMechanismSources(
+  input: Pick<LessonAuthoringInput, "evidence">,
+  content: LessonDraftContent,
+): LessonDraftContent {
+  const authorized = new Set(input.evidence.map((e) => e.id));
+  return {
+    ...content,
+    blocks: content.blocks.map((block) => {
+      if (block.kind !== "mechanism") return block;
+      const refs = [
+        ...new Set([
+          ...block.sourceIds,
+          ...block.steps.flatMap((step) => step.sourceIds),
+        ]),
+      ];
+      if (
+        refs.length > 12 ||
+        refs.some((id) => !authorized.has(id)) ||
+        refs.length === block.sourceIds.length
+      )
+        return block;
+      return { ...block, sourceIds: refs };
+    }),
+  };
+}
+
 // A failure here is an actionable deterministic finding, not a semantic quality score.
 export function bindDraft(
   input: LessonAuthoringInput,
@@ -26,6 +55,7 @@ export function bindDraft(
       goal: input.goal,
       learnerContext: input.learnerContext,
       session,
+      environment: input.environment,
       evidence: input.evidence,
       content,
     }),

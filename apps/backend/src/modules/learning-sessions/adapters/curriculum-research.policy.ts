@@ -995,6 +995,110 @@ function focus(
       : {}),
   };
 }
+/** The selected environment is owner-bound context, not a new public query.
+ * Use exact tool/artifact identifiers only for operational units that depend
+ * on the selected workload; conceptual units retain their own evidence needs. */
+function withSelectedWorkload(
+  revision: CurriculumRevision,
+  localText: string,
+  kind: RouteKind,
+  base: SessionSearchFocus,
+): SessionSearchFocus {
+  const selection = revision.draft.learningEnvironment?.selection;
+  if (!selection || kind === "x-discussion") return base;
+  const setup = /\b(?:install\w*|load\w*|checkpoint|setup|set up)\b/i.test(
+    localText,
+  );
+  const measurement =
+    /\b(?:runtime|baseline|wall.clock|elapsed|throughput|latency|real generation|warmed|measurement)\b/i.test(
+      localText,
+    );
+  const actualTokenizer =
+    /\b(?:existing tokenizer|matching tokenizer|model.s tokenizer|tokenizer on|tokenizer loads)\b/i.test(
+      localText,
+    );
+  if (!setup && !measurement && !actualTokenizer) return base;
+  const nonIdentifiers = new Set([
+    ...generic,
+    "pinned",
+    "commit",
+    "matching",
+    "checkpoint",
+    "trained",
+    "pretrained",
+    "artifact",
+    "version",
+    "runtime",
+    "local",
+    "cpu",
+    "gpu",
+    "ready",
+  ]);
+  const identities = [
+    selection.tool,
+    selection.artifactId,
+    selection.artifactVersion ?? "",
+  ]
+    .flatMap(
+      (v) => v.match(/[\p{L}\p{N}._-]{3,}(?:\/[\p{L}\p{N}._-]{2,})?/gu) ?? [],
+    )
+    .filter((v) => v.length <= 80 && !nonIdentifiers.has(v.toLowerCase()));
+  const unique = (values: readonly string[]) => [
+    ...new Map(values.map((v) => [v.toLowerCase(), v])).values(),
+  ];
+  const selectedWorkloadTerms = unique(identities).slice(0, 16);
+  if (!selectedWorkloadTerms.length) return base;
+  const operationalIntent = setup
+    ? [
+        "compile",
+        "build",
+        "install",
+        "download",
+        "trained model",
+        "checkpoint",
+        "matching tokenizer",
+        "load",
+        "local model",
+        "from_pretrained",
+        "run",
+      ]
+    : actualTokenizer && !measurement
+      ? [
+          "tokenizer",
+          "encode",
+          "decode",
+          "token IDs",
+          "token count",
+          "vocabulary",
+        ]
+      : [
+          "elapsed",
+          "wall-clock",
+          "generation loop",
+          "generated tokens",
+          "prompt tokens",
+          "token count",
+          "tokens per second",
+          "tok/s",
+          "tokens/s",
+          "throughput",
+          "milliseconds",
+          "time in ms",
+          "benchmark",
+          "timing",
+          "autoregressive",
+          "generation",
+        ];
+  return {
+    ...base,
+    selectedWorkloadTerms,
+    intentTerms: unique([...operationalIntent, ...base.intentTerms]).slice(
+      0,
+      16,
+    ),
+  };
+}
+
 export function curriculumResearchRoute(
   revision: CurriculumRevision,
   day: CurriculumStudyDay,
@@ -1074,11 +1178,16 @@ export function curriculumResearchRoute(
             .replace(/\s+/g, " ")
             .trim()
         : (preciseExpert ?? route.query),
-      searchFocus: focus(
-        family.subjects,
-        intent,
-        route.preferredSources,
-        route.avoidLeads,
+      searchFocus: withSelectedWorkload(
+        revision,
+        localText,
+        kind,
+        focus(
+          family.subjects,
+          intent,
+          route.preferredSources,
+          route.avoidLeads,
+        ),
       ),
     };
   }
@@ -1112,7 +1221,14 @@ export function curriculumResearchRoute(
     question,
     ...(query ? { publicQuery: query } : {}),
     ...(subject.length && intent.length
-      ? { searchFocus: focus(subject, intent) }
+      ? {
+          searchFocus: withSelectedWorkload(
+            revision,
+            localText,
+            kind,
+            focus(subject, intent),
+          ),
+        }
       : {}),
   };
 }

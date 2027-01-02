@@ -407,6 +407,13 @@ export const curriculumDraftAuthorityLayer = Layer.effect(
           );
           if (String(revision.revision) !== draft.session.curriculumRevision)
             return "Curriculum revision superseded.";
+          if (
+            draft.session.environmentId !==
+              revision.draft.learningEnvironment?.id ||
+            draft.session.environmentRevision !==
+              revision.draft.learningEnvironment?.revisionId
+          )
+            return "Learning environment selection superseded.";
           const binding = yield* curricula.bindDay(
             owner,
             revision.curriculumId,

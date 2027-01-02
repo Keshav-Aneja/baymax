@@ -34,6 +34,7 @@ function modelInput(
     weeklyMinutes: request.studyDays * request.minutesPerDay,
     totalMinutes: request.weeks * request.studyDays * request.minutesPerDay,
     projectPreference: request.projectPreference,
+    ownerSelectedLearningEnvironment: request.learningEnvironment ?? undefined,
     demonstratedRelevantPreparation: preparation,
   };
 }

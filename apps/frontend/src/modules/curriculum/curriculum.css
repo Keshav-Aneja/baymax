@@ -1139,3 +1139,29 @@
     grid-template-columns: minmax(0, 1fr) auto;
   }
 }
+
+.curriculum-environment h3 {
+  margin: 0 0 0.5rem;
+}
+.curriculum-environment-current {
+  background: #f3f8f1;
+  border-radius: 0.5rem;
+  padding: 0.65rem;
+  margin-bottom: 0.75rem;
+}
+.curriculum-environment-current p {
+  margin: 0.3rem 0;
+}
+.curriculum-environment-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+.curriculum-environment-grid label {
+  min-width: 0;
+}
+@media (max-width: 40rem) {
+  .curriculum-environment-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

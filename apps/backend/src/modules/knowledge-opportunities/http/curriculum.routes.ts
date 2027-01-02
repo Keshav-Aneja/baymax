@@ -7,6 +7,7 @@ import {
   validateCurriculumRequest,
   validateCurriculumConfirmation,
   validateCurriculumBindDay,
+  validateCurriculumBindEnvironment,
   validateCurriculumId,
   validateCurriculumRevision,
 } from "./curriculum.validators.ts";
@@ -30,6 +31,15 @@ export function registerCurriculum(
     return runKnowledge(
       runtime,
       Effect.flatMap(Curricula, (s) => s.confirm(userId, input)),
+    );
+  });
+  app.post(base + "/:id/environment", (req) => {
+    auth.owner(req);
+    const { id } = validateCurriculumId(req.params);
+    const input = validateCurriculumBindEnvironment(req.body);
+    return runKnowledge(
+      runtime,
+      Effect.flatMap(Curricula, (s) => s.bindEnvironment(userId, id, input)),
     );
   });
   app.post(base + "/:id/bind-day", (req) => {

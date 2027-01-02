@@ -112,6 +112,37 @@ export async function verifyCurriculumBrowser(input: {
         await expect(workbench.locator(".curriculum-day")).toHaveCount(
           input.revision.draft.studyDays.length,
         );
+        const environment = workbench.locator(".curriculum-environment");
+        await expect(environment).toBeVisible();
+        if (input.revision.draft.learningEnvironment) {
+          const selection = input.revision.draft.learningEnvironment.selection;
+          await expect(
+            environment.locator(".curriculum-environment-current"),
+          ).toContainText(selection.tool);
+          await expect(
+            environment.locator(".curriculum-environment-current"),
+          ).toContainText(selection.runtime);
+          await expect(
+            environment.locator(".curriculum-environment-current"),
+          ).toContainText(selection.artifactId);
+          await expect(
+            environment.locator(".curriculum-environment-current"),
+          ).toContainText("owner-reported only");
+        } else
+          await expect(environment).toContainText(
+            "No environment has been selected.",
+          );
+        await environment.locator("summary").click();
+        await expect(
+          environment.getByRole("button", {
+            name: "Save environment selection",
+          }),
+        ).toBeDisabled();
+        await expect(environment.getByLabel("Setup observation")).toHaveValue(
+          input.revision.draft.learningEnvironment?.selection.setup.status ??
+            "planned",
+        );
+        await environment.locator("summary").click();
         let progression: ProgressionDecision | undefined;
         if (
           input.revision.draft.studyDays.some(

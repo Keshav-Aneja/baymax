@@ -39,6 +39,8 @@ export const subjectExpertLayer = Layer.effect(
                   content: JSON.stringify({
                     goal: request.goal,
                     projectPreference: request.projectPreference,
+                    ownerSelectedLearningEnvironment:
+                      request.learningEnvironment ?? undefined,
                     weeks: request.weeks,
                     studyDays: request.studyDays,
                     minutesPerDay: request.minutesPerDay,

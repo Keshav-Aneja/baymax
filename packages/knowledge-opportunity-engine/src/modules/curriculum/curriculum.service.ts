@@ -5,6 +5,8 @@ import {
   CurriculumOutline,
   CurriculumRevision,
   type CurriculumConfirmation,
+  type CurriculumBindEnvironment,
+  type LearningEnvironmentBinding,
   type CurriculumProposal,
   type CurriculumReview,
   type CurriculumRequest,
@@ -20,8 +22,11 @@ import {
   respectsExclusions,
   scopeExpertSuggestion,
   validateOutline,
+  bindLearningEnvironment,
+  environmentWithinScope,
 } from "./curriculum.policy.ts";
 import { bindStudyDay } from "./curriculum-objective.policy.ts";
+import { objectiveKey } from "../learning-planner/objective-identity.policy.ts";
 
 const conflict = (message: string) =>
   new OpportunityError({ kind: "Conflict", message });
@@ -56,6 +61,7 @@ const makeCurricula = Effect.gen(function* () {
             ],
           };
         let previousOutline: CurriculumOutline | undefined;
+        let previousEnvironment: LearningEnvironmentBinding | undefined;
         if (input.curriculumId) {
           const existing = yield* attempt("curriculum.read-for-edit", () =>
             store.curriculumRevision(userId, input.curriculumId ?? ""),
@@ -71,6 +77,12 @@ const makeCurricula = Effect.gen(function* () {
                 "An edited curriculum must preserve its original goal; create a new curriculum for a different goal",
               ),
             );
+          previousEnvironment = existing.draft.learningEnvironment;
+          if (input.learningEnvironment === undefined && previousEnvironment)
+            input = {
+              ...input,
+              learningEnvironment: previousEnvironment.selection,
+            };
           const { finishLine, assumptions, milestones, studyDays, backlog } =
             existing.draft;
           previousOutline = CurriculumOutline.parse({
@@ -81,6 +93,31 @@ const makeCurricula = Effect.gen(function* () {
             backlog,
           });
         }
+        if (
+          input.learningEnvironment &&
+          !environmentWithinScope(context, input.learningEnvironment)
+        )
+          return {
+            kind: "clarification",
+            questions: [
+              "The selected learning environment conflicts with an excluded topic. Choose another environment or clear the selection.",
+            ],
+          };
+        const learningEnvironment = yield* Effect.try({
+          try: () =>
+            input.learningEnvironment
+              ? bindLearningEnvironment(
+                  userId,
+                  input.learningEnvironment,
+                  at,
+                  previousEnvironment,
+                )
+              : undefined,
+          catch: () =>
+            invalid(
+              "The reported learning environment observation is not valid",
+            ),
+        });
         const preparation = relevantPreparation(context, input);
         const expertSuggestion = yield* subjectExpert.suggest(
           input,
@@ -145,6 +182,7 @@ const makeCurricula = Effect.gen(function* () {
             review,
             reviewHistory,
             subjectExpert: expert,
+            ...(learningEnvironment ? { learningEnvironment } : {}),
             id: "draft-" + randomUUID(),
             curriculumId: input.curriculumId ?? "curriculum-" + randomUUID(),
             expectedRevision: input.expectedRevision ?? 0,
@@ -229,6 +267,122 @@ const makeCurricula = Effect.gen(function* () {
             await tx.saveCurriculumDayBinding(
               userId,
               revision.curriculumId,
+              revision.revision,
+              binding,
+            );
+            return revision;
+          }),
+        );
+      }),
+    /** Owner-confirmed environment change produces a new immutable revision of
+     * the existing approved outline. It does not certify setup or rerun planning. */
+    bindEnvironment: (
+      userId: string,
+      curriculumId: string,
+      input: CurriculumBindEnvironment,
+    ) =>
+      Effect.gen(function* () {
+        const context = yield* learner.read(userId);
+        const at = yield* now;
+        const confirmation: CurriculumConfirmation = {
+          draftId: objectiveKey("environment-draft", [
+            userId,
+            curriculumId,
+            input.expectedRevision,
+            JSON.stringify(input.selection),
+          ]),
+          expectedRevision: input.expectedRevision,
+          idempotencyKey: input.idempotencyKey,
+        };
+        return yield* attempt("curriculum.bind-environment", () =>
+          store.transaction(async (tx) => {
+            const replay = await tx.curriculumConfirmation(
+              userId,
+              input.idempotencyKey,
+            );
+            if (replay) {
+              if (JSON.stringify(replay.input) !== JSON.stringify(confirmation))
+                throw conflict(
+                  "Idempotency key was reused with a different request",
+                );
+              return replay.revision;
+            }
+            const current = await tx.curriculumRevision(userId, curriculumId);
+            if (!current) throw notFound();
+            if (current.revision !== input.expectedRevision)
+              throw conflict("Curriculum revision is stale");
+            if (context.profile.version !== current.draft.profileVersion)
+              throw conflict("Learner context changed; regenerate the draft");
+            if (
+              !current.draft.review ||
+              !current.draft.review.useful ||
+              current.draft.review.score < 8 ||
+              current.draft.review.issues.some((i) => i.severity !== "minor")
+            )
+              throw conflict("Curriculum must already pass independent review");
+            if (
+              input.selection &&
+              !environmentWithinScope(context, input.selection)
+            )
+              throw invalid(
+                "Selected environment conflicts with an excluded topic",
+              );
+            let learningEnvironment: LearningEnvironmentBinding | undefined;
+            try {
+              if (input.selection)
+                learningEnvironment = bindLearningEnvironment(
+                  userId,
+                  input.selection,
+                  at,
+                  current.draft.learningEnvironment,
+                );
+            } catch {
+              throw invalid(
+                "The reported learning environment observation is not valid",
+              );
+            }
+            await tx.assertCurriculumProfile(
+              userId,
+              current.draft.profileVersion,
+            );
+            // The previous approved outline and review are immutable. Environment
+            // status is owner-reported, not a new feasibility or mastery verdict.
+            const previousDraft = { ...current.draft };
+            delete previousDraft.learningEnvironment;
+            const draft = CurriculumDraft.parse({
+              ...previousDraft,
+              id: confirmation.draftId,
+              expectedRevision: input.expectedRevision,
+              request: {
+                ...previousDraft.request,
+                curriculumId,
+                expectedRevision: input.expectedRevision,
+                learningEnvironment: input.selection,
+              },
+              ...(learningEnvironment ? { learningEnvironment } : {}),
+              createdAt: at,
+            });
+            await tx.saveCurriculumDraft(userId, draft);
+            const { plan, objective, binding } = bindStudyDay(
+              userId,
+              draft,
+              context,
+              at,
+              1,
+            );
+            await tx.saveLearningPlan(plan);
+            await tx.saveObjectivePlan(userId, plan.id, objective);
+            const revision = CurriculumRevision.parse({
+              curriculumId,
+              revision: current.revision + 1,
+              draft,
+              confirmedAt: at,
+              binding,
+            });
+            await tx.saveCurriculumRevision(userId, revision, confirmation);
+            await tx.saveCurriculumDayBinding(
+              userId,
+              curriculumId,
               revision.revision,
               binding,
             );

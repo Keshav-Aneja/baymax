@@ -186,6 +186,12 @@ export function unitSessionBinding(
     objectiveRevision: objective.planVersion,
     title: unit.title,
     ordinal: day.ordinal,
+    ...(revision.draft.learningEnvironment
+      ? {
+          environmentId: revision.draft.learningEnvironment.id,
+          environmentRevision: revision.draft.learningEnvironment.revisionId,
+        }
+      : {}),
     unitId: unit.id,
     unitRevision: versionKey("curriculum-unit", [
       revision.curriculumId,
@@ -233,6 +239,13 @@ export function authoringInput(
           objectiveId: objective.objectiveId,
           objectiveRevision: objective.planVersion,
           title: day.concepts.join(" / ").slice(0, 200),
+          ...(revision.draft.learningEnvironment
+            ? {
+                environmentId: revision.draft.learningEnvironment.id,
+                environmentRevision:
+                  revision.draft.learningEnvironment.revisionId,
+              }
+            : {}),
           ordinal: day.ordinal,
           minutes: objective.minutes,
           criteria: objective.facets
@@ -247,6 +260,25 @@ export function authoringInput(
             .filter((a) => a.kind === "review")
             .map((a) => a.title),
         },
+    ...(revision.draft.learningEnvironment
+      ? {
+          environment: {
+            id: revision.draft.learningEnvironment.id,
+            revisionId: revision.draft.learningEnvironment.revisionId,
+            authority: revision.draft.learningEnvironment.authority,
+            selection: {
+              tool: revision.draft.learningEnvironment.selection.tool,
+              runtime: revision.draft.learningEnvironment.selection.runtime,
+              artifactId:
+                revision.draft.learningEnvironment.selection.artifactId,
+              artifactVersion:
+                revision.draft.learningEnvironment.selection.artifactVersion,
+              setupStatus:
+                revision.draft.learningEnvironment.selection.setup.status,
+            },
+          },
+        }
+      : {}),
     evidence,
   });
 }

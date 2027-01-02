@@ -161,7 +161,7 @@ export function classifyResource(
         document.content.canonicalUrl +
         " " +
         (document.content.description ?? ""),
-      focus.subjectTerms,
+      [...focus.subjectTerms, ...(focus.selectedWorkloadTerms ?? [])],
     ) === 0
   )
     return { ...base, kind: "lead", reason: "no-verifiable-span" };
