@@ -2,6 +2,8 @@
 
 **Status** — Proposed, contingent on the earlier work. [Series index](README.md) · [Session research](04-session-research.md) · [ADR 0042](../../adr/0042-observation-guided-research-repair.md)
 
+[Implementation prompt](implementation-prompt-05.md)
+
 ## Entry decision
 
 Start only when work order 04 shows a recurring important gap after its fixed repair path, with an eligible action that could realistically resolve it. For each selected development case, record the missing criterion, the observed outcome of current repair, the potential next action, and why the additional work is justified. Exclude teaching gaps, missing learner prerequisites, and cases whose only path would require unapproved access.
