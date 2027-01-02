@@ -1,4 +1,8 @@
-import type { MatrixCalculation } from "@baymax/contracts/learning-sessions/lesson-draft";
+import type {
+  MatrixCalculation,
+  LessonBlock,
+  MatrixReferenceArtifact,
+} from "@baymax/contracts/learning-sessions/lesson-draft";
 
 type NumberMatrix = readonly (readonly number[])[];
 type MaskedMatrix = readonly (readonly (number | null)[])[];
@@ -110,4 +114,36 @@ export function matrixCalculationError(
   )
     return "Softmax rows must contain valid probabilities, total one and zero probability for masked entries.";
   return undefined;
+}
+
+/** Immutable lab reference payload derived only from prior canonical rows covering its criteria. */
+export function matrixReferenceArtifact(
+  blocks: readonly LessonBlock[],
+  lab: Extract<LessonBlock, { kind: "lab" }>,
+): MatrixReferenceArtifact | undefined {
+  const rows: MatrixReferenceArtifact["rows"] = [];
+  for (const block of blocks) {
+    if (block.id === lab.id) break; // only material already taught
+    if (
+      block.kind !== "worked-example" ||
+      !block.criterionIds.some((id) => lab.criterionIds.includes(id))
+    )
+      continue;
+    for (const [index, calc] of block.matrixCalculations.entries()) {
+      if (
+        calc.computedBy !== "deterministic-matrix-v1" ||
+        matrixCalculationError(calc)
+      )
+        continue;
+      rows.push({
+        blockId: block.id,
+        stepId: calc.stepId ?? `matrix-row-${index + 1}`,
+        label: calc.label,
+        result: calc.result,
+      });
+    }
+  }
+  return rows.length && rows.length <= 36
+    ? { version: "deterministic-matrix-v1", rows }
+    : undefined;
 }

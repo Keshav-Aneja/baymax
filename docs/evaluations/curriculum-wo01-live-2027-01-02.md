@@ -223,3 +223,72 @@ explicitly instruct repair to replace challenged portions of a rejected plan.
 These are targeted changes inspired by manual review of real output. The
 mixed-model route with these refinements requires its own real-provider trial
 before being described as an accepted result.
+
+### Actual mixed-model curriculum trials and format-only repair
+
+The user-approved role split was verified at the provider boundary: DeepSeek
+Pro (`deepseek-v4-pro`) supplied the subject expert and independent teaching
+critique, and DeepSeek Flash (`deepseek-v4.1-flash`) generated the milestone
+outline and daily schedule. Three actual two-week HTTP route trials used this
+split; none returned an accepted draft. Incremental billed cost remained zero.
+
+| Trial | Actual provider calls | Prompt/completion tokens | Subscription allowance | Outcome |
+|---|---:|---:|---:|---|
+| Mixed 1 | 8 | 35,530 / 12,489 | $0.05197844 | HTTP 502; reviewer summary overlength initially, then day criterion length correction dropped an outcome ID |
+| Mixed 2 | 4 | 11,432 / 8,048 | $0.03995671 | HTTP 502; a 542-character milestone criterion exceeded its 500-character bound and the correction repeated it |
+| Mixed 3 | 8 | 42,588 / 13,134 | $0.04236798 | HTTP 502; initial Pro critique scored 7/10, then Flash repair exceeded the 400-character practice title bound and repeated it unchanged |
+
+The second and third candidates explicitly introduced a real trained-model
+warm short/long prompt comparison with actual input/output token counts,
+fixed settings/output budget and measured elapsed time, followed by a day-six
+interpretation with hypothesis, confound, and next experiment. They limited
+the first week to tokenization, numeric shape/matmul, embeddings, vocabulary
+logits and stable softmax; the second week focused on attention and a
+simplified decoder trace rather than full model implementation. This is an
+improvement in intended learning sequence, not an accepted draft or proof
+that the learner can complete the practical exercise.
+
+Changes prompted by actual failures preserve the day-to-objective criterion
+limit. Week-level criteria use a bounded 700-character allowance, reviewer
+summaries a bounded 1600-character allowance, and schema correction includes
+exact offending fields and missing IDs. The final format-only mechanism is
+restricted to candidates whose only errors are overlong strings: a bounded
+Flash request sees only those strings and limits, replacements are constrained
+to exact indexes, and the full original schema must pass after replacement.
+No criterion is truncated, no unknown field is edited, and the independent
+quality gate still applies.
+
+A focused actual continuation of the third captured plan tested the mechanism.
+On its second narrowly refined Flash prompt, the invalid activity title was
+compacted from 422 to 385 characters, exact structural equality of every
+other field passed, full curriculum schema and scoped owner-domain validation
+passed against disposable PostgreSQL. A new actual independent Pro critique
+then rated this candidate **7/10, not useful**, with major issues concerning
+Day 1 setup plus comparison, and the need to inspect tokenization before or
+alongside the comparison. Therefore it was not promoted or persisted, and the
+HTTP route did not accept it. The successful focused continuation consumed
+5,238 prompt / 986 completion tokens and $0.01974282 of subscription
+allowance. An earlier focused compaction response was invalid and failed
+closed. Manual short-horizon rubric inspection of the final candidate was
+13/24 (9/16 week 1, 4/8 week 2); it improved the measurement and transfer
+intent but still lacked repeat/phase-aware measurement detail and several
+practical integrations. This score is qualitative, not measured retention.
+
+A subsequent substantive continuation used the actual failed stage candidate,
+its persisted-in-probe expert advisory, and the real Pro review's feedback.
+Flash generated an updated outline and day schedule; the narrow compactor
+repaired one text defect in the ordinary proposer path; actual domain
+validation passed. Day 1 now schedules setup and a single real generation,
+Day 2 inspects actual tokenizer behavior before the warmed comparison, Day 5
+looks at real model vocabulary/embedding dimensions, and Day 6 reruns and
+interprets the comparison. The output retained 70–75 minute practice units
+rather than honoring the requested shorter learning units. An independent
+actual Pro review again scored 7/10 and marked the candidate not useful (major
+Day 2 pacing and purported second-week sequencing). The latter critique
+incorrectly inferred day-level allocation from week-level outcomes despite
+instructions, highlighting the need for evidence-specific review and a more
+explicit unit-level contract, not relaxed quality thresholds. This four-call
+stage continuation completed in 44.253 seconds, 19,989 prompt and 5,201
+completion tokens, $0 incremental billed cost and $0.02323818 allowance. No
+revision was saved or promoted. Qualitative frozen rubric inspection is
+approximately 14/24, still below the intended learner-value bar.

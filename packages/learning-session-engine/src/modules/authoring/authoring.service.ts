@@ -11,7 +11,10 @@ import {
 import { bindDraft, bindReview, inspectDraft } from "./authoring.policy.ts";
 import { key } from "../../shared/identity.policy.ts";
 export { lessonPublicView } from "./authoring.policy.ts";
-export { computedMatrixResult } from "./matrix.policy.ts";
+export {
+  computedMatrixResult,
+  matrixReferenceArtifact,
+} from "./matrix.policy.ts";
 
 export class InstructionalModelError extends Data.TaggedError(
   "InstructionalModelError",

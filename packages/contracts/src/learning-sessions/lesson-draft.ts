@@ -201,6 +201,16 @@ const matrixCommon = z.object({
   label: plain(180),
   unit: plain(80),
   computedBy: z.literal("deterministic-matrix-v1").optional(),
+  stepId: Id.optional(),
+  inputRefs: z
+    .object({
+      left: Id.optional(),
+      right: Id.optional(),
+      matrix: Id.optional(),
+      logits: Id.optional(),
+    })
+    .strict()
+    .optional(),
 });
 export const MatrixCalculation = z.discriminatedUnion("operation", [
   matrixCommon
@@ -243,6 +253,23 @@ export const MatrixCalculation = z.discriminatedUnion("operation", [
     .strict(),
 ]);
 export type MatrixCalculation = z.infer<typeof MatrixCalculation>;
+export const MatrixReferenceArtifact = z
+  .object({
+    version: z.literal("deterministic-matrix-v1"),
+    rows: z
+      .object({
+        blockId: Id,
+        stepId: Id,
+        label: plain(180),
+        result: maskedMatrix,
+      })
+      .strict()
+      .array()
+      .min(1)
+      .max(36),
+  })
+  .strict();
+export type MatrixReferenceArtifact = z.infer<typeof MatrixReferenceArtifact>;
 
 export const LessonBlock = z
   .discriminatedUnion("kind", [
@@ -311,6 +338,7 @@ export const LessonBlock = z
       steps: plain(600).array().min(2).max(10),
       expectedObservation: plain(900),
       successCondition: plain(700),
+      referenceMatrices: MatrixReferenceArtifact.optional(),
       code: z
         .object({
           language: z.enum([
@@ -320,7 +348,7 @@ export const LessonBlock = z
             "shell",
             "text",
           ]),
-          source: plain(2400),
+          source: plain(6000),
         })
         .strict()
         .optional(),

@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { setTimeout as delay } from "node:timers/promises";
 import { resolve } from "node:path";
-import { access } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
 import { chromium, expect } from "@playwright/test";
 import type { CurriculumRevision } from "@baymax/contracts/knowledge-opportunities/curriculum";
 import type { LessonPublicView } from "@baymax/contracts/learning-sessions/lesson-draft";
@@ -248,6 +248,41 @@ export async function verifyCurriculumBrowser(input: {
                         : String(value),
                     );
                 }
+                if (matrix.operation === "matmul") {
+                  const row = matrix.result.length - 1;
+                  const column = matrix.result[0]!.length - 1;
+                  await operation
+                    .getByLabel("Result row")
+                    .selectOption(String(row));
+                  await operation
+                    .getByLabel("Result column")
+                    .selectOption(String(column));
+                  const highlighted = operation.locator(
+                    ".curriculum-matrix-highlight",
+                  );
+                  await expect(highlighted).toHaveCount(
+                    matrix.left[row]!.length + matrix.right.length + 1,
+                  );
+                  await expect(
+                    resultRows.nth(row).locator("td").nth(column),
+                  ).toHaveClass("curriculum-matrix-highlight");
+                  const terms = operation.locator(
+                    ".curriculum-matrix-terms li",
+                  );
+                  await expect(terms).toHaveCount(matrix.left[row]!.length);
+                  let sum = 0;
+                  for (const [index, left] of matrix.left[row]!.entries()) {
+                    const right = matrix.right[index]![column]!;
+                    sum += left * right;
+                    await expect(terms.nth(index)).toHaveAttribute(
+                      "title",
+                      `${left} × ${right} = ${left * right}`,
+                    );
+                  }
+                  await expect(
+                    operation.locator(".curriculum-matrix-sum"),
+                  ).toHaveAttribute("title", String(sum));
+                }
                 matrixExamples++;
               }
               const reasoning = card.locator(".curriculum-reasoning > li");
@@ -293,6 +328,28 @@ export async function verifyCurriculumBrowser(input: {
               await expect(
                 card.locator(".curriculum-lab-steps li"),
               ).toHaveCount(block.steps.length);
+              const references = card.locator(".curriculum-lab-reference");
+              await expect(references).toHaveCount(
+                block.referenceMatrices ? 1 : 0,
+              );
+              if (block.referenceMatrices) {
+                await references.locator("summary").click();
+                await expect(references.locator("pre code")).toHaveText(
+                  JSON.stringify(block.referenceMatrices, null, 2),
+                  { useInnerText: true },
+                );
+                const download = page.waitForEvent("download");
+                await references
+                  .getByRole("button", { name: "Download reference.json" })
+                  .click();
+                const referenceFile = await download;
+                expect(referenceFile.suggestedFilename()).toBe(
+                  "reference.json",
+                );
+                expect(await readFile(await referenceFile.path(), "utf8")).toBe(
+                  JSON.stringify(block.referenceMatrices, null, 2),
+                );
+              }
               await card
                 .getByText("Compare your results", { exact: true })
                 .click();
