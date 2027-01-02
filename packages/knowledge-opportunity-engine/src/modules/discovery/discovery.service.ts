@@ -178,7 +178,11 @@ const makeDiscovery = Effect.gen(function* () {
         });
       }
       const result: DiscoveryMatch[] = [];
-      for (const { document, score } of ranked)
+      for (const { document, score } of ranked) {
+        const origins = await store.emergingOrigins(
+          userId,
+          document.content.canonicalUrl,
+        );
         result.push({
           document,
           score,
@@ -192,12 +196,14 @@ const makeDiscovery = Effect.gen(function* () {
           sourceIds:
             admittedSources.get(key(document)) ??
             (await store.provenance(userId, document.id)),
+          ...(origins.length ? { discoveryOrigins: origins } : {}),
           relatedDocumentIds: await store.relatedDocuments(userId, document),
           overlappingDocumentIds: pool
             .filter((other) => similarTitles(document, other))
             .map((other) => other.id)
             .slice(0, 20),
         });
+      }
       return result;
     });
   return {

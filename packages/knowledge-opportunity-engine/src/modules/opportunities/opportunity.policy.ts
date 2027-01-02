@@ -60,6 +60,21 @@ function base(
     updatedAt: at,
   };
 }
+function explainDiscovery(reason: string, candidates: CandidateDocument[]) {
+  const providers = [
+    ...new Set(
+      candidates.flatMap((c) =>
+        (c.discoveryOrigins ?? []).map((o) => o.provider),
+      ),
+    ),
+  ].sort();
+  return providers.length
+    ? reason +
+        "; original resources identified through " +
+        providers.join(", ") +
+        " (discovery leads, not independent evidence)"
+    : reason;
+}
 export function fromIntent(
   context: LearnerContext,
   intent: LearningIntent,
@@ -78,7 +93,7 @@ export function fromIntent(
     origin: "learning_plan",
     learningIntentId: intent.id,
     estimatedMinutes: intent.estimatedMinutes,
-    discoveryReason: intent.reason,
+    discoveryReason: explainDiscovery(intent.reason, candidates),
     evidenceIds: intent.evidenceIds,
     priority: Math.min(
       1,
@@ -108,7 +123,7 @@ export function fromHypothesis(
     origin: "exploration",
     hypothesisId: hypothesis.id,
     estimatedMinutes: hypothesis.estimatedMinutes,
-    discoveryReason: hypothesis.reason,
+    discoveryReason: explainDiscovery(hypothesis.reason, candidates),
     evidenceIds: hypothesis.profileEvidenceIds,
     priority: 0.25 + 0.35 * (candidates[0]?.score ?? 0),
     ...(hypothesis.kind === "emerging"

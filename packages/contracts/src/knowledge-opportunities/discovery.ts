@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { Id } from "../user-preference-engine/identity";
 import { Document } from "./sources";
+import { EmergingOrigin } from "./emerging";
 export const EmbeddingVector = z
   .object({
     model: z.string().min(1).max(200),
@@ -30,6 +31,7 @@ export const DiscoveryMatch = z.object({
     z.enum(["full-text", "lexical-similarity", "semantic-vector"]),
   ),
   sourceIds: z.array(Id),
+  discoveryOrigins: EmergingOrigin.array().max(10).optional(),
   relatedDocumentIds: z.array(Id),
   overlappingDocumentIds: z.array(Id),
 });

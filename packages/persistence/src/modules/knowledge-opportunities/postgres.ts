@@ -1,3 +1,5 @@
+import * as emerging from "../emerging/emerging.repository.ts";
+import type { EmergingObservation } from "@baymax/contracts/knowledge-opportunities";
 import * as acquisition from "../acquisition/acquisition.repository.ts";
 import type { ExtractionArtifact } from "@baymax/contracts/knowledge-opportunities";
 import * as scholarly from "../scholarly/scholarly.repository.ts";
@@ -65,6 +67,18 @@ export class PostgresKnowledgeRepository implements KnowledgeRepository {
     private readonly db: PgSession,
     private readonly database: PostgresDatabase,
   ) {}
+  saveEmergingObservation(userId: string, observation: EmergingObservation) {
+    return emerging.saveObservation(this.db, userId, observation);
+  }
+  emergingObservations(userId: string, limit: number) {
+    return emerging.observations(this.db, userId, limit);
+  }
+  emergingSignals(userId: string, limit: number) {
+    return emerging.signals(this.db, userId, limit);
+  }
+  emergingOrigins(userId: string, canonicalUrl: string) {
+    return emerging.origins(this.db, userId, canonicalUrl);
+  }
   saveExtraction(userId: string, artifact: ExtractionArtifact) {
     return acquisition.saveExtraction(this.db, userId, artifact);
   }

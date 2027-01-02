@@ -1,3 +1,4 @@
+import { emergingSchema } from "../modules/emerging/emerging.migration.ts";
 import { acquisitionSchema } from "../modules/acquisition/acquisition.migration.ts";
 import { scholarlySchema } from "../modules/scholarly/scholarly.migration.ts";
 import { objectivesSchema } from "../modules/knowledge-opportunities/objectives.migration.ts";
@@ -45,6 +46,7 @@ const migrations = [
   { version: 17, sql: learningSessionSchema },
   { version: 18, sql: scholarlySchema },
   { version: 19, sql: acquisitionSchema },
+  { version: 20, sql: emergingSchema },
 ] as const;
 
 export async function migratePostgres(

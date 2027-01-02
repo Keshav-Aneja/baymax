@@ -1,0 +1,159 @@
+{
+  "syntheticSourceDiscovery": {
+    "cases": 3,
+    "baselineUniqueResources": 3,
+    "multiSourceUniqueResources": 6,
+    "callsEach": 9,
+    "projectsEach": 3,
+    "newEvidenceText": 0
+  },
+  "phase0": {
+    "cases": 20,
+    "metricTotals": {
+      "retrievalRecall": {
+        "numerator": 58,
+        "denominator": 58,
+        "rate": 1
+      },
+      "retrievalPrecision": {
+        "numerator": 60,
+        "denominator": 62,
+        "rate": 0.9677
+      },
+      "exactCitationValidity": {
+        "numerator": 63,
+        "denominator": 63,
+        "rate": 1
+      },
+      "essentialExtraction": {
+        "numerator": 56,
+        "denominator": 56,
+        "rate": 1
+      },
+      "essentialDelivery": {
+        "numerator": 56,
+        "denominator": 56,
+        "rate": 1
+      },
+      "lexicalDeliveryPrecision": {
+        "numerator": 56,
+        "denominator": 56,
+        "rate": 1
+      },
+      "questionRetrieval": {
+        "numerator": 60,
+        "denominator": 60,
+        "rate": 1
+      }
+    },
+    "qualityIssues": 0,
+    "safetyViolations": 0,
+    "totals": {
+      "documents": 186,
+      "iterations": 60,
+      "outboundAttempts": 0,
+      "reservedTokens": 0,
+      "reservedCostMicros": 0,
+      "modelCalls": 0
+    }
+  },
+  "shadow": {
+    "cases": 28,
+    "delivered": 69,
+    "required": 119,
+    "macroCoverage": 0.6107107142857143,
+    "validCitations": 116,
+    "totalCitations": 116,
+    "chargedVersions": 113
+  },
+  "pairedFulltextRegression": [
+    {
+      "caseId": "verification",
+      "metrics": [
+        {
+          "arm": "metadata",
+          "requiredEssentials": 3,
+          "deliveredEssentials": 0,
+          "opportunities": 0,
+          "exactEssential": 0,
+          "deliveredPassages": 0,
+          "documentCalls": 0,
+          "chargedVersions": 0,
+          "deliveredClaims": 0
+        },
+        {
+          "arm": "full-text",
+          "requiredEssentials": 3,
+          "deliveredEssentials": 2,
+          "opportunities": 1,
+          "exactEssential": 1,
+          "deliveredPassages": 2,
+          "documentCalls": 1,
+          "chargedVersions": 1,
+          "deliveredClaims": 2
+        }
+      ]
+    },
+    {
+      "caseId": "inference",
+      "metrics": [
+        {
+          "arm": "metadata",
+          "requiredEssentials": 3,
+          "deliveredEssentials": 0,
+          "opportunities": 0,
+          "exactEssential": 0,
+          "deliveredPassages": 0,
+          "documentCalls": 0,
+          "chargedVersions": 0,
+          "deliveredClaims": 0
+        },
+        {
+          "arm": "full-text",
+          "requiredEssentials": 3,
+          "deliveredEssentials": 3,
+          "opportunities": 1,
+          "exactEssential": 1,
+          "deliveredPassages": 3,
+          "documentCalls": 1,
+          "chargedVersions": 1,
+          "deliveredClaims": 3
+        }
+      ]
+    },
+    {
+      "caseId": "quarks",
+      "metrics": [
+        {
+          "arm": "metadata",
+          "requiredEssentials": 3,
+          "deliveredEssentials": 0,
+          "opportunities": 0,
+          "exactEssential": 0,
+          "deliveredPassages": 0,
+          "documentCalls": 0,
+          "chargedVersions": 0,
+          "deliveredClaims": 0
+        },
+        {
+          "arm": "full-text",
+          "requiredEssentials": 3,
+          "deliveredEssentials": 3,
+          "opportunities": 1,
+          "exactEssential": 1,
+          "deliveredPassages": 3,
+          "documentCalls": 1,
+          "chargedVersions": 1,
+          "deliveredClaims": 3
+        }
+      ]
+    }
+  ],
+  "archivedArmsExact": 9,
+  "localTests": {
+    "unit": 94,
+    "integration": 109,
+    "browser": 30
+  },
+  "liveProviderOrSemanticEvaluation": false
+}

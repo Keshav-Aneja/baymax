@@ -10,8 +10,21 @@ export const SearchProvider = z.enum([
   "openalex",
 ]);
 export type SearchProvider = z.infer<typeof SearchProvider>;
-export const ToolProvider = z.enum([
+export const EmergingProvider = z.enum([
+  "github",
+  "hackernews",
+  "bluesky",
+  "context7",
+  "rss-discovery",
+]);
+export type EmergingProvider = z.infer<typeof EmergingProvider>;
+export const GatewaySourceProvider = z.enum([
   ...SearchProvider.options,
+  ...EmergingProvider.options,
+]);
+export type GatewaySourceProvider = z.infer<typeof GatewaySourceProvider>;
+export const ToolProvider = z.enum([
+  ...GatewaySourceProvider.options,
   "opencitations",
   "unpaywall",
   "document-http",

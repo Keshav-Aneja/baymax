@@ -1,3 +1,4 @@
+import { EmergingOrigin } from "./emerging";
 import { z } from "zod";
 import { Id, IsoTime } from "../user-preference-engine/identity";
 export const OpportunityStatus = z.enum([
@@ -13,6 +14,7 @@ export const CandidateDocument = z.object({
   documentId: Id,
   documentVersion: z.number().int().positive(),
   sourceIds: z.array(Id).min(1),
+  discoveryOrigins: EmergingOrigin.array().max(10).optional(),
   score: z.number().min(0).max(1),
   methods: z
     .array(

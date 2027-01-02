@@ -10,3 +10,5 @@ export { ResearchGateway } from "../modules/research-gateway/gateway.service.ts"
 export { ScholarlyResearch } from "../modules/scholarly/scholarly.service.ts";
 
 export { FullTextAcquisition } from "../modules/acquisition/acquisition.service.ts";
+
+export { EmergingResearch } from "../modules/emerging/emerging.service.ts";

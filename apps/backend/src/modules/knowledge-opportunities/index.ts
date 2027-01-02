@@ -1,3 +1,4 @@
+import { registerEmerging } from "./http/emerging.routes.ts";
 import { registerAcquisition } from "./http/acquisition.routes.ts";
 import { registerScholarly } from "./http/scholarly.routes.ts";
 import { registerResearchGateway } from "./http/research-gateway.routes.ts";
@@ -34,6 +35,7 @@ export function registerKnowledgeOpportunities(
   registerResearchGateway(app, { runtime, auth, userId });
   registerScholarly(app, { runtime, auth, userId });
   registerAcquisition(app, { runtime, auth, userId });
+  registerEmerging(app, { runtime, auth, userId });
   registerSourceIntelligence(app, { runtime, auth, userId });
   registerLearningPlanner(app, { runtime, auth, userId });
   registerExploration(app, { runtime, auth, userId });

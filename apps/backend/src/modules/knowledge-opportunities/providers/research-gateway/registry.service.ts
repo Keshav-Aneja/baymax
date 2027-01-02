@@ -1,3 +1,4 @@
+import type { EmergingConfiguration } from "../emerging/registry.service.ts";
 import type { AcquisitionConfiguration } from "../acquisition/registry.service.ts";
 import { Effect, Layer } from "effect";
 import type {
@@ -27,7 +28,8 @@ import {
 } from "../scholarly/registry.service.ts";
 import { discoverOpenAlex } from "../scholarly/openalex.client.ts";
 import { paperDocument } from "@baymax/knowledge-opportunity-engine/policies/paper";
-export interface SearchConfiguration extends ScholarlyConfiguration {
+export interface SearchConfiguration
+  extends ScholarlyConfiguration, EmergingConfiguration {
   readonly acquisition?: AcquisitionConfiguration;
   readonly brave?: WebSearchAuthorization & { readonly apiKey: string };
   readonly exa?: WebSearchAuthorization & { readonly apiKey: string };

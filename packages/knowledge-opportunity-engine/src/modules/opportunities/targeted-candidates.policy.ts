@@ -16,6 +16,9 @@ export function candidateReference(
     documentId: candidate.documentId,
     documentVersion: candidate.documentVersion,
     sourceIds: candidate.sourceIds,
+    ...(candidate.discoveryOrigins?.length
+      ? { discoveryOrigins: candidate.discoveryOrigins }
+      : {}),
     score: candidate.score,
     methods: candidate.methods,
   };

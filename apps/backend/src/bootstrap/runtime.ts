@@ -1,3 +1,4 @@
+import { emergingRegistryLayer } from "../modules/knowledge-opportunities/providers/emerging/registry.service.ts";
 import { acquisitionProviderLayer } from "../modules/knowledge-opportunities/providers/acquisition/registry.service.ts";
 import {
   PublicDocumentHttpClient,
@@ -31,6 +32,7 @@ import {
   ResearchGateway,
   ScholarlyResearch,
   FullTextAcquisition,
+  EmergingResearch,
   Sources,
   Discovery,
   SourceIntelligence,
@@ -119,6 +121,14 @@ export function createRuntime(
     : OpportunityBank.layer;
   const knowledge = Layer.mergeAll(
     ResearchGateway.layer.pipe(Layer.provide(search)),
+    EmergingResearch.layer.pipe(
+      Layer.provide(
+        emergingRegistryLayer(searchConfig).pipe(
+          Layer.provide(Layer.merge(connectors, httpClientLayer(transport))),
+        ),
+      ),
+    ),
+
     FullTextAcquisition.layer.pipe(
       Layer.provide(
         acquisitionProviderLayer(searchConfig.acquisition).pipe(

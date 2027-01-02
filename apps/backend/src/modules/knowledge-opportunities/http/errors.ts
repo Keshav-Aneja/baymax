@@ -6,6 +6,7 @@ import type {
   ResearchGateway,
   ScholarlyResearch,
   FullTextAcquisition,
+  EmergingResearch,
   Sources,
   Discovery,
   SourceIntelligence,
@@ -31,6 +32,7 @@ export function runKnowledge<A>(
     | ResearchGateway
     | ScholarlyResearch
     | FullTextAcquisition
+    | EmergingResearch
     | Sources
     | Discovery
     | SourceIntelligence

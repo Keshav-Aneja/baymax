@@ -20,6 +20,37 @@ export function toRuntimeConfig(
     discoveryInterval: env.BAYMAX_DISCOVERY_INTERVAL_MINUTES,
     planningInterval: env.BAYMAX_PLANNING_INTERVAL_MINUTES,
     search: {
+      github: {
+        authorized: env.BAYMAX_GITHUB_DISCOVERY_AUTHORIZED,
+        dailyLimit: env.BAYMAX_GITHUB_DISCOVERY_DAILY_LIMIT,
+        monthlyLimit: env.BAYMAX_GITHUB_DISCOVERY_MONTHLY_LIMIT,
+      },
+      hackernews: {
+        authorized: env.BAYMAX_HACKERNEWS_AUTHORIZED,
+        dailyLimit: env.BAYMAX_HACKERNEWS_DAILY_LIMIT,
+        monthlyLimit: env.BAYMAX_HACKERNEWS_MONTHLY_LIMIT,
+      },
+      bluesky: {
+        authorized: env.BAYMAX_BLUESKY_AUTHORIZED,
+        dailyLimit: env.BAYMAX_BLUESKY_DAILY_LIMIT,
+        monthlyLimit: env.BAYMAX_BLUESKY_MONTHLY_LIMIT,
+      },
+      ...(env.BAYMAX_CONTEXT7_KEY
+        ? {
+            context7: {
+              authorized: env.BAYMAX_CONTEXT7_AUTHORIZED,
+              dailyLimit: env.BAYMAX_CONTEXT7_DAILY_LIMIT,
+              monthlyLimit: env.BAYMAX_CONTEXT7_MONTHLY_LIMIT,
+              apiKey: env.BAYMAX_CONTEXT7_KEY,
+            },
+          }
+        : {}),
+      rssDiscovery: {
+        authorized: env.BAYMAX_RSS_DISCOVERY_AUTHORIZED,
+        dailyLimit: env.BAYMAX_RSS_DISCOVERY_DAILY_LIMIT,
+        monthlyLimit: env.BAYMAX_RSS_DISCOVERY_MONTHLY_LIMIT,
+      },
+
       acquisition: {
         authorized: env.BAYMAX_ACQUISITION_AUTHORIZED,
         dailyLimit: env.BAYMAX_ACQUISITION_DAILY_LIMIT,

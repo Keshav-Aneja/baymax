@@ -87,7 +87,7 @@ export async function qualifyMatches(
   };
   for (const [index, hit] of hits.entries()) {
     const reason =
-      evidenceOnly &&
+      (evidenceOnly || Boolean(hit.discoveryOrigins?.length)) &&
       classifyEvidence(hit.document, hit.sourceIds, true).kind !== "candidate"
         ? "evidence-ineligible"
         : hit.score < 0.22
@@ -116,6 +116,9 @@ export async function qualifyMatches(
       documentId: hit.document.id,
       documentVersion: hit.document.version,
       sourceIds: hit.sourceIds,
+      ...(hit.discoveryOrigins?.length
+        ? { discoveryOrigins: hit.discoveryOrigins }
+        : {}),
       score: hit.score,
       methods: hit.methods,
     });

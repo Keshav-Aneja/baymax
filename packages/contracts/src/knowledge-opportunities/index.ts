@@ -13,3 +13,5 @@ export * from "./search-groups";
 export * from "./scholarly";
 
 export * from "./acquisition";
+
+export * from "./emerging";

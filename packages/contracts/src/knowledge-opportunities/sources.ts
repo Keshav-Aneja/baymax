@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { ExtractedProvenance } from "./acquisition";
-import { SearchProvider } from "./research-gateway";
+import { GatewaySourceProvider } from "./research-gateway";
 import { Id, IsoTime } from "../user-preference-engine/identity";
 
 export const ContentAccess = z.enum(["public", "private", "restricted"]);
@@ -64,7 +64,7 @@ export const SourceInput = z.discriminatedUnion("kind", [
       name: sourceBase.name,
       access: z.literal("private"),
       kind: z.literal("gateway"),
-      provider: SearchProvider,
+      provider: GatewaySourceProvider,
     })
     .strict(),
 ]);

@@ -1,3 +1,4 @@
+import type { EmergingRepository } from "./emerging.repository.ts";
 import type { AcquisitionRepository } from "./acquisition.repository.ts";
 import type { ScholarlyRepository } from "./scholarly.repository.ts";
 import type { OrchestrationRepository } from "./orchestration.repository.ts";
@@ -19,6 +20,7 @@ export interface KnowledgeRepository
   extends
     ScholarlyRepository,
     AcquisitionRepository,
+    EmergingRepository,
     SourceIntelligenceRepository,
     LearningRepository,
     ExplorationRepository,
