@@ -2,6 +2,8 @@
 
 **Status** — Proposed. [Series index](README.md) · [Curriculum planning](01-curriculum-planning.md) · [ADR 0039](../../adr/0039-reviewed-lesson-drafts.md)
 
+[Implementation prompt](implementation-prompt-02.md)
+
 ## Outcome
 
 Deliver the first reviewed bot-building week through Baymax's normal session path. Each lesson has a promise, an explanation, a worked example or practical task, and a check. Freeze an authorized evidence packet before authoring so this order can measure teaching and evidence selection independently of search.

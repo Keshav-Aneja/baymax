@@ -14,7 +14,7 @@ Baymax should help a learner reach a demonstrable outcome across multiple sessio
 
 The first release milestone is an editable roadmap, a reviewed first week, and an evidence-guided next session. Orders 04 and 05 test how to scale preparation after that learner-facing workflow is established.
 
-Start implementation with the [copy-ready Work Order 01 prompt](implementation-prompt-01.md).
+Use the copy-ready implementation prompts for [Work Order 01](implementation-prompt-01.md) and [Work Order 02](implementation-prompt-02.md).
 
 ## Pilot
 
