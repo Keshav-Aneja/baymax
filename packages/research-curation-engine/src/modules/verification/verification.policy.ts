@@ -176,7 +176,10 @@ export function lineageGroups(
 ) {
   // Union independently matching lineage signals, including exact mirrored source wording.
   const groups = pairs.map((_, i) => i);
-  const root = (i: number): number => (groups[i] === i ? i : root(groups[i]!));
+  const root = (i: number): number => {
+    const parent = groups[i];
+    return parent === undefined || parent === i ? i : root(parent);
+  };
   const keys = new Map<string, number>();
   for (const [i, { pair, document }] of pairs.entries()) {
     const identities = [
@@ -193,9 +196,9 @@ export function lineageGroups(
     }
   }
   return new Map(
-    pairs.map(({ pair }, i) => [
+    pairs.map(({ pair, document }, i) => [
       pair.id,
-      evidenceId("lineage", [pairs[root(i)]!.document.id]),
+      evidenceId("lineage", [pairs[root(i)]?.document.id ?? document.id]),
     ]),
   );
 }

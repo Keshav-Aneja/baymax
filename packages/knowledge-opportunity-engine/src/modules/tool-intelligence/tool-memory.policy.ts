@@ -27,12 +27,14 @@ export function orderEquivalentProviders<T extends Candidate>(
     Math.min(1, h.addedVersions / h.calls) * 0.25 +
     (h.successful / h.attempts) * 0.1;
   for (let i = 0; i < result.length; i++) {
-    const a = result[i]!,
-      aRow = row(a);
+    const a = result[i];
+    if (!a) continue;
+    const aRow = row(a);
     if (!aRow) continue;
     for (let j = i + 1; j < result.length; j++) {
-      const b = result[j]!,
-        bRow = row(b);
+      const b = result[j];
+      if (!b) continue;
+      const bRow = row(b);
       if (a.capability !== b.capability || !bRow) continue;
       if (score(bRow) > score(aRow) + 0.15) {
         result[i] = b;
