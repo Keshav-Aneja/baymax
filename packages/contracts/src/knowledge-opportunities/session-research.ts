@@ -33,6 +33,8 @@ export const SessionSearchFocus = z
     subjectTerms: focusTerms,
     intentTerms: focusTerms,
     preferredSourceTerms: focusTerms.optional(),
+    // Owner-selected workload identifiers for private local lookup only.
+    selectedWorkloadTerms: focusTerms.optional(),
     avoidLeadTerms: focusTerms.optional(),
   })
   .strict();

@@ -10,12 +10,71 @@ const pace = {
   minutesPerDay: z.number().int().min(15).max(180),
 };
 const priority = z.enum(["required", "optional"]);
+/** Explicit owner-selected environment/workload. A model may never create this authority. */
+export const LearningEnvironmentSelection = z
+  .object({
+    tool: text(160),
+    runtime: text(160),
+    artifactId: text(300),
+    artifactVersion: text(160).optional(),
+    constraints: text(300).array().max(12),
+    setup: z.discriminatedUnion("status", [
+      z.object({ status: z.literal("planned") }).strict(),
+      z
+        .object({
+          status: z.literal("observed-ready"),
+          observation: text(500),
+          observedAt: IsoTime,
+        })
+        .strict(),
+      z
+        .object({
+          status: z.literal("observed-blocked"),
+          observation: text(500),
+          observedAt: IsoTime,
+        })
+        .strict(),
+    ]),
+    learnerConsent: z.literal(true),
+  })
+  .strict();
+export type LearningEnvironmentSelection = z.infer<
+  typeof LearningEnvironmentSelection
+>;
+export const LearningEnvironmentBinding = z
+  .object({
+    id: Id,
+    revisionId: Id,
+    policyVersion: z.literal("learning-environment-v1"),
+    authority: z.literal("owner-reported"),
+    selection: LearningEnvironmentSelection,
+    selectedAt: IsoTime,
+  })
+  .strict();
+export type LearningEnvironmentBinding = z.infer<
+  typeof LearningEnvironmentBinding
+>;
+export const CurriculumBindEnvironment = z
+  .object({
+    expectedRevision: revisionNumber.positive(),
+    idempotencyKey: Id,
+    /** Explicit null clears the selection, not an automatic replacement. */
+    selection: LearningEnvironmentSelection.nullable(),
+    learnerConsent: z.literal(true),
+  })
+  .strict();
+export type CurriculumBindEnvironment = z.infer<
+  typeof CurriculumBindEnvironment
+>;
+
 export const CurriculumRequest = z
   .object({
     goal: text(1500),
     ...pace,
     projectPreference: text(1000).optional(),
     modelConsent: z.literal(true),
+    /** Omission on edit retains a prior confirmed selection; explicit null clears it. */
+    learningEnvironment: LearningEnvironmentSelection.nullable().optional(),
     curriculumId: Id.optional(),
     expectedRevision: revisionNumber.optional(),
   })
@@ -352,6 +411,7 @@ export type SubjectExpertSuggestion = z.infer<typeof SubjectExpertSuggestion>;
 
 export const CurriculumDraft = CurriculumOutline.extend({
   subjectExpert: SubjectExpertSuggestion.optional(),
+  learningEnvironment: LearningEnvironmentBinding.optional(),
   review: CurriculumReview.optional(),
   reviewHistory: CurriculumReview.array().max(3).optional(),
   id: Id,
@@ -362,6 +422,22 @@ export const CurriculumDraft = CurriculumOutline.extend({
   policyVersion: Id,
   createdAt: IsoTime,
 }).superRefine((draft, ctx) => {
+  if (draft.request.learningEnvironment) {
+    if (
+      !draft.learningEnvironment ||
+      JSON.stringify(draft.learningEnvironment.selection) !==
+        JSON.stringify(draft.request.learningEnvironment)
+    )
+      ctx.addIssue({
+        code: "custom",
+        message:
+          "The immutable environment binding must match the explicitly selected environment",
+      });
+  } else if (draft.learningEnvironment)
+    ctx.addIssue({
+      code: "custom",
+      message: "Environment binding requires explicit owner selection",
+    });
   if (draft.policyVersion !== "curriculum-planner-v3") return;
   for (const message of curriculumUnitPlanIssues(
     draft.studyDays,

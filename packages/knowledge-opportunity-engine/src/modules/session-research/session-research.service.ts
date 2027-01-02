@@ -59,6 +59,21 @@ function collectResources(
           true,
         )
       : [];
+    // A bounded extra private corpus lookup for the owner-selected workload.
+    // This is intentionally separate from public query planning and dispatch.
+    const selected = criterion.searchFocus?.selectedWorkloadTerms?.length
+      ? yield* discovery.searchEvidence(
+          owner,
+          context,
+          {
+            query: criterion.searchFocus.selectedWorkloadTerms
+              .join(" ")
+              .slice(0, 300),
+            limit: 8,
+          },
+          true,
+        )
+      : [];
     const local = yield* discovery.searchAllowed(owner, context, {
       query: criterion.searchFocus
         ? focusedLocalQuery(criterion.searchFocus)
@@ -101,7 +116,7 @@ function collectResources(
       }
       resources.push(resource);
     }
-    for (const hit of [...candidates, ...focused, ...local])
+    for (const hit of [...candidates, ...focused, ...selected, ...local])
     // Recheck exact current version and access before any text is projected.
     {
       const latest = yield* discovery.knownDocument(

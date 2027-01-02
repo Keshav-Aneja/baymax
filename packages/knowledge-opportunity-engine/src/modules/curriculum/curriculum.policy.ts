@@ -2,6 +2,8 @@ import type { LearnerContext } from "@baymax/contracts/user-preference-engine";
 import {
   CurriculumOutline,
   curriculumUnitPlanIssues,
+  LearningEnvironmentBinding,
+  type LearningEnvironmentSelection,
   type CurriculumRequest,
   SubjectExpertSuggestion,
 } from "@baymax/contracts/knowledge-opportunities/curriculum";
@@ -16,6 +18,60 @@ export class CurriculumValidationError extends Error {}
 
 function requireCondition(condition: boolean, reason: string) {
   if (!condition) throw new CurriculumValidationError(reason);
+}
+
+/** Bind exact owner-reported selection to an immutable, owner-scoped version. */
+export function bindLearningEnvironment(
+  userId: string,
+  selection: LearningEnvironmentSelection,
+  at: string,
+  previous?: LearningEnvironmentBinding,
+): LearningEnvironmentBinding {
+  if (
+    selection.setup.status !== "planned" &&
+    Date.parse(selection.setup.observedAt) > Date.parse(at)
+  )
+    throw new CurriculumValidationError(
+      "Reported setup observation must not be in the future",
+    );
+  const id = objectiveKey("learning-environment", [
+    userId,
+    selection.tool,
+    selection.runtime,
+    selection.artifactId,
+    selection.artifactVersion ?? "",
+  ]);
+  const revisionId = objectiveKey("environment-revision", [
+    id,
+    JSON.stringify(selection),
+  ]);
+  if (previous?.id === id && previous.revisionId === revisionId)
+    return previous;
+  return LearningEnvironmentBinding.parse({
+    id,
+    revisionId,
+    policyVersion: "learning-environment-v1",
+    authority: "owner-reported",
+    selection,
+    selectedAt: at,
+  });
+}
+
+export function environmentWithinScope(
+  context: LearnerContext,
+  selection: LearningEnvironmentSelection,
+) {
+  return respectsExclusions(
+    context,
+    [
+      selection.tool,
+      selection.runtime,
+      selection.artifactId,
+      selection.artifactVersion ?? "",
+      ...selection.constraints,
+      selection.setup.status === "planned" ? "" : selection.setup.observation,
+    ].join(" "),
+  );
 }
 
 export function relevantPreparation(

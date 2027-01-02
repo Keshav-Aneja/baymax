@@ -303,3 +303,203 @@ test(
     );
   },
 );
+
+const repairPrior = process.env.BAYMAX_LIVE_REPAIR_PRIOR;
+const repairCandidate = process.env.BAYMAX_LIVE_REPAIR_CANDIDATE;
+const repairReview = process.env.BAYMAX_LIVE_REPAIR_REVIEW;
+test(
+  "preserve previously reviewed sections in actual regressed tokenizer repair",
+  {
+    skip: !(repairPrior && repairCandidate && repairReview)
+      ? "Supply actual prior/candidate reports and independent repair findings."
+      : false,
+  },
+  async () => {
+    if (!(repairPrior && repairCandidate && repairReview))
+      throw new Error("Actual repair artifacts required");
+    const { LessonAuthoringResult, LessonDraftContent, LessonFinding } =
+      await import("@baymax/contracts/learning-sessions/lesson-draft");
+    const { lessonRepairScope, mergeLessonRepair } =
+      await import("../../../packages/learning-session-engine/src/modules/authoring/repair.policy.ts");
+    const report = async (path: string) =>
+      z
+        .object({ result: LessonAuthoringResult })
+        .parse(JSON.parse(await readFile(path, "utf8"))).result;
+    const before = await report(repairPrior);
+    const after = await report(repairCandidate);
+    assert.ok(before.draft && after.draft);
+    const content = (draft: NonNullable<typeof before.draft>) =>
+      LessonDraftContent.parse({
+        promise: draft.promise,
+        blocks: draft.blocks,
+        check: draft.check,
+      });
+    const prior = content(before.draft);
+    const candidate = content(after.draft);
+    const findings = [
+      ...before.findings,
+      ...LessonFinding.array().parse(
+        JSON.parse(await readFile(repairReview, "utf8")),
+      ),
+    ];
+    const scope = lessonRepairScope(prior, findings);
+    assert.deepEqual(scope, {
+      kind: "sections",
+      blockIds: ["lab"],
+      check: true,
+      requiredBlockIds: [],
+      requiredCheck: true,
+    });
+    const originalExample = prior.blocks.find(
+      (b) => b.kind === "worked-example",
+    );
+    const regressedExample = candidate.blocks.find(
+      (b) => b.kind === "worked-example",
+    );
+    assert.ok(originalExample && regressedExample);
+    assert.notDeepEqual(originalExample, regressedExample);
+    const result = mergeLessonRepair(prior, candidate, scope);
+    assert.ok("content" in result);
+    for (const block of prior.blocks.filter((b) => b.id !== "lab")) {
+      assert.equal(
+        JSON.stringify(result.content.blocks.find((b) => b.id === block.id)),
+        JSON.stringify(block),
+      );
+    }
+    assert.deepEqual(
+      result.content.blocks.find((b) => b.id === "lab"),
+      candidate.blocks.find((b) => b.id === "lab"),
+    );
+    assert.deepEqual(result.content.check, candidate.check);
+    assert.equal(result.content.promise, prior.promise);
+    // This replay demonstrates scope preservation only. The actual modified
+    // private check was not sound; the final draft still requires real critique.
+  },
+);
+
+const repairNoop = process.env.BAYMAX_LIVE_REPAIR_NOOP;
+test(
+  "reject actual model-passed repair with unchanged required transfer question",
+  {
+    skip: !(repairPrior && repairNoop && repairReview)
+      ? "Supply actual prior/scoped no-op reports and independent repair finding."
+      : false,
+  },
+  async () => {
+    if (!(repairPrior && repairNoop && repairReview))
+      throw new Error("Actual no-op repair artifacts required");
+    const { LessonAuthoringResult, LessonDraftContent, LessonFinding } =
+      await import("@baymax/contracts/learning-sessions/lesson-draft");
+    const { lessonRepairScope, mergeLessonRepair } =
+      await import("../../../packages/learning-session-engine/src/modules/authoring/repair.policy.ts");
+    const report = async (path: string) =>
+      z
+        .object({ result: LessonAuthoringResult })
+        .parse(JSON.parse(await readFile(path, "utf8"))).result;
+    const before = await report(repairPrior);
+    const after = await report(repairNoop);
+    assert.ok(before.draft && after.draft);
+    assert.equal(after.status, "eligible-for-owner-review");
+    const content = (draft: NonNullable<typeof before.draft>) =>
+      LessonDraftContent.parse({
+        promise: draft.promise,
+        blocks: draft.blocks,
+        check: draft.check,
+      });
+    const prior = content(before.draft);
+    const candidate = content(after.draft);
+    assert.deepEqual(candidate.check, prior.check);
+    const findings = [
+      ...before.findings,
+      ...LessonFinding.array().parse(
+        JSON.parse(await readFile(repairReview, "utf8")),
+      ),
+    ];
+    const result = mergeLessonRepair(
+      prior,
+      candidate,
+      lessonRepairScope(prior, findings),
+    );
+    assert.ok("error" in result);
+    assert.match(result.error, /Required assessment repair was unchanged/);
+  },
+);
+
+const liveEnvironmentDirectory = process.env.BAYMAX_LIVE_ENVIRONMENT_DIR;
+test(
+  "canonicalize only authorized nested citations in actual environment-bound unit results",
+  {
+    skip: !liveEnvironmentDirectory
+      ? "Supply directory of actual integrated environment-bound pilot results."
+      : false,
+  },
+  async () => {
+    if (!liveEnvironmentDirectory)
+      throw new Error("Actual environment pilot directory required");
+    const { LessonAuthoringResult, LessonDraftContent } =
+      await import("@baymax/contracts/learning-sessions/lesson-draft");
+    const { canonicalizeMechanismSources, inspectDraft } =
+      await import("../../../packages/learning-session-engine/src/modules/authoring/authoring.policy.ts");
+    for (const id of [
+      "unit-20c5203e87db3b919eff080481e63266",
+      "unit-27b971a659bdad0d44ae6babc4b03f9b",
+    ]) {
+      const raw = z
+        .object({ result: LessonAuthoringResult })
+        .parse(
+          JSON.parse(
+            await readFile(
+              join(liveEnvironmentDirectory, `unit-${id}-private-result.json`),
+              "utf8",
+            ),
+          ),
+        );
+      const draft = raw.result.draft;
+      assert.ok(draft);
+      assert.ok(
+        inspectDraft(draft).some((f) =>
+          f.reason.includes("Mechanism step cites a source outside"),
+        ),
+      );
+      const original = LessonDraftContent.parse({
+        promise: draft.promise,
+        blocks: draft.blocks,
+        check: draft.check,
+      });
+      const canonical = canonicalizeMechanismSources(draft, original);
+      const originalMechanism = original.blocks.find(
+        (b) => b.kind === "mechanism",
+      );
+      const merged = canonical.blocks.find((b) => b.kind === "mechanism");
+      assert.ok(originalMechanism && merged);
+      const authorized = new Set(draft.evidence.map((e) => e.id));
+      assert.ok(merged.sourceIds.every((ref) => authorized.has(ref)));
+      assert.deepEqual(merged.sourceIds, [
+        ...new Set([
+          ...originalMechanism.sourceIds,
+          ...originalMechanism.steps.flatMap((step) => step.sourceIds),
+        ]),
+      ]);
+      assert.ok(merged.sourceIds.length <= 12);
+      assert.ok(
+        !inspectDraft({ ...draft, ...canonical }).some((f) =>
+          f.reason.includes("Mechanism step cites a source outside"),
+        ),
+      );
+      // Reuse the actual captured response with one nested citation no
+      // longer authorized. This tests the scope boundary, not model quality.
+      const removed = merged.sourceIds.find(
+        (ref) => !originalMechanism.sourceIds.includes(ref),
+      );
+      assert.ok(removed);
+      const evidence = draft.evidence.filter((e) => e.id !== removed);
+      const unauthorized = canonicalizeMechanismSources({ evidence }, original);
+      assert.deepEqual(unauthorized, original);
+      assert.ok(
+        inspectDraft({ ...draft, ...unauthorized, evidence }).some((f) =>
+          f.reason.includes("Unknown source reference"),
+        ),
+      );
+    }
+  },
+);

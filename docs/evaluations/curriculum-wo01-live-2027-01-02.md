@@ -343,3 +343,41 @@ real greedy next-token loop, and a narrower-than-full decoder trace; the
 review flagged possible repetition on Day 5. The accepted curriculum is a
 meaningful structured foundation but actual learner-facing lessons and
 practice must separately pass their independent authority/review gates.
+
+### Environment continuity binding (no new model calls)
+
+Actual lesson generation exposed a cross-unit contradiction: orientation and
+later checks selected different runtimes/workloads despite a coherent day
+plan. The environment contract now carries an explicit owner-selected tool,
+runtime, artifact ID/version, constraints and planned/observed status with
+consent. Selection is not produced by the planner. The immutable binding is
+owner-scoped, versioned and explicitly `owner-reported`; a planned selection
+is not successful setup, and an owner-reported observation is not independent
+verification. Related research and teaching should consume the exact binding,
+not silently choose alternatives; public source ranking must not transmit
+private constraints or setup observations.
+
+The owner-only `POST /api/v1/knowledge/curricula/:id/environment` accepts
+`{expectedRevision, idempotencyKey, selection, learnerConsent:true}`. It
+creates a new immutable revision of an already reviewed outline, retaining
+milestones, study units and prior review (which is not a new environment
+feasibility verdict), rebinds the initial objective, and does not invoke any
+LLM. A stale profile or revision fails closed; explicit null clears the
+selection. Historic revisions are unchanged. A fresh draft can also carry
+`learningEnvironment` in its owner-supplied request; omission during editing
+preserves an existing selection and explicit null clears it. Planner and
+subject expert see selections as binding context, never as permission to
+claim setup success.
+
+Deterministic route verification replayed the actual earlier accepted
+v3 model-generated draft into disposable PostgreSQL, then confirmed it with
+no model configured. The evaluator, not the actual learner, explicitly
+selected a planned CPU llama2.c/TinyStories 260K workload. No installation or
+successful generation was claimed. Actual HTTP results: confirmation 200,
+environment binding 200 (new revision 2), exact replay 200, changed replay
+409, stale revision 409, cross-owner access 404, historical revision 1 read
+200 exact, Day 2 rebind 200, explicit clear 200 (revision 3), historical
+revision 2 read 200 exact. Study units, milestones and independent review
+were unchanged; the objective binding identity changed. This verifies
+immutable authority and persistence on previously real model output, not
+new learning quality, selected workload readiness or actual user preference.

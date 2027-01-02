@@ -20,6 +20,7 @@ import CurriculumRoadmap from "./CurriculumRoadmap";
 import CurriculumGoalForm, { type PlanningForm } from "./CurriculumGoalForm";
 import CurriculumLesson from "./CurriculumLesson";
 import CurriculumPractice from "./CurriculumPractice";
+import CurriculumEnvironment from "./CurriculumEnvironment";
 import StudySources from "./StudySources";
 import PinnedGithubSource from "./PinnedGithubSource";
 import {
@@ -783,6 +784,21 @@ export default function CurriculumWorkbench({ token }: { token: string }) {
                   previous revisions.
                 </small>
               </div>
+            )}
+            {confirmed && !editing && revision && (
+              <CurriculumEnvironment
+                key={`${revision.curriculumId}/${revision.revision}`}
+                revision={revision}
+                token={token}
+                disabled={disabled}
+                perform={work}
+                onRevisionChanged={(value) => {
+                  selectRevision(value);
+                  setStatus(
+                    "Owner-reported environment saved as a new revision. Review and prepare the current lessons again.",
+                  );
+                }}
+              />
             )}
             {confirmed && !editing && selectedDay && (
               <section

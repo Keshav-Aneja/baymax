@@ -10,8 +10,18 @@ import {
   type LessonCritique,
   type LessonReview,
 } from "@baymax/contracts/learning-sessions/lesson-draft";
-import { bindDraft, bindReview, inspectDraft } from "./authoring.policy.ts";
+import {
+  bindDraft,
+  bindReview,
+  inspectDraft,
+  canonicalizeMechanismSources,
+} from "./authoring.policy.ts";
 import { key } from "../../shared/identity.policy.ts";
+import {
+  lessonRepairScope,
+  mergeLessonRepair,
+  type LessonRepairScope,
+} from "./repair.policy.ts";
 export { lessonPublicView } from "./authoring.policy.ts";
 export {
   computedMatrixResult,
@@ -29,6 +39,7 @@ export class InstructionalModelError extends Data.TaggedError(
 export interface LessonRevisionRequest {
   readonly previous: LessonDraftContent | null;
   readonly findings: readonly LessonFinding[];
+  readonly scope: LessonRepairScope;
 }
 export class InstructionalModel extends Context.Tag(
   "@baymax/InstructionalModel",
@@ -106,6 +117,7 @@ const makeAuthoring = Effect.gen(function* () {
             ].slice(-40)
           : [];
       const continuation = previous !== null && findings.length > 0;
+      let scope = lessonRepairScope(previous, findings);
       for (let attempt = 1; attempt <= 2; attempt++) {
         const generated: Either.Either<
           { content: LessonDraftContent; formatCalls: number },
@@ -113,7 +125,9 @@ const makeAuthoring = Effect.gen(function* () {
         > = yield* Effect.either(
           model.draft(
             input,
-            attempt === 1 && !continuation ? undefined : { previous, findings },
+            attempt === 1 && !continuation
+              ? undefined
+              : { previous, findings, scope },
           ),
         );
         if (generated._tag === "Left") {
@@ -140,7 +154,37 @@ const makeAuthoring = Effect.gen(function* () {
           continue;
         }
         formatCalls += generated.right.formatCalls;
-        const content: LessonDraftContent = generated.right.content;
+        const merged = mergeLessonRepair(
+          previous,
+          canonicalizeMechanismSources(input, generated.right.content),
+          scope,
+        );
+        if ("error" in merged) {
+          findings = [
+            ...findings,
+            {
+              severity: "blocker",
+              kind: "format",
+              criterionId: null,
+              blockId: null,
+              reason: merged.error,
+              repair:
+                "Retain exact previous identifiers, scope, minutes and criterion bindings; request explicit broader review if needed.",
+            } satisfies LessonFinding,
+          ].slice(-40);
+          if (attempt === 2)
+            return LessonAuthoringResult.parse({
+              status: "blocked",
+              draft: revisions.at(-1) ?? null,
+              revisions,
+              reviews,
+              findings,
+              attempts: attempt,
+              formatCalls,
+            });
+          continue; // preserve the same scope despite malformed repair
+        }
+        const content: LessonDraftContent = merged.content;
         previous = content;
         const draft = bindDraft(input, content);
         revisions.push(draft);
@@ -172,6 +216,7 @@ const makeAuthoring = Effect.gen(function* () {
         reviews.push(review);
         const hasStructuralDefect = findings.length > 0;
         findings = [...findings, ...review.findings].slice(0, 40);
+        scope = lessonRepairScope(previous, findings);
         if (!hasStructuralDefect && review.verdict === "pass") {
           return LessonAuthoringResult.parse({
             status: "eligible-for-owner-review",

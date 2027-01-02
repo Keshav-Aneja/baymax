@@ -1,0 +1,16 @@
+# Owner-selected workload and local source ranking: actual v3 pilot
+
+The first run re-prepared all eight units in the accepted first two days using the same real confirmed curriculum and an expanded corpus of 19 licensed source fragments. The extra three fragments cover the pinned MIT-licensed llama2.c README, TinyStories 260K model/training/usage notes, and actual C generation loop. See [actual CPU workload evaluation](inference-cpu-reference-live.md) for real compile/run measurements and limits. These three sources were **not** in any top-three candidate group for the four day-1 units without workload selection. Generic Ollama, Transformers, and vLLM content continued to dominate setup and measurement retrieval.
+
+The owner-selected workload binding is now a private input to local retrieval. A bounded extra local search and candidate ordering prefer selected tool/artifact identifiers for operational units. Candidate access, version, rights, and criterion-relevant passage admission still apply. Generic conceptual units retain their own needs. This change neither dispatches selected identifier strings to a public provider nor treats owner-reported setup readiness as proof of mastery. Identifiers are not a teaching claim or a substitute for criterion evidence.
+
+A second isolated full app prepare run used the same curriculum and the same 19 actual licensed fragments. Through the owner-only environment route, the evaluation actor explicitly selected the pinned llama2.c source/runtime and actual TinyStories 260K checkpoint/tokenizer observed in the cloud CPU reference run. The recorded readiness pertains to this **evaluation actor and workload**, not the user's device. No curriculum authoring model was called and no external research dispatch occurred. The exact proposed public queries for all eight units remained unchanged between unbound and bound runs (asserted against actual saved responses). The selected terms were only used for local retrieval.
+
+| Actual unit | Without binding | With binding (top two across three day-1 source needs) |
+|---|---|---|
+| Orientation | Generic transformer/serving content | Pinned C generation loop; pinned runtime README |
+| Install runtime and load a small model | Transformers text generation; Ollama official quickstart | Pinned runtime README; actual TinyStories checkpoint/tokenizer usage guide |
+| First real generation and baseline log | Generic transformer/serving content | Pinned C generation loop; pinned runtime README |
+| Baseline validity check | Generic transformer/serving content | Pinned C generation loop; pinned runtime README |
+
+Day-2 controlled prompt comparison and practical encode/decode also prioritized the selected workload; the conceptual token-ID alphabet unit retained tokenizer references. These are retrieval observations, not content-entailment or learner-quality scores. A generic reference remains eligible as a third candidate and should be used only for transferable conceptual explanation, never to assert a selected runtime's incompatible API fields or metrics. The pinned original code's reported throughput includes prompt-processing loop positions; the separate real measured run distinguishes emitted tokens and internal timing boundaries. No public-search relevance improvement, benchmark generalization, or learner-device setup success is claimed.

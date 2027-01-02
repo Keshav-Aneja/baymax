@@ -1,5 +1,9 @@
 import { z } from "zod";
 import { Id, IsoTime } from "../user-preference-engine/identity";
+import {
+  LearningEnvironmentBinding,
+  LearningEnvironmentSelection,
+} from "../knowledge-opportunities/curriculum";
 
 const plain = (max: number) =>
   z
@@ -41,6 +45,8 @@ export const LessonSessionBinding = z
   .object({
     curriculumId: Id,
     curriculumRevision: Id,
+    environmentId: Id.optional(),
+    environmentRevision: Id.optional(),
     objectiveId: Id,
     objectiveRevision: Id,
     title: plain(200),
@@ -62,6 +68,14 @@ export const LessonSessionBinding = z
     "Duplicate criteria",
   )
   .superRefine((value, ctx) => {
+    if (
+      (value.environmentId === undefined) !==
+      (value.environmentRevision === undefined)
+    )
+      ctx.addIssue({
+        code: "custom",
+        message: "Complete exact learning environment identity required.",
+      });
     const unitFields = [
       value.unitId,
       value.unitRevision,
@@ -150,11 +164,37 @@ export const LessonEvidence = LessonSource.extend({
         message: "Incomplete or inconsistent exact corpus evidence binding",
       });
   });
+// Minimal owner-reported context needed by the author. No raw setup notes
+// or unrelated private constraints are automatically forwarded to the model.
+export const InstructionalEnvironmentContext = LearningEnvironmentBinding.pick({
+  id: true,
+  revisionId: true,
+  authority: true,
+})
+  .extend({
+    selection: LearningEnvironmentSelection.pick({
+      tool: true,
+      runtime: true,
+      artifactId: true,
+      artifactVersion: true,
+    })
+      .extend({
+        // Composition root supplies only task-relevant, non-sensitive constraints.
+        constraints: plain(300).array().max(12).optional(),
+        setupStatus: z.enum(["planned", "observed-ready", "observed-blocked"]),
+      })
+      .strict(),
+  })
+  .strict();
+export type InstructionalEnvironmentContext = z.infer<
+  typeof InstructionalEnvironmentContext
+>;
 export const LessonAuthoringInput = z
   .object({
     goal: plain(1600),
     learnerContext: plain(4000),
     session: LessonSessionBinding,
+    environment: InstructionalEnvironmentContext.optional(),
     evidence: LessonEvidence.array().min(1).max(24),
   })
   .strict()
@@ -162,6 +202,12 @@ export const LessonAuthoringInput = z
     ({ evidence }) =>
       evidence.length === new Set(evidence.map(({ id }) => id)).size,
     "Duplicate source identifiers",
+  )
+  .refine(
+    ({ session, environment }) =>
+      session.environmentId === environment?.id &&
+      session.environmentRevision === environment?.revisionId,
+    "Authoring environment must match the exact bound owner-reported identity.",
   )
   .refine(
     ({ evidence }) =>
@@ -197,6 +243,8 @@ export const LessonDayUnitAuthoringInput = z
         session.unitOrdinal !== i + 1 ||
         session.curriculumId !== day.curriculumId ||
         session.curriculumRevision !== day.curriculumRevision ||
+        session.environmentId !== day.environmentId ||
+        session.environmentRevision !== day.environmentRevision ||
         session.objectiveId !== day.objectiveId ||
         session.objectiveRevision !== day.objectiveRevision ||
         session.ordinal !== day.ordinal

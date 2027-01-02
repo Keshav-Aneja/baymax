@@ -75,7 +75,14 @@ export function candidateFit(
     sourceText(resource),
     focus.preferredSourceTerms ?? [],
   );
+  // A current admitted candidate about the explicitly selected workload
+  // outranks a generic alternative, but only after criterion passage matching.
+  const selected = phraseWeight(
+    sourceText(resource),
+    focus.selectedWorkloadTerms ?? [],
+  );
   return (
+    (selected > 0 ? 5000 : 0) +
     preferred * 100 +
     Math.max(0, ...scores) * 3 +
     scores.reduce((sum, s) => sum + s, 0) +
