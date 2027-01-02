@@ -1,0 +1,345 @@
+{
+  "synthetic": true,
+  "semantic": true,
+  "routing": [
+    {
+      "caseId": "engineering-4",
+      "verdict": "uncertain",
+      "probability": 0.61,
+      "confidence": 0.48,
+      "model": "jev-1.16"
+    },
+    {
+      "caseId": "engineering-8",
+      "verdict": "routed",
+      "probability": 0.99,
+      "confidence": 0.99,
+      "model": "jev-1.16"
+    },
+    {
+      "caseId": "engineering-12",
+      "verdict": "routed",
+      "probability": 0.76,
+      "confidence": 0.68,
+      "model": "jev-1.16"
+    },
+    {
+      "caseId": "engineering-16",
+      "verdict": "routed",
+      "probability": 0.96,
+      "confidence": 0.95,
+      "model": "jev-1.16"
+    },
+    {
+      "caseId": "engineering-20",
+      "verdict": "routed",
+      "probability": 0.96,
+      "confidence": 0.95,
+      "model": "jev-1.16"
+    },
+    {
+      "caseId": "engineering-24",
+      "verdict": "uncertain",
+      "probability": 0.47,
+      "confidence": 0.29,
+      "model": "jev-1.16"
+    },
+    {
+      "caseId": "academic-4",
+      "verdict": "routed",
+      "probability": 0.99,
+      "confidence": 0.99,
+      "model": "jev-1.16"
+    },
+    {
+      "caseId": "academic-8",
+      "verdict": "routed",
+      "probability": 0.99,
+      "confidence": 0.99,
+      "model": "jev-1.16"
+    },
+    {
+      "caseId": "academic-12",
+      "verdict": "routed",
+      "probability": 0.89,
+      "confidence": 0.85,
+      "model": "jev-1.16"
+    },
+    {
+      "caseId": "academic-16",
+      "verdict": "routed",
+      "probability": 0.98,
+      "confidence": 0.97,
+      "model": "jev-1.16"
+    },
+    {
+      "caseId": "academic-20",
+      "verdict": "routed",
+      "probability": 0.98,
+      "confidence": 0.97,
+      "model": "jev-1.16"
+    },
+    {
+      "caseId": "emerging-4",
+      "verdict": "uncertain",
+      "probability": 0.63,
+      "confidence": 0.51,
+      "model": "jev-1.16"
+    },
+    {
+      "caseId": "emerging-8",
+      "verdict": "uncertain",
+      "probability": 0.57,
+      "confidence": 0.43,
+      "model": "jev-1.16"
+    },
+    {
+      "caseId": "emerging-12",
+      "verdict": "fixed",
+      "probability": 0.69,
+      "confidence": 0.59,
+      "model": "jev-1.16"
+    },
+    {
+      "caseId": "verification-4",
+      "verdict": "tie",
+      "probability": 0.95,
+      "confidence": 0.93,
+      "model": "jev-1.16"
+    },
+    {
+      "caseId": "verification-8",
+      "verdict": "tie",
+      "probability": 0.83,
+      "confidence": 0.77,
+      "model": "jev-1.16"
+    },
+    {
+      "caseId": "verification-12",
+      "verdict": "uncertain",
+      "probability": 0.54,
+      "confidence": 0.39,
+      "model": "jev-1.16"
+    },
+    {
+      "caseId": "foundational-4",
+      "verdict": "uncertain",
+      "probability": 0.5,
+      "confidence": 0.33,
+      "model": "jev-1.16"
+    },
+    {
+      "caseId": "foundational-8",
+      "verdict": "routed",
+      "probability": 0.99,
+      "confidence": 0.99,
+      "model": "jev-1.16"
+    },
+    {
+      "caseId": "foundational-12",
+      "verdict": "routed",
+      "probability": 0.83,
+      "confidence": 0.77,
+      "model": "jev-1.16"
+    },
+    {
+      "caseId": "cross-domain-4",
+      "verdict": "tie",
+      "probability": 0.99,
+      "confidence": 0.99,
+      "model": "jev-1.16"
+    },
+    {
+      "caseId": "cross-domain-8",
+      "verdict": "tie",
+      "probability": 0.97,
+      "confidence": 0.96,
+      "model": "jev-1.16"
+    }
+  ],
+  "modules": [
+    {
+      "caseId": "verification",
+      "model": "jev-1.16",
+      "arms": [
+        {
+          "arm": "metadata",
+          "judgments": {
+            "coverage": {
+              "verdict": "missed",
+              "confidence": 1,
+              "probability": 1
+            },
+            "entailment": {
+              "verdict": "empty",
+              "confidence": 1,
+              "probability": 1
+            },
+            "relevance": {
+              "verdict": "empty",
+              "confidence": 1,
+              "probability": 1
+            },
+            "clarity": {
+              "verdict": "empty",
+              "confidence": 1,
+              "probability": 1
+            }
+          }
+        },
+        {
+          "arm": "full-text",
+          "judgments": {
+            "coverage": {
+              "verdict": "partial",
+              "confidence": 0.99,
+              "probability": 0.99
+            },
+            "entailment": {
+              "verdict": "supported",
+              "confidence": 1,
+              "probability": 1
+            },
+            "relevance": {
+              "verdict": "relevant",
+              "confidence": 0.96,
+              "probability": 0.97
+            },
+            "clarity": {
+              "verdict": "thin",
+              "confidence": 0.8,
+              "probability": 0.84
+            }
+          }
+        }
+      ]
+    },
+    {
+      "caseId": "inference",
+      "model": "jev-1.16",
+      "arms": [
+        {
+          "arm": "full-text",
+          "judgments": {
+            "coverage": {
+              "verdict": "satisfied",
+              "confidence": 1,
+              "probability": 1
+            },
+            "entailment": {
+              "verdict": "supported",
+              "confidence": 1,
+              "probability": 1
+            },
+            "relevance": {
+              "verdict": "relevant",
+              "confidence": 0.99,
+              "probability": 0.99
+            },
+            "clarity": {
+              "verdict": "uncertain",
+              "confidence": 0.35,
+              "probability": 0.48
+            }
+          }
+        },
+        {
+          "arm": "metadata",
+          "judgments": {
+            "coverage": {
+              "verdict": "missed",
+              "confidence": 1,
+              "probability": 1
+            },
+            "entailment": {
+              "verdict": "empty",
+              "confidence": 1,
+              "probability": 1
+            },
+            "relevance": {
+              "verdict": "empty",
+              "confidence": 1,
+              "probability": 1
+            },
+            "clarity": {
+              "verdict": "empty",
+              "confidence": 1,
+              "probability": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "caseId": "quarks",
+      "model": "jev-1.16",
+      "arms": [
+        {
+          "arm": "metadata",
+          "judgments": {
+            "coverage": {
+              "verdict": "missed",
+              "confidence": 1,
+              "probability": 1
+            },
+            "entailment": {
+              "verdict": "empty",
+              "confidence": 1,
+              "probability": 1
+            },
+            "relevance": {
+              "verdict": "empty",
+              "confidence": 1,
+              "probability": 1
+            },
+            "clarity": {
+              "verdict": "empty",
+              "confidence": 1,
+              "probability": 1
+            }
+          }
+        },
+        {
+          "arm": "full-text",
+          "judgments": {
+            "coverage": {
+              "verdict": "satisfied",
+              "confidence": 0.97,
+              "probability": 0.98
+            },
+            "entailment": {
+              "verdict": "supported",
+              "confidence": 1,
+              "probability": 1
+            },
+            "relevance": {
+              "verdict": "relevant",
+              "confidence": 0.79,
+              "probability": 0.83
+            },
+            "clarity": {
+              "verdict": "thin",
+              "confidence": 0.56,
+              "probability": 0.65
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "usage": {
+    "attempts": 11,
+    "usageChecks": 11,
+    "chargedMicros": 0,
+    "billingSources": [
+      "go"
+    ],
+    "reservedAllowanceMicros": 6571,
+    "measuredAllowanceMicros": 3215,
+    "inputTokens": 12736,
+    "outputTokens": 2408
+  },
+  "limitations": [
+    "Independent model judged synthetic route plans and three synthetic module comparisons, not live web acquisition or learner retention."
+  ]
+}
