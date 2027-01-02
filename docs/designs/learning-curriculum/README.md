@@ -14,6 +14,8 @@ Baymax should help a learner reach a demonstrable outcome across multiple sessio
 
 The first release milestone is an editable roadmap, a reviewed first week, and an evidence-guided next session. Orders 04 and 05 test how to scale preparation after that learner-facing workflow is established.
 
+Start implementation with the [copy-ready Work Order 01 prompt](implementation-prompt-01.md).
+
 ## Pilot
 
 Use the broad request to learn how agents differ from persistent bots and how to build a small bot team. The first week's project is a local, read-only worker that wakes on a synthetic event, accepts work durably, deduplicates repeated events, and finishes after the initiating client disconnects. A later milestone is a bounded team running on synthetic tasks with verified output and explicit escalation. The roadmap can span 16 weeks when the learner has time for that scope. The end-to-end product pilot covers one week.

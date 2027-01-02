@@ -2,6 +2,8 @@
 
 **Status** — Proposed. [Series index](README.md) · [ADR 0038](../../adr/0038-versioned-learning-curricula.md)
 
+[Implementation prompt](implementation-prompt-01.md)
+
 ## Outcome
 
 Given a broad goal, the learner can see the finish line, prerequisite order, weekly milestones, and a realistic first week. They can edit the pace or scope before confirming the plan. The same goal and weekly availability can yield a different first week when the learner has demonstrated relevant preparation.
