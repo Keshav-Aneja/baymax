@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { matrixCellWorking } from "./matrix-walkthrough";
 import type { MatrixCalculation } from "@baymax/contracts/learning-sessions/lesson-draft";
 
 type Cell = number | boolean | null;
@@ -25,10 +26,14 @@ function MatrixGrid({
   label,
   values,
   unit,
+  highlightedRow,
+  highlightedColumn,
 }: {
   label: string;
   values: Matrix;
   unit?: string;
+  highlightedRow?: number;
+  highlightedColumn?: number;
 }) {
   const columns = values[0]?.length ?? 0;
   return (
@@ -68,11 +73,17 @@ function MatrixGrid({
                 <td
                   key={j}
                   className={
-                    value === null || value === false
-                      ? "curriculum-masked-cell"
-                      : value === true
-                        ? "curriculum-allowed-cell"
-                        : undefined
+                    (highlightedRow === undefined || highlightedRow === i) &&
+                    (highlightedColumn === undefined ||
+                      highlightedColumn === j) &&
+                    (highlightedRow !== undefined ||
+                      highlightedColumn !== undefined)
+                      ? "curriculum-matrix-highlight"
+                      : value === null || value === false
+                        ? "curriculum-masked-cell"
+                        : value === true
+                          ? "curriculum-allowed-cell"
+                          : undefined
                   }
                   aria-label={cellLabel(value)}
                   title={cellLabel(value)}
@@ -102,17 +113,33 @@ export default function WorkedMatrix({
 }: {
   calculation: MatrixCalculation;
 }) {
+  const [selectedRow, setRow] = useState(0);
+  const [selectedColumn, setColumn] = useState(0);
+  const row = Math.min(selectedRow, calculation.result.length - 1);
+  const column = Math.min(selectedColumn, calculation.result[0]!.length - 1);
+  const working =
+    calculation.operation === "matmul"
+      ? matrixCellWorking(calculation, row, column)
+      : undefined;
   let inputs: ReactNode;
   let explanation: string | undefined;
   switch (calculation.operation) {
     case "matmul":
       inputs = (
         <>
-          <MatrixGrid label="Left input" values={calculation.left} />
+          <MatrixGrid
+            label="Left input"
+            values={calculation.left}
+            highlightedRow={row}
+          />
           <span className="curriculum-matrix-symbol" aria-label="multiplied by">
             ×
           </span>
-          <MatrixGrid label="Right input" values={calculation.right} />
+          <MatrixGrid
+            label="Right input"
+            values={calculation.right}
+            highlightedColumn={column}
+          />
         </>
       );
       explanation =
@@ -165,6 +192,39 @@ export default function WorkedMatrix({
           Computed from the displayed inputs · verified arithmetic
         </p>
       )}
+      {calculation.operation === "matmul" && (
+        <fieldset className="curriculum-matrix-picker">
+          <legend>Explore a result cell</legend>
+          <label>
+            Row
+            <select
+              aria-label="Result row"
+              value={row}
+              onChange={(event) => setRow(Number(event.target.value))}
+            >
+              {calculation.result.map((_, index) => (
+                <option key={index} value={index}>
+                  {index + 1}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Column
+            <select
+              aria-label="Result column"
+              value={column}
+              onChange={(event) => setColumn(Number(event.target.value))}
+            >
+              {calculation.result[0]!.map((_, index) => (
+                <option key={index} value={index}>
+                  {index + 1}
+                </option>
+              ))}
+            </select>
+          </label>
+        </fieldset>
+      )}
       <div className="curriculum-matrix-expression">
         {inputs}
         <span className="curriculum-matrix-symbol" aria-label="gives result">
@@ -174,8 +234,38 @@ export default function WorkedMatrix({
           label="Result"
           values={calculation.result}
           unit={calculation.unit}
+          {...(working
+            ? { highlightedRow: row, highlightedColumn: column }
+            : {})}
         />
       </div>
+      {working && (
+        <div className="curriculum-matrix-working" aria-live="polite">
+          <p>
+            <strong>
+              Result [{row + 1}, {column + 1}]
+            </strong>
+            : pair the highlighted left row and right column, multiply each
+            pair, then add.
+          </p>
+          <ol className="curriculum-matrix-terms">
+            {working.terms.map((term, index) => (
+              <li
+                key={index}
+                title={`${term.left} × ${term.right} = ${term.product}`}
+              >
+                {cellText(term.left)} × {cellText(term.right)} ={" "}
+                {cellText(term.product)}
+              </li>
+            ))}
+          </ol>
+          <p className="curriculum-matrix-sum" title={String(working.sum)}>
+            Sum: {cellText(working.sum)} {calculation.unit}
+            {cellText(working.sum) !== cellText(working.result) &&
+              ` · Stored result: ${cellText(working.result)}`}
+          </p>
+        </div>
+      )}
       <p className="curriculum-meta">
         {explanation} Display values may be rounded for readability. Each cell's
         accessible label and title preserve its exact value.

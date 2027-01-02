@@ -182,5 +182,57 @@ test(
     );
     assert.ok(before && after);
     assert.notDeepEqual(before.result, after.result);
+    // Replay the same actual five-step attention chain using explicit prior
+    // references instead of independently authored intermediate values.
+    const actualRows = original.matrixCalculations;
+    assert.deepEqual(
+      actualRows.map((row) => row.operation),
+      ["matmul", "scale", "mask", "row-softmax", "matmul"],
+    );
+    const operandByIndex = [
+      null,
+      "matrix",
+      "matrix",
+      "logits",
+      "left",
+    ] as const;
+    const linkedRows = actualRows.map((row, i) => {
+      const { result: _result, ...rest } = row;
+      const operand = operandByIndex[i];
+      return {
+        ...rest,
+        stepId: `actual-row-${i}`,
+        ...(operand ? { [operand]: { from: `actual-row-${i - 1}` } } : {}),
+      };
+    });
+    const linked = LessonDraftResponse.parse({
+      promise: draft.promise,
+      blocks: draft.blocks.map((b) =>
+        b.kind === "worked-example"
+          ? { ...b, matrixCalculations: linkedRows }
+          : b,
+      ),
+      check: draft.check,
+    });
+    const linkedExample = linked.blocks.find(
+      (b) => b.kind === "worked-example",
+    );
+    assert.ok(linkedExample);
+    for (const row of linkedExample.matrixCalculations) {
+      assert.equal(matrixCalculationError(row), undefined);
+    }
+    const final = linkedExample.matrixCalculations.at(-1);
+    const prior = linkedExample.matrixCalculations.at(-2);
+    assert.ok(final?.operation === "matmul" && prior);
+    assert.deepEqual(final.left, prior.result);
+    assert.equal(final.inputRefs?.left, "actual-row-3");
+    const lab = linked.blocks.find((b) => b.kind === "lab");
+    assert.ok(lab?.referenceMatrices);
+    assert.equal(lab.referenceMatrices.version, "deterministic-matrix-v1");
+    assert.deepEqual(
+      lab.referenceMatrices.rows.map((row) => row.result),
+      linkedExample.matrixCalculations.map((row) => row.result),
+    );
+    assert.equal(lab.referenceMatrices.rows.at(-1)?.stepId, "actual-row-4");
   },
 );

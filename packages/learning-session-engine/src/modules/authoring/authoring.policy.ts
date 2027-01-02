@@ -9,7 +9,10 @@ import {
   type LessonReview,
 } from "@baymax/contracts/learning-sessions/lesson-draft";
 import { key } from "../../shared/identity.policy.ts";
-import { matrixCalculationError } from "./matrix.policy.ts";
+import {
+  matrixCalculationError,
+  matrixReferenceArtifact,
+} from "./matrix.policy.ts";
 
 // A failure here is an actionable deterministic finding, not a semantic quality score.
 export function bindDraft(
@@ -133,6 +136,23 @@ export function inspectDraft(draft: LessonDraft): LessonFinding[] {
       }
     }
     if (block.kind === "lab") {
+      if (block.referenceMatrices) {
+        const expected = matrixReferenceArtifact(draft.blocks, block);
+        const rows = block.referenceMatrices.rows;
+        if (
+          !expected ||
+          JSON.stringify(expected) !==
+            JSON.stringify(block.referenceMatrices) ||
+          new Set(rows.map((row) => `${row.blockId}:${row.stepId}`)).size !==
+            rows.length
+        )
+          issue(
+            "arithmetic",
+            "Lab matrix reference data does not match the immutable prior canonical worked example.",
+            "Use the server-derived exact current matrix artifact.",
+            block.id,
+          );
+      }
       // A reference to displayed code must be fulfilled. An implementation
       // criterion (rather than a purely conceptual exercise) requires an
       // actual learner-visible code artifact; never execute generated code.
@@ -167,7 +187,49 @@ export function inspectDraft(draft: LessonDraft): LessonFinding[] {
             block.id,
           );
       }
+      const priorMatrices = new Map<string, (number | null)[][]>();
       for (const calc of block.matrixCalculations) {
+        const refs = calc.inputRefs;
+        if (refs) {
+          for (const [operand, previousId] of Object.entries(refs)) {
+            const actual =
+              operand === "left" && calc.operation === "matmul"
+                ? calc.left
+                : operand === "right" && calc.operation === "matmul"
+                  ? calc.right
+                  : operand === "matrix" &&
+                      (calc.operation === "scale" ||
+                        calc.operation === "mask" ||
+                        calc.operation === "transpose")
+                    ? calc.matrix
+                    : operand === "logits" && calc.operation === "row-softmax"
+                      ? calc.logits
+                      : undefined;
+            const expected = previousId
+              ? priorMatrices.get(previousId)
+              : undefined;
+            if (
+              !expected ||
+              JSON.stringify(actual) !== JSON.stringify(expected)
+            )
+              issue(
+                "arithmetic",
+                `Matrix step '${calc.label}' does not use its referenced prior result.`,
+                "Reference only an earlier matrix step, using its exact canonical result.",
+                block.id,
+              );
+          }
+        }
+        if (calc.stepId) {
+          if (priorMatrices.has(calc.stepId))
+            issue(
+              "format",
+              "Duplicate matrix step identifier.",
+              "Give every linked matrix row a unique stepId.",
+              block.id,
+            );
+          priorMatrices.set(calc.stepId, calc.result);
+        }
         const error = matrixCalculationError(calc);
         if (error)
           issue(

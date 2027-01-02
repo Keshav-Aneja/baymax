@@ -326,6 +326,70 @@ function WorkedExample({
   );
 }
 
+function LabReferences({
+  artifact,
+}: {
+  artifact: NonNullable<Extract<Block, { kind: "lab" }>["referenceMatrices"]>;
+}) {
+  const [copyStatus, setCopyStatus] = useState("");
+  const json = JSON.stringify(artifact, null, 2);
+  return (
+    <section className="curriculum-lab-reference">
+      <h5>Verified reference matrices</h5>
+      <p className="curriculum-meta">
+        These are the exact computed outputs from the worked examples, not
+        measured benchmark results. Save as <code>reference.json</code> beside
+        your lab code if it expects this file.
+      </p>
+      <div className="curriculum-actions">
+        <button
+          type="button"
+          className="quiet"
+          onClick={() => {
+            if (!navigator.clipboard) {
+              setCopyStatus("Open the JSON below and select it to copy.");
+              return;
+            }
+            void navigator.clipboard
+              .writeText(json)
+              .then(() => setCopyStatus("Copied reference JSON"))
+              .catch(() =>
+                setCopyStatus("Open the JSON below and select it to copy."),
+              );
+          }}
+        >
+          Copy reference JSON
+        </button>
+        <button
+          type="button"
+          className="quiet"
+          onClick={() => {
+            const url = URL.createObjectURL(
+              new Blob([json], { type: "application/json" }),
+            );
+            const anchor = document.createElement("a");
+            anchor.href = url;
+            anchor.download = "reference.json";
+            anchor.click();
+            window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+          }}
+        >
+          Download reference.json
+        </button>
+        {copyStatus && <small role="status">{copyStatus}</small>}
+      </div>
+      <details className="curriculum-code">
+        <summary>
+          View exact reference JSON ({artifact.rows.length} matrices)
+        </summary>
+        <pre>
+          <code>{json}</code>
+        </pre>
+      </details>
+    </section>
+  );
+}
+
 function Lab({ block }: { block: Extract<Block, { kind: "lab" }> }) {
   const [copyStatus, setCopyStatus] = useState("");
   return (
@@ -335,6 +399,9 @@ function Lab({ block }: { block: Extract<Block, { kind: "lab" }> }) {
           <li key={index}>{step}</li>
         ))}
       </ol>
+      {block.referenceMatrices && (
+        <LabReferences artifact={block.referenceMatrices} />
+      )}
       {block.code && (
         <div className="curriculum-code">
           <div className="curriculum-actions">
