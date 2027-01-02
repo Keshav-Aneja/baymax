@@ -43,6 +43,10 @@ These records are the authoritative architectural decisions for Baymax. The [eng
 | [0033](0033-authorized-fulltext-and-version-provenance.md) | Authorized full-text acquisition and version-bound provenance | Accepted (candidate; opt-in) |
 
 | [0034](0034-engineering-signals-and-source-lineage.md) | Engineering and emerging knowledge signals, source lineage | Accepted (candidate; opt-in) |
+| [0035](0035-capability-routed-research-orchestration.md) | Capability-routed research orchestration | Accepted (candidate; opt-in) |
+| [0036](0036-claim-verification-and-revalidated-research-memory.md) | Claim verification and revalidated research memory | Accepted (candidate; opt-in) |
+| [0037](0037-frozen-research-evaluation-and-routing-optimization.md) | Frozen research evaluation and routing optimization | Accepted (candidate) |
+| [0038](0038-versioned-learning-curricula.md) | Versioned curricula above session planning | Proposed |
 
 ## How to use these records
 

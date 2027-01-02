@@ -5,6 +5,8 @@
 **Reviewed baseline:** Research Toolkit phases 0–7 and the eight learning-engine work orders; the cumulative implementation was evaluated at [`cc7a9c1`](https://github.com/Keshav-Aneja/baymax/commit/cc7a9c18c5160924a3d81ed66890efea2ccb2368), merged into main. The independent model evaluation completed in [GitHub Actions run #5](https://github.com/Keshav-Aneja/baymax/actions/runs/53259817438).  
 **Purpose:** Consolidate the results, current problems, honest assessment of learner value, and a technical proposal for a bounded adaptive agent harness. Use this document as the starting point for an independent architecture review.
 
+The [curriculum implementation work orders](../designs/learning-curriculum/README.md) carry the follow-up design. They start with curriculum planning and a reviewed learner experience.
+
 ## 1. Executive conclusion
 
 Baymax is becoming a strong **evidence-aware research infrastructure**, but it is not yet a great autonomous personal teacher. Its central product objective is useful new understanding per minute, not the number of articles discovered, claims extracted, tool calls made, or agents deployed.
