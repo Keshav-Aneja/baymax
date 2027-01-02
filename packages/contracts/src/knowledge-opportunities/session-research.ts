@@ -109,7 +109,15 @@ const filePath = z
   .string()
   .max(280)
   .regex(
-    /^(?:[A-Za-z0-9][A-Za-z0-9_.-]*\/)*[A-Za-z0-9][A-Za-z0-9_.-]*\.(?:md|mdx|rst|txt)$/i,
+    /^(?:[A-Za-z0-9][A-Za-z0-9_.-]*\/)*[A-Za-z0-9][A-Za-z0-9_.-]*\.(?:md|mdx|rst|txt|py)$/i,
+  )
+  .refine(
+    (path) =>
+      !/\.py$/i.test(path) ||
+      /^(?:[A-Za-z0-9][A-Za-z0-9_.-]*_source|docs|tutorials)\/.+\.py$/i.test(
+        path,
+      ),
+    "Python text must be in a documentation or tutorial source directory",
   );
 export const GithubDocumentRequest = z
   .object({
@@ -137,7 +145,7 @@ export const GithubDocumentRequest = z
 export type GithubDocumentRequest = z.infer<typeof GithubDocumentRequest>;
 const sha256 = z.string().regex(/^[a-f0-9]{64}$/);
 export const GithubRawDocumentRequest = GithubDocumentRequest.safeExtend({
-  expectedLicense: z.enum(["Apache-2.0", "MIT"]),
+  expectedLicense: z.enum(["Apache-2.0", "MIT", "BSD-3-Clause"]),
   expectedSha256: sha256.optional(),
 });
 export type GithubRawDocumentRequest = z.infer<typeof GithubRawDocumentRequest>;

@@ -34,6 +34,19 @@ function renderExact(block: LessonBlock): string {
             " " +
             c.unit,
         ),
+        ...block.matrixCalculations.map(
+          (row) => row.label + ": " + JSON.stringify(row),
+        ),
+        ...block.reasoning.map(
+          (row) =>
+            row.label +
+            ": " +
+            row.input +
+            " → " +
+            row.transformation +
+            " → " +
+            row.output,
+        ),
         block.interpretation,
         ...(block.whatIf
           ? [

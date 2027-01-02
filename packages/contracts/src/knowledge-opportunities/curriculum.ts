@@ -114,7 +114,7 @@ export const CurriculumReview = z
     useful: z.boolean(),
     score: z.number().int().min(1).max(10),
     summary: text(1000),
-    strengths: text(500).array().max(6),
+    strengths: text(500).array().max(10),
     issues: z
       .object({
         severity: z.enum(["critical", "major", "minor"]),

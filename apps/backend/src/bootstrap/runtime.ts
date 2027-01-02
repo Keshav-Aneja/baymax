@@ -14,7 +14,11 @@ import {
   InstructionalModelError,
 } from "@baymax/learning-session-engine/authoring";
 import { InstructionalDrafts } from "@baymax/learning-session-engine/drafts";
-import { instructionalModelLayer } from "../modules/learning-sessions/adapters/instructional-model.service.ts";
+import {
+  instructionalModelLayer,
+  instructionalModelLayerWithCritic,
+  InstructionalCriticClient,
+} from "../modules/learning-sessions/adapters/instructional-model.service.ts";
 import { curriculumDraftAuthorityLayer } from "../modules/learning-sessions/adapters/curriculum-experience.service.ts";
 import { Curricula } from "@baymax/knowledge-opportunity-engine/curriculum-service";
 import {
@@ -22,7 +26,11 @@ import {
   noSubjectExpert,
 } from "@baymax/knowledge-opportunity-engine/curriculum";
 import { subjectExpertLayer } from "../modules/knowledge-opportunities/adapters/subject-expert.service.ts";
-import { curriculumProposerLayer } from "../modules/knowledge-opportunities/adapters/curriculum-proposer.service.ts";
+import {
+  curriculumProposerLayer,
+  curriculumProposerLayerWithCritic,
+  CurriculumCriticClient,
+} from "../modules/knowledge-opportunities/adapters/curriculum-proposer.service.ts";
 import { githubRawDocumentProviderLayer } from "../modules/knowledge-opportunities/providers/emerging/github-raw-document.service.ts";
 import { pinnedGithubTextLayer } from "@baymax/clients/http";
 import { GithubDocumentAcquisition } from "@baymax/knowledge-opportunity-engine/github-document-acquisition";
@@ -113,6 +121,14 @@ import {
 import { httpClientLayer } from "@baymax/clients/http";
 import { createModelInterpreter } from "../modules/user-preference-engine/adapters/model-interpreter.ts";
 
+export type ModelRoles = {
+  readonly reasoning?: string;
+  readonly curriculumPlanner?: string;
+  readonly expert?: string;
+  readonly teaching?: string;
+  readonly critic?: string;
+};
+
 export function createRuntime(
   connectionString: string,
   model?: AgentProviderConfig,
@@ -124,6 +140,7 @@ export function createRuntime(
   teachingMaterials?: Layer.Layer<TeachingMaterials>,
   advisorExperiment?: Layer.Layer<ResearchAdvisor>,
   documentNetwork: Layer.Layer<PublicDocumentHttpClient> = publicDocumentHttpLayer(),
+  modelRoles: ModelRoles = {},
 ) {
   const policy = LearningTreatment.parse(treatment);
   if (advisorExperiment && model)
@@ -133,6 +150,38 @@ export function createRuntime(
     model === undefined
       ? undefined
       : agentClientLayer(model).pipe(Layer.provide(httpClientLayer(transport)));
+  // Preserve the common provider boundary and credentials. A role overrides
+  // the model name only; no hidden provider substitution or fallback.
+  const roleAgent = (name?: string) =>
+    model && name
+      ? agentClientLayer({ ...model, model: name }).pipe(
+          Layer.provide(httpClientLayer(transport)),
+        )
+      : undefined;
+  const reasoningAgent = roleAgent(modelRoles.reasoning) ?? agent;
+  const teachingAgent = roleAgent(modelRoles.teaching) ?? reasoningAgent;
+  const criticAgent = roleAgent(modelRoles.critic) ?? reasoningAgent;
+  const curriculumAgent =
+    roleAgent(modelRoles.curriculumPlanner) ?? reasoningAgent;
+  const expertAgent = roleAgent(modelRoles.expert) ?? reasoningAgent;
+  const curriculumLayer =
+    curriculumAgent && criticAgent
+      ? curriculumProposerLayerWithCritic.pipe(
+          Layer.provide(
+            Layer.merge(
+              curriculumAgent,
+              Layer.effect(CurriculumCriticClient, AgentClient).pipe(
+                Layer.provide(criticAgent),
+              ),
+            ),
+          ),
+        )
+      : curriculumAgent
+        ? curriculumProposerLayer.pipe(Layer.provide(curriculumAgent))
+        : noCurriculumProposer;
+  const expertLayer = expertAgent
+    ? subjectExpertLayer.pipe(Layer.provide(expertAgent))
+    : noSubjectExpert;
   const layer =
     agent === undefined
       ? servicesLayer()
@@ -191,13 +240,7 @@ export function createRuntime(
     ),
     Sources.layer,
     Curricula.layer.pipe(
-      Layer.provide(
-        agent
-          ? Layer.merge(curriculumProposerLayer, subjectExpertLayer).pipe(
-              Layer.provide(agent),
-            )
-          : Layer.merge(noCurriculumProposer, noSubjectExpert),
-      ),
+      Layer.provide(Layer.merge(curriculumLayer, expertLayer)),
     ),
     discovery,
     SourceIntelligence.layer,
@@ -331,9 +374,20 @@ export function createRuntime(
   });
   const instruction = InstructionalAuthoring.layer.pipe(
     Layer.provide(
-      agent
-        ? instructionalModelLayer.pipe(Layer.provide(agent))
-        : noInstructionalModel,
+      teachingAgent && criticAgent
+        ? instructionalModelLayerWithCritic.pipe(
+            Layer.provide(
+              Layer.merge(
+                teachingAgent,
+                Layer.effect(InstructionalCriticClient, AgentClient).pipe(
+                  Layer.provide(criticAgent),
+                ),
+              ),
+            ),
+          )
+        : teachingAgent
+          ? instructionalModelLayer.pipe(Layer.provide(teachingAgent))
+          : noInstructionalModel,
     ),
   );
   const instructionalDrafts = InstructionalDrafts.layer.pipe(
@@ -353,8 +407,8 @@ export function createRuntime(
       ),
     ),
     Layer.provide(
-      agent
-        ? responseAdviceLayer.pipe(Layer.provide(agent))
+      criticAgent
+        ? responseAdviceLayer.pipe(Layer.provide(criticAgent))
         : unavailableResponseAdviceLayer,
     ),
     Layer.provide(repositories),

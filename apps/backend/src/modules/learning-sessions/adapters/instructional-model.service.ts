@@ -1,8 +1,14 @@
-import { Effect, Layer } from "effect";
+import { Context, Effect, Layer } from "effect";
 import { z } from "zod";
-import { AgentClient, type AgentClientError } from "@baymax/clients/agent";
-import { LessonDraftContent } from "@baymax/contracts/learning-sessions/lesson-draft";
-import { LessonCritiqueResponse } from "./instructional-model.validators.ts";
+import {
+  AgentClient,
+  type AgentClientService,
+  type AgentClientError,
+} from "@baymax/clients/agent";
+import {
+  LessonCritiqueResponse,
+  LessonDraftResponse,
+} from "./instructional-model.validators.ts";
 import {
   InstructionalModel,
   InstructionalModelError,
@@ -38,13 +44,13 @@ function validate<A>(input: unknown, schema: z.ZodType<A, unknown>) {
   }
   return Effect.succeed(parsed.data);
 }
-// Inject the shared configured provider. JSON from the LLM is untrusted; the
-// feature-specific validator parses it before it can reach the domain service.
-export const instructionalModelLayer = Layer.effect(
-  InstructionalModel,
-  Effect.map(AgentClient, (client) => ({
+function instructionalModel(
+  author: AgentClientService,
+  critic: AgentClientService,
+): Context.Tag.Service<InstructionalModel> {
+  return {
     draft: (input, revision) =>
-      client
+      author
         .generateStructured({
           messages: authorMessages(input, revision),
           schema: z.unknown(),
@@ -52,10 +58,10 @@ export const instructionalModelLayer = Layer.effect(
         })
         .pipe(
           Effect.mapError(modelError),
-          Effect.flatMap((raw) => validate(raw, LessonDraftContent)),
+          Effect.flatMap((raw) => validate(raw, LessonDraftResponse)),
         ),
     critique: (input, draft) =>
-      client
+      critic
         .generateStructured({
           messages: criticMessages(input, draft),
           schema: z.unknown(),
@@ -65,5 +71,23 @@ export const instructionalModelLayer = Layer.effect(
           Effect.mapError(modelError),
           Effect.flatMap((raw) => validate(raw, LessonCritiqueResponse)),
         ),
-  })),
+  };
+}
+// Same-model fallback still uses independent prompt and provider session.
+export const instructionalModelLayer = Layer.effect(
+  InstructionalModel,
+  Effect.map(AgentClient, (client) => instructionalModel(client, client)),
+);
+// The composition root may supply a distinct configured provider client for
+// independent critique. No model SDK, credentials or routing in the core.
+export class InstructionalCriticClient extends Context.Tag(
+  "@baymax/InstructionalCriticClient",
+)<InstructionalCriticClient, AgentClientService>() {}
+export const instructionalModelLayerWithCritic = Layer.effect(
+  InstructionalModel,
+  Effect.gen(function* () {
+    const author = yield* AgentClient;
+    const critic = yield* InstructionalCriticClient;
+    return instructionalModel(author, critic);
+  }),
 );

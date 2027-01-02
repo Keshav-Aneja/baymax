@@ -160,73 +160,200 @@ const mechanismStep = z
   })
   .strict();
 
-export const LessonBlock = z.discriminatedUnion("kind", [
-  CommonBlock.extend({ kind: z.literal("explanation") }).strict(),
-  CommonBlock.extend({
-    kind: z.literal("mechanism"),
-    steps: mechanismStep.array().min(2).max(8),
-  }).strict(),
-  CommonBlock.extend({
-    kind: z.literal("worked-example"),
-    assumptions: z
-      .object({ label: plain(120), value: number, unit: plain(80) })
-      .strict()
-      .array()
-      .min(1)
-      .max(10),
-    calculations: z
-      .object({
-        label: plain(180),
-        left: number,
-        operator: z.enum(["+", "-", "*", "/"]),
-        right: number,
-        result: number,
-        unit: plain(80),
-      })
-      .strict()
-      .array()
-      .min(1)
-      .max(12),
-    interpretation: plain(1000),
-    // No generated executable code; only a numeric slider with linear scaling.
-    whatIf: z
-      .object({
-        label: plain(120),
-        initial: number,
-        min: number,
-        max: number,
-        step: number,
-        multiplier: number,
-        unit: plain(60),
-        resultUnit: plain(60),
-      })
-      .strict()
-      .optional(),
-  }).strict(),
-  CommonBlock.extend({
-    kind: z.literal("lab"),
-    steps: plain(600).array().min(2).max(10),
-    expectedObservation: plain(900),
-    successCondition: plain(700),
-    code: z
-      .object({
-        language: z.enum([
-          "python",
-          "javascript",
-          "typescript",
-          "shell",
-          "text",
-        ]),
-        source: plain(2400),
-      })
-      .strict()
-      .optional(),
-  }).strict(),
-  CommonBlock.extend({
-    kind: z.literal("reflection"),
-    question: plain(700),
-  }).strict(),
+// Deliberately small matrices make a worked tensor/attention example
+// inspectable, bounded and safe to validate without executing model code.
+const numericMatrix = number
+  .array()
+  .min(1)
+  .max(8)
+  .array()
+  .min(1)
+  .max(8)
+  .refine(
+    (rows) => rows.every((row) => row.length === rows[0]?.length),
+    "Matrix must be rectangular",
+  );
+const maskedMatrix = z
+  .union([number, z.null()])
+  .array()
+  .min(1)
+  .max(8)
+  .array()
+  .min(1)
+  .max(8)
+  .refine(
+    (rows) => rows.every((row) => row.length === rows[0]?.length),
+    "Masked matrix must be rectangular",
+  );
+const booleanMatrix = z
+  .boolean()
+  .array()
+  .min(1)
+  .max(8)
+  .array()
+  .min(1)
+  .max(8)
+  .refine(
+    (rows) => rows.every((row) => row.length === rows[0]?.length),
+    "Mask must be rectangular",
+  );
+const matrixCommon = z.object({ label: plain(180), unit: plain(80) });
+export const MatrixCalculation = z.discriminatedUnion("operation", [
+  matrixCommon
+    .extend({
+      operation: z.literal("matmul"),
+      left: numericMatrix,
+      right: numericMatrix,
+      result: numericMatrix,
+    })
+    .strict(),
+  matrixCommon
+    .extend({
+      operation: z.literal("scale"),
+      matrix: numericMatrix,
+      factor: number,
+      result: numericMatrix,
+    })
+    .strict(),
+  matrixCommon
+    .extend({
+      operation: z.literal("transpose"),
+      matrix: numericMatrix,
+      result: numericMatrix,
+    })
+    .strict(),
+  matrixCommon
+    .extend({
+      operation: z.literal("mask"),
+      matrix: numericMatrix,
+      allowed: booleanMatrix,
+      result: maskedMatrix,
+    })
+    .strict(),
+  matrixCommon
+    .extend({
+      operation: z.literal("row-softmax"),
+      logits: maskedMatrix,
+      result: numericMatrix,
+    })
+    .strict(),
 ]);
+export type MatrixCalculation = z.infer<typeof MatrixCalculation>;
+
+export const LessonBlock = z
+  .discriminatedUnion("kind", [
+    CommonBlock.extend({ kind: z.literal("explanation") }).strict(),
+    CommonBlock.extend({
+      kind: z.literal("mechanism"),
+      steps: mechanismStep.array().min(2).max(8),
+    }).strict(),
+    CommonBlock.extend({
+      kind: z.literal("worked-example"),
+      assumptions: z
+        .object({
+          label: plain(120),
+          value: z.union([number, plain(400)]),
+          unit: plain(80),
+        })
+        .strict()
+        .array()
+        .min(1)
+        .max(10),
+      calculations: z
+        .object({
+          label: plain(180),
+          left: number,
+          operator: z.enum(["+", "-", "*", "/"]),
+          right: number,
+          result: number,
+          unit: plain(80),
+        })
+        .strict()
+        .array()
+        .max(12)
+        .default([]),
+      matrixCalculations: MatrixCalculation.array().max(12).default([]),
+      // A conceptual worked example (e.g. tokenizing a string) is an
+      // inspectable sequence of observations, not arbitrary arithmetic or code.
+      reasoning: z
+        .object({
+          label: plain(180),
+          input: plain(400),
+          transformation: plain(500),
+          output: plain(400),
+        })
+        .strict()
+        .array()
+        .max(12)
+        .default([]),
+      interpretation: plain(1000),
+      // No generated executable code; only a numeric slider with linear scaling.
+      whatIf: z
+        .object({
+          label: plain(120),
+          initial: number,
+          min: number,
+          max: number,
+          step: number,
+          multiplier: number,
+          unit: plain(60),
+          resultUnit: plain(60),
+        })
+        .strict()
+        .optional(),
+    }).strict(),
+    CommonBlock.extend({
+      kind: z.literal("lab"),
+      steps: plain(600).array().min(2).max(10),
+      expectedObservation: plain(900),
+      successCondition: plain(700),
+      code: z
+        .object({
+          language: z.enum([
+            "python",
+            "javascript",
+            "typescript",
+            "shell",
+            "text",
+          ]),
+          source: plain(2400),
+        })
+        .strict()
+        .optional(),
+    }).strict(),
+    CommonBlock.extend({
+      kind: z.literal("reflection"),
+      question: plain(700),
+    }).strict(),
+  ])
+  .superRefine((block, ctx) => {
+    if (block.kind !== "worked-example") return;
+    if (
+      block.calculations.length === 0 &&
+      block.matrixCalculations.length === 0 &&
+      block.reasoning.length === 0
+    )
+      ctx.addIssue({
+        code: "custom",
+        message:
+          "A worked example needs scalar or matrix calculations or qualitative reasoning steps.",
+      });
+    if (
+      block.calculations.length === 0 &&
+      block.matrixCalculations.length === 0 &&
+      block.assumptions.some((a) => typeof a.value === "number")
+    )
+      ctx.addIssue({
+        code: "custom",
+        message:
+          "Numeric assumptions require a reproducible calculation; qualitative identifiers should be labeled text.",
+      });
+    if (block.whatIf && block.calculations.length === 0)
+      ctx.addIssue({
+        code: "custom",
+        message: "Interactive numeric slider requires a worked calculation.",
+      });
+  });
 export type LessonBlock = z.infer<typeof LessonBlock>;
 
 export const LessonCheck = z

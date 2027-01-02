@@ -210,13 +210,18 @@ export default function PinnedGithubSource({
                 changed();
                 const value = event.target.value;
                 setLicense(
-                  value === "MIT" || value === "Apache-2.0" ? value : "",
+                  value === "MIT" ||
+                    value === "Apache-2.0" ||
+                    value === "BSD-3-Clause"
+                    ? value
+                    : "",
                 );
               }}
             >
               <option value="">Choose license</option>
               <option value="Apache-2.0">Apache-2.0</option>
               <option value="MIT">MIT</option>
+              <option value="BSD-3-Clause">BSD-3-Clause</option>
             </select>
           </label>
         </div>

@@ -1,6 +1,8 @@
 import { Fragment, useId, useState } from "react";
 import type { LessonPublicView } from "@baymax/contracts/learning-sessions/lesson-draft";
 
+import WorkedMatrix from "./WorkedMatrix";
+
 type Block = LessonPublicView["blocks"][number];
 type Source = LessonPublicView["sources"][number];
 const numberFormat = new Intl.NumberFormat(undefined, {
@@ -240,36 +242,82 @@ function WorkedExample({
         aria-expanded={showCalculation}
         onClick={() => setShowCalculation((shown) => !shown)}
       >
-        {showCalculation ? "Hide calculation" : "Reveal calculation"}
+        {showCalculation ? "Hide working" : "Reveal working"}
       </button>
       {showCalculation && (
         <>
-          <table className="curriculum-table">
-            <thead>
-              <tr>
-                <th scope="col">Calculation</th>
-                <th scope="col">Result</th>
-              </tr>
-            </thead>
-            <tbody>
-              {block.calculations.map((calculation, index) => (
-                <tr key={index}>
-                  <td>
-                    {calculation.label}
-                    <br />
-                    <span className="curriculum-math">
-                      {numberFormat.format(calculation.left)}{" "}
-                      {calculation.operator}{" "}
-                      {numberFormat.format(calculation.right)}
-                    </span>
-                  </td>
-                  <td className="curriculum-math">
-                    {numberFormat.format(calculation.result)} {calculation.unit}
-                  </td>
+          {block.calculations.length > 0 && (
+            <table className="curriculum-table">
+              <thead>
+                <tr>
+                  <th scope="col">Calculation</th>
+                  <th scope="col">Result</th>
                 </tr>
+              </thead>
+              <tbody>
+                {block.calculations.map((calculation, index) => (
+                  <tr key={index}>
+                    <td>
+                      {calculation.label}
+                      <br />
+                      <span className="curriculum-math">
+                        {numberFormat.format(calculation.left)}{" "}
+                        {calculation.operator}{" "}
+                        {numberFormat.format(calculation.right)}
+                      </span>
+                    </td>
+                    <td className="curriculum-math">
+                      {numberFormat.format(calculation.result)}{" "}
+                      {calculation.unit}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+          {block.matrixCalculations.map((calculation, index) => (
+            <WorkedMatrix key={index} calculation={calculation} />
+          ))}
+          {block.reasoning.length > 0 && (
+            <ol
+              className="curriculum-reasoning"
+              aria-label="Qualitative reasoning steps"
+            >
+              {block.reasoning.map((step, index) => (
+                <li key={index}>
+                  <h5>
+                    <span>{index + 1}</span> {step.label}
+                  </h5>
+                  <div className="curriculum-reasoning-flow">
+                    <div>
+                      <strong>Input</strong>
+                      <p>{step.input}</p>
+                    </div>
+                    <span
+                      className="curriculum-matrix-symbol"
+                      aria-hidden="true"
+                    >
+                      →
+                    </span>
+                    <div className="curriculum-transform">
+                      <strong>Transformation</strong>
+                      <p>{step.transformation}</p>
+                    </div>
+                    <span
+                      className="curriculum-matrix-symbol"
+                      aria-hidden="true"
+                    >
+                      →
+                    </span>
+                    <div>
+                      <strong>Output</strong>
+                      <p>{step.output}</p>
+                    </div>
+                  </div>
+                </li>
               ))}
-            </tbody>
-          </table>
+            </ol>
+          )}
           <p className="curriculum-prose">{block.interpretation}</p>
         </>
       )}

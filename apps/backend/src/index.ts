@@ -15,6 +15,10 @@ const runtime = createRuntime(
   config.search,
   undefined,
   config.treatment,
+  undefined,
+  undefined,
+  undefined,
+  config.modelRoles,
 );
 const app = createServer(runtime, config);
 try {
