@@ -47,6 +47,7 @@ These records are the authoritative architectural decisions for Baymax. The [eng
 | [0036](0036-claim-verification-and-revalidated-research-memory.md) | Claim verification and revalidated research memory | Accepted (candidate; opt-in) |
 | [0037](0037-frozen-research-evaluation-and-routing-optimization.md) | Frozen research evaluation and routing optimization | Accepted (candidate) |
 | [0038](0038-versioned-learning-curricula.md) | Versioned curricula above session planning | Proposed |
+| [0039](0039-reviewed-lesson-drafts.md) | Instructional drafts and critique before owner approval | Proposed |
 
 ## How to use these records
 

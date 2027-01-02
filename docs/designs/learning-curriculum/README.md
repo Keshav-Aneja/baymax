@@ -7,6 +7,7 @@ Baymax should help a learner reach a demonstrable outcome across multiple sessio
 | Order | Work order | Entry condition | Deliverable |
 | --- | --- | --- | --- |
 | 01 | [Curriculum before research](01-curriculum-planning.md) | Existing learner context and objective plans | Editable multi-week roadmap and a detailed first study week |
+| 02 | [Reviewed lesson authoring](02-reviewed-lesson-authoring.md) | 01 and fixed authorized evidence | First week served through the reviewed session path |
 
 ## Pilot
 
