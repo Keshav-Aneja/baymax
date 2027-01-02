@@ -1,6 +1,6 @@
 import { z } from "zod";
 const Name = z.string().trim().min(1).max(160);
-export const AssessmentQuestion = z
+export const AssessmentQuestionBase = z
   .object({
     id: z
       .string()
@@ -15,8 +15,9 @@ export const AssessmentQuestion = z
     explanation: z.string().trim().min(1).max(1000),
     misconceptions: z.array(z.string().trim().max(250)).max(6).default([]),
   })
-  .strict()
-  .superRefine((q, ctx) => {
+  .strict();
+export const AssessmentQuestion = AssessmentQuestionBase.superRefine(
+  (q, ctx) => {
     if (q.correctIndex >= q.options.length)
       ctx.addIssue({
         code: "custom",
@@ -37,7 +38,8 @@ export const AssessmentQuestion = z
         path: ["options"],
         message: "Options must be distinct",
       });
-  });
+  },
+);
 export type AssessmentQuestion = z.infer<typeof AssessmentQuestion>;
 export const KnowledgeState = z.object({
   conceptId: Name,

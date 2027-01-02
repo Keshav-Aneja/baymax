@@ -16,7 +16,10 @@ export function mockDecisionResponse(
 ) {
   const { questions } = z
     .object({
-      questions: z.record(z.object({ criteria: z.record(z.string()) })),
+      questions: z.record(
+        z.string(),
+        z.object({ criteria: z.record(z.string(), z.string()) }),
+      ),
     })
     .parse(body);
   return {

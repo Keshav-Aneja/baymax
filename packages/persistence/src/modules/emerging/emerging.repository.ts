@@ -1,4 +1,5 @@
 import {
+  type EmergingOrigin,
   EmergingObservation,
   EmergingSignal,
 } from "@baymax/contracts/knowledge-opportunities";
@@ -73,24 +74,45 @@ export async function signals(db: PgSession, userId: string, limit: number) {
 export async function origins(
   db: PgSession,
   userId: string,
-  canonicalUrl: string,
+  canonicalUrls: readonly string[],
 ) {
-  return z
+  const result = new Map<string, EmergingOrigin[]>();
+  if (canonicalUrls.length > 100) throw Error("Origins batch exceeds limit");
+  const urls = [...new Set(canonicalUrls)];
+  if (!urls.length) return result;
+  const rows = z
     .array(
-      z.object({ definition: EmergingSignal, first_seen_at: z.coerce.date() }),
+      z.object({
+        target_url: z.string(),
+        definition: EmergingSignal,
+        first_seen_at: z.coerce.date(),
+      }),
     )
     .parse(
       await db.rows(
-        "SELECT definition,first_seen_at FROM emerging_signals WHERE user_id=$1 AND target_url=$2 ORDER BY first_seen_at,provider,source_id LIMIT 10",
-        [userId, canonicalUrl],
+        `
+ SELECT wanted.url AS target_url,signal.definition,signal.first_seen_at
+ FROM (SELECT DISTINCT jsonb_array_elements_text($2::jsonb) AS url) wanted
+ CROSS JOIN LATERAL (
+  SELECT definition,first_seen_at,provider,source_id FROM emerging_signals
+  WHERE user_id=$1 AND target_url=wanted.url
+  ORDER BY first_seen_at,provider,source_id LIMIT 10
+ ) signal
+ ORDER BY target_url,signal.first_seen_at,signal.provider,signal.source_id`,
+        [userId, JSON.stringify(urls)],
       ),
-    )
-    .map((r) => ({
-      provider: r.definition.provider,
-      sourceId: r.definition.sourceId,
-      sourceUrl: r.definition.sourceUrl,
-      projectKey: r.definition.projectKey,
-      firstSeenAt: r.first_seen_at.toISOString(),
-      evidence: "discovery-only" as const,
-    }));
+    );
+  for (const row of rows) {
+    const list = result.get(row.target_url) ?? [];
+    list.push({
+      provider: row.definition.provider,
+      sourceId: row.definition.sourceId,
+      sourceUrl: row.definition.sourceUrl,
+      projectKey: row.definition.projectKey,
+      firstSeenAt: row.first_seen_at.toISOString(),
+      evidence: "discovery-only",
+    });
+    result.set(row.target_url, list);
+  }
+  return result;
 }

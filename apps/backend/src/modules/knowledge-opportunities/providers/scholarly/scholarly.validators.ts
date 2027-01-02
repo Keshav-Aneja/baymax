@@ -44,7 +44,7 @@ export const crossrefWork = z.object({
       .object({ "date-parts": z.array(z.array(z.number().int())) })
       .nullish(),
     reference: z.array(z.object({ DOI: optionalText })).nullish(),
-    relation: z.record(z.array(crossrefRelation)).nullish(),
+    relation: z.record(z.string(), z.array(crossrefRelation)).nullish(),
     "updated-by": z
       .array(
         z.object({ type: z.string(), source: optionalText, DOI: optionalText }),

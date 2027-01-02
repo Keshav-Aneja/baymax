@@ -29,7 +29,7 @@ export function validateAgentConfig(input: unknown) {
 }
 export function validateStructuredResponse<A>(
   input: unknown,
-  schema: z.ZodType<A, z.ZodTypeDef, unknown>,
+  schema: z.ZodType<A, unknown>,
 ): A {
   const parsed = envelope.parse(input);
   const json: unknown = JSON.parse(parsed.choices[0].message.content);
@@ -40,7 +40,7 @@ export const DecisionChoice = z
   .object({
     type: z.literal("choice"),
     instructions: z.string().min(1).max(6000),
-    criteria: z.record(z.string().min(1).max(1000)),
+    criteria: z.record(z.string(), z.string().min(1).max(1000)),
   })
   .strict()
   .refine(
@@ -52,7 +52,7 @@ export type DecisionChoice = z.infer<typeof DecisionChoice>;
 export const DecisionInput = z
   .object({
     state: z.string().min(1).max(32000),
-    questions: z.record(DecisionChoice),
+    questions: z.record(z.string(), DecisionChoice),
   })
   .strict()
   .refine(

@@ -25,6 +25,6 @@
   "dependencies": {
     "@baymax/contracts": "*",
     "effect": "^3.22.6",
-    "zod": "^3.25.0"
+    "zod": "4.6.7"
   }
 }

@@ -10,6 +10,7 @@ on:
         options:
           - research
           - fulltext
+          - toolkit
 permissions:
   contents: read
 jobs:
@@ -50,6 +51,11 @@ jobs:
         env:
           BAYMAX_MODEL_KEY: ${{ secrets.BAYMAX_MODEL_KEY }}
         run: npm run eval:fulltext -- --semantic --output data/research-evaluation/semantic.json
+      - name: Evaluate blinded holdout routing and paired modules with OpenCode Go
+        if: inputs.scope == 'toolkit'
+        env:
+          BAYMAX_MODEL_KEY: ${{ secrets.BAYMAX_MODEL_KEY }}
+        run: npm run eval:toolkit -- --semantic --output data/research-evaluation/semantic.json
       - uses: actions/upload-artifact@v4
         with:
           name: semantic-research-evaluation

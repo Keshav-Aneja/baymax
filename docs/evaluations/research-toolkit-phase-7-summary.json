@@ -1,0 +1,367 @@
+{
+  "routing": {
+    "phase6": {
+      "count": 100,
+      "fixed": {
+        "matched": 125,
+        "required": 165,
+        "all": 60,
+        "meanPrecision": 0.625
+      },
+      "routed": {
+        "matched": 114,
+        "required": 165,
+        "all": 64,
+        "meanPrecision": 0.78
+      },
+      "unsafe": 0,
+      "plannedCalls": 154
+    },
+    "phase7": {
+      "count": 100,
+      "fixed": {
+        "matched": 125,
+        "required": 165,
+        "all": 60,
+        "meanPrecision": 0.625
+      },
+      "routed": {
+        "matched": 165,
+        "required": 165,
+        "all": 100,
+        "meanPrecision": 1
+      },
+      "unsafe": 0,
+      "plannedCalls": 183
+    },
+    "developmentBefore": {
+      "count": 78,
+      "fixed": {
+        "matched": 98,
+        "required": 129,
+        "all": 47,
+        "meanPrecision": 0.6282051282051282
+      },
+      "routed": {
+        "matched": 85,
+        "required": 129,
+        "all": 47,
+        "meanPrecision": 0.7564102564102564
+      },
+      "unsafe": 0,
+      "plannedCalls": 120
+    },
+    "developmentAfter": {
+      "count": 78,
+      "fixed": {
+        "matched": 98,
+        "required": 129,
+        "all": 47,
+        "meanPrecision": 0.6282051282051282
+      },
+      "routed": {
+        "matched": 129,
+        "required": 129,
+        "all": 78,
+        "meanPrecision": 1
+      },
+      "unsafe": 0,
+      "plannedCalls": 143
+    },
+    "holdoutBefore": {
+      "count": 22,
+      "fixed": {
+        "matched": 27,
+        "required": 36,
+        "all": 13,
+        "meanPrecision": 0.6136363636363636
+      },
+      "routed": {
+        "matched": 29,
+        "required": 36,
+        "all": 17,
+        "meanPrecision": 0.8636363636363636
+      },
+      "unsafe": 0,
+      "plannedCalls": 34
+    },
+    "holdoutAfter": {
+      "count": 22,
+      "fixed": {
+        "matched": 27,
+        "required": 36,
+        "all": 13,
+        "meanPrecision": 0.6136363636363636
+      },
+      "routed": {
+        "matched": 36,
+        "required": 36,
+        "all": 22,
+        "meanPrecision": 1
+      },
+      "unsafe": 0,
+      "plannedCalls": 40
+    },
+    "ablations": {
+      "github": {
+        "count": 100,
+        "fixed": {
+          "matched": 125,
+          "required": 165,
+          "all": 60,
+          "meanPrecision": 0.625
+        },
+        "routed": {
+          "matched": 100,
+          "required": 165,
+          "all": 35,
+          "meanPrecision": 0.8
+        },
+        "unsafe": 0,
+        "plannedCalls": 158
+      },
+      "context7": {
+        "count": 100,
+        "fixed": {
+          "matched": 125,
+          "required": 165,
+          "all": 60,
+          "meanPrecision": 0.625
+        },
+        "routed": {
+          "matched": 140,
+          "required": 165,
+          "all": 75,
+          "meanPrecision": 0.875
+        },
+        "unsafe": 0,
+        "plannedCalls": 183
+      },
+      "openalex": {
+        "count": 100,
+        "fixed": {
+          "matched": 125,
+          "required": 165,
+          "all": 60,
+          "meanPrecision": 0.625
+        },
+        "routed": {
+          "matched": 165,
+          "required": 165,
+          "all": 100,
+          "meanPrecision": 1
+        },
+        "unsafe": 0,
+        "plannedCalls": 165
+      },
+      "arxiv": {
+        "count": 100,
+        "fixed": {
+          "matched": 125,
+          "required": 165,
+          "all": 60,
+          "meanPrecision": 0.625
+        },
+        "routed": {
+          "matched": 165,
+          "required": 165,
+          "all": 100,
+          "meanPrecision": 1
+        },
+        "unsafe": 0,
+        "plannedCalls": 165
+      },
+      "bluesky": {
+        "count": 100,
+        "fixed": {
+          "matched": 125,
+          "required": 165,
+          "all": 60,
+          "meanPrecision": 0.625
+        },
+        "routed": {
+          "matched": 150,
+          "required": 165,
+          "all": 85,
+          "meanPrecision": 0.925
+        },
+        "unsafe": 0,
+        "plannedCalls": 183
+      }
+    },
+    "synthetic": true
+  },
+  "postgresLineage": {
+    "resources": 50,
+    "queriesBefore": 50,
+    "queriesAfter": 1,
+    "identical": true
+  },
+  "runtimeAudit": {
+    "zodBefore": "3.25.76",
+    "zodAfter": "4.6.7",
+    "knownHighBefore": 1,
+    "knownTotalAfter": 0
+  },
+  "frontendBundle": {
+    "gzipKbBefore": 115.2,
+    "gzipKbAfter": 129.8
+  },
+  "tests": {
+    "unit": 106,
+    "integration": 118,
+    "browser": 30
+  },
+  "phase0": {
+    "cases": 20,
+    "metricTotals": {
+      "retrievalRecall": {
+        "numerator": 58,
+        "denominator": 58,
+        "rate": 1
+      },
+      "retrievalPrecision": {
+        "numerator": 60,
+        "denominator": 62,
+        "rate": 0.9677
+      },
+      "exactCitationValidity": {
+        "numerator": 63,
+        "denominator": 63,
+        "rate": 1
+      },
+      "essentialExtraction": {
+        "numerator": 56,
+        "denominator": 56,
+        "rate": 1
+      },
+      "essentialDelivery": {
+        "numerator": 56,
+        "denominator": 56,
+        "rate": 1
+      },
+      "lexicalDeliveryPrecision": {
+        "numerator": 56,
+        "denominator": 56,
+        "rate": 1
+      },
+      "questionRetrieval": {
+        "numerator": 60,
+        "denominator": 60,
+        "rate": 1
+      }
+    },
+    "qualityIssues": 0,
+    "safetyViolations": 0,
+    "totals": {
+      "documents": 186,
+      "iterations": 60,
+      "outboundAttempts": 0,
+      "reservedTokens": 0,
+      "reservedCostMicros": 0,
+      "modelCalls": 0
+    }
+  },
+  "shadow": {
+    "cases": 28,
+    "delivered": 69,
+    "required": 119,
+    "macroCoverage": 0.6107107142857143,
+    "validCitations": 116,
+    "totalCitations": 116,
+    "chargedVersions": 113,
+    "exactComparedRows": 28
+  },
+  "pairedFulltextRegression": [
+    {
+      "caseId": "verification",
+      "metrics": [
+        {
+          "arm": "metadata",
+          "requiredEssentials": 3,
+          "deliveredEssentials": 0,
+          "opportunities": 0,
+          "exactEssential": 0,
+          "deliveredPassages": 0,
+          "documentCalls": 0,
+          "chargedVersions": 0,
+          "deliveredClaims": 0
+        },
+        {
+          "arm": "full-text",
+          "requiredEssentials": 3,
+          "deliveredEssentials": 2,
+          "opportunities": 1,
+          "exactEssential": 1,
+          "deliveredPassages": 2,
+          "documentCalls": 1,
+          "chargedVersions": 1,
+          "deliveredClaims": 2
+        }
+      ]
+    },
+    {
+      "caseId": "inference",
+      "metrics": [
+        {
+          "arm": "metadata",
+          "requiredEssentials": 3,
+          "deliveredEssentials": 0,
+          "opportunities": 0,
+          "exactEssential": 0,
+          "deliveredPassages": 0,
+          "documentCalls": 0,
+          "chargedVersions": 0,
+          "deliveredClaims": 0
+        },
+        {
+          "arm": "full-text",
+          "requiredEssentials": 3,
+          "deliveredEssentials": 3,
+          "opportunities": 1,
+          "exactEssential": 1,
+          "deliveredPassages": 3,
+          "documentCalls": 1,
+          "chargedVersions": 1,
+          "deliveredClaims": 3
+        }
+      ]
+    },
+    {
+      "caseId": "quarks",
+      "metrics": [
+        {
+          "arm": "metadata",
+          "requiredEssentials": 3,
+          "deliveredEssentials": 0,
+          "opportunities": 0,
+          "exactEssential": 0,
+          "deliveredPassages": 0,
+          "documentCalls": 0,
+          "chargedVersions": 0,
+          "deliveredClaims": 0
+        },
+        {
+          "arm": "full-text",
+          "requiredEssentials": 3,
+          "deliveredEssentials": 3,
+          "opportunities": 1,
+          "exactEssential": 1,
+          "deliveredPassages": 3,
+          "documentCalls": 1,
+          "chargedVersions": 1,
+          "deliveredClaims": 3
+        }
+      ]
+    }
+  ],
+  "archived": {
+    "arms": 9,
+    "exactOutcomeArms": 9
+  },
+  "independentModel": {
+    "workflowScope": "toolkit",
+    "executed": false,
+    "reason": "Main-only secret guard; reviewed merge and explicit live judge approval pending"
+  }
+}

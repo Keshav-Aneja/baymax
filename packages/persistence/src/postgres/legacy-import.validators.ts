@@ -20,7 +20,7 @@ import {
 } from "@baymax/contracts/knowledge-opportunities";
 
 const sqlValue = z.union([z.string(), z.number().finite(), z.null()]);
-export const legacyRow = z.record(sqlValue);
+export const legacyRow = z.record(z.string(), sqlValue);
 export const countRow = z.object({ count: z.string().regex(/^\d+$/) });
 
 const schemas: Readonly<Record<string, z.ZodTypeAny>> = {

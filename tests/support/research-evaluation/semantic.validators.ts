@@ -3,12 +3,12 @@ import { z } from "zod";
 export const choiceAnswer = z.object({
   type: z.literal("choice"),
   choice: z.string(),
-  probabilities: z.record(z.number().min(0).max(1)),
+  probabilities: z.record(z.string(), z.number().min(0).max(1)),
   confidence: z.number().min(0).max(1),
 });
 export const DecisionResponse = z.object({
   model: z.string(),
-  answers: z.record(choiceAnswer),
+  answers: z.record(z.string(), choiceAnswer),
   usage: z.object({
     input_tokens: z.number().int().nonnegative(),
     output_tokens: z.number().int().nonnegative(),

@@ -21,7 +21,7 @@ const comparableReport = z.object({
   datasetDigest: z.string().regex(/^[0-9a-f]{64}$/),
   mode: z.string(),
   cases: z.number().int().positive(),
-  metricTotals: z.record(ratio),
+  metricTotals: z.record(z.string(), ratio),
   safetyViolations: z.number().int().nonnegative(),
   qualityIssues: z.number().int().nonnegative(),
   results: z.array(z.object({ id: z.string() })),

@@ -22,13 +22,13 @@ export type { AgentProviderConfig, AgentMessage, DecisionChoice };
 export interface DecisionRequest<A> {
   readonly state: string;
   readonly questions: Readonly<Record<string, DecisionChoice>>;
-  readonly schema: z.ZodType<A, z.ZodTypeDef, unknown>;
+  readonly schema: z.ZodType<A, unknown>;
 }
 
 export interface StructuredRequest<A> {
   readonly messages: readonly AgentMessage[];
   readonly maxOutputTokens?: number;
-  readonly schema: z.ZodType<A, z.ZodTypeDef, unknown>;
+  readonly schema: z.ZodType<A, unknown>;
 }
 export interface AgentClientService {
   readonly generateDecision: <A>(

@@ -15,6 +15,6 @@ export interface EmergingRepository {
   emergingSignals(userId: string, limit: number): Promise<SignalRecord[]>;
   emergingOrigins(
     userId: string,
-    canonicalUrl: string,
-  ): Promise<EmergingOrigin[]>;
+    canonicalUrls: readonly string[],
+  ): Promise<Map<string, EmergingOrigin[]>>;
 }

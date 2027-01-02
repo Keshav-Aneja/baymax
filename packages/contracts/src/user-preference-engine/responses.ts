@@ -1,9 +1,9 @@
 import { z } from "zod";
-import { AssessmentQuestion } from "./knowledge";
+import { AssessmentQuestionBase } from "./knowledge";
 import { EventResult } from "./evidence";
 import { Id } from "./identity";
 
-export const PublicAssessmentQuestion = AssessmentQuestion.innerType().pick({
+export const PublicAssessmentQuestion = AssessmentQuestionBase.pick({
   id: true,
   conceptId: true,
   prompt: true,

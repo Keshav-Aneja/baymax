@@ -100,7 +100,7 @@ export const ResearchEvaluation = z.object({
   completed: z.number().int().nonnegative(),
   packages: z.number().int().nonnegative(),
   attributionCoverage: z.number().min(0).max(1),
-  feedbackCounts: z.record(
+  feedbackCounts: z.partialRecord(
     ResearchFeedback.shape.kind,
     z.number().int().nonnegative(),
   ),

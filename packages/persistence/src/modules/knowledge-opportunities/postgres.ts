@@ -99,8 +99,8 @@ export class PostgresKnowledgeRepository implements KnowledgeRepository {
   emergingSignals(userId: string, limit: number) {
     return emerging.signals(this.db, userId, limit);
   }
-  emergingOrigins(userId: string, canonicalUrl: string) {
-    return emerging.origins(this.db, userId, canonicalUrl);
+  emergingOrigins(userId: string, canonicalUrls: readonly string[]) {
+    return emerging.origins(this.db, userId, canonicalUrls);
   }
   saveExtraction(userId: string, artifact: ExtractionArtifact) {
     return acquisition.saveExtraction(this.db, userId, artifact);

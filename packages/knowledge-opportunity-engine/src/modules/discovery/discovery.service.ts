@@ -178,11 +178,12 @@ const makeDiscovery = Effect.gen(function* () {
         });
       }
       const result: DiscoveryMatch[] = [];
+      const sourceOrigins = await store.emergingOrigins(
+        userId,
+        ranked.map((hit) => hit.document.content.canonicalUrl),
+      );
       for (const { document, score } of ranked) {
-        const origins = await store.emergingOrigins(
-          userId,
-          document.content.canonicalUrl,
-        );
+        const origins = sourceOrigins.get(document.content.canonicalUrl) ?? [];
         result.push({
           document,
           score,

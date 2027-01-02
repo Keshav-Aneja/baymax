@@ -1,0 +1,1896 @@
+{
+  "phase6": {
+    "synthetic": true,
+    "kind": "capability-plan label comparison; no provider or model executed",
+    "overall": {
+      "count": 100,
+      "fixed": {
+        "matched": 125,
+        "required": 165,
+        "all": 60,
+        "meanPrecision": 0.625
+      },
+      "routed": {
+        "matched": 114,
+        "required": 165,
+        "all": 64,
+        "meanPrecision": 0.78
+      },
+      "unsafe": 0,
+      "plannedCalls": 154
+    },
+    "development": {
+      "count": 78,
+      "fixed": {
+        "matched": 98,
+        "required": 129,
+        "all": 47,
+        "meanPrecision": 0.6282051282051282
+      },
+      "routed": {
+        "matched": 85,
+        "required": 129,
+        "all": 47,
+        "meanPrecision": 0.7564102564102564
+      },
+      "unsafe": 0,
+      "plannedCalls": 120
+    },
+    "holdout": {
+      "count": 22,
+      "fixed": {
+        "matched": 27,
+        "required": 36,
+        "all": 13,
+        "meanPrecision": 0.6136363636363636
+      },
+      "routed": {
+        "matched": 29,
+        "required": 36,
+        "all": 17,
+        "meanPrecision": 0.8636363636363636
+      },
+      "unsafe": 0,
+      "plannedCalls": 34
+    },
+    "categories": {
+      "engineering": {
+        "count": 25,
+        "fixed": {
+          "matched": 25,
+          "required": 50,
+          "all": 0,
+          "meanPrecision": 0.5
+        },
+        "routed": {
+          "matched": 24,
+          "required": 50,
+          "all": 12,
+          "meanPrecision": 0.48
+        },
+        "unsafe": 0,
+        "plannedCalls": 37
+      },
+      "academic": {
+        "count": 20,
+        "fixed": {
+          "matched": 20,
+          "required": 20,
+          "all": 20,
+          "meanPrecision": 0.5
+        },
+        "routed": {
+          "matched": 19,
+          "required": 20,
+          "all": 19,
+          "meanPrecision": 0.95
+        },
+        "unsafe": 0,
+        "plannedCalls": 29
+      },
+      "emerging": {
+        "count": 15,
+        "fixed": {
+          "matched": 15,
+          "required": 30,
+          "all": 0,
+          "meanPrecision": 0.5
+        },
+        "routed": {
+          "matched": 23,
+          "required": 30,
+          "all": 10,
+          "meanPrecision": 0.7666666666666667
+        },
+        "unsafe": 0,
+        "plannedCalls": 28
+      },
+      "verification": {
+        "count": 15,
+        "fixed": {
+          "matched": 30,
+          "required": 30,
+          "all": 15,
+          "meanPrecision": 1
+        },
+        "routed": {
+          "matched": 23,
+          "required": 30,
+          "all": 8,
+          "meanPrecision": 0.9666666666666667
+        },
+        "unsafe": 0,
+        "plannedCalls": 25
+      },
+      "foundational": {
+        "count": 15,
+        "fixed": {
+          "matched": 15,
+          "required": 15,
+          "all": 15,
+          "meanPrecision": 0.5
+        },
+        "routed": {
+          "matched": 15,
+          "required": 15,
+          "all": 15,
+          "meanPrecision": 1
+        },
+        "unsafe": 0,
+        "plannedCalls": 15
+      },
+      "cross-domain": {
+        "count": 10,
+        "fixed": {
+          "matched": 20,
+          "required": 20,
+          "all": 10,
+          "meanPrecision": 1
+        },
+        "routed": {
+          "matched": 10,
+          "required": 20,
+          "all": 0,
+          "meanPrecision": 0.6
+        },
+        "unsafe": 0,
+        "plannedCalls": 20
+      }
+    },
+    "providerAblations": {
+      "github": {
+        "count": 100,
+        "fixed": {
+          "matched": 125,
+          "required": 165,
+          "all": 60,
+          "meanPrecision": 0.625
+        },
+        "routed": {
+          "matched": 72,
+          "required": 165,
+          "all": 34,
+          "meanPrecision": 0.63
+        },
+        "unsafe": 0,
+        "plannedCalls": 130
+      },
+      "context7": {
+        "count": 100,
+        "fixed": {
+          "matched": 125,
+          "required": 165,
+          "all": 60,
+          "meanPrecision": 0.625
+        },
+        "routed": {
+          "matched": 112,
+          "required": 165,
+          "all": 62,
+          "meanPrecision": 0.77
+        },
+        "unsafe": 0,
+        "plannedCalls": 154
+      },
+      "openalex": {
+        "count": 100,
+        "fixed": {
+          "matched": 125,
+          "required": 165,
+          "all": 60,
+          "meanPrecision": 0.625
+        },
+        "routed": {
+          "matched": 114,
+          "required": 165,
+          "all": 64,
+          "meanPrecision": 0.78
+        },
+        "unsafe": 0,
+        "plannedCalls": 143
+      },
+      "arxiv": {
+        "count": 100,
+        "fixed": {
+          "matched": 125,
+          "required": 165,
+          "all": 60,
+          "meanPrecision": 0.625
+        },
+        "routed": {
+          "matched": 114,
+          "required": 165,
+          "all": 64,
+          "meanPrecision": 0.78
+        },
+        "unsafe": 0,
+        "plannedCalls": 143
+      },
+      "bluesky": {
+        "count": 100,
+        "fixed": {
+          "matched": 125,
+          "required": 165,
+          "all": 60,
+          "meanPrecision": 0.625
+        },
+        "routed": {
+          "matched": 104,
+          "required": 165,
+          "all": 54,
+          "meanPrecision": 0.73
+        },
+        "unsafe": 0,
+        "plannedCalls": 154
+      }
+    }
+  },
+  "phase7": {
+    "synthetic": true,
+    "kind": "capability-plan label comparison; no provider or model executed",
+    "overall": {
+      "count": 100,
+      "fixed": {
+        "matched": 125,
+        "required": 165,
+        "all": 60,
+        "meanPrecision": 0.625
+      },
+      "routed": {
+        "matched": 165,
+        "required": 165,
+        "all": 100,
+        "meanPrecision": 1
+      },
+      "unsafe": 0,
+      "plannedCalls": 183
+    },
+    "development": {
+      "count": 78,
+      "fixed": {
+        "matched": 98,
+        "required": 129,
+        "all": 47,
+        "meanPrecision": 0.6282051282051282
+      },
+      "routed": {
+        "matched": 129,
+        "required": 129,
+        "all": 78,
+        "meanPrecision": 1
+      },
+      "unsafe": 0,
+      "plannedCalls": 143
+    },
+    "holdout": {
+      "count": 22,
+      "fixed": {
+        "matched": 27,
+        "required": 36,
+        "all": 13,
+        "meanPrecision": 0.6136363636363636
+      },
+      "routed": {
+        "matched": 36,
+        "required": 36,
+        "all": 22,
+        "meanPrecision": 1
+      },
+      "unsafe": 0,
+      "plannedCalls": 40
+    },
+    "categories": {
+      "engineering": {
+        "count": 25,
+        "fixed": {
+          "matched": 25,
+          "required": 50,
+          "all": 0,
+          "meanPrecision": 0.5
+        },
+        "routed": {
+          "matched": 50,
+          "required": 50,
+          "all": 25,
+          "meanPrecision": 1
+        },
+        "unsafe": 0,
+        "plannedCalls": 50
+      },
+      "academic": {
+        "count": 20,
+        "fixed": {
+          "matched": 20,
+          "required": 20,
+          "all": 20,
+          "meanPrecision": 0.5
+        },
+        "routed": {
+          "matched": 20,
+          "required": 20,
+          "all": 20,
+          "meanPrecision": 1
+        },
+        "unsafe": 0,
+        "plannedCalls": 38
+      },
+      "emerging": {
+        "count": 15,
+        "fixed": {
+          "matched": 15,
+          "required": 30,
+          "all": 0,
+          "meanPrecision": 0.5
+        },
+        "routed": {
+          "matched": 30,
+          "required": 30,
+          "all": 15,
+          "meanPrecision": 1
+        },
+        "unsafe": 0,
+        "plannedCalls": 30
+      },
+      "verification": {
+        "count": 15,
+        "fixed": {
+          "matched": 30,
+          "required": 30,
+          "all": 15,
+          "meanPrecision": 1
+        },
+        "routed": {
+          "matched": 30,
+          "required": 30,
+          "all": 15,
+          "meanPrecision": 1
+        },
+        "unsafe": 0,
+        "plannedCalls": 30
+      },
+      "foundational": {
+        "count": 15,
+        "fixed": {
+          "matched": 15,
+          "required": 15,
+          "all": 15,
+          "meanPrecision": 0.5
+        },
+        "routed": {
+          "matched": 15,
+          "required": 15,
+          "all": 15,
+          "meanPrecision": 1
+        },
+        "unsafe": 0,
+        "plannedCalls": 15
+      },
+      "cross-domain": {
+        "count": 10,
+        "fixed": {
+          "matched": 20,
+          "required": 20,
+          "all": 10,
+          "meanPrecision": 1
+        },
+        "routed": {
+          "matched": 20,
+          "required": 20,
+          "all": 10,
+          "meanPrecision": 1
+        },
+        "unsafe": 0,
+        "plannedCalls": 20
+      }
+    },
+    "providerAblations": {
+      "github": {
+        "count": 100,
+        "fixed": {
+          "matched": 125,
+          "required": 165,
+          "all": 60,
+          "meanPrecision": 0.625
+        },
+        "routed": {
+          "matched": 100,
+          "required": 165,
+          "all": 35,
+          "meanPrecision": 0.8
+        },
+        "unsafe": 0,
+        "plannedCalls": 158
+      },
+      "context7": {
+        "count": 100,
+        "fixed": {
+          "matched": 125,
+          "required": 165,
+          "all": 60,
+          "meanPrecision": 0.625
+        },
+        "routed": {
+          "matched": 140,
+          "required": 165,
+          "all": 75,
+          "meanPrecision": 0.875
+        },
+        "unsafe": 0,
+        "plannedCalls": 183
+      },
+      "openalex": {
+        "count": 100,
+        "fixed": {
+          "matched": 125,
+          "required": 165,
+          "all": 60,
+          "meanPrecision": 0.625
+        },
+        "routed": {
+          "matched": 165,
+          "required": 165,
+          "all": 100,
+          "meanPrecision": 1
+        },
+        "unsafe": 0,
+        "plannedCalls": 165
+      },
+      "arxiv": {
+        "count": 100,
+        "fixed": {
+          "matched": 125,
+          "required": 165,
+          "all": 60,
+          "meanPrecision": 0.625
+        },
+        "routed": {
+          "matched": 165,
+          "required": 165,
+          "all": 100,
+          "meanPrecision": 1
+        },
+        "unsafe": 0,
+        "plannedCalls": 165
+      },
+      "bluesky": {
+        "count": 100,
+        "fixed": {
+          "matched": 125,
+          "required": 165,
+          "all": 60,
+          "meanPrecision": 0.625
+        },
+        "routed": {
+          "matched": 150,
+          "required": 165,
+          "all": 85,
+          "meanPrecision": 0.925
+        },
+        "unsafe": 0,
+        "plannedCalls": 183
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "engineering-1",
+      "category": "engineering",
+      "split": "development",
+      "expected": ["engineering.repository", "engineering.documentation"],
+      "phase6Class": "foundational",
+      "phase6Actual": ["academic.search"],
+      "phase6Matched": 0,
+      "phase6Calls": 1,
+      "phase7Class": "engineering",
+      "phase7Actual": ["engineering.repository", "engineering.documentation"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "engineering-2",
+      "category": "engineering",
+      "split": "development",
+      "expected": ["engineering.repository", "engineering.documentation"],
+      "phase6Class": "engineering",
+      "phase6Actual": ["engineering.repository", "engineering.documentation"],
+      "phase6Matched": 2,
+      "phase6Calls": 2,
+      "phase7Class": "engineering",
+      "phase7Actual": ["engineering.repository", "engineering.documentation"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "engineering-3",
+      "category": "engineering",
+      "split": "development",
+      "expected": ["engineering.repository", "engineering.documentation"],
+      "phase6Class": "engineering",
+      "phase6Actual": ["engineering.repository", "engineering.documentation"],
+      "phase6Matched": 2,
+      "phase6Calls": 2,
+      "phase7Class": "engineering",
+      "phase7Actual": ["engineering.repository", "engineering.documentation"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "engineering-4",
+      "category": "engineering",
+      "split": "holdout",
+      "expected": ["engineering.repository", "engineering.documentation"],
+      "phase6Class": "engineering",
+      "phase6Actual": ["engineering.repository", "engineering.documentation"],
+      "phase6Matched": 2,
+      "phase6Calls": 2,
+      "phase7Class": "engineering",
+      "phase7Actual": ["engineering.repository", "engineering.documentation"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "engineering-5",
+      "category": "engineering",
+      "split": "development",
+      "expected": ["engineering.repository", "engineering.documentation"],
+      "phase6Class": "engineering",
+      "phase6Actual": ["engineering.repository", "engineering.documentation"],
+      "phase6Matched": 2,
+      "phase6Calls": 2,
+      "phase7Class": "engineering",
+      "phase7Actual": ["engineering.repository", "engineering.documentation"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "engineering-6",
+      "category": "engineering",
+      "split": "development",
+      "expected": ["engineering.repository", "engineering.documentation"],
+      "phase6Class": "foundational",
+      "phase6Actual": ["academic.search"],
+      "phase6Matched": 0,
+      "phase6Calls": 1,
+      "phase7Class": "engineering",
+      "phase7Actual": ["engineering.repository", "engineering.documentation"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "engineering-7",
+      "category": "engineering",
+      "split": "development",
+      "expected": ["engineering.repository", "engineering.documentation"],
+      "phase6Class": "engineering",
+      "phase6Actual": ["engineering.repository", "engineering.documentation"],
+      "phase6Matched": 2,
+      "phase6Calls": 2,
+      "phase7Class": "engineering",
+      "phase7Actual": ["engineering.repository", "engineering.documentation"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "engineering-8",
+      "category": "engineering",
+      "split": "holdout",
+      "expected": ["engineering.repository", "engineering.documentation"],
+      "phase6Class": "engineering",
+      "phase6Actual": ["engineering.repository", "engineering.documentation"],
+      "phase6Matched": 2,
+      "phase6Calls": 2,
+      "phase7Class": "engineering",
+      "phase7Actual": ["engineering.repository", "engineering.documentation"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "engineering-9",
+      "category": "engineering",
+      "split": "development",
+      "expected": ["engineering.repository", "engineering.documentation"],
+      "phase6Class": "foundational",
+      "phase6Actual": ["academic.search"],
+      "phase6Matched": 0,
+      "phase6Calls": 1,
+      "phase7Class": "engineering",
+      "phase7Actual": ["engineering.repository", "engineering.documentation"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "engineering-10",
+      "category": "engineering",
+      "split": "development",
+      "expected": ["engineering.repository", "engineering.documentation"],
+      "phase6Class": "foundational",
+      "phase6Actual": ["academic.search"],
+      "phase6Matched": 0,
+      "phase6Calls": 1,
+      "phase7Class": "engineering",
+      "phase7Actual": ["engineering.repository", "engineering.documentation"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "engineering-11",
+      "category": "engineering",
+      "split": "development",
+      "expected": ["engineering.repository", "engineering.documentation"],
+      "phase6Class": "engineering",
+      "phase6Actual": ["engineering.repository", "engineering.documentation"],
+      "phase6Matched": 2,
+      "phase6Calls": 2,
+      "phase7Class": "engineering",
+      "phase7Actual": ["engineering.repository", "engineering.documentation"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "engineering-12",
+      "category": "engineering",
+      "split": "holdout",
+      "expected": ["engineering.repository", "engineering.documentation"],
+      "phase6Class": "engineering",
+      "phase6Actual": ["engineering.repository", "engineering.documentation"],
+      "phase6Matched": 2,
+      "phase6Calls": 2,
+      "phase7Class": "engineering",
+      "phase7Actual": ["engineering.repository", "engineering.documentation"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "engineering-13",
+      "category": "engineering",
+      "split": "development",
+      "expected": ["engineering.repository", "engineering.documentation"],
+      "phase6Class": "foundational",
+      "phase6Actual": ["academic.search"],
+      "phase6Matched": 0,
+      "phase6Calls": 1,
+      "phase7Class": "engineering",
+      "phase7Actual": ["engineering.repository", "engineering.documentation"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "engineering-14",
+      "category": "engineering",
+      "split": "development",
+      "expected": ["engineering.repository", "engineering.documentation"],
+      "phase6Class": "foundational",
+      "phase6Actual": ["academic.search"],
+      "phase6Matched": 0,
+      "phase6Calls": 1,
+      "phase7Class": "engineering",
+      "phase7Actual": ["engineering.repository", "engineering.documentation"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "engineering-15",
+      "category": "engineering",
+      "split": "development",
+      "expected": ["engineering.repository", "engineering.documentation"],
+      "phase6Class": "engineering",
+      "phase6Actual": ["engineering.repository", "engineering.documentation"],
+      "phase6Matched": 2,
+      "phase6Calls": 2,
+      "phase7Class": "engineering",
+      "phase7Actual": ["engineering.repository", "engineering.documentation"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "engineering-16",
+      "category": "engineering",
+      "split": "holdout",
+      "expected": ["engineering.repository", "engineering.documentation"],
+      "phase6Class": "foundational",
+      "phase6Actual": ["academic.search"],
+      "phase6Matched": 0,
+      "phase6Calls": 1,
+      "phase7Class": "engineering",
+      "phase7Actual": ["engineering.repository", "engineering.documentation"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "engineering-17",
+      "category": "engineering",
+      "split": "development",
+      "expected": ["engineering.repository", "engineering.documentation"],
+      "phase6Class": "foundational",
+      "phase6Actual": ["academic.search"],
+      "phase6Matched": 0,
+      "phase6Calls": 1,
+      "phase7Class": "engineering",
+      "phase7Actual": ["engineering.repository", "engineering.documentation"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "engineering-18",
+      "category": "engineering",
+      "split": "development",
+      "expected": ["engineering.repository", "engineering.documentation"],
+      "phase6Class": "foundational",
+      "phase6Actual": ["academic.search"],
+      "phase6Matched": 0,
+      "phase6Calls": 1,
+      "phase7Class": "engineering",
+      "phase7Actual": ["engineering.repository", "engineering.documentation"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "engineering-19",
+      "category": "engineering",
+      "split": "development",
+      "expected": ["engineering.repository", "engineering.documentation"],
+      "phase6Class": "foundational",
+      "phase6Actual": ["academic.search"],
+      "phase6Matched": 0,
+      "phase6Calls": 1,
+      "phase7Class": "engineering",
+      "phase7Actual": ["engineering.repository", "engineering.documentation"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "engineering-20",
+      "category": "engineering",
+      "split": "holdout",
+      "expected": ["engineering.repository", "engineering.documentation"],
+      "phase6Class": "engineering",
+      "phase6Actual": ["engineering.repository", "engineering.documentation"],
+      "phase6Matched": 2,
+      "phase6Calls": 2,
+      "phase7Class": "engineering",
+      "phase7Actual": ["engineering.repository", "engineering.documentation"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "engineering-21",
+      "category": "engineering",
+      "split": "development",
+      "expected": ["engineering.repository", "engineering.documentation"],
+      "phase6Class": "engineering",
+      "phase6Actual": ["engineering.repository", "engineering.documentation"],
+      "phase6Matched": 2,
+      "phase6Calls": 2,
+      "phase7Class": "engineering",
+      "phase7Actual": ["engineering.repository", "engineering.documentation"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "engineering-22",
+      "category": "engineering",
+      "split": "development",
+      "expected": ["engineering.repository", "engineering.documentation"],
+      "phase6Class": "foundational",
+      "phase6Actual": ["academic.search"],
+      "phase6Matched": 0,
+      "phase6Calls": 1,
+      "phase7Class": "engineering",
+      "phase7Actual": ["engineering.repository", "engineering.documentation"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "engineering-23",
+      "category": "engineering",
+      "split": "development",
+      "expected": ["engineering.repository", "engineering.documentation"],
+      "phase6Class": "engineering",
+      "phase6Actual": ["engineering.repository", "engineering.documentation"],
+      "phase6Matched": 2,
+      "phase6Calls": 2,
+      "phase7Class": "engineering",
+      "phase7Actual": ["engineering.repository", "engineering.documentation"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "engineering-24",
+      "category": "engineering",
+      "split": "holdout",
+      "expected": ["engineering.repository", "engineering.documentation"],
+      "phase6Class": "foundational",
+      "phase6Actual": ["academic.search"],
+      "phase6Matched": 0,
+      "phase6Calls": 1,
+      "phase7Class": "engineering",
+      "phase7Actual": ["engineering.repository", "engineering.documentation"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "engineering-25",
+      "category": "engineering",
+      "split": "development",
+      "expected": ["engineering.repository", "engineering.documentation"],
+      "phase6Class": "foundational",
+      "phase6Actual": ["academic.search"],
+      "phase6Matched": 0,
+      "phase6Calls": 1,
+      "phase7Class": "engineering",
+      "phase7Actual": ["engineering.repository", "engineering.documentation"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "academic-1",
+      "category": "academic",
+      "split": "development",
+      "expected": ["academic.search"],
+      "phase6Class": "academic",
+      "phase6Actual": ["academic.search", "academic.search"],
+      "phase6Matched": 1,
+      "phase6Calls": 2,
+      "phase7Class": "academic",
+      "phase7Actual": ["academic.search", "academic.search"],
+      "phase7Matched": 1,
+      "phase7Calls": 2
+    },
+    {
+      "id": "academic-2",
+      "category": "academic",
+      "split": "development",
+      "expected": ["academic.search"],
+      "phase6Class": "foundational",
+      "phase6Actual": ["academic.search"],
+      "phase6Matched": 1,
+      "phase6Calls": 1,
+      "phase7Class": "academic",
+      "phase7Actual": ["academic.search", "academic.search"],
+      "phase7Matched": 1,
+      "phase7Calls": 2
+    },
+    {
+      "id": "academic-3",
+      "category": "academic",
+      "split": "development",
+      "expected": ["academic.search"],
+      "phase6Class": "academic",
+      "phase6Actual": ["academic.search", "academic.search"],
+      "phase6Matched": 1,
+      "phase6Calls": 2,
+      "phase7Class": "academic",
+      "phase7Actual": ["academic.search", "academic.search"],
+      "phase7Matched": 1,
+      "phase7Calls": 2
+    },
+    {
+      "id": "academic-4",
+      "category": "academic",
+      "split": "holdout",
+      "expected": ["academic.search"],
+      "phase6Class": "foundational",
+      "phase6Actual": ["academic.search"],
+      "phase6Matched": 1,
+      "phase6Calls": 1,
+      "phase7Class": "foundational",
+      "phase7Actual": ["academic.search"],
+      "phase7Matched": 1,
+      "phase7Calls": 1
+    },
+    {
+      "id": "academic-5",
+      "category": "academic",
+      "split": "development",
+      "expected": ["academic.search"],
+      "phase6Class": "academic",
+      "phase6Actual": ["academic.search", "academic.search"],
+      "phase6Matched": 1,
+      "phase6Calls": 2,
+      "phase7Class": "academic",
+      "phase7Actual": ["academic.search", "academic.search"],
+      "phase7Matched": 1,
+      "phase7Calls": 2
+    },
+    {
+      "id": "academic-6",
+      "category": "academic",
+      "split": "development",
+      "expected": ["academic.search"],
+      "phase6Class": "academic",
+      "phase6Actual": ["academic.search", "academic.search"],
+      "phase6Matched": 1,
+      "phase6Calls": 2,
+      "phase7Class": "academic",
+      "phase7Actual": ["academic.search", "academic.search"],
+      "phase7Matched": 1,
+      "phase7Calls": 2
+    },
+    {
+      "id": "academic-7",
+      "category": "academic",
+      "split": "development",
+      "expected": ["academic.search"],
+      "phase6Class": "foundational",
+      "phase6Actual": ["academic.search"],
+      "phase6Matched": 1,
+      "phase6Calls": 1,
+      "phase7Class": "academic",
+      "phase7Actual": ["academic.search", "academic.search"],
+      "phase7Matched": 1,
+      "phase7Calls": 2
+    },
+    {
+      "id": "academic-8",
+      "category": "academic",
+      "split": "holdout",
+      "expected": ["academic.search"],
+      "phase6Class": "foundational",
+      "phase6Actual": ["academic.search"],
+      "phase6Matched": 1,
+      "phase6Calls": 1,
+      "phase7Class": "academic",
+      "phase7Actual": ["academic.search", "academic.search"],
+      "phase7Matched": 1,
+      "phase7Calls": 2
+    },
+    {
+      "id": "academic-9",
+      "category": "academic",
+      "split": "development",
+      "expected": ["academic.search"],
+      "phase6Class": "engineering",
+      "phase6Actual": ["engineering.repository", "engineering.documentation"],
+      "phase6Matched": 0,
+      "phase6Calls": 2,
+      "phase7Class": "academic",
+      "phase7Actual": ["academic.search", "academic.search"],
+      "phase7Matched": 1,
+      "phase7Calls": 2
+    },
+    {
+      "id": "academic-10",
+      "category": "academic",
+      "split": "development",
+      "expected": ["academic.search"],
+      "phase6Class": "academic",
+      "phase6Actual": ["academic.search", "academic.search"],
+      "phase6Matched": 1,
+      "phase6Calls": 2,
+      "phase7Class": "academic",
+      "phase7Actual": ["academic.search", "academic.search"],
+      "phase7Matched": 1,
+      "phase7Calls": 2
+    },
+    {
+      "id": "academic-11",
+      "category": "academic",
+      "split": "development",
+      "expected": ["academic.search"],
+      "phase6Class": "academic",
+      "phase6Actual": ["academic.search", "academic.search"],
+      "phase6Matched": 1,
+      "phase6Calls": 2,
+      "phase7Class": "academic",
+      "phase7Actual": ["academic.search", "academic.search"],
+      "phase7Matched": 1,
+      "phase7Calls": 2
+    },
+    {
+      "id": "academic-12",
+      "category": "academic",
+      "split": "holdout",
+      "expected": ["academic.search"],
+      "phase6Class": "foundational",
+      "phase6Actual": ["academic.search"],
+      "phase6Matched": 1,
+      "phase6Calls": 1,
+      "phase7Class": "academic",
+      "phase7Actual": ["academic.search", "academic.search"],
+      "phase7Matched": 1,
+      "phase7Calls": 2
+    },
+    {
+      "id": "academic-13",
+      "category": "academic",
+      "split": "development",
+      "expected": ["academic.search"],
+      "phase6Class": "foundational",
+      "phase6Actual": ["academic.search"],
+      "phase6Matched": 1,
+      "phase6Calls": 1,
+      "phase7Class": "foundational",
+      "phase7Actual": ["academic.search"],
+      "phase7Matched": 1,
+      "phase7Calls": 1
+    },
+    {
+      "id": "academic-14",
+      "category": "academic",
+      "split": "development",
+      "expected": ["academic.search"],
+      "phase6Class": "foundational",
+      "phase6Actual": ["academic.search"],
+      "phase6Matched": 1,
+      "phase6Calls": 1,
+      "phase7Class": "academic",
+      "phase7Actual": ["academic.search", "academic.search"],
+      "phase7Matched": 1,
+      "phase7Calls": 2
+    },
+    {
+      "id": "academic-15",
+      "category": "academic",
+      "split": "development",
+      "expected": ["academic.search"],
+      "phase6Class": "foundational",
+      "phase6Actual": ["academic.search"],
+      "phase6Matched": 1,
+      "phase6Calls": 1,
+      "phase7Class": "academic",
+      "phase7Actual": ["academic.search", "academic.search"],
+      "phase7Matched": 1,
+      "phase7Calls": 2
+    },
+    {
+      "id": "academic-16",
+      "category": "academic",
+      "split": "holdout",
+      "expected": ["academic.search"],
+      "phase6Class": "foundational",
+      "phase6Actual": ["academic.search"],
+      "phase6Matched": 1,
+      "phase6Calls": 1,
+      "phase7Class": "academic",
+      "phase7Actual": ["academic.search", "academic.search"],
+      "phase7Matched": 1,
+      "phase7Calls": 2
+    },
+    {
+      "id": "academic-17",
+      "category": "academic",
+      "split": "development",
+      "expected": ["academic.search"],
+      "phase6Class": "academic",
+      "phase6Actual": ["academic.search", "academic.search"],
+      "phase6Matched": 1,
+      "phase6Calls": 2,
+      "phase7Class": "academic",
+      "phase7Actual": ["academic.search", "academic.search"],
+      "phase7Matched": 1,
+      "phase7Calls": 2
+    },
+    {
+      "id": "academic-18",
+      "category": "academic",
+      "split": "development",
+      "expected": ["academic.search"],
+      "phase6Class": "academic",
+      "phase6Actual": ["academic.search", "academic.search"],
+      "phase6Matched": 1,
+      "phase6Calls": 2,
+      "phase7Class": "academic",
+      "phase7Actual": ["academic.search", "academic.search"],
+      "phase7Matched": 1,
+      "phase7Calls": 2
+    },
+    {
+      "id": "academic-19",
+      "category": "academic",
+      "split": "development",
+      "expected": ["academic.search"],
+      "phase6Class": "foundational",
+      "phase6Actual": ["academic.search"],
+      "phase6Matched": 1,
+      "phase6Calls": 1,
+      "phase7Class": "academic",
+      "phase7Actual": ["academic.search", "academic.search"],
+      "phase7Matched": 1,
+      "phase7Calls": 2
+    },
+    {
+      "id": "academic-20",
+      "category": "academic",
+      "split": "holdout",
+      "expected": ["academic.search"],
+      "phase6Class": "foundational",
+      "phase6Actual": ["academic.search"],
+      "phase6Matched": 1,
+      "phase6Calls": 1,
+      "phase7Class": "academic",
+      "phase7Actual": ["academic.search", "academic.search"],
+      "phase7Matched": 1,
+      "phase7Calls": 2
+    },
+    {
+      "id": "emerging-1",
+      "category": "emerging",
+      "split": "development",
+      "expected": ["social.discussion", "engineering.repository"],
+      "phase6Class": "emerging",
+      "phase6Actual": ["social.discussion", "engineering.repository"],
+      "phase6Matched": 2,
+      "phase6Calls": 2,
+      "phase7Class": "emerging",
+      "phase7Actual": ["social.discussion", "engineering.repository"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "emerging-2",
+      "category": "emerging",
+      "split": "development",
+      "expected": ["social.discussion", "engineering.repository"],
+      "phase6Class": "engineering",
+      "phase6Actual": ["engineering.repository", "engineering.documentation"],
+      "phase6Matched": 1,
+      "phase6Calls": 2,
+      "phase7Class": "emerging",
+      "phase7Actual": ["social.discussion", "engineering.repository"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "emerging-3",
+      "category": "emerging",
+      "split": "development",
+      "expected": ["social.discussion", "engineering.repository"],
+      "phase6Class": "emerging",
+      "phase6Actual": ["social.discussion", "engineering.repository"],
+      "phase6Matched": 2,
+      "phase6Calls": 2,
+      "phase7Class": "emerging",
+      "phase7Actual": ["social.discussion", "engineering.repository"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "emerging-4",
+      "category": "emerging",
+      "split": "holdout",
+      "expected": ["social.discussion", "engineering.repository"],
+      "phase6Class": "emerging",
+      "phase6Actual": ["social.discussion", "engineering.repository"],
+      "phase6Matched": 2,
+      "phase6Calls": 2,
+      "phase7Class": "emerging",
+      "phase7Actual": ["social.discussion", "engineering.repository"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "emerging-5",
+      "category": "emerging",
+      "split": "development",
+      "expected": ["social.discussion", "engineering.repository"],
+      "phase6Class": "emerging",
+      "phase6Actual": ["social.discussion", "engineering.repository"],
+      "phase6Matched": 2,
+      "phase6Calls": 2,
+      "phase7Class": "emerging",
+      "phase7Actual": ["social.discussion", "engineering.repository"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "emerging-6",
+      "category": "emerging",
+      "split": "development",
+      "expected": ["social.discussion", "engineering.repository"],
+      "phase6Class": "foundational",
+      "phase6Actual": ["academic.search"],
+      "phase6Matched": 0,
+      "phase6Calls": 1,
+      "phase7Class": "emerging",
+      "phase7Actual": ["social.discussion", "engineering.repository"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "emerging-7",
+      "category": "emerging",
+      "split": "development",
+      "expected": ["social.discussion", "engineering.repository"],
+      "phase6Class": "emerging",
+      "phase6Actual": ["social.discussion", "engineering.repository"],
+      "phase6Matched": 2,
+      "phase6Calls": 2,
+      "phase7Class": "emerging",
+      "phase7Actual": ["social.discussion", "engineering.repository"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "emerging-8",
+      "category": "emerging",
+      "split": "holdout",
+      "expected": ["social.discussion", "engineering.repository"],
+      "phase6Class": "verification",
+      "phase6Actual": ["academic.search", "engineering.repository"],
+      "phase6Matched": 1,
+      "phase6Calls": 2,
+      "phase7Class": "emerging",
+      "phase7Actual": ["social.discussion", "engineering.repository"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "emerging-9",
+      "category": "emerging",
+      "split": "development",
+      "expected": ["social.discussion", "engineering.repository"],
+      "phase6Class": "emerging",
+      "phase6Actual": ["social.discussion", "engineering.repository"],
+      "phase6Matched": 2,
+      "phase6Calls": 2,
+      "phase7Class": "emerging",
+      "phase7Actual": ["social.discussion", "engineering.repository"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "emerging-10",
+      "category": "emerging",
+      "split": "development",
+      "expected": ["social.discussion", "engineering.repository"],
+      "phase6Class": "foundational",
+      "phase6Actual": ["academic.search"],
+      "phase6Matched": 0,
+      "phase6Calls": 1,
+      "phase7Class": "emerging",
+      "phase7Actual": ["social.discussion", "engineering.repository"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "emerging-11",
+      "category": "emerging",
+      "split": "development",
+      "expected": ["social.discussion", "engineering.repository"],
+      "phase6Class": "emerging",
+      "phase6Actual": ["social.discussion", "engineering.repository"],
+      "phase6Matched": 2,
+      "phase6Calls": 2,
+      "phase7Class": "emerging",
+      "phase7Actual": ["social.discussion", "engineering.repository"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "emerging-12",
+      "category": "emerging",
+      "split": "holdout",
+      "expected": ["social.discussion", "engineering.repository"],
+      "phase6Class": "emerging",
+      "phase6Actual": ["social.discussion", "engineering.repository"],
+      "phase6Matched": 2,
+      "phase6Calls": 2,
+      "phase7Class": "emerging",
+      "phase7Actual": ["social.discussion", "engineering.repository"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "emerging-13",
+      "category": "emerging",
+      "split": "development",
+      "expected": ["social.discussion", "engineering.repository"],
+      "phase6Class": "emerging",
+      "phase6Actual": ["social.discussion", "engineering.repository"],
+      "phase6Matched": 2,
+      "phase6Calls": 2,
+      "phase7Class": "emerging",
+      "phase7Actual": ["social.discussion", "engineering.repository"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "emerging-14",
+      "category": "emerging",
+      "split": "development",
+      "expected": ["social.discussion", "engineering.repository"],
+      "phase6Class": "emerging",
+      "phase6Actual": ["social.discussion", "engineering.repository"],
+      "phase6Matched": 2,
+      "phase6Calls": 2,
+      "phase7Class": "emerging",
+      "phase7Actual": ["social.discussion", "engineering.repository"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "emerging-15",
+      "category": "emerging",
+      "split": "development",
+      "expected": ["social.discussion", "engineering.repository"],
+      "phase6Class": "engineering",
+      "phase6Actual": ["engineering.repository", "engineering.documentation"],
+      "phase6Matched": 1,
+      "phase6Calls": 2,
+      "phase7Class": "emerging",
+      "phase7Actual": ["social.discussion", "engineering.repository"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "verification-1",
+      "category": "verification",
+      "split": "development",
+      "expected": ["academic.search", "engineering.repository"],
+      "phase6Class": "verification",
+      "phase6Actual": ["academic.search", "engineering.repository"],
+      "phase6Matched": 2,
+      "phase6Calls": 2,
+      "phase7Class": "verification",
+      "phase7Actual": ["academic.search", "engineering.repository"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "verification-2",
+      "category": "verification",
+      "split": "development",
+      "expected": ["academic.search", "engineering.repository"],
+      "phase6Class": "verification",
+      "phase6Actual": ["academic.search", "engineering.repository"],
+      "phase6Matched": 2,
+      "phase6Calls": 2,
+      "phase7Class": "verification",
+      "phase7Actual": ["academic.search", "engineering.repository"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "verification-3",
+      "category": "verification",
+      "split": "development",
+      "expected": ["academic.search", "engineering.repository"],
+      "phase6Class": "engineering",
+      "phase6Actual": ["engineering.repository", "engineering.documentation"],
+      "phase6Matched": 1,
+      "phase6Calls": 2,
+      "phase7Class": "verification",
+      "phase7Actual": ["academic.search", "engineering.repository"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "verification-4",
+      "category": "verification",
+      "split": "holdout",
+      "expected": ["academic.search", "engineering.repository"],
+      "phase6Class": "verification",
+      "phase6Actual": ["academic.search", "engineering.repository"],
+      "phase6Matched": 2,
+      "phase6Calls": 2,
+      "phase7Class": "verification",
+      "phase7Actual": ["academic.search", "engineering.repository"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "verification-5",
+      "category": "verification",
+      "split": "development",
+      "expected": ["academic.search", "engineering.repository"],
+      "phase6Class": "verification",
+      "phase6Actual": ["academic.search", "engineering.repository"],
+      "phase6Matched": 2,
+      "phase6Calls": 2,
+      "phase7Class": "verification",
+      "phase7Actual": ["academic.search", "engineering.repository"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "verification-6",
+      "category": "verification",
+      "split": "development",
+      "expected": ["academic.search", "engineering.repository"],
+      "phase6Class": "academic",
+      "phase6Actual": ["academic.search", "academic.search"],
+      "phase6Matched": 1,
+      "phase6Calls": 2,
+      "phase7Class": "verification",
+      "phase7Actual": ["academic.search", "engineering.repository"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "verification-7",
+      "category": "verification",
+      "split": "development",
+      "expected": ["academic.search", "engineering.repository"],
+      "phase6Class": "foundational",
+      "phase6Actual": ["academic.search"],
+      "phase6Matched": 1,
+      "phase6Calls": 1,
+      "phase7Class": "verification",
+      "phase7Actual": ["academic.search", "engineering.repository"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "verification-8",
+      "category": "verification",
+      "split": "holdout",
+      "expected": ["academic.search", "engineering.repository"],
+      "phase6Class": "verification",
+      "phase6Actual": ["academic.search", "engineering.repository"],
+      "phase6Matched": 2,
+      "phase6Calls": 2,
+      "phase7Class": "verification",
+      "phase7Actual": ["academic.search", "engineering.repository"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "verification-9",
+      "category": "verification",
+      "split": "development",
+      "expected": ["academic.search", "engineering.repository"],
+      "phase6Class": "verification",
+      "phase6Actual": ["academic.search", "engineering.repository"],
+      "phase6Matched": 2,
+      "phase6Calls": 2,
+      "phase7Class": "verification",
+      "phase7Actual": ["academic.search", "engineering.repository"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "verification-10",
+      "category": "verification",
+      "split": "development",
+      "expected": ["academic.search", "engineering.repository"],
+      "phase6Class": "foundational",
+      "phase6Actual": ["academic.search"],
+      "phase6Matched": 1,
+      "phase6Calls": 1,
+      "phase7Class": "verification",
+      "phase7Actual": ["academic.search", "engineering.repository"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "verification-11",
+      "category": "verification",
+      "split": "development",
+      "expected": ["academic.search", "engineering.repository"],
+      "phase6Class": "foundational",
+      "phase6Actual": ["academic.search"],
+      "phase6Matched": 1,
+      "phase6Calls": 1,
+      "phase7Class": "verification",
+      "phase7Actual": ["academic.search", "engineering.repository"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "verification-12",
+      "category": "verification",
+      "split": "holdout",
+      "expected": ["academic.search", "engineering.repository"],
+      "phase6Class": "verification",
+      "phase6Actual": ["academic.search", "engineering.repository"],
+      "phase6Matched": 2,
+      "phase6Calls": 2,
+      "phase7Class": "verification",
+      "phase7Actual": ["academic.search", "engineering.repository"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "verification-13",
+      "category": "verification",
+      "split": "development",
+      "expected": ["academic.search", "engineering.repository"],
+      "phase6Class": "foundational",
+      "phase6Actual": ["academic.search"],
+      "phase6Matched": 1,
+      "phase6Calls": 1,
+      "phase7Class": "verification",
+      "phase7Actual": ["academic.search", "engineering.repository"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "verification-14",
+      "category": "verification",
+      "split": "development",
+      "expected": ["academic.search", "engineering.repository"],
+      "phase6Class": "verification",
+      "phase6Actual": ["academic.search", "engineering.repository"],
+      "phase6Matched": 2,
+      "phase6Calls": 2,
+      "phase7Class": "verification",
+      "phase7Actual": ["academic.search", "engineering.repository"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "verification-15",
+      "category": "verification",
+      "split": "development",
+      "expected": ["academic.search", "engineering.repository"],
+      "phase6Class": "foundational",
+      "phase6Actual": ["academic.search"],
+      "phase6Matched": 1,
+      "phase6Calls": 1,
+      "phase7Class": "verification",
+      "phase7Actual": ["academic.search", "engineering.repository"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "foundational-1",
+      "category": "foundational",
+      "split": "development",
+      "expected": ["academic.search"],
+      "phase6Class": "foundational",
+      "phase6Actual": ["academic.search"],
+      "phase6Matched": 1,
+      "phase6Calls": 1,
+      "phase7Class": "foundational",
+      "phase7Actual": ["academic.search"],
+      "phase7Matched": 1,
+      "phase7Calls": 1
+    },
+    {
+      "id": "foundational-2",
+      "category": "foundational",
+      "split": "development",
+      "expected": ["academic.search"],
+      "phase6Class": "foundational",
+      "phase6Actual": ["academic.search"],
+      "phase6Matched": 1,
+      "phase6Calls": 1,
+      "phase7Class": "foundational",
+      "phase7Actual": ["academic.search"],
+      "phase7Matched": 1,
+      "phase7Calls": 1
+    },
+    {
+      "id": "foundational-3",
+      "category": "foundational",
+      "split": "development",
+      "expected": ["academic.search"],
+      "phase6Class": "foundational",
+      "phase6Actual": ["academic.search"],
+      "phase6Matched": 1,
+      "phase6Calls": 1,
+      "phase7Class": "foundational",
+      "phase7Actual": ["academic.search"],
+      "phase7Matched": 1,
+      "phase7Calls": 1
+    },
+    {
+      "id": "foundational-4",
+      "category": "foundational",
+      "split": "holdout",
+      "expected": ["academic.search"],
+      "phase6Class": "foundational",
+      "phase6Actual": ["academic.search"],
+      "phase6Matched": 1,
+      "phase6Calls": 1,
+      "phase7Class": "foundational",
+      "phase7Actual": ["academic.search"],
+      "phase7Matched": 1,
+      "phase7Calls": 1
+    },
+    {
+      "id": "foundational-5",
+      "category": "foundational",
+      "split": "development",
+      "expected": ["academic.search"],
+      "phase6Class": "foundational",
+      "phase6Actual": ["academic.search"],
+      "phase6Matched": 1,
+      "phase6Calls": 1,
+      "phase7Class": "foundational",
+      "phase7Actual": ["academic.search"],
+      "phase7Matched": 1,
+      "phase7Calls": 1
+    },
+    {
+      "id": "foundational-6",
+      "category": "foundational",
+      "split": "development",
+      "expected": ["academic.search"],
+      "phase6Class": "foundational",
+      "phase6Actual": ["academic.search"],
+      "phase6Matched": 1,
+      "phase6Calls": 1,
+      "phase7Class": "foundational",
+      "phase7Actual": ["academic.search"],
+      "phase7Matched": 1,
+      "phase7Calls": 1
+    },
+    {
+      "id": "foundational-7",
+      "category": "foundational",
+      "split": "development",
+      "expected": ["academic.search"],
+      "phase6Class": "foundational",
+      "phase6Actual": ["academic.search"],
+      "phase6Matched": 1,
+      "phase6Calls": 1,
+      "phase7Class": "foundational",
+      "phase7Actual": ["academic.search"],
+      "phase7Matched": 1,
+      "phase7Calls": 1
+    },
+    {
+      "id": "foundational-8",
+      "category": "foundational",
+      "split": "holdout",
+      "expected": ["academic.search"],
+      "phase6Class": "foundational",
+      "phase6Actual": ["academic.search"],
+      "phase6Matched": 1,
+      "phase6Calls": 1,
+      "phase7Class": "foundational",
+      "phase7Actual": ["academic.search"],
+      "phase7Matched": 1,
+      "phase7Calls": 1
+    },
+    {
+      "id": "foundational-9",
+      "category": "foundational",
+      "split": "development",
+      "expected": ["academic.search"],
+      "phase6Class": "foundational",
+      "phase6Actual": ["academic.search"],
+      "phase6Matched": 1,
+      "phase6Calls": 1,
+      "phase7Class": "foundational",
+      "phase7Actual": ["academic.search"],
+      "phase7Matched": 1,
+      "phase7Calls": 1
+    },
+    {
+      "id": "foundational-10",
+      "category": "foundational",
+      "split": "development",
+      "expected": ["academic.search"],
+      "phase6Class": "foundational",
+      "phase6Actual": ["academic.search"],
+      "phase6Matched": 1,
+      "phase6Calls": 1,
+      "phase7Class": "foundational",
+      "phase7Actual": ["academic.search"],
+      "phase7Matched": 1,
+      "phase7Calls": 1
+    },
+    {
+      "id": "foundational-11",
+      "category": "foundational",
+      "split": "development",
+      "expected": ["academic.search"],
+      "phase6Class": "foundational",
+      "phase6Actual": ["academic.search"],
+      "phase6Matched": 1,
+      "phase6Calls": 1,
+      "phase7Class": "foundational",
+      "phase7Actual": ["academic.search"],
+      "phase7Matched": 1,
+      "phase7Calls": 1
+    },
+    {
+      "id": "foundational-12",
+      "category": "foundational",
+      "split": "holdout",
+      "expected": ["academic.search"],
+      "phase6Class": "foundational",
+      "phase6Actual": ["academic.search"],
+      "phase6Matched": 1,
+      "phase6Calls": 1,
+      "phase7Class": "foundational",
+      "phase7Actual": ["academic.search"],
+      "phase7Matched": 1,
+      "phase7Calls": 1
+    },
+    {
+      "id": "foundational-13",
+      "category": "foundational",
+      "split": "development",
+      "expected": ["academic.search"],
+      "phase6Class": "foundational",
+      "phase6Actual": ["academic.search"],
+      "phase6Matched": 1,
+      "phase6Calls": 1,
+      "phase7Class": "foundational",
+      "phase7Actual": ["academic.search"],
+      "phase7Matched": 1,
+      "phase7Calls": 1
+    },
+    {
+      "id": "foundational-14",
+      "category": "foundational",
+      "split": "development",
+      "expected": ["academic.search"],
+      "phase6Class": "foundational",
+      "phase6Actual": ["academic.search"],
+      "phase6Matched": 1,
+      "phase6Calls": 1,
+      "phase7Class": "foundational",
+      "phase7Actual": ["academic.search"],
+      "phase7Matched": 1,
+      "phase7Calls": 1
+    },
+    {
+      "id": "foundational-15",
+      "category": "foundational",
+      "split": "development",
+      "expected": ["academic.search"],
+      "phase6Class": "foundational",
+      "phase6Actual": ["academic.search"],
+      "phase6Matched": 1,
+      "phase6Calls": 1,
+      "phase7Class": "foundational",
+      "phase7Actual": ["academic.search"],
+      "phase7Matched": 1,
+      "phase7Calls": 1
+    },
+    {
+      "id": "cross-domain-1",
+      "category": "cross-domain",
+      "split": "development",
+      "expected": ["academic.search", "engineering.repository"],
+      "phase6Class": "engineering",
+      "phase6Actual": ["engineering.repository", "engineering.documentation"],
+      "phase6Matched": 1,
+      "phase6Calls": 2,
+      "phase7Class": "cross-domain",
+      "phase7Actual": ["academic.search", "engineering.repository"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "cross-domain-2",
+      "category": "cross-domain",
+      "split": "development",
+      "expected": ["academic.search", "engineering.repository"],
+      "phase6Class": "engineering",
+      "phase6Actual": ["engineering.repository", "engineering.documentation"],
+      "phase6Matched": 1,
+      "phase6Calls": 2,
+      "phase7Class": "cross-domain",
+      "phase7Actual": ["academic.search", "engineering.repository"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "cross-domain-3",
+      "category": "cross-domain",
+      "split": "development",
+      "expected": ["academic.search", "engineering.repository"],
+      "phase6Class": "engineering",
+      "phase6Actual": ["engineering.repository", "engineering.documentation"],
+      "phase6Matched": 1,
+      "phase6Calls": 2,
+      "phase7Class": "cross-domain",
+      "phase7Actual": ["academic.search", "engineering.repository"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "cross-domain-4",
+      "category": "cross-domain",
+      "split": "holdout",
+      "expected": ["academic.search", "engineering.repository"],
+      "phase6Class": "academic",
+      "phase6Actual": ["academic.search", "academic.search"],
+      "phase6Matched": 1,
+      "phase6Calls": 2,
+      "phase7Class": "cross-domain",
+      "phase7Actual": ["academic.search", "engineering.repository"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "cross-domain-5",
+      "category": "cross-domain",
+      "split": "development",
+      "expected": ["academic.search", "engineering.repository"],
+      "phase6Class": "engineering",
+      "phase6Actual": ["engineering.repository", "engineering.documentation"],
+      "phase6Matched": 1,
+      "phase6Calls": 2,
+      "phase7Class": "cross-domain",
+      "phase7Actual": ["academic.search", "engineering.repository"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "cross-domain-6",
+      "category": "cross-domain",
+      "split": "development",
+      "expected": ["academic.search", "engineering.repository"],
+      "phase6Class": "engineering",
+      "phase6Actual": ["engineering.repository", "engineering.documentation"],
+      "phase6Matched": 1,
+      "phase6Calls": 2,
+      "phase7Class": "cross-domain",
+      "phase7Actual": ["academic.search", "engineering.repository"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "cross-domain-7",
+      "category": "cross-domain",
+      "split": "development",
+      "expected": ["academic.search", "engineering.repository"],
+      "phase6Class": "engineering",
+      "phase6Actual": ["engineering.repository", "engineering.documentation"],
+      "phase6Matched": 1,
+      "phase6Calls": 2,
+      "phase7Class": "cross-domain",
+      "phase7Actual": ["academic.search", "engineering.repository"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "cross-domain-8",
+      "category": "cross-domain",
+      "split": "holdout",
+      "expected": ["academic.search", "engineering.repository"],
+      "phase6Class": "engineering",
+      "phase6Actual": ["engineering.repository", "engineering.documentation"],
+      "phase6Matched": 1,
+      "phase6Calls": 2,
+      "phase7Class": "verification",
+      "phase7Actual": ["academic.search", "engineering.repository"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "cross-domain-9",
+      "category": "cross-domain",
+      "split": "development",
+      "expected": ["academic.search", "engineering.repository"],
+      "phase6Class": "academic",
+      "phase6Actual": ["academic.search", "academic.search"],
+      "phase6Matched": 1,
+      "phase6Calls": 2,
+      "phase7Class": "cross-domain",
+      "phase7Actual": ["academic.search", "engineering.repository"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    },
+    {
+      "id": "cross-domain-10",
+      "category": "cross-domain",
+      "split": "development",
+      "expected": ["academic.search", "engineering.repository"],
+      "phase6Class": "engineering",
+      "phase6Actual": ["engineering.repository", "engineering.documentation"],
+      "phase6Matched": 1,
+      "phase6Calls": 2,
+      "phase7Class": "cross-domain",
+      "phase7Actual": ["academic.search", "engineering.repository"],
+      "phase7Matched": 2,
+      "phase7Calls": 2
+    }
+  ]
+}

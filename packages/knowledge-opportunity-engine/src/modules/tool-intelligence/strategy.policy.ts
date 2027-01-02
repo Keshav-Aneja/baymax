@@ -14,30 +14,36 @@ import type {
 } from "@baymax/contracts/knowledge-opportunities";
 export function classifyObjective(objective: string): ObjectiveClass {
   const text = objective.toLowerCase();
+  // Intent cues are deliberately broad and ordered before incidental domain words.
   if (
-    /\b(latest|emerging|trend|trending|release|new developments|recent developments|news)\b/.test(
+    /\b(latest|emerging|trending|trend|news|this week|recent (?:developments|advances|innovations|releases|news)|new(?:ly)? (?:developments|projects|releases?|released|innovations|tools)|release(?:s)? (?:in|of))\b/.test(
       text,
     )
   )
     return "emerging";
-  if (
-    /\b(verification|verify|validat(e|ion)|counterevidence|reproduc(e|ibility)|factual accuracy|test(?:ing|s)?)\b/.test(
+  const verification =
+    /\b(verification|verify|validat(?:e|ion)|counterevidence|reproduc(?:e|ible|ibility)|replicat(?:e|ion)|fact[- ]check|factual accuracy|contradict(?:ory|ion)|check (?:a |the )?claim|(?:investigate|check|assess|evaluate) whether|test (?:a |the )?claim|assess reproducibility|test(?:ing|s)?)\b/.test(
       text,
-    )
-  )
-    return "verification";
-  if (
-    /\b(inference|software|engineer(?:ing)?|programming|code|typescript|backend|frontend|api|cache|latency|database|framework|distributed|kubernetes)\b/.test(
+    );
+  if (verification) return "verification";
+  const academic =
+    /\b(academic|peer[- ]reviewed|research (?:study|studies|paper|papers|literature|on)|published (?:evidence|research|measurements)|meta[- ]analys(?:is|es)|empirical|scientific|science research|study design|experiment(?:s|al)?|quantum|quarks?|physics|clinical|literature|gravitational lensing)\b/.test(
       text,
-    )
-  )
-    return "engineering";
-  if (
-    /\b(paper|citation|academic|research study|experiment|quantum|quarks?|physics|clinical|scientific)\b/.test(
+    );
+  const engineering =
+    /\b(inference|software|engineer(?:ing)?|programming|code|typescript|javascript|node\.js|react|rust|backend|frontend|api|cach(?:e|ing)|latency|database|framework|distributed|kubernetes|implement(?:ation|s|ing)?|debug(?:ging)?|build|design|runtime|parser|scheduler|queue|garbage collection|virtual dom|zero-copy|browser rendering|storage engine|hash map|tls handshake|postgres|write amplification|open-source implementations?|executable)\b/.test(
       text,
-    )
-  )
-    return "academic";
+    );
+  const bridge =
+    /\b(apply|connect|translate|combine|bridge|relate|compare|use|design)\b.*\b(to|with|into|informed by|from|for)\b/.test(
+      text,
+    );
+  const bridgeEvidence =
+    academic ||
+    /\b(research|theory|methodology|cognitive-science)\b/.test(text);
+  if (bridgeEvidence && engineering && bridge) return "cross-domain";
+  if (academic) return "academic";
+  if (engineering) return "engineering";
   return "foundational";
 }
 const skills: Record<ObjectiveClass, ResearchSkill> = {
@@ -46,6 +52,7 @@ const skills: Record<ObjectiveClass, ResearchSkill> = {
   foundational: "foundations-first",
   emerging: "signals-to-primary",
   verification: "verification-loop",
+  "cross-domain": "bridge-evidence-and-practice",
 };
 const web: SearchProvider[] = ["brave", "exa", "searxng"];
 const academic: SearchProvider[] = ["openalex", "arxiv", "crossref"];
@@ -293,6 +300,13 @@ export function buildStrategy(
       context7("foundation"),
       ...scholarlySearch("foundation"),
       ...webSearch("foundation"),
+    ]);
+  } else if (classification === "cross-domain") {
+    route([...scholarlySearch("evidence"), ...webSearch("evidence")]);
+    route([
+      github("implementation"),
+      context7("implementation"),
+      ...webSearch("implementation"),
     ]);
   } else if (classification === "verification") {
     route(

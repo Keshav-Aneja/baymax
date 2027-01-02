@@ -10,6 +10,7 @@ export const ObjectiveClass = z.enum([
   "foundational",
   "emerging",
   "verification",
+  "cross-domain",
 ]);
 export type ObjectiveClass = z.infer<typeof ObjectiveClass>;
 export const ResearchDepth = z.enum(["quick", "standard", "deep"]);
@@ -34,6 +35,7 @@ export const ResearchSkill = z.enum([
   "foundations-first",
   "signals-to-primary",
   "verification-loop",
+  "bridge-evidence-and-practice",
 ]);
 export type ResearchSkill = z.infer<typeof ResearchSkill>;
 export const CapabilityDescriptor = z
