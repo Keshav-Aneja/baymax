@@ -1,7 +1,14 @@
+import * as verification from "./verification.repository.ts";
+import type {
+  VerificationReport,
+  VerificationMode,
+  PairVerification,
+} from "@baymax/contracts/research-curation";
 import * as criterion from "./criterion-gaps.repository.ts";
 import type { CriterionAction } from "@baymax/contracts/research-curation";
 import * as objective from "./objective-binding.repository.ts";
 import type {
+  EmbeddingVector,
   ObjectivePlan,
   SearchGroup,
 } from "@baymax/contracts/knowledge-opportunities";
@@ -313,8 +320,34 @@ export class PostgresResearchRepository implements ResearchRepository {
     return lessonStorage.saveLessonDecisions(this.db, value, decisions);
   }
 
-  memoryEntries(userId: string, query: string, limit: number) {
-    return memoryStorage.memoryEntries(this.db, userId, query, limit);
+  verificationReport(userId: string, runId: string, mode?: VerificationMode) {
+    return verification.verificationReport(this.db, userId, runId, mode);
+  }
+  claimVerification(report: VerificationReport) {
+    return verification.claimVerification(this.db, report);
+  }
+  saveVerification(report: VerificationReport) {
+    return verification.saveVerification(this.db, report);
+  }
+  verificationPairs(userId: string, keys: readonly string[]) {
+    return verification.verificationPairs(this.db, userId, keys);
+  }
+  saveVerificationPairs(userId: string, pairs: readonly PairVerification[]) {
+    return verification.saveVerificationPairs(this.db, userId, pairs);
+  }
+  memoryEntries(
+    userId: string,
+    query: string,
+    limit: number,
+    embedding?: EmbeddingVector,
+  ) {
+    return memoryStorage.memoryEntries(
+      this.db,
+      userId,
+      query,
+      limit,
+      embedding,
+    );
   }
   saveMemoryEntry(value: ResearchMemoryEntry) {
     return memoryStorage.saveMemoryEntry(this.db, value);

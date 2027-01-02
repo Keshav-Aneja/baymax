@@ -1,3 +1,4 @@
+import { registerVerification } from "./modules/research-curation/routes/verification.routes.ts";
 import { LearningSessionError } from "@baymax/learning-session-engine/errors";
 import { learningStatus } from "./modules/learning-sessions/http/errors.ts";
 import { registerLearningSessions } from "./modules/learning-sessions/routes/sessions.routes.ts";
@@ -63,6 +64,7 @@ export function createServer(runtime: AppRuntime, config: ServerConfig) {
   registerUserPreferenceEngine(app, context);
   registerKnowledgeOpportunities(app, context);
   registerResearchRanking(app, context);
+  registerVerification(app, context);
   registerLearningSessions(app, context);
   return app;
 }

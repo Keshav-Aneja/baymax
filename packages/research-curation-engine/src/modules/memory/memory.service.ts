@@ -66,6 +66,36 @@ const makeMemory = Effect.gen(function* () {
         )
       )
         reasons.push("Source review deadline passed");
+      for (const id of value.researchRunIds) {
+        const audits = yield* attempt("memory.verification", () =>
+          Promise.all([
+            repository.verificationReport(userId, id, "deterministic"),
+            repository.verificationReport(userId, id, "semantic"),
+          ]),
+        );
+        const selected = new Set(
+          value.sequence
+            .filter((item) => item.runId === id)
+            .flatMap((item) => item.claims.map((c) => c.id)),
+        );
+        if (
+          audits.some(
+            (audit) =>
+              audit &&
+              (audit.status === "in-progress" ||
+                audit.profileVersion !== input.context.profile.version ||
+                audit.pairs.some(
+                  (p) =>
+                    selected.has(p.claimId) &&
+                    (p.status === "needs-review" ||
+                      p.relation === "contradicts"),
+                )),
+          )
+        )
+          reasons.push(
+            "Advanced verification requires review of selected claims",
+          );
+      }
       const freshness: PackageFreshness = {
         packageId: value.id,
         version: value.version,
@@ -90,7 +120,12 @@ const makeMemory = Effect.gen(function* () {
         const input = yield* inputs.read(userId),
           at = yield* now;
         const entries = yield* attempt("memory.search", () =>
-          repository.memoryEntries(userId, request.query, request.limit),
+          repository.memoryEntries(
+            userId,
+            request.query,
+            request.limit,
+            request.embedding,
+          ),
         );
         const visible = yield* Effect.forEach(
           entries,
@@ -121,6 +156,17 @@ const makeMemory = Effect.gen(function* () {
                     entry.status,
                   ),
                 );
+              if (
+                request.embedding &&
+                (!allowed ||
+                  status !== "active" ||
+                  allowed.scope !== entry.passage.scope ||
+                  allowed.content[entry.passage.field]?.slice(
+                    entry.passage.start,
+                    entry.passage.end,
+                  ) !== entry.passage.text)
+              )
+                return undefined;
               // Never return an inaccessible public record or stale public content. Own historical records retain audit.
               if (
                 entry.scope === "public" &&

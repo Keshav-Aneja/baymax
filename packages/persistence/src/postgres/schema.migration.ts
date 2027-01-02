@@ -1,3 +1,4 @@
+import { verificationSchema } from "../modules/research-curation/verification.migration.ts";
 import { routingSchema } from "../modules/tool-intelligence/routing.migration.ts";
 import { emergingSchema } from "../modules/emerging/emerging.migration.ts";
 import { acquisitionSchema } from "../modules/acquisition/acquisition.migration.ts";
@@ -49,6 +50,7 @@ const migrations = [
   { version: 19, sql: acquisitionSchema },
   { version: 20, sql: emergingSchema },
   { version: 21, sql: routingSchema },
+  { version: 22, sql: verificationSchema },
 ] as const;
 
 export async function migratePostgres(

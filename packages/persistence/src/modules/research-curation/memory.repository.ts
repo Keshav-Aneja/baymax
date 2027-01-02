@@ -1,3 +1,4 @@
+import { EmbeddingVector } from "@baymax/contracts/knowledge-opportunities";
 import type {
   ResearchMemoryEntry,
   PackageFreshness,
@@ -9,7 +10,25 @@ export async function memoryEntries(
   userId: string,
   query: string,
   limit: number,
+  embedding?: EmbeddingVector,
 ) {
+  if (embedding) {
+    const vector = EmbeddingVector.parse(embedding);
+    const rows = await db.rows(
+      `SELECT m.definition FROM research_memory m JOIN knowledge_documents d ON d.id=m.document_id AND d.version=m.document_version JOIN knowledge_document_embeddings e ON e.document_id=m.document_id AND e.document_version=m.document_version WHERE m.scope IN ('public',$1) AND d.scope=m.scope AND m.status='active' AND m.review_after > now() AND e.model=$2 AND e.dimensions=$3 AND (e.embedding <=> $4::vector) <= 0.3 ORDER BY e.embedding <=> $4::vector,m.id LIMIT $5`,
+      [
+        "user:" + userId,
+        vector.model,
+        vector.values.length,
+        JSON.stringify(vector.values),
+        limit,
+      ],
+    );
+    return memoryRow
+      .array()
+      .parse(rows)
+      .map((row) => row.definition);
+  }
   const terms =
     query
       .toLowerCase()

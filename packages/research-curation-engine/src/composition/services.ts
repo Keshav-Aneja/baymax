@@ -10,3 +10,5 @@ export { ResearchHandoffGate } from "../modules/orchestration/handoff.service.ts
 export { ResearchOrchestration } from "../modules/orchestration/orchestration.service.ts";
 
 export { LessonHandoffGate } from "../modules/orchestration/lesson-handoff.service.ts";
+
+export { AdvancedVerification } from "../modules/verification/verification.service.ts";

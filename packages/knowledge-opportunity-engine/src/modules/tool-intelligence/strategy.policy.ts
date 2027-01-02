@@ -1,3 +1,4 @@
+import { orderEquivalentProviders } from "./tool-memory.policy.ts";
 import type {
   CapabilityDescriptor,
   ObjectiveClass,
@@ -9,6 +10,7 @@ import type {
   RoutingStep,
   ToolProvider,
   SearchProvider,
+  RoutingTelemetry,
 } from "@baymax/contracts/knowledge-opportunities";
 export function classifyObjective(objective: string): ObjectiveClass {
   const text = objective.toLowerCase();
@@ -68,6 +70,7 @@ type Proposal = {
 export function buildStrategy(
   input: RoutingPlanInput,
   descriptors: readonly CapabilityDescriptor[],
+  history: readonly RoutingTelemetry[] = [],
 ) {
   const classification = classifyObjective(input.objective),
     depth = chooseDepth(input),
@@ -213,7 +216,11 @@ export function buildStrategy(
     };
   }
   function route(options: Proposal[], fallback: boolean = false) {
-    const candidates = options.filter(supported);
+    const candidates = orderEquivalentProviders(
+      options.filter(supported),
+      classification,
+      history,
+    );
     for (const p of candidates) {
       const first = add(p, discoveryBudget);
       if (!first) continue;

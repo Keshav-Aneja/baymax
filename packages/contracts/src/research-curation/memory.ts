@@ -1,3 +1,4 @@
+import { EmbeddingVector } from "../knowledge-opportunities";
 import { z } from "zod";
 import { Id, IsoTime } from "../user-preference-engine/identity";
 import { EvidencePassage } from "./evidence";
@@ -37,6 +38,7 @@ export type MemoryReport = z.infer<typeof MemoryReport>;
 export const MemorySearchRequest = z
   .object({
     query: z.string().trim().max(300).default(""),
+    embedding: EmbeddingVector.optional(),
     limit: z.number().int().min(1).max(100).default(30),
   })
   .strict();

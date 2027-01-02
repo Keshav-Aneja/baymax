@@ -1,3 +1,4 @@
+import type { EmbeddingVector } from "@baymax/contracts/knowledge-opportunities";
 import type {
   PackageFreshness,
   ResearchMemoryEntry,
@@ -7,6 +8,7 @@ export interface MemoryRepository {
     userId: string,
     query: string,
     limit: number,
+    embedding?: EmbeddingVector,
   ): Promise<ResearchMemoryEntry[]>;
   saveMemoryEntry(entry: ResearchMemoryEntry): Promise<void>;
   updateMemoryEntry(

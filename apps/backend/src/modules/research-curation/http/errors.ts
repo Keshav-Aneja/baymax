@@ -1,6 +1,7 @@
 import { Effect, Either } from "effect";
 import type { ResearchError } from "@baymax/research-curation-engine/errors";
 import type {
+  AdvancedVerification,
   CandidateRanking,
   ResearchRuns,
   InvestigationEngine,
@@ -25,6 +26,7 @@ export async function runResearch<A>(
   effect: Effect.Effect<
     A,
     ResearchError,
+    | AdvancedVerification
     | CandidateRanking
     | ResearchRuns
     | InvestigationEngine

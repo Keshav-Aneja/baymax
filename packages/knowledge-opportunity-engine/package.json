@@ -35,7 +35,8 @@
     "./policies/emerging": "./src/modules/emerging/lineage.policy.ts",
     "./tool-intelligence": "./src/ports/tool-intelligence.ts",
     "./policies/tool-routing": "./src/modules/tool-intelligence/strategy.policy.ts",
-    "./policies/routing-run": "./src/modules/tool-intelligence/run.policy.ts"
+    "./policies/routing-run": "./src/modules/tool-intelligence/run.policy.ts",
+    "./policies/tool-memory": "./src/modules/tool-intelligence/tool-memory.policy.ts"
   },
   "scripts": {
     "build": "tsc --noEmit",

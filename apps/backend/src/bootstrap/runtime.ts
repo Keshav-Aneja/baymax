@@ -1,3 +1,5 @@
+import { verificationModelLayer } from "../modules/research-curation/adapters/verification.service.ts";
+import { noVerificationModel } from "@baymax/research-curation-engine/verification";
 import { routingExecutorLayer } from "../modules/knowledge-opportunities/adapters/tool-intelligence/routing-executor.service.ts";
 import { emergingRegistryLayer } from "../modules/knowledge-opportunities/providers/emerging/registry.service.ts";
 import { acquisitionProviderLayer } from "../modules/knowledge-opportunities/providers/acquisition/registry.service.ts";
@@ -44,6 +46,7 @@ import {
   Orchestration,
 } from "@baymax/knowledge-opportunity-engine/services";
 import {
+  AdvancedVerification,
   CandidateRanking,
   ResearchRuns,
   InvestigationEngine,
@@ -207,6 +210,13 @@ export function createRuntime(
       Layer.provide(Layer.succeed(ResearchLearningTreatment, policy)),
     ),
     ResearchMemory.layer,
+    AdvancedVerification.layer.pipe(
+      Layer.provide(
+        agent && model?.researchPricing
+          ? verificationModelLayer(model).pipe(Layer.provide(agent))
+          : noVerificationModel,
+      ),
+    ),
   );
   const handoff = ResearchHandoffGate.layer.pipe(
     Layer.provide(Layer.succeed(ResearchLearningTreatment, policy)),

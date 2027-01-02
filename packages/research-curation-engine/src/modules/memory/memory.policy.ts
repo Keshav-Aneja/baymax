@@ -42,6 +42,7 @@ export function memoryEntries(
           text: original.text,
           canonicalUrl: original.canonicalUrl,
           documentType: original.documentType,
+          ...(original.locator ? { locator: original.locator } : {}),
         };
         const id = evidenceId("memory", [
           scope,

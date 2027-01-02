@@ -1,3 +1,4 @@
+import type { VerificationRepository } from "./verification.repository.ts";
 import type {
   ObjectivePlan,
   SearchGroup,
@@ -25,6 +26,7 @@ export interface ResearchRepository
     GapsRepository,
     CurationRepository,
     MemoryRepository,
+    VerificationRepository,
     OrchestrationRepository {
   transaction<A>(
     work: (repository: ResearchRepository) => Promise<A>,

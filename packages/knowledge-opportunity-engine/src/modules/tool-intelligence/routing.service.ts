@@ -190,7 +190,15 @@ const makeRouting = Effect.gen(function* () {
           version: 1,
           createdAt,
           input,
-          ...buildStrategy(input, capabilities),
+          ...buildStrategy(
+            input,
+            capabilities,
+            telemetry(
+              yield* attempt("routing.tool-memory", () =>
+                store.routingHistory(owner, 100),
+              ),
+            ),
+          ),
         });
         yield* attempt("routing.save-plan", () => store.saveRoutingPlan(plan));
         return plan;

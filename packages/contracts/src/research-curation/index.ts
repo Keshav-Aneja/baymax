@@ -14,3 +14,5 @@ export * from "./coverage";
 export * from "./criterion-actions";
 export * from "./lesson";
 export * from "./advisor";
+
+export * from "./verification";
