@@ -1,3 +1,5 @@
+import type { Curricula } from "@baymax/knowledge-opportunity-engine/curriculum-service";
+import type { GithubDocumentAcquisition } from "@baymax/knowledge-opportunity-engine/github-document-acquisition";
 import type { LearnerReader } from "@baymax/knowledge-opportunity-engine/learner-context";
 import type { QueryAdvisor } from "@baymax/knowledge-opportunity-engine/query-advisor";
 import { Effect, Either } from "effect";
@@ -30,6 +32,7 @@ export function runKnowledge<A>(
   program: Effect.Effect<
     A,
     OpportunityError,
+    | GithubDocumentAcquisition
     | RoutingResearch
     | ResearchGateway
     | ScholarlyResearch
@@ -39,6 +42,7 @@ export function runKnowledge<A>(
     | Discovery
     | SourceIntelligence
     | LearningPlanner
+    | Curricula
     | Exploration
     | OpportunityBank
     | Orchestration

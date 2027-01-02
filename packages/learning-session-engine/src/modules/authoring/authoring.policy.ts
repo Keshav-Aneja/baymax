@@ -1,0 +1,292 @@
+import {
+  LessonAuthoringInput,
+  LessonDraftContent,
+  LessonCritique,
+  LessonPublicView,
+  type LessonDraft,
+  type LessonFinding,
+  type LessonAuthoringResult,
+  type LessonReview,
+} from "@baymax/contracts/learning-sessions/lesson-draft";
+import { key } from "../../shared/identity.policy.ts";
+
+// A failure here is an actionable deterministic finding, not a semantic quality score.
+export function bindDraft(
+  input: LessonAuthoringInput,
+  content: LessonDraftContent,
+): LessonDraft {
+  const session = input.session;
+  return {
+    ...content,
+    revision: key("lesson", {
+      goal: input.goal,
+      learnerContext: input.learnerContext,
+      session,
+      evidence: input.evidence,
+      content,
+    }),
+    session,
+    evidence: input.evidence,
+    authoringPolicy: "lesson-author-v1",
+  };
+}
+
+export function inspectDraft(draft: LessonDraft): LessonFinding[] {
+  const findings: LessonFinding[] = [];
+  function issue(
+    kind: LessonFinding["kind"],
+    reason: string,
+    repair: string,
+    blockId: string | null = null,
+    criterionId: string | null = null,
+  ) {
+    findings.push({
+      severity: "blocker",
+      kind,
+      reason,
+      repair,
+      blockId,
+      criterionId,
+    });
+  }
+  const criterionIds = new Set(draft.session.criteria.map((c) => c.id));
+  const sourceIds = new Set(draft.evidence.map((e) => e.id));
+  const blockIds = new Set<string>();
+  const taught = new Set<string>();
+  const supported = new Set<string>();
+  function checkReferences(
+    ids: readonly string[],
+    validIds: Set<string>,
+    type: "source" | "criterion",
+    blockId: string | null,
+  ) {
+    for (const id of ids) {
+      if (!validIds.has(id))
+        issue(
+          type === "source" ? "unsupported-fact" : "missing-mechanism",
+          `Unknown ${type} reference: ${id}`,
+          `Use only ${type} identifiers from the input packet.`,
+          blockId,
+        );
+    }
+  }
+  if (
+    draft.blocks.reduce((sum, b) => sum + b.minutes, draft.check.minutes) >
+    draft.session.minutes
+  )
+    issue(
+      "time",
+      "Estimated teaching and check exceed session budget.",
+      "Reduce or split content and recompute the sum of block and check minutes.",
+    );
+  if (!draft.blocks.some((b) => b.kind === "explanation"))
+    issue(
+      "format",
+      "No clear conceptual explanation.",
+      "Introduce the concept, why it matters and unfamiliar terms before using them.",
+    );
+  if (!draft.blocks.some((b) => b.kind === "mechanism"))
+    issue(
+      "missing-mechanism",
+      "No ordered mechanism.",
+      "Show the sequence of operations and dependencies in a mechanism block.",
+    );
+  if (
+    !draft.blocks.some((b) => b.kind === "lab" || b.kind === "worked-example")
+  )
+    issue(
+      "check-validity",
+      "No worked or practical task.",
+      "Add a worked calculation or hands-on task with a verifiable success condition.",
+    );
+  for (const block of draft.blocks) {
+    if (blockIds.has(block.id))
+      issue(
+        "format",
+        "Duplicate block identifier.",
+        "Assign a stable unique identifier per block.",
+        block.id,
+      );
+    blockIds.add(block.id);
+    checkReferences(block.sourceIds, sourceIds, "source", block.id);
+    checkReferences(block.criterionIds, criterionIds, "criterion", block.id);
+    if (
+      block.kind === "explanation" ||
+      block.kind === "mechanism" ||
+      block.kind === "worked-example" ||
+      block.kind === "lab"
+    ) {
+      for (const id of block.criterionIds) {
+        taught.add(id);
+        if (block.sourceIds.every((s) => sourceIds.has(s))) supported.add(id);
+      }
+    }
+    if (block.kind === "mechanism") {
+      for (const step of block.steps) {
+        checkReferences(step.sourceIds, sourceIds, "source", block.id);
+        if (step.sourceIds.some((id) => !block.sourceIds.includes(id)))
+          issue(
+            "unsupported-fact",
+            "Mechanism step cites a source outside the block's references.",
+            "Include each step source in the mechanism block's references.",
+            block.id,
+          );
+      }
+    }
+    if (block.kind === "worked-example") {
+      for (const calc of block.calculations) {
+        const expected = calculate(calc.left, calc.operator, calc.right);
+        if (expected === undefined || !close(expected, calc.result))
+          issue(
+            "arithmetic",
+            `Calculated step '${calc.label}' does not follow its operands.`,
+            "Recompute from labeled assumptions; use correct units.",
+            block.id,
+          );
+      }
+      const whatIf = block.whatIf;
+      if (
+        whatIf &&
+        (!(whatIf.min <= whatIf.initial && whatIf.initial <= whatIf.max) ||
+          whatIf.step <= 0 ||
+          whatIf.max <= whatIf.min ||
+          whatIf.step > whatIf.max - whatIf.min ||
+          !Number.isFinite(whatIf.min * whatIf.multiplier) ||
+          !Number.isFinite(whatIf.max * whatIf.multiplier))
+      )
+        issue(
+          "arithmetic",
+          "Interactive example has invalid slider ranges or arithmetic.",
+          "Use safe numeric min <= initial <= max, a positive step and finite operands.",
+          block.id,
+        );
+    }
+  }
+  checkReferences(draft.check.sourceIds, sourceIds, "source", null);
+  checkReferences(draft.check.criterionIds, criterionIds, "criterion", null);
+  for (const id of criterionIds) {
+    if (!taught.has(id) || !supported.has(id))
+      issue(
+        "missing-mechanism",
+        "Promised criterion not taught by source-attributed instructional text.",
+        "Add an explanation and causal mechanism that actually address this criterion.",
+        null,
+        id,
+      );
+    if (!draft.check.criterionIds.includes(id))
+      issue(
+        "check-validity",
+        "Promised criterion not tested.",
+        "Extend the unseen challenge to assess this criterion.",
+        null,
+        id,
+      );
+  }
+  return findings;
+}
+
+function calculate(
+  left: number,
+  operator: "+" | "-" | "*" | "/",
+  right: number,
+): number | undefined {
+  const result =
+    operator === "+"
+      ? left + right
+      : operator === "-"
+        ? left - right
+        : operator === "*"
+          ? left * right
+          : left / right;
+  return Number.isFinite(result) ? result : undefined;
+}
+function close(expected: number, actual: number) {
+  return (
+    Math.abs(expected - actual) <=
+    1e-6 * Math.max(1, Math.abs(expected), Math.abs(actual))
+  );
+}
+
+export function bindReview(
+  draft: LessonDraft,
+  critique: LessonCritique,
+): LessonReview {
+  const criteria = new Set(draft.session.criteria.map((c) => c.id));
+  const blocks = new Set([...draft.blocks.map((b) => b.id), "check"]);
+  const findings: LessonFinding[] = [...critique.findings];
+  if (
+    findings.some(
+      (f) =>
+        (f.criterionId !== null && !criteria.has(f.criterionId)) ||
+        (f.blockId !== null && !blocks.has(f.blockId)),
+    )
+  ) {
+    findings.push({
+      severity: "blocker",
+      kind: "format",
+      criterionId: null,
+      blockId: null,
+      reason: "Critic returned an unknown location or criterion.",
+      repair: "Bind review findings only to the exact current draft.",
+    });
+  }
+  if (critique.verdict === "revise" && findings.length === 0) {
+    findings.push({
+      severity: "blocker",
+      kind: "format",
+      criterionId: null,
+      blockId: null,
+      reason: "Critic requested revision without actionable findings.",
+      repair:
+        "Identify what should be changed rather than returning an empty review.",
+    });
+  }
+  return {
+    ...critique,
+    // Conservative: a model's 'pass' cannot erase its own major or blocker findings.
+    verdict:
+      critique.verdict === "revise" ||
+      findings.some((f) => f.severity !== "minor")
+        ? "revise"
+        : "pass",
+    findings: findings.slice(-20),
+    revision: draft.revision,
+    reviewPolicy: "lesson-critic-v1",
+  };
+}
+
+// A proposal preview, not approved material and not the normal learning-session serving gate.
+export function lessonPublicView(
+  result: LessonAuthoringResult,
+): LessonPublicView | null {
+  const draft = result.draft;
+  if (result.status !== "eligible-for-owner-review" || !draft) return null;
+  if (
+    inspectDraft(draft).length ||
+    !result.reviews.some(
+      (r) =>
+        r.revision === draft.revision &&
+        r.verdict === "pass" &&
+        !r.findings.some((f) => f.severity !== "minor"),
+    )
+  )
+    return null;
+  return LessonPublicView.parse({
+    revision: draft.revision,
+    session: draft.session,
+    promise: draft.promise,
+    blocks: draft.blocks,
+    check: {
+      prompt: draft.check.prompt,
+      criterionIds: draft.check.criterionIds,
+      minutes: draft.check.minutes,
+    },
+    sources: draft.evidence.map(({ id, title, url, kind }) => ({
+      id,
+      title,
+      url,
+      kind,
+    })),
+    status: result.status,
+  });
+}

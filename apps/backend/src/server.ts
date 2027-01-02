@@ -1,3 +1,5 @@
+import { registerCurriculumProgression } from "./modules/learning-sessions/routes/curriculum-progression.routes.ts";
+import { registerCurriculumExperience } from "./modules/learning-sessions/routes/curriculum-experience.routes.ts";
 import { registerVerification } from "./modules/research-curation/routes/verification.routes.ts";
 import { LearningSessionError } from "@baymax/learning-session-engine/errors";
 import { learningStatus } from "./modules/learning-sessions/http/errors.ts";
@@ -66,5 +68,7 @@ export function createServer(runtime: AppRuntime, config: ServerConfig) {
   registerResearchRanking(app, context);
   registerVerification(app, context);
   registerLearningSessions(app, context);
+  registerCurriculumExperience(app, context);
+  registerCurriculumProgression(app, context);
   return app;
 }

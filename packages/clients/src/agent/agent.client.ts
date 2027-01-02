@@ -28,6 +28,8 @@ export interface DecisionRequest<A> {
 export interface StructuredRequest<A> {
   readonly messages: readonly AgentMessage[];
   readonly maxOutputTokens?: number;
+  /** Stable, non-sensitive conversation scope for providers that require it. */
+  readonly sessionId?: string;
   readonly schema: z.ZodType<A, unknown>;
 }
 export interface AgentClientService {
@@ -94,6 +96,7 @@ export function agentClientLayer(config: AgentProviderConfig) {
           messages,
           schema,
           maxOutputTokens,
+          sessionId,
         }: StructuredRequest<A>) =>
           Effect.gen(function* () {
             const request = yield* Effect.try({
@@ -102,6 +105,7 @@ export function agentClientLayer(config: AgentProviderConfig) {
                   validateAgentConfig(config),
                   messages,
                   validateOutputLimit(maxOutputTokens),
+                  sessionId,
                 ),
               catch: () =>
                 new AgentClientError({ kind: "invalid-configuration" }),

@@ -20,6 +20,8 @@ export interface EmergingAuthorization {
 }
 export interface EmergingConfiguration {
   readonly github?: EmergingAuthorization;
+  readonly githubDocument?: EmergingAuthorization;
+  readonly githubRawDocument?: EmergingAuthorization;
   readonly hackernews?: EmergingAuthorization;
   readonly bluesky?: EmergingAuthorization;
   readonly context7?: EmergingAuthorization & { readonly apiKey: string };

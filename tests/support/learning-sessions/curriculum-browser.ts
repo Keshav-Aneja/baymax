@@ -1,0 +1,278 @@
+import { spawn } from "node:child_process";
+import { once } from "node:events";
+import { setTimeout as delay } from "node:timers/promises";
+import { resolve } from "node:path";
+import { chromium, expect } from "@playwright/test";
+import type { CurriculumRevision } from "@baymax/contracts/knowledge-opportunities/curriculum";
+import type { LessonPublicView } from "@baymax/contracts/learning-sessions/lesson-draft";
+
+/**
+ * Exercise the built application using an already persisted, genuinely authored
+ * curriculum in a live backend. No mock responses, generated learner answers,
+ * or additional model calls. Requires npm run build -w @baymax/frontend first.
+ */
+export async function verifyCurriculumBrowser(input: {
+  backendPort: number;
+  userToken: string;
+  revision: CurriculumRevision;
+  approvedLessons?: readonly { ordinal: number; lesson: LessonPublicView }[];
+  frontendPort?: number;
+  screenshotDirectory?: string;
+}) {
+  const port = input.frontendPort ?? 5177;
+  const url = `http://127.0.0.1:${port}`;
+  const env = Object.fromEntries(
+    Object.entries(process.env).filter(
+      ([key]) => !/^BAYMAX_.*(?:KEY|TOKEN|SECRET)(?:_|$)/i.test(key),
+    ),
+  );
+  const frontend = spawn(
+    process.execPath,
+    [
+      resolve("node_modules/vite/bin/vite.js"),
+      "preview",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      String(port),
+      "--strictPort",
+    ],
+    {
+      cwd: resolve("apps/frontend"),
+      env: { ...env, BAYMAX_API_PORT: String(input.backendPort) },
+      stdio: "ignore",
+    },
+  );
+  let browser: Awaited<ReturnType<typeof chromium.launch>> | undefined;
+  try {
+    for (let index = 0; ; index++) {
+      if (frontend.exitCode !== null)
+        throw new Error("Frontend preview exited unexpectedly");
+      try {
+        if ((await fetch(url)).ok) break;
+      } catch {}
+      if (index >= 120) throw new Error("Frontend did not become ready");
+      await delay(250);
+    }
+    const executablePath = process.env.BAYMAX_BROWSER_EXECUTABLE;
+    browser = await chromium.launch(
+      executablePath
+        ? {
+            executablePath,
+            args: ["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"],
+          }
+        : {},
+    );
+    const verified = [];
+    for (const viewport of [
+      { width: 1440, height: 900 },
+      { width: 390, height: 844 },
+    ]) {
+      const page = await browser.newPage({ viewport });
+      try {
+        await page.goto(url);
+        await page.getByLabel("Access token").fill(input.userToken);
+        await page
+          .getByRole("button", { name: "Connect", exact: true })
+          .click();
+        const workbench = page.locator(".curriculum-workbench");
+        await expect(
+          workbench.getByRole("heading", { name: "Learn something, deeply." }),
+        ).toBeVisible();
+        await workbench
+          .getByLabel("Saved curricula")
+          .selectOption(input.revision.curriculumId);
+        await expect(workbench.locator(".curriculum-summary h3")).toHaveText(
+          input.revision.draft.finishLine,
+        );
+        await expect(workbench.locator(".curriculum-milestone")).toHaveCount(
+          input.revision.draft.milestones.length,
+        );
+        await expect(workbench.locator(".curriculum-day")).toHaveCount(
+          input.revision.draft.studyDays.length,
+        );
+        for (const day of input.revision.draft.studyDays) {
+          await workbench
+            .getByRole("button", { name: new RegExp(`^Day ${day.day}( |$)`) })
+            .click();
+          await expect(
+            workbench.locator(".curriculum-day-detail h4"),
+          ).toHaveText(day.promise);
+          await expect(
+            workbench.locator(".curriculum-criterion"),
+          ).toContainText(day.completionCriterion);
+          await expect(
+            workbench.locator(".curriculum-activities li"),
+          ).toHaveCount(day.activities.length);
+          const fits = await workbench.evaluate(
+            (element) => element.scrollWidth <= element.clientWidth + 1,
+          );
+          if (!fits)
+            throw new Error(
+              `Curriculum overflows at viewport width ${viewport.width}`,
+            );
+        }
+        const firstDay = input.revision.draft.studyDays[0];
+        if (firstDay)
+          await workbench
+            .getByRole("button", {
+              name: new RegExp(`^Day ${firstDay.day}( |$)`),
+            })
+            .click();
+        if (input.screenshotDirectory)
+          await workbench.screenshot({
+            path: resolve(
+              input.screenshotDirectory,
+              `curriculum-${viewport.width}.png`,
+            ),
+          });
+        let approvedLessons = 0,
+          interactiveBlocks = 0;
+        for (const item of input.approvedLessons ?? []) {
+          if (item.lesson.status !== "approved-rich-candidate")
+            throw new Error(
+              "Browser verification requires a genuinely owner-approved lesson",
+            );
+          const day = input.revision.draft.studyDays.find(
+            (entry) => entry.ordinal === item.ordinal,
+          );
+          if (!day)
+            throw new Error(
+              "Lesson ordinal is outside the actual first study week",
+            );
+          await workbench
+            .getByRole("button", { name: new RegExp(`^Day ${day.day}( |$)`) })
+            .click();
+          await workbench
+            .getByRole("button", { name: "Open saved lesson", exact: true })
+            .click();
+          await expect(
+            workbench.getByRole("heading", {
+              name: item.lesson.session.title,
+              exact: true,
+            }),
+          ).toBeVisible();
+          await expect(workbench.locator(".curriculum-block")).toHaveCount(
+            item.lesson.blocks.length,
+          );
+          await expect(
+            workbench.getByText("Owner-approved study session", {
+              exact: true,
+            }),
+          ).toBeVisible();
+          for (const block of item.lesson.blocks) {
+            const card = workbench
+              .locator("article.curriculum-block")
+              .filter({
+                has: page.getByRole("heading", {
+                  name: block.title,
+                  exact: true,
+                }),
+              });
+            await expect(card).toBeVisible();
+            if (block.kind === "mechanism") {
+              const secondStep = block.steps[1];
+              await card
+                .getByRole("button", { name: "Next step →", exact: true })
+                .click();
+              if (secondStep)
+                await expect(
+                  card.locator(".curriculum-mechanism-detail h5"),
+                ).toContainText(secondStep.label);
+              interactiveBlocks++;
+            } else if (block.kind === "worked-example") {
+              await card
+                .getByRole("button", {
+                  name: "Reveal calculation",
+                  exact: true,
+                })
+                .click();
+              await expect(
+                card.getByText(block.interpretation, { exact: true }),
+              ).toBeVisible();
+              if (block.whatIf) {
+                const slider = card.locator('input[type="range"]');
+                const initial = await slider.inputValue();
+                await slider.focus();
+                await slider.press(
+                  Number(initial) === block.whatIf.max ? "Home" : "End",
+                );
+                const current = Number(await slider.inputValue());
+                const expected = await page.evaluate(
+                  ({ value, multiplier }) =>
+                    new Intl.NumberFormat(undefined, {
+                      maximumFractionDigits: 5,
+                    }).format(value * multiplier),
+                  { value: current, multiplier: block.whatIf.multiplier },
+                );
+                await expect(
+                  card.locator(".curriculum-calculator-output"),
+                ).toContainText(expected);
+                if (
+                  Number(initial) === current &&
+                  block.whatIf.max > block.whatIf.min
+                )
+                  throw new Error(
+                    "Calculator did not respond to keyboard input",
+                  );
+                interactiveBlocks++;
+              }
+            } else if (block.kind === "lab") {
+              await expect(
+                card.locator(".curriculum-lab-steps li"),
+              ).toHaveCount(block.steps.length);
+              await card
+                .getByText("Compare your results", { exact: true })
+                .click();
+              await expect(
+                card.getByText(block.successCondition, { exact: false }),
+              ).toBeVisible();
+            }
+          }
+          await expect(workbench.locator("#curriculum-answer")).toBeVisible();
+          await expect(
+            workbench.getByLabel(item.lesson.check.prompt),
+          ).toBeVisible();
+          await expect(
+            workbench.getByRole("button", {
+              name: "Submit my response",
+              exact: true,
+            }),
+          ).toBeVisible();
+          const fits = await workbench.evaluate(
+            (element) => element.scrollWidth <= element.clientWidth + 1,
+          );
+          if (!fits)
+            throw new Error(
+              `Approved lesson overflows at viewport width ${viewport.width}`,
+            );
+          if (input.screenshotDirectory)
+            await workbench.screenshot({
+              path: resolve(
+                input.screenshotDirectory,
+                `lesson-${item.ordinal}-${viewport.width}.png`,
+              ),
+            });
+          approvedLessons++;
+        }
+        verified.push({
+          viewport,
+          studyDays: input.revision.draft.studyDays.length,
+          milestones: input.revision.draft.milestones.length,
+          approvedLessons,
+          interactiveBlocks,
+        });
+      } finally {
+        await page.close();
+      }
+    }
+    return verified;
+  } finally {
+    await browser?.close();
+    if (frontend.exitCode === null) {
+      const exit = once(frontend, "exit");
+      frontend.kill("SIGTERM");
+      await exit;
+    }
+  }
+}

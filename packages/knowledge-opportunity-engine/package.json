@@ -36,7 +36,12 @@
     "./tool-intelligence": "./src/ports/tool-intelligence.ts",
     "./policies/tool-routing": "./src/modules/tool-intelligence/strategy.policy.ts",
     "./policies/routing-run": "./src/modules/tool-intelligence/run.policy.ts",
-    "./policies/tool-memory": "./src/modules/tool-intelligence/tool-memory.policy.ts"
+    "./policies/tool-memory": "./src/modules/tool-intelligence/tool-memory.policy.ts",
+    "./curriculum": "./src/ports/curriculum.ts",
+    "./curriculum-service": "./src/modules/curriculum/curriculum.service.ts",
+    "./session-research": "./src/modules/session-research/session-research.service.ts",
+    "./github-document": "./src/ports/github-document.ts",
+    "./github-document-acquisition": "./src/modules/session-research/github-document.service.ts"
   },
   "scripts": {
     "build": "tsc --noEmit",

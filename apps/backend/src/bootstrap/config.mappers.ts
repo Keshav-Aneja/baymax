@@ -20,6 +20,16 @@ export function toRuntimeConfig(
     discoveryInterval: env.BAYMAX_DISCOVERY_INTERVAL_MINUTES,
     planningInterval: env.BAYMAX_PLANNING_INTERVAL_MINUTES,
     search: {
+      githubRawDocument: {
+        authorized: env.BAYMAX_GITHUB_RAW_DOCUMENT_AUTHORIZED,
+        dailyLimit: env.BAYMAX_GITHUB_RAW_DOCUMENT_DAILY_LIMIT,
+        monthlyLimit: env.BAYMAX_GITHUB_RAW_DOCUMENT_MONTHLY_LIMIT,
+      },
+      githubDocument: {
+        authorized: env.BAYMAX_GITHUB_DOCUMENT_AUTHORIZED,
+        dailyLimit: env.BAYMAX_GITHUB_DOCUMENT_DAILY_LIMIT,
+        monthlyLimit: env.BAYMAX_GITHUB_DOCUMENT_MONTHLY_LIMIT,
+      },
       github: {
         authorized: env.BAYMAX_GITHUB_DISCOVERY_AUTHORIZED,
         dailyLimit: env.BAYMAX_GITHUB_DISCOVERY_DAILY_LIMIT,
@@ -109,6 +119,15 @@ export function toRuntimeConfig(
           }
         : {}),
 
+      ...(env.BAYMAX_PURILI_PERSONAL_NONCOMMERCIAL_AUTHORIZED
+        ? {
+            purili: {
+              authorized: true,
+              dailyLimit: env.BAYMAX_PURILI_SEARCH_DAILY_LIMIT,
+              monthlyLimit: env.BAYMAX_PURILI_SEARCH_MONTHLY_LIMIT,
+            },
+          }
+        : {}),
       ...(env.BAYMAX_BRAVE_SEARCH_KEY
         ? {
             brave: {
@@ -147,6 +166,10 @@ export function toRuntimeConfig(
         ? {
             baseUrl: env.BAYMAX_MODEL_URL,
             model: env.BAYMAX_MODEL_NAME,
+            timeoutMs: env.BAYMAX_MODEL_TIMEOUT_MS,
+            ...(env.BAYMAX_MODEL_PROTOCOL
+              ? { protocol: env.BAYMAX_MODEL_PROTOCOL }
+              : {}),
             ...(env.BAYMAX_RESEARCH_INPUT_MICROS_PER_MILLION !== undefined &&
             env.BAYMAX_RESEARCH_OUTPUT_MICROS_PER_MILLION !== undefined
               ? {

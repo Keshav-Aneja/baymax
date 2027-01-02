@@ -1,4 +1,6 @@
+import { registerCurriculum } from "./http/curriculum.routes.ts";
 import { registerRouting } from "./http/routing.routes.ts";
+import { registerSessionResearch } from "./http/session-research.routes.ts";
 import { registerEmerging } from "./http/emerging.routes.ts";
 import { registerAcquisition } from "./http/acquisition.routes.ts";
 import { registerScholarly } from "./http/scholarly.routes.ts";
@@ -34,12 +36,14 @@ export function registerKnowledgeOpportunities(
   { runtime, auth, userId }: RouteContext,
 ): void {
   registerRouting(app, { runtime, auth, userId });
+  registerSessionResearch(app, { runtime, auth, userId });
   registerResearchGateway(app, { runtime, auth, userId });
   registerScholarly(app, { runtime, auth, userId });
   registerAcquisition(app, { runtime, auth, userId });
   registerEmerging(app, { runtime, auth, userId });
   registerSourceIntelligence(app, { runtime, auth, userId });
   registerLearningPlanner(app, { runtime, auth, userId });
+  registerCurriculum(app, { runtime, auth, userId });
   registerExploration(app, { runtime, auth, userId });
   registerOpportunityBank(app, { runtime, auth, userId });
   registerOrchestration(app, { runtime, auth, userId });

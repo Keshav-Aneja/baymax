@@ -1,3 +1,10 @@
+import { instructionalDraftSchema } from "../modules/learning-sessions/authoring.migration.ts";
+import {
+  curriculumProgressionSchema,
+  curriculumProgressionSelectionSchema,
+  freeResponseSchema,
+} from "../modules/learning-sessions/progression.migration.ts";
+import { curriculumSchema } from "../modules/knowledge-opportunities/curriculum.migration.ts";
 import { verificationSchema } from "../modules/research-curation/verification.migration.ts";
 import { routingSchema } from "../modules/tool-intelligence/routing.migration.ts";
 import { emergingSchema } from "../modules/emerging/emerging.migration.ts";
@@ -51,6 +58,11 @@ const migrations = [
   { version: 20, sql: emergingSchema },
   { version: 21, sql: routingSchema },
   { version: 22, sql: verificationSchema },
+  { version: 23, sql: curriculumSchema },
+  { version: 24, sql: instructionalDraftSchema },
+  { version: 25, sql: curriculumProgressionSchema },
+  { version: 26, sql: freeResponseSchema },
+  { version: 27, sql: curriculumProgressionSelectionSchema },
 ] as const;
 
 export async function migratePostgres(

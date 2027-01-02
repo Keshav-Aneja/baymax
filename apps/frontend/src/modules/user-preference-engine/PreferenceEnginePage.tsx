@@ -9,7 +9,7 @@ import DiscoveryPanel from "../knowledge-opportunities/DiscoveryPanel";
 import SourceFoundation from "../knowledge-opportunities/SourceFoundation";
 import {request} from "../../services/api.service";
 import {validateContext,validateTopics,validateEvidence,validateEventResult,validateVersions} from "./services/api.validators";
-import { useState, type FormEvent } from 'react';
+import { lazy, Suspense, useState, type FormEvent } from 'react';
 import { type LearnerContext, type Evidence, type Topic, type ProfileVersion } from '@baymax/contracts/user-preference-engine';
 import './styles.css';
 import ConsolidationLab from './components/ConsolidationLab';
@@ -18,6 +18,8 @@ import TemporalLab from './components/TemporalLab';
 import KnowledgeLab from './components/KnowledgeLab';
 import IntelligenceLab from './components/IntelligenceLab';
 import PreferenceStudio from './components/PreferenceStudio';
+
+const CurriculumWorkbench = lazy(() => import("../curriculum/CurriculumWorkbench"));
 
 type Context=LearnerContext;
 type EvidenceRecord=Evidence;
@@ -42,6 +44,7 @@ export default function PreferenceEnginePage(){
   {error&&<p role="alert" className="error">{error}</p>}{status&&<p role="status" className="status">{status}</p>}
   {!token?<section className="panel connect"><h2>Connect to your local instance</h2><p>Paste the user access token printed when the API starts. It is held in this tab’s memory, not stored in the browser.</p><form onSubmit={connect}><label htmlFor="token">Access token</label><input id="token" type="password" value={key} onChange={e=>setKey(e.target.value)} required autoComplete="off"/><button disabled={busy}>{busy?'Connecting…':'Connect'}</button></form></section>:ctx&&<>
   <div className="stats"><div><span>Profile version</span><strong>{ctx.profile.version}</strong></div><div><span>Canonical topics</span><strong>{topics.length}</strong></div><div><span>Recent evidence</span><strong>{evidence.length}</strong></div><div><span>Explicit preferences</span><strong>{ctx.profile.preferences.filter(p=>p.origin==='explicit').length}</strong></div></div>
+  <Suspense fallback={<p className="panel muted" role="status">Loading your learning path…</p>}><CurriculumWorkbench key={token} token={token}/></Suspense>
   <LearningSessionView key={token} token={token} profileVersion={ctx.profile.version} refresh={()=>refresh(token)}/>
   <PreferenceStudio context={ctx} topics={topics} request={(path,body)=>request(token,path,body)} refresh={()=>refresh(token)}/>
   <IntelligenceLab context={ctx} topics={topics} request={(path,body)=>request(token,path,body)} refresh={()=>refresh(token)}/>
@@ -70,6 +73,6 @@ export default function PreferenceEnginePage(){
   {token&&<OpportunityBankPanel request={(path,body)=>request(token,path,body)}/>}
   {token&&<OrchestrationPanel request={(path,body)=>request(token,path,body)}/>}
   {token&&<ResearchRankingPanel request={(path,body)=>request(token,path,body)}/>}
-  <footer>Local development workspace · no AI providers connected · no real data seeded.</footer>
+  <footer>Local development workspace · model and source access requires explicit consent.</footer>
  </main>
 }

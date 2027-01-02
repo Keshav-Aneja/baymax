@@ -24,11 +24,12 @@ export function runReservedExecution<A>(
   work: (
     reservation: ToolExecution,
   ) => Effect.Effect<ReservedOutcome<A>, OpportunityError>,
+  executionId?: string,
 ) {
   return Effect.gen(function* () {
     const startedAt = yield* now;
     const request: ToolExecution = {
-      id: randomUUID(),
+      id: executionId ?? randomUUID(),
       userId,
       provider,
       status: "reserved",

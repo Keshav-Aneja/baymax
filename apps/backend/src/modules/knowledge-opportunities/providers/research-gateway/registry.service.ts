@@ -14,7 +14,12 @@ import {
 import { Connectors } from "@baymax/knowledge-opportunity-engine/connectors";
 import { HttpClient } from "@baymax/clients/http";
 import { defineSource } from "@baymax/knowledge-opportunity-engine/policies/sources";
-import { braveSearch, exaSearch, searxSearch } from "./search.client.ts";
+import {
+  braveSearch,
+  exaSearch,
+  searxSearch,
+  puriliSearch,
+} from "./search.client.ts";
 
 export interface WebSearchAuthorization {
   readonly dailyLimit: number;
@@ -31,6 +36,8 @@ import { paperDocument } from "@baymax/knowledge-opportunity-engine/policies/pap
 export interface SearchConfiguration
   extends ScholarlyConfiguration, EmergingConfiguration {
   readonly acquisition?: AcquisitionConfiguration;
+  /** Explicit personal noncommercial attestation, no bulk index extraction. */
+  readonly purili?: WebSearchAuthorization;
   readonly brave?: WebSearchAuthorization & { readonly apiKey: string };
   readonly exa?: WebSearchAuthorization & { readonly apiKey: string };
   readonly searxng?: WebSearchAuthorization & {
@@ -107,6 +114,13 @@ export function searchRegistryLayer(config: SearchConfiguration = {}) {
         };
       }
       const { brave, exa, searxng } = config;
+      const purili = config.purili
+        ? {
+            ...config.purili,
+            dailyLimit: Math.min(12, config.purili.dailyLimit),
+            monthlyLimit: Math.min(120, config.purili.monthlyLimit),
+          }
+        : undefined;
       return {
         crossref: scholarly("crossref"),
         arxiv: scholarly("arxiv"),
@@ -135,6 +149,13 @@ export function searchRegistryLayer(config: SearchConfiguration = {}) {
           capability: webCapability("exa", exa),
           search: (query, limit) =>
             exa ? exaSearch(http, exa.apiKey, query, limit) : unsupported(),
+        },
+        purili: {
+          capability: webCapability("purili", purili),
+          search: (query, limit) =>
+            purili?.authorized
+              ? puriliSearch(http, query, limit)
+              : unsupported(),
         },
         searxng: {
           capability: webCapability("searxng", searxng),

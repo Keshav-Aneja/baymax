@@ -54,7 +54,7 @@ const skills: Record<ObjectiveClass, ResearchSkill> = {
   verification: "verification-loop",
   "cross-domain": "bridge-evidence-and-practice",
 };
-const web: SearchProvider[] = ["brave", "exa", "searxng"];
+const web: SearchProvider[] = ["brave", "exa", "searxng", "purili"];
 const academic: SearchProvider[] = ["openalex", "arxiv", "crossref"];
 export function chooseDepth(input: RoutingPlanInput): ResearchDepth {
   return (

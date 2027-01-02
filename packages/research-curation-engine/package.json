@@ -40,7 +40,10 @@
     "./research-advisor": "./src/ports/research-advisor.ts",
     "./policies/advice": "./src/modules/research/advice.policy.ts",
     "./verification": "./src/ports/verification.ts",
-    "./policies/verification": "./src/modules/verification/verification.policy.ts"
+    "./policies/verification": "./src/modules/verification/verification.policy.ts",
+    "./observation-repair": "./src/modules/gaps/observation-repair.policy.ts",
+    "./observation-repair-service": "./src/modules/gaps/observation-repair.service.ts",
+    "./observation-repair-authority": "./src/modules/gaps/observation-repair.ports.ts"
   },
   "scripts": {
     "build": "tsc --noEmit",
